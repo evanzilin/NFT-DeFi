@@ -4,12 +4,14 @@ import "./scss/app.scss";
 import Section from './components/section';
 import CollectionCreateForm from './components/collectionCreateForm';
 import NftMintForm from './components/nftMintForm';
+import TonConnectBtn from './components/connectBtn';
 
 const App = () => {
 
   return (
     <div className="app">
          <div className="snftBody">
+            <TonConnectBtn />
             <div className="snftHeading">
                 Simple NFT
             </div>

@@ -10,7 +10,8 @@ type stringAction = {
 
 export const actionNames = {
     selectItem: "SELECT_ITEM",
-    updateList: "UPDATE_LIST"
+    updateList: "UPDATE_LIST",
+    selectWallet: "SELECT_WALLET"
 }
 
 export const actions = {
