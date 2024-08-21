@@ -31,7 +31,7 @@ export async function tonPreconnect() {
     });
 }
 
-export async function theOpenNetworkAuth (): Promise<string | null | undefined> {
+export async function theOpenNetworkAuth (onStatusChangeCallback?: (wallet: any) => void): Promise<string | null | undefined> {
     return new Promise(async (resolve, reject) => {
         console.log("TON auth called")
         connector.getWallets().then(async (list) => {
@@ -49,6 +49,9 @@ export async function theOpenNetworkAuth (): Promise<string | null | undefined> 
                     console.log("No access to wallet");
                     resolve(null)
                     return;
+                }
+                if (onStatusChangeCallback) {
+                    connector.onStatusChange(onStatusChangeCallback);
                 }
                 resolve(wallet.account.publicKey)
             })

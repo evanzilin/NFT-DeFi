@@ -6,9 +6,16 @@ const TonConnectBtn = () => {
     const [wallet, setWallet] = useState("");
     const [pending, Pending] = useState(false);
 
-    useMemo(() => {
+    /* useMemo(() => {
         tonPreconnect()
-    }, [])
+    }, []) */
+
+    const updateWallet = (wallet: any) => {
+         const account = wallet?.account;
+         if (account) {
+            setWallet(account)
+         }
+    }
 
     const connectWallet = async () => {
         if (pending) return;
