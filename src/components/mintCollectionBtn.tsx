@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { theOpenNetworkAuth, tonPreconnect } from "../functions";
-import { TonConnectUIProvider, useTonConnectUI } from "@tonconnect/ui-react";
+import { useTonConnectUI } from "@tonconnect/ui-react";
 
 
 const MintCollectionBtn = () => {

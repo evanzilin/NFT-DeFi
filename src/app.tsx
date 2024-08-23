@@ -1,22 +1,28 @@
 import React, { useEffect, useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { TonConnectUIProvider, useTonConnectUI } from "@tonconnect/ui-react";
+import { CHAIN, TonConnectButton, TonConnectUIProvider, useTonConnectUI } from "@tonconnect/ui-react";
 import "./scss/app.scss";
 import Section from './components/section';
 import CollectionCreateForm from './components/collectionCreateForm';
 import NftMintForm from './components/nftMintForm';
 import TonConnectBtn from './components/connectBtn';
 import { tonMainfestUrl } from './config';
+import { useTonConnect } from './hooks/useTonConnect';
 
 const App = () => {
 
+  const {network} = useTonConnect()
+
   return (
     <div className="app">
-      <TonConnectUIProvider manifestUrl={tonMainfestUrl}>
          <div className="snftBody">
+            <TonConnectButton />
             <TonConnectBtn />
             <div className="snftHeading">
                 Simple NFT
+                <p>
+                  {network === CHAIN.TESTNET ? "testnet" : "mainnet"}
+                </p>
             </div>
             <div className="snftContent">
             <Section>
@@ -32,7 +38,6 @@ const App = () => {
             </Section>
             </div>
          </div>
-      </TonConnectUIProvider>
     </div>
   );
 };

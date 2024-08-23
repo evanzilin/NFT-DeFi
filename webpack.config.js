@@ -19,6 +19,10 @@ module.exports = (env, { mode }) => {
         entry: path.join(__dirname, 'src', 'index.tsx'),
         resolve: {
             extensions: ['.tsx', '.ts', '.js', '.jsx'],
+            fallback: {
+                "stream": require.resolve("stream-browserify"),
+                "buffer": require.resolve("buffer")
+            }
         },
         output: {
             filename: 'bundle.js',
@@ -61,6 +65,9 @@ module.exports = (env, { mode }) => {
             ],
         },
         plugins: [
+            new webpack.ProvidePlugin({
+                Buffer: ['buffer', 'Buffer'],
+            }),
             new webpack.DefinePlugin({
                 'process.env': JSON.stringify(process.env)
              }),
