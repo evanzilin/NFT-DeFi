@@ -1,0 +1,11 @@
+;; String "Vapr"
+slice __gen_slice_string_82dba13662879e2982cefa67f9c32ffe95825cbcae1a6450cdbc48e3f77bcee6() asm "B{b5ee9c724101010100060000085661707285e5b225} B>boc <s PUSHSLICE";
+
+;; String " a"
+slice __gen_slice_string_9ca94da30d3349a7b770de9934f0365bd18391b4a0463bb92d86516a7194376f() asm "B{b5ee9c724101010100040000042061b0646129} B>boc <s PUSHSLICE";
+
+;; String " b"
+slice __gen_slice_string_b2be7fac99d67eb298c9e54c84bb7057587b220c13281fa74aeb38c3ac506d44() asm "B{b5ee9c7241010101000400000420624497313a} B>boc <s PUSHSLICE";
+
+;; Comment "Cashback"
+cell __gen_cell_comment_2e825b424d46834f5f2a6561e606168d94f6f17c28c87d9c249e324ba846a4ce() asm "B{b5ee9c7241010101000e00001800000000436173686261636b52cdf898} B>boc PUSHREF";

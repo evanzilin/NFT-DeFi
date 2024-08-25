@@ -1,12 +1,14 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { theOpenNetworkAuth, tonPreconnect } from "../functions";
 import { useTonConnectUI } from "@tonconnect/ui-react";
+import { useMasterContract } from "../hooks/useMasterContract";
 
 
 const MintCollectionBtn = () => {
 
     const [pending, Pending] = useState(false);
     const [tonConnectUI, setOptions] = useTonConnectUI();
+    const { mint } = useMasterContract();
 
 
     const mintCollection = async () => {
@@ -23,7 +25,7 @@ const MintCollectionBtn = () => {
 
         if (pending) return;
         Pending(true);
-        tonConnectUI.sendTransaction(transaction);
+        await mint();
         Pending(false);
     }
 

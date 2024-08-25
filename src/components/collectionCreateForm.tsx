@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import MintCollectionBtn from "./mintCollectionBtn";
 
 const CollectionCreateForm = () => {
+
+  
   return (
     <div className="form">
       <p>Collection name: </p>

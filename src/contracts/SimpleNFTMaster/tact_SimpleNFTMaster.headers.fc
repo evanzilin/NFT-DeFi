@@ -1,0 +1,154 @@
+;;
+;; Header files for SimpleNFTMaster
+;; NOTE: declarations are sorted for optimal order
+;;
+
+;; __tact_verify_address
+slice __tact_verify_address(slice address) impure inline;
+
+;; __tact_load_address
+(slice, slice) __tact_load_address(slice cs) inline;
+
+;; __tact_store_address
+builder __tact_store_address(builder b, slice address) inline;
+
+;; __tact_create_address
+slice __tact_create_address(int chain, int hash) inline;
+
+;; __tact_compute_contract_address
+slice __tact_compute_contract_address(int chain, cell code, cell data) inline;
+
+;; __tact_my_balance
+int __tact_my_balance() inline;
+
+;; __tact_not_null
+forall X -> X __tact_not_null(X x) impure inline;
+
+;; __tact_context_get
+(int, slice, int, slice) __tact_context_get() inline;
+
+;; __tact_context_get_sender
+slice __tact_context_get_sender() inline;
+
+;; __tact_store_bool
+builder __tact_store_bool(builder b, int v) inline;
+
+;; __tact_slice_eq_bits
+int __tact_slice_eq_bits(slice a, slice b) inline;
+
+;; __tact_dict_set_code
+cell __tact_dict_set_code(cell dict, int id, cell code) inline;
+
+;; __tact_dict_get_code
+cell __tact_dict_get_code(cell dict, int id) inline;
+
+;; __tact_float_to_string
+slice __tact_float_to_string(int src, int digits) inline_ref;
+
+;; $Deploy$_load
+(slice, ((int))) $Deploy$_load(slice sc_0) inline;
+
+;; $DeployOk$_store
+builder $DeployOk$_store(builder build_0, (int) v) inline;
+
+;; $DeployOk$_store_cell
+cell $DeployOk$_store_cell((int) v) inline;
+
+;; $TransferOwner$_load
+(slice, ((slice))) $TransferOwner$_load(slice sc_0) inline;
+
+;; $CollectionMintMsg$_load
+(slice, ((slice, int, int, int, int, slice, slice, slice))) $CollectionMintMsg$_load(slice sc_0) inline_ref;
+
+;; $Transfer$_store
+builder $Transfer$_store(builder build_0, (int, slice) v) inline;
+
+;; $Transfer$_store_cell
+cell $Transfer$_store_cell((int, slice) v) inline;
+
+;; $SimpleNFTMaster$_store
+builder $SimpleNFTMaster$_store(builder build_0, (slice, int) v) inline;
+
+;; $SimpleNFTMaster$_load
+(slice, ((slice, int))) $SimpleNFTMaster$_load(slice sc_0) inline;
+
+;; $StateInit$_not_null
+((cell, cell)) $StateInit$_not_null(tuple v) inline;
+
+;; $StateInit$_to_tuple
+tuple $StateInit$_to_tuple(((cell, cell)) v) inline;
+
+;; $StateInit$_to_external
+tuple $StateInit$_to_external(((cell, cell)) v) inline;
+
+;; $Context$_get_value
+_ $Context$_get_value((int, slice, int, slice) v) inline;
+
+;; $SimpleNFTCollection$init$_store
+builder $SimpleNFTCollection$init$_store(builder build_0, (slice, int, slice, int, int, int, int, slice, slice, slice) v) inline;
+
+;; $SimpleNFTMaster$_contract_init
+(slice, int) $SimpleNFTMaster$_contract_init() impure inline_ref;
+
+;; $SimpleNFTMaster$_contract_load
+(slice, int) $SimpleNFTMaster$_contract_load() impure inline_ref;
+
+;; $SimpleNFTMaster$_contract_store
+() $SimpleNFTMaster$_contract_store((slice, int) v) impure inline;
+
+;; $global_contractAddress
+slice $global_contractAddress((cell, cell) $s) impure inline;
+
+;; $global_send
+() $global_send((int, slice, int, int, cell, cell, cell) $params) impure inline_ref;
+
+;; $Int$_fun_toCoinsString
+slice $Int$_fun_toCoinsString(int $self) impure inline;
+
+;; $SimpleNFTCollection$_init_child
+(cell, cell) $SimpleNFTCollection$_init_child(cell sys', slice $master, int $collection_index, slice $owner, int $itemPrice, int $mintLimit, int $saleable, int $editable, slice $title, slice $image, slice $metadata) inline_ref;
+
+;; $SendParameters$_constructor_to_value_mode_bounce_body_code_data
+((int, slice, int, int, cell, cell, cell)) $SendParameters$_constructor_to_value_mode_bounce_body_code_data(slice $to, int $value, int $mode, int $bounce, cell $body, cell $code, cell $data) inline;
+
+;; $Transfer$_constructor_query_id_new_owner
+((int, slice)) $Transfer$_constructor_query_id_new_owner(int $query_id, slice $new_owner) inline;
+
+;; $SendParameters$_constructor_bounce_to_value_mode_body_code_data
+((int, slice, int, int, cell, cell, cell)) $SendParameters$_constructor_bounce_to_value_mode_body_code_data(int $bounce, slice $to, int $value, int $mode, cell $body, cell $code, cell $data) inline;
+
+;; $SimpleNFTMaster$_fun_getNftCollectionInit
+((slice, int), (cell, cell)) $SimpleNFTMaster$_fun_getNftCollectionInit((slice, int) $self, slice $master, int $collection_index, slice $owner, int $itemPrice, int $mintLimit, int $saleable, int $editable, slice $title, slice $image, slice $metadata) impure inline_ref;
+
+;; $SimpleNFTMaster$_fun_mint
+((slice, int), ()) $SimpleNFTMaster$_fun_mint((slice, int) $self, slice $owner, int $itemPrice, int $mintLimit, int $saleable, int $editable, slice $title, slice $image, slice $metadata) impure inline_ref;
+
+;; $SimpleNFTMaster$_fun_get_creation_cost
+((slice, int), int) $SimpleNFTMaster$_fun_get_creation_cost((slice, int) $self) impure inline_ref;
+
+;; $SimpleNFTMaster$_fun_get_collection_address
+((slice, int), slice) $SimpleNFTMaster$_fun_get_collection_address((slice, int) $self, int $collection_index, slice $owner, int $itemPrice, int $mintLimit, int $saleable, int $editable, slice $title, slice $image, slice $metadata) impure inline_ref;
+
+;; $SimpleNFTMaster$_fun_get_next_collection_index
+((slice, int), int) $SimpleNFTMaster$_fun_get_next_collection_index((slice, int) $self) impure inline_ref;
+
+;; $SimpleNFTMaster$_fun_balance
+((slice, int), slice) $SimpleNFTMaster$_fun_balance((slice, int) $self) impure inline_ref;
+
+;; $SimpleNFTMaster$_fun_forward
+((slice, int), ()) $SimpleNFTMaster$_fun_forward((slice, int) $self, slice $to, cell $body, int $bounce, tuple $init) impure inline_ref;
+
+;; $SimpleNFTMaster$_fun_notify
+((slice, int), ()) $SimpleNFTMaster$_fun_notify((slice, int) $self, cell $body) impure inline;
+
+;; $SimpleNFTMaster$_fun_requireOwner
+((slice, int), ()) $SimpleNFTMaster$_fun_requireOwner((slice, int) $self) impure inline_ref;
+
+;; $SimpleNFTMaster$_fun_owner
+((slice, int), slice) $SimpleNFTMaster$_fun_owner((slice, int) $self) impure inline_ref;
+
+;; $SendParameters$_constructor_to_bounce_value_mode
+((int, slice, int, int, cell, cell, cell)) $SendParameters$_constructor_to_bounce_value_mode(slice $to, int $bounce, int $value, int $mode) inline;
+
+;; $DeployOk$_constructor_queryId
+((int)) $DeployOk$_constructor_queryId(int $queryId) inline;

@@ -48,17 +48,6 @@ module.exports = (env, { mode }) => {
                     use: ['style-loader', 'css-loader', 'sass-loader'],
                 },
                 {
-                    test: /\.(png|jp(e*)g|gif|webp|avif)$/,
-                    use: ['file-loader'],
-                },
-				{
-                    test: /\.(json)$/,
-                    loader: 'file-loader',
-					options: {
-                        name: '/public/icons/[name].[ext]'
-                    }
-                },
-                {
                     test: /\.svg$/,
                     use: ['@svgr/webpack'],
                 },

@@ -8,6 +8,8 @@ import NftMintForm from './components/nftMintForm';
 import TonConnectBtn from './components/connectBtn';
 import { tonMainfestUrl } from './config';
 import { useTonConnect } from './hooks/useTonConnect';
+import TonInfo from './components/info';
+import WithdrawBtn from './components/withdrawBtn';
 
 const App = () => {
 
@@ -24,6 +26,7 @@ const App = () => {
                   {network === CHAIN.TESTNET ? "testnet" : "mainnet"}
                 </p>
             </div>
+            <TonInfo />
             <div className="snftContent">
             <Section>
               <h3>Create NFT collection:</h3>
@@ -35,6 +38,7 @@ const App = () => {
             </Section>
             <Section>
                 Withdraw assets
+                <WithdrawBtn />
             </Section>
             </div>
          </div>
