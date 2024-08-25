@@ -10,6 +10,7 @@ import { tonMainfestUrl } from './config';
 import { useTonConnect } from './hooks/useTonConnect';
 import TonInfo from './components/info';
 import WithdrawBtn from './components/withdrawBtn';
+import MintItemBtn from './components/mintItemBtn';
 
 const App = () => {
 
@@ -35,6 +36,7 @@ const App = () => {
             <Section>
                 <h3>Mint item</h3>
                 <NftMintForm />
+                <MintItemBtn />
             </Section>
             <Section>
                 Withdraw assets
