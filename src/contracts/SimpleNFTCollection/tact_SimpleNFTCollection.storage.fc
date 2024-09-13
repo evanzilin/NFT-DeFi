@@ -9,14 +9,9 @@
     return (vvv'code, vvv'data);
 }
 
-tuple $StateInit$_to_tuple(((cell, cell)) v) inline {
-    var (v'code, v'data) = v;
-    return __tact_tuple_create_2(v'code, v'data);
-}
-
-tuple $StateInit$_to_external(((cell, cell)) v) inline {
+(cell, cell) $StateInit$_to_external(((cell, cell)) v) inline {
     var (v'code, v'data) = v; 
-    return $StateInit$_to_tuple(v'code, v'data);
+    return (v'code, v'data);
 }
 
 ;;
@@ -38,8 +33,16 @@ _ $Context$_get_value((int, slice, int, slice) v) inline {
     return ($bounce, $to, $value, $mode, $body, $code, $data);
 }
 
-((int, slice, int, int, cell, cell, cell)) $SendParameters$_constructor_to_value_mode_bounce_body_code_data(slice $to, int $value, int $mode, int $bounce, cell $body, cell $code, cell $data) inline {
+((int, slice, int, int, cell, cell, cell)) $SendParameters$_constructor_to_value_bounce_mode_body_code_data(slice $to, int $value, int $bounce, int $mode, cell $body, cell $code, cell $data) inline {
     return ($bounce, $to, $value, $mode, $body, $code, $data);
+}
+
+((int, slice, int, int, cell, cell, cell)) $SendParameters$_constructor_to_value(slice $to, int $value) inline {
+    return (true, $to, $value, 0, null(), null(), null());
+}
+
+((int, slice, int, int, cell, cell, cell)) $SendParameters$_constructor_to_value_mode_bounce_body(slice $to, int $value, int $mode, int $bounce, cell $body) inline {
+    return ($bounce, $to, $value, $mode, $body, null(), null());
 }
 
 ;;
@@ -76,25 +79,62 @@ cell $DeployOk$_store_cell((int) v) inline {
 }
 
 ;;
-;; Type: Transfer
-;; Header: 0x5e19f431
-;; TLB: transfer#5e19f431 query_id:uint64 new_owner:address = Transfer
+;; Type: LogEventMintRecord
+;; Header: 0xa3877d65
+;; TLB: log_event_mint_record#a3877d65 minter:address item_id:int257 generate_number:int257 = LogEventMintRecord
 ;;
 
-builder $Transfer$_store(builder build_0, (int, slice) v) inline {
-    var (v'query_id, v'new_owner) = v;
-    build_0 = store_uint(build_0, 1578759217, 32);
-    build_0 = build_0.store_uint(v'query_id, 64);
-    build_0 = __tact_store_address(build_0, v'new_owner);
+builder $LogEventMintRecord$_store(builder build_0, (slice, int, int) v) inline {
+    var (v'minter, v'item_id, v'generate_number) = v;
+    build_0 = store_uint(build_0, 2743565669, 32);
+    build_0 = __tact_store_address(build_0, v'minter);
+    build_0 = build_0.store_int(v'item_id, 257);
+    build_0 = build_0.store_int(v'generate_number, 257);
     return build_0;
 }
 
-cell $Transfer$_store_cell((int, slice) v) inline {
-    return $Transfer$_store(begin_cell(), v).end_cell();
+cell $LogEventMintRecord$_store_cell((slice, int, int) v) inline {
+    return $LogEventMintRecord$_store(begin_cell(), v).end_cell();
 }
 
-((int, slice)) $Transfer$_constructor_query_id_new_owner(int $query_id, slice $new_owner) inline {
-    return ($query_id, $new_owner);
+((slice, int, int)) $LogEventMintRecord$_constructor_minter_item_id_generate_number(slice $minter, int $item_id, int $generate_number) inline {
+    return ($minter, $item_id, $generate_number);
+}
+
+;;
+;; Type: GetRoyaltyParams
+;; Header: 0x693d3950
+;; TLB: get_royalty_params#693d3950 query_id:uint64 = GetRoyaltyParams
+;;
+
+(slice, ((int))) $GetRoyaltyParams$_load(slice sc_0) inline {
+    throw_unless(129, sc_0~load_uint(32) == 1765620048);
+    var v'query_id = sc_0~load_uint(64);
+    return (sc_0, (v'query_id));
+}
+
+;;
+;; Type: ReportRoyaltyParams
+;; Header: 0xa8cb00ad
+;; TLB: report_royalty_params#a8cb00ad query_id:uint64 numerator:uint16 denominator:uint16 destination:address = ReportRoyaltyParams
+;;
+
+builder $ReportRoyaltyParams$_store(builder build_0, (int, int, int, slice) v) inline {
+    var (v'query_id, v'numerator, v'denominator, v'destination) = v;
+    build_0 = store_uint(build_0, 2831876269, 32);
+    build_0 = build_0.store_uint(v'query_id, 64);
+    build_0 = build_0.store_uint(v'numerator, 16);
+    build_0 = build_0.store_uint(v'denominator, 16);
+    build_0 = __tact_store_address(build_0, v'destination);
+    return build_0;
+}
+
+cell $ReportRoyaltyParams$_store_cell((int, int, int, slice) v) inline {
+    return $ReportRoyaltyParams$_store(begin_cell(), v).end_cell();
+}
+
+((int, int, int, slice)) $ReportRoyaltyParams$_constructor_query_id_numerator_denominator_destination(int $query_id, int $numerator, int $denominator, slice $destination) inline {
+    return ($query_id, $numerator, $denominator, $destination);
 }
 
 ;;
@@ -102,14 +142,9 @@ cell $Transfer$_store_cell((int, slice) v) inline {
 ;; TLB: _ next_item_index:int257 collection_content:^cell owner_address:address = CollectionData
 ;;
 
-tuple $CollectionData$_to_tuple(((int, cell, slice)) v) inline {
-    var (v'next_item_index, v'collection_content, v'owner_address) = v;
-    return __tact_tuple_create_3(v'next_item_index, v'collection_content, v'owner_address);
-}
-
-tuple $CollectionData$_to_external(((int, cell, slice)) v) inline {
+(int, cell, slice) $CollectionData$_to_external(((int, cell, slice)) v) inline {
     var (v'next_item_index, v'collection_content, v'owner_address) = v; 
-    return $CollectionData$_to_tuple(v'next_item_index, v'collection_content, v'owner_address);
+    return (v'next_item_index, v'collection_content, v'owner_address);
 }
 
 ((int, cell, slice)) $CollectionData$_constructor_next_item_index_collection_content_owner_address(int $next_item_index, cell $collection_content, slice $owner_address) inline {
@@ -117,71 +152,186 @@ tuple $CollectionData$_to_external(((int, cell, slice)) v) inline {
 }
 
 ;;
-;; Type: SimpleNFTItem
+;; Type: RoyaltyParams
+;; TLB: _ numerator:int257 denominator:int257 destination:address = RoyaltyParams
 ;;
 
-builder $SimpleNFTItem$init$_store(builder build_0, (slice, slice, int, slice) v) inline {
-    var (v'owner, v'collection_address, v'item_index, v'individual_content) = v;
-    build_0 = __tact_store_address(build_0, v'owner);
-    build_0 = __tact_store_address(build_0, v'collection_address);
-    build_0 = build_0.store_int(v'item_index, 257);
-    build_0 = build_0.store_ref(begin_cell().store_slice(v'individual_content).end_cell());
+builder $RoyaltyParams$_store(builder build_0, (int, int, slice) v) inline {
+    var (v'numerator, v'denominator, v'destination) = v;
+    build_0 = build_0.store_int(v'numerator, 257);
+    build_0 = build_0.store_int(v'denominator, 257);
+    build_0 = __tact_store_address(build_0, v'destination);
     return build_0;
 }
 
-(cell, cell) $SimpleNFTItem$_init_child(cell sys', slice $owner, slice $collection_address, int $item_index, slice $individual_content) inline_ref {
+(slice, ((int, int, slice))) $RoyaltyParams$_load(slice sc_0) inline {
+    var v'numerator = sc_0~load_int(257);
+    var v'denominator = sc_0~load_int(257);
+    var v'destination = sc_0~__tact_load_address();
+    return (sc_0, (v'numerator, v'denominator, v'destination));
+}
+
+((int, int, slice)) $RoyaltyParams$_not_null(tuple v) inline {
+    throw_if(128, null?(v));
+    var (int vvv'numerator, int vvv'denominator, slice vvv'destination) = __tact_tuple_destroy_3(v);
+    return (vvv'numerator, vvv'denominator, vvv'destination);
+}
+
+tuple $RoyaltyParams$_as_optional((int, int, slice) v) inline {
+    var (v'numerator, v'denominator, v'destination) = v;
+    return __tact_tuple_create_3(v'numerator, v'denominator, v'destination);
+}
+
+_ $RoyaltyParams$_get_numerator((int, int, slice) v) inline {
+    var (v'numerator, v'denominator, v'destination) = v;
+    return v'numerator;
+}
+
+_ $RoyaltyParams$_get_denominator((int, int, slice) v) inline {
+    var (v'numerator, v'denominator, v'destination) = v;
+    return v'denominator;
+}
+
+(int, int, slice) $RoyaltyParams$_to_external(((int, int, slice)) v) inline {
+    var (v'numerator, v'denominator, v'destination) = v; 
+    return (v'numerator, v'denominator, v'destination);
+}
+
+;;
+;; Type: Transfer
+;; Header: 0x5fcc3d14
+;; TLB: transfer#5fcc3d14 query_id:uint64 new_owner:address response_destination:Maybe address custom_payload:Maybe ^cell forward_amount:coins forward_payload:remainder<slice> = Transfer
+;;
+
+builder $Transfer$_store(builder build_0, (int, slice, slice, cell, int, slice) v) inline_ref {
+    var (v'query_id, v'new_owner, v'response_destination, v'custom_payload, v'forward_amount, v'forward_payload) = v;
+    build_0 = store_uint(build_0, 1607220500, 32);
+    build_0 = build_0.store_uint(v'query_id, 64);
+    build_0 = __tact_store_address(build_0, v'new_owner);
+    build_0 = __tact_store_address_opt(build_0, v'response_destination);
+    build_0 = ~ null?(v'custom_payload) ? build_0.store_int(true, 1).store_ref(v'custom_payload) : build_0.store_int(false, 1);
+    build_0 = build_0.store_coins(v'forward_amount);
+    build_0 = build_0.store_slice(v'forward_payload);
+    return build_0;
+}
+
+cell $Transfer$_store_cell((int, slice, slice, cell, int, slice) v) inline {
+    return $Transfer$_store(begin_cell(), v).end_cell();
+}
+
+((int, slice, slice, cell, int, slice)) $Transfer$_constructor_query_id_new_owner_response_destination_custom_payload_forward_amount_forward_payload(int $query_id, slice $new_owner, slice $response_destination, cell $custom_payload, int $forward_amount, slice $forward_payload) inline {
+    return ($query_id, $new_owner, $response_destination, $custom_payload, $forward_amount, $forward_payload);
+}
+
+;;
+;; Type: CollectionMasterData
+;; TLB: _ master:address mint_limit:int257 price:int257 = CollectionMasterData
+;;
+
+(slice, int, int) $CollectionMasterData$_to_external(((slice, int, int)) v) inline {
+    var (v'master, v'mint_limit, v'price) = v; 
+    return (v'master, v'mint_limit, v'price);
+}
+
+((slice, int, int)) $CollectionMasterData$_constructor_master_mint_limit_price(slice $master, int $mint_limit, int $price) inline {
+    return ($master, $mint_limit, $price);
+}
+
+;;
+;; Type: NftItem
+;;
+
+builder $NftItem$init$_store(builder build_0, (slice, int) v) inline {
+    var (v'collection_address, v'item_index) = v;
+    build_0 = __tact_store_address(build_0, v'collection_address);
+    build_0 = build_0.store_int(v'item_index, 257);
+    return build_0;
+}
+
+(cell, cell) $NftItem$_init_child(cell sys', slice $collection_address, int $item_index) inline_ref {
     slice sc' = sys'.begin_parse();
     cell source = sc'~load_dict();
     cell contracts = new_dict();
     
-    ;; Contract Code: SimpleNFTItem
-    cell mine = __tact_dict_get_code(source, 65079);
-    contracts = __tact_dict_set_code(contracts, 65079, mine);
+    ;; Contract Code: NftItem
+    cell mine = __tact_dict_get_code(source, 31210);
+    contracts = __tact_dict_set_code(contracts, 31210, mine);
     
     ;; Build cell
     builder b = begin_cell();
     b = b.store_ref(begin_cell().store_dict(contracts).end_cell());
     b = b.store_int(false, 1);
-    b = $SimpleNFTItem$init$_store(b, ($owner, $collection_address, $item_index, $individual_content));
+    b = $NftItem$init$_store(b, ($collection_address, $item_index));
     return (mine, b.end_cell());
 }
 
 ;;
-;; Type: SimpleNFTCollection
+;; Type: SimpleNftCollection
 ;;
 
-builder $SimpleNFTCollection$_store(builder build_0, (slice, int, slice) v) inline {
-    var (v'owner, v'next_item_index, v'collection_content) = v;
-    build_0 = __tact_store_address(build_0, v'owner);
+builder $SimpleNftCollection$_store(builder build_0, (int, slice, slice, tuple, cell, slice, int, int) v) inline {
+    var (v'next_item_index, v'owner_address, v'master_address, v'royalty_params, v'collection_content, v'individual_content_url, v'mint_limit, v'price) = v;
     build_0 = build_0.store_uint(v'next_item_index, 32);
-    build_0 = build_0.store_ref(begin_cell().store_slice(v'collection_content).end_cell());
+    build_0 = __tact_store_address(build_0, v'owner_address);
+    build_0 = __tact_store_address(build_0, v'master_address);
+    var build_1 = begin_cell();
+    build_1 = ~ null?(v'royalty_params) ? build_1.store_int(true, 1).$RoyaltyParams$_store($RoyaltyParams$_not_null(v'royalty_params)) : build_1.store_int(false, 1);
+    build_1 = build_1.store_ref(v'collection_content);
+    build_1 = build_1.store_ref(begin_cell().store_slice(v'individual_content_url).end_cell());
+    var build_2 = begin_cell();
+    build_2 = build_2.store_int(v'mint_limit, 257);
+    build_2 = build_2.store_int(v'price, 257);
+    build_1 = store_ref(build_1, build_2.end_cell());
+    build_0 = store_ref(build_0, build_1.end_cell());
     return build_0;
 }
 
-(slice, ((slice, int, slice))) $SimpleNFTCollection$_load(slice sc_0) inline {
-    var v'owner = sc_0~__tact_load_address();
+(slice, ((int, slice, slice, tuple, cell, slice, int, int))) $SimpleNftCollection$_load(slice sc_0) inline {
     var v'next_item_index = sc_0~load_uint(32);
-    var v'collection_content = sc_0~load_ref().begin_parse();
-    return (sc_0, (v'owner, v'next_item_index, v'collection_content));
+    var v'owner_address = sc_0~__tact_load_address();
+    var v'master_address = sc_0~__tact_load_address();
+    slice sc_1 = sc_0~load_ref().begin_parse();
+    var v'royalty_params = sc_1~load_int(1) ? $RoyaltyParams$_as_optional(sc_1~$RoyaltyParams$_load()) : null();
+    var v'collection_content = sc_1~load_ref();
+    var v'individual_content_url = sc_1~load_ref().begin_parse();
+    slice sc_2 = sc_1~load_ref().begin_parse();
+    var v'mint_limit = sc_2~load_int(257);
+    var v'price = sc_2~load_int(257);
+    return (sc_0, (v'next_item_index, v'owner_address, v'master_address, v'royalty_params, v'collection_content, v'individual_content_url, v'mint_limit, v'price));
 }
 
-(slice, int, slice) $SimpleNFTCollection$_contract_load() impure inline_ref {
+(slice, ((slice, slice, cell, slice, int, int, (int, int, slice)))) $SimpleNftCollection$init$_load(slice sc_0) inline_ref {
+    var v'owner_address = sc_0~__tact_load_address();
+    var v'master_address = sc_0~__tact_load_address();
+    var v'collection_content = sc_0~load_ref();
+    slice sc_1 = sc_0~load_ref().begin_parse();
+    var v'nft_individual_content_url = sc_1~load_ref().begin_parse();
+    var v'mint_limit = sc_1~load_int(257);
+    var v'nft_price = sc_1~load_int(257);
+    slice sc_2 = sc_1~load_ref().begin_parse();
+    var v'royalty_params = sc_2~$RoyaltyParams$_load();
+    return (sc_0, (v'owner_address, v'master_address, v'collection_content, v'nft_individual_content_url, v'mint_limit, v'nft_price, v'royalty_params));
+}
+
+(int, slice, slice, tuple, cell, slice, int, int) $SimpleNftCollection$_contract_load() impure inline_ref {
     slice $sc = get_data().begin_parse();
     __tact_context_sys = $sc~load_ref();
     int $loaded = $sc~load_int(1);
     if ($loaded) {
-        return $sc~$SimpleNFTCollection$_load();
+        return $sc~$SimpleNftCollection$_load();
     } else {
         ;; Allow only workchain deployments
         throw_unless(137, my_address().preload_uint(11) == 1024);
-        return $SimpleNFTCollection$_contract_init();
+        (slice $owner_address, slice $master_address, cell $collection_content, slice $nft_individual_content_url, int $mint_limit, int $nft_price, (int, int, slice) $royalty_params) = $sc~$SimpleNftCollection$init$_load();
+        $sc.end_parse();
+        return $SimpleNftCollection$_contract_init($owner_address, $master_address, $collection_content, $nft_individual_content_url, $mint_limit, $nft_price, $royalty_params);
     }
 }
 
-() $SimpleNFTCollection$_contract_store((slice, int, slice) v) impure inline {
+() $SimpleNftCollection$_contract_store((int, slice, slice, tuple, cell, slice, int, int) v) impure inline {
     builder b = begin_cell();
     b = b.store_ref(__tact_context_sys);
     b = b.store_int(true, 1);
-    b = $SimpleNFTCollection$_store(b, v);
+    b = $SimpleNftCollection$_store(b, v);
     set_data(b.end_cell());
 }

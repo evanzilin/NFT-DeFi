@@ -1,9 +1,9 @@
 # TACT Compilation Report
-Contract: SimpleNFTCollection
-BOC Size: 1379 bytes
+Contract: SimpleNftCollection
+BOC Size: 2047 bytes
 
 # Types
-Total Types: 11
+Total Types: 20
 
 ## StateInit
 TLB: `_ code:^cell data:^cell = StateInit`
@@ -29,38 +29,80 @@ Signature: `DeployOk{queryId:uint64}`
 TLB: `factory_deploy#6d0ff13b queryId:uint64 cashback:address = FactoryDeploy`
 Signature: `FactoryDeploy{queryId:uint64,cashback:address}`
 
-## ChangeOwner
-TLB: `change_owner#819dbe99 queryId:uint64 newOwner:address = ChangeOwner`
-Signature: `ChangeOwner{queryId:uint64,newOwner:address}`
+## LogEventMintRecord
+TLB: `log_event_mint_record#a3877d65 minter:address item_id:int257 generate_number:int257 = LogEventMintRecord`
+Signature: `LogEventMintRecord{minter:address,item_id:int257,generate_number:int257}`
 
-## ChangeOwnerOk
-TLB: `change_owner_ok#327b2b4a queryId:uint64 newOwner:address = ChangeOwnerOk`
-Signature: `ChangeOwnerOk{queryId:uint64,newOwner:address}`
+## GetRoyaltyParams
+TLB: `get_royalty_params#693d3950 query_id:uint64 = GetRoyaltyParams`
+Signature: `GetRoyaltyParams{query_id:uint64}`
 
-## Transfer
-TLB: `transfer#5e19f431 query_id:uint64 new_owner:address = Transfer`
-Signature: `Transfer{query_id:uint64,new_owner:address}`
+## ReportRoyaltyParams
+TLB: `report_royalty_params#a8cb00ad query_id:uint64 numerator:uint16 denominator:uint16 destination:address = ReportRoyaltyParams`
+Signature: `ReportRoyaltyParams{query_id:uint64,numerator:uint16,denominator:uint16,destination:address}`
 
 ## CollectionData
 TLB: `_ next_item_index:int257 collection_content:^cell owner_address:address = CollectionData`
 Signature: `CollectionData{next_item_index:int257,collection_content:^cell,owner_address:address}`
 
-## ItemData
-TLB: `_ owner:address collection_address:address item_index:int257 individual_content:^cell = ItemData`
-Signature: `ItemData{owner:address,collection_address:address,item_index:int257,individual_content:^cell}`
+## RoyaltyParams
+TLB: `_ numerator:int257 denominator:int257 destination:address = RoyaltyParams`
+Signature: `RoyaltyParams{numerator:int257,denominator:int257,destination:address}`
+
+## Transfer
+TLB: `transfer#5fcc3d14 query_id:uint64 new_owner:address response_destination:Maybe address custom_payload:Maybe ^cell forward_amount:coins forward_payload:remainder<slice> = Transfer`
+Signature: `Transfer{query_id:uint64,new_owner:address,response_destination:Maybe address,custom_payload:Maybe ^cell,forward_amount:coins,forward_payload:remainder<slice>}`
+
+## OwnershipAssigned
+TLB: `ownership_assigned#05138d91 query_id:uint64 prev_owner:address forward_payload:remainder<slice> = OwnershipAssigned`
+Signature: `OwnershipAssigned{query_id:uint64,prev_owner:address,forward_payload:remainder<slice>}`
+
+## Excesses
+TLB: `excesses#d53276db query_id:uint64 = Excesses`
+Signature: `Excesses{query_id:uint64}`
+
+## GetStaticData
+TLB: `get_static_data#2fcb26a2 query_id:uint64 = GetStaticData`
+Signature: `GetStaticData{query_id:uint64}`
+
+## ReportStaticData
+TLB: `report_static_data#8b771735 query_id:uint64 index_id:int257 collection:address = ReportStaticData`
+Signature: `ReportStaticData{query_id:uint64,index_id:int257,collection:address}`
+
+## GetNftData
+TLB: `_ is_initialized:bool index:int257 collection_address:address owner_address:address individual_content:^cell = GetNftData`
+Signature: `GetNftData{is_initialized:bool,index:int257,collection_address:address,owner_address:address,individual_content:^cell}`
+
+## CollectionMasterData
+TLB: `_ master:address mint_limit:int257 price:int257 = CollectionMasterData`
+Signature: `CollectionMasterData{master:address,mint_limit:int257,price:int257}`
+
+## NftItem$Data
+TLB: `null`
+Signature: `null`
+
+## SimpleNftCollection$Data
+TLB: `null`
+Signature: `null`
 
 # Get Methods
-Total Get Methods: 4
+Total Get Methods: 6
 
-## getNftItemInit
-Argument: item_index
+## get_master_data
+
+## get_collection_data
 
 ## get_nft_address_by_index
 Argument: item_index
 
-## get_collection_data
+## getNftItemInit
+Argument: item_index
 
-## owner
+## get_nft_content
+Argument: index
+Argument: individual_content
+
+## royalty_params
 
 # Error Codes
 2: Stack underflow
@@ -87,24 +129,26 @@ Argument: item_index
 135: Code of a contract was not found
 136: Invalid address
 137: Masterchain support is not enabled for this contract
+1139: NFT creation underpriced
+27499: initialized tx need from collection
+49280: not owner
+49469: not from collection
 62742: non-sequential NFTs
 
 # Trait Inheritance Diagram
 
 ```mermaid
 graph TD
-SimpleNFTCollection
-SimpleNFTCollection --> BaseTrait
-SimpleNFTCollection --> Deployable
+SimpleNftCollection
+SimpleNftCollection --> BaseTrait
+SimpleNftCollection --> Deployable
 Deployable --> BaseTrait
-SimpleNFTCollection --> Ownable
-Ownable --> BaseTrait
 ```
 
 # Contract Dependency Diagram
 
 ```mermaid
 graph TD
-SimpleNFTCollection
-SimpleNFTCollection --> SimpleNFTItem
+SimpleNftCollection
+SimpleNftCollection --> NftItem
 ```

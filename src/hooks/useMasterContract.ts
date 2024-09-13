@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Address, fromNano, OpenedContract, toNano } from "ton-core";
+import { Address, fromNano, OpenedContract, toNano } from "@ton/core";
 import { CollectionMintMsg, SimpleNFTMaster } from "../contracts/SimpleNFTMaster/tact_SimpleNFTMaster";
 import { useAsyncInitialize } from "./useAsyncInitialize";
 import { useTonClient } from "./useTonCLient";
@@ -17,7 +17,7 @@ export function useMasterContract() {
     const masterContract = useAsyncInitialize(async() => {
         if (!client || !wallet) return;
 
-        const contract = SimpleNFTMaster.fromAddress(Address.parse(masterTonContract));
+        const contract: any = SimpleNFTMaster.fromAddress(Address.parse(masterTonContract));
 
         return client.open(contract) as OpenedContract<SimpleNFTMaster>
     }, [client, wallet])
@@ -39,7 +39,7 @@ export function useMasterContract() {
             ""
         )
 
-        const contract = SimpleNFTCollection.fromAddress(collectionAddress);
+        const contract: any = SimpleNFTCollection.fromAddress(collectionAddress);
 
         return client.open(contract)
     }, [masterContract]);

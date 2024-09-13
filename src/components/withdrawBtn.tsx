@@ -1,21 +1,19 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { theOpenNetworkAuth, tonPreconnect } from "../functions";
 import { useTonConnectUI } from "@tonconnect/ui-react";
-import { useMasterContract } from "../hooks/useMasterContract";
 
 
 const WithdrawBtn = () => {
 
     const [pending, Pending] = useState(false);
     const [tonConnectUI, setOptions] = useTonConnectUI();
-    const { mint, withdraw } = useMasterContract();
 
 
     const mintCollection = async () => {
 
         if (pending) return;
         Pending(true);
-        await withdraw();
+        // await withdraw();
         Pending(false);
     }
 
