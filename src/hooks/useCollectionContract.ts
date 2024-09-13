@@ -60,7 +60,7 @@ export function useCollectionContract() {
             console.log(ownerAddress);
             const newContract = client?.open(newContractAddress) as OpenedContract<SimpleNftCollection>;
             await newContract.send(sender, {
-                value: toNano("0.1")
+                value: toNano("0.3")
             }, {
                 $$type: "Deploy",
                 queryId: 0n
@@ -77,7 +77,7 @@ export function useCollectionContract() {
             return customCollection(address)?.getGetNftContent(BigInt(index), new Cell({}))
         },
         mint: async (address: string) => {
-            return new Promise((resolve, reject) => {
+            return new Promise(async (resolve, reject) => {
                 if (!wallet) {
                     resolve(false);
                     return;
@@ -85,10 +85,11 @@ export function useCollectionContract() {
 
                 const contract = SimpleNftCollection.fromAddress(Address.parse(address));
                 const opened = client?.open(contract) as OpenedContract<SimpleNftCollection>
+                const masterData = await opened.getGetMasterData()
                 console.log("Owner address: ", wallet, Address.parse(wallet))
 
                 opened?.send(sender, {
-                    value: toNano("0.3")
+                    value: masterData.price
                 }, "Mint").then((result) => {
                     console.log("Result: ", result);
                     resolve(true)
