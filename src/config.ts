@@ -3,7 +3,7 @@ import * as ton from '@ton/ton'
 export const OFFCHAIN_CONTENT_PREFIX = 0x01;
 export const masterContract = "UQASOROUZS1xSjdKIZXzoR59-LRqs48Kc6ZXjTYNKAdQzrMu";
 export const tonMainfestUrl = "https://snfttest.hidrona.com/tonmanifest.json";
-export const masterTonContract = "EQBc9D2VHoILhe1yqZa9F_r1nVIoIpgc-ELAvedrolZBAsSS"; // "EQCKLahTDG3__MS6hKwDDHn5exC2NPOM_aYHWMcWAsMlxRGw"
+export const masterTonContract = "EQAr_vntbB7d4KKY6iXHOmUu7_qQJw2tqdrxnEj4i9rQ--dp"; // "EQCKLahTDG3__MS6hKwDDHn5exC2NPOM_aYHWMcWAsMlxRGw"
 export const collectionVacuumContract = "kQD4DS3TLgHPHQ4NK_F-vGTg-EPXcKMFwixXM8mzuHasCsEe"; // "EQA5ciwyCHC5rzTbsmrXPhqKslXPL2niAchQIXgb8xwUEAnd";
 
 export const collectionToWatch = "EQAhrm-11eemPhNSFAKf3qcIZXxc2Ed2Rn7y86aXzyYcsoXV" // "EQCOFH9JGSQt8aTxVjKB0hONs0sr-QHotcH6d3AVc7rQUb8v";

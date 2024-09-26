@@ -1,1 +1,1 @@
-export * from '../contracts/SimpleNFTCollection/tact_SimpleNFTCollection';
+export * from 'contracts/SimpleNFTCollection/tact_SimpleNFTCollection';

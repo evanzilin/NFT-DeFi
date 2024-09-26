@@ -16,8 +16,27 @@ slice __tact_verify_address(slice address) impure inline {
     return (cs, __tact_verify_address(raw));
 }
 
+(slice, slice) __tact_load_address_opt(slice cs) inline {
+    if (cs.preload_uint(2) != 0) {
+        slice raw = cs~load_msg_addr();
+        return (cs, __tact_verify_address(raw));
+    } else {
+        cs~skip_bits(2);
+        return (cs, null());
+    }
+}
+
 builder __tact_store_address(builder b, slice address) inline {
     return b.store_slice(__tact_verify_address(address));
+}
+
+builder __tact_store_address_opt(builder b, slice address) inline {
+    if (null?(address)) {
+        b = b.store_uint(0, 2);
+        return b;
+    } else {
+        return __tact_store_address(b, address);
+    }
 }
 
 slice __tact_create_address(int chain, int hash) inline {
@@ -49,6 +68,8 @@ forall X -> X __tact_not_null(X x) impure inline {
     throw_if(128, null?(x)); return x;
 }
 
+() __tact_debug_str(slice value, slice debug_print_1, slice debug_print_2) impure asm "STRDUMP" "DROP" "STRDUMP" "DROP" "STRDUMP" "DROP";
+
 (int, slice, int, slice) __tact_context_get() inline {
     return __tact_context;
 }
@@ -75,11 +96,9 @@ cell __tact_dict_get_code(cell dict, int id) inline {
     return data;
 }
 
-forall X0, X1 -> tuple __tact_tuple_create_2((X0, X1) v) asm "2 TUPLE";
+forall X0, X1, X2 -> tuple __tact_tuple_create_3((X0, X1, X2) v) asm "3 TUPLE";
 
-forall X0, X1 -> (X0, X1) __tact_tuple_destroy_2(tuple v) asm "2 UNTUPLE";
-
-forall X0, X1, X2, X3, X4, X5, X6, X7, X8 -> tuple __tact_tuple_create_9((X0, X1, X2, X3, X4, X5, X6, X7, X8) v) asm "9 TUPLE";
+forall X0, X1, X2 -> (X0, X1, X2) __tact_tuple_destroy_3(tuple v) asm "3 UNTUPLE";
 
 tuple __tact_string_builder_start(builder b) inline {
     return tpush(tpush(empty_tuple(), b), null());
@@ -97,10 +116,6 @@ cell __tact_string_builder_end(tuple builders) inline {
         c = b.store_ref(c).end_cell();
     }
     return c;
-}
-
-slice __tact_string_builder_end_slice(tuple builders) inline {
-    return __tact_string_builder_end(builders).begin_parse();
 }
 
 ((tuple), ()) __tact_string_builder_append(tuple builders, slice sc) inline_ref {
@@ -181,6 +196,19 @@ slice __tact_int_to_string(int src) inline_ref {
     return b.end_cell().begin_parse();
 }
 
+cell $global_emptyCell() impure inline {
+    return end_cell(begin_cell());
+}
+
+slice $Cell$_fun_asSlice(cell $self) impure inline {
+    var ($self) = $self;
+    return begin_parse($self);
+}
+
+slice $global_emptySlice() impure inline {
+    return $Cell$_fun_asSlice($global_emptyCell());
+}
+
 slice $global_contractAddress((cell, cell) $s) impure inline {
     var (($s'code, $s'data)) = $s;
     return __tact_compute_contract_address(0, $s'code, $s'data);
@@ -229,32 +257,7 @@ slice $global_contractAddress((cell, cell) $s) impure inline {
     send_raw_message($c, $params'mode);
 }
 
-((slice, slice, int, int, int, int, int, int, slice, slice, slice), ()) $SimpleNFTCollection$_fun_forward((slice, slice, int, int, int, int, int, int, slice, slice, slice) $self, slice $to, cell $body, int $bounce, tuple $init) impure inline_ref {
-    var (($self'owner, $self'master, $self'itemPrice, $self'next_item_index, $self'collection_index, $self'mintLimit, $self'saleable, $self'editable, $self'title, $self'image, $self'metadata)) = $self;
-    var ($init) = $init;
-    cell $code = null();
-    cell $data = null();
-    if ((~ null?($init))) {
-        var ($init2'code, $init2'data) = $StateInit$_not_null($init);
-        $code = $init2'code;
-        $data = $init2'data;
-    }
-    if (false) {
-        var ($ctx'bounced, $ctx'sender, $ctx'value, $ctx'raw) = __tact_context_get();
-        int $balance = __tact_my_balance();
-        int $balanceBeforeMessage = ($balance - $ctx'value);
-        if (($balanceBeforeMessage < 0)) {
-            raw_reserve(0, 0);
-            $global_send($SendParameters$_constructor_bounce_to_value_mode_body_code_data($bounce, $to, 0, 130, $body, $code, $data));
-            return (($self'owner, $self'master, $self'itemPrice, $self'next_item_index, $self'collection_index, $self'mintLimit, $self'saleable, $self'editable, $self'title, $self'image, $self'metadata), ());
-        }
-    }
-    $global_send($SendParameters$_constructor_bounce_to_value_mode_body_code_data($bounce, $to, 0, 66, $body, $code, $data));
-    return (($self'owner, $self'master, $self'itemPrice, $self'next_item_index, $self'collection_index, $self'mintLimit, $self'saleable, $self'editable, $self'title, $self'image, $self'metadata), ());
-}
-
-((slice, slice, int, int, int, int, int, int, slice, slice, slice), ()) $SimpleNFTCollection$_fun_notify((slice, slice, int, int, int, int, int, int, slice, slice, slice) $self, cell $body) impure inline {
-    var (($self'owner, $self'master, $self'itemPrice, $self'next_item_index, $self'collection_index, $self'mintLimit, $self'saleable, $self'editable, $self'title, $self'image, $self'metadata)) = $self;
-    ($self'owner, $self'master, $self'itemPrice, $self'next_item_index, $self'collection_index, $self'mintLimit, $self'saleable, $self'editable, $self'title, $self'image, $self'metadata)~$SimpleNFTCollection$_fun_forward(__tact_context_get_sender(), $body, false, null());
-    return (($self'owner, $self'master, $self'itemPrice, $self'next_item_index, $self'collection_index, $self'mintLimit, $self'saleable, $self'editable, $self'title, $self'image, $self'metadata), ());
+() $global_emit(cell $body) impure inline {
+    cell $c = end_cell(store_ref(store_uint(begin_cell(), 15211807202738752817960438464513, 104), $body));
+    send_raw_message($c, 0);
 }

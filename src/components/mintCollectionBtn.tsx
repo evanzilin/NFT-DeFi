@@ -15,11 +15,11 @@ const MintCollectionBtn = (props: {data: MintCollectionData}) => {
 
     const [pending, Pending] = useState(false);
     const [tonConnectUI, setOptions] = useTonConnectUI();
-    const { deploy } = useCollectionContract();
+    // const { deploy } = useCollectionContract();
 
     const mintAction = () => {
         Pending(true)
-        deploy(
+        /* deploy(
             props.data.dataFile,
             props.data.itemFile,
             props.data.price,
@@ -28,7 +28,7 @@ const MintCollectionBtn = (props: {data: MintCollectionData}) => {
         ).then((address) => {
             alert(address);
             Pending(false)
-        })
+        }) */
     }
 
     return (

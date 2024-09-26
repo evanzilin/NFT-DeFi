@@ -75,57 +75,7 @@ cell __tact_dict_get_code(cell dict, int id) inline {
     return data;
 }
 
-forall X0, X1 -> tuple __tact_tuple_create_2((X0, X1) v) asm "2 TUPLE";
-
 forall X0, X1 -> (X0, X1) __tact_tuple_destroy_2(tuple v) asm "2 UNTUPLE";
-
-slice __tact_float_to_string(int src, int digits) inline_ref {
-    throw_if(134, (digits <= 0) | (digits > 77));
-    builder b = begin_cell();
-    
-    if (src < 0) {
-        b = b.store_uint(45, 8);
-        src = - src;
-    }
-    
-    ;; Process rem part
-    int skip = true;
-    int len = 0;
-    int rem = 0;
-    tuple t = empty_tuple();
-    repeat(digits) {
-        (src, rem) = src.divmod(10);
-        if ( ~ ( skip & ( rem == 0 ) ) ) {
-            skip = false;
-            t~tpush(rem + 48);
-            len = len + 1;
-        }
-    }
-    
-    ;; Process dot
-    if (~ skip) {
-        t~tpush(46);
-        len = len + 1;
-    }
-    
-    ;; Main
-    do {
-        (src, rem) = src.divmod(10);
-        t~tpush(rem + 48);
-        len = len + 1;
-    } until (src == 0);
-    
-    ;; Assemble
-    int c = len - 1;
-    repeat(len) {
-        int v = t.at(c);
-        b = b.store_uint(v, 8);
-        c = c - 1;
-    }
-    
-    ;; Result
-    return b.end_cell().begin_parse();
-}
 
 slice $global_contractAddress((cell, cell) $s) impure inline {
     var (($s'code, $s'data)) = $s;
@@ -175,13 +125,8 @@ slice $global_contractAddress((cell, cell) $s) impure inline {
     send_raw_message($c, $params'mode);
 }
 
-slice $Int$_fun_toCoinsString(int $self) impure inline {
-    var ($self) = $self;
-    return __tact_float_to_string($self, 9);
-}
-
-((slice, int), ()) $SimpleNFTMaster$_fun_forward((slice, int) $self, slice $to, cell $body, int $bounce, tuple $init) impure inline_ref {
-    var (($self'owner, $self'next_collection_index)) = $self;
+((slice, int, int), ()) $SimpleNftMaster$_fun_forward((slice, int, int) $self, slice $to, cell $body, int $bounce, tuple $init) impure inline_ref {
+    var (($self'owner, $self'next_collection_index, $self'collection_creation_price)) = $self;
     var ($init) = $init;
     cell $code = null();
     cell $data = null();
@@ -197,15 +142,15 @@ slice $Int$_fun_toCoinsString(int $self) impure inline {
         if (($balanceBeforeMessage < 0)) {
             raw_reserve(0, 0);
             $global_send($SendParameters$_constructor_bounce_to_value_mode_body_code_data($bounce, $to, 0, 130, $body, $code, $data));
-            return (($self'owner, $self'next_collection_index), ());
+            return (($self'owner, $self'next_collection_index, $self'collection_creation_price), ());
         }
     }
     $global_send($SendParameters$_constructor_bounce_to_value_mode_body_code_data($bounce, $to, 0, 66, $body, $code, $data));
-    return (($self'owner, $self'next_collection_index), ());
+    return (($self'owner, $self'next_collection_index, $self'collection_creation_price), ());
 }
 
-((slice, int), ()) $SimpleNFTMaster$_fun_notify((slice, int) $self, cell $body) impure inline {
-    var (($self'owner, $self'next_collection_index)) = $self;
-    ($self'owner, $self'next_collection_index)~$SimpleNFTMaster$_fun_forward(__tact_context_get_sender(), $body, false, null());
-    return (($self'owner, $self'next_collection_index), ());
+((slice, int, int), ()) $SimpleNftMaster$_fun_notify((slice, int, int) $self, cell $body) impure inline {
+    var (($self'owner, $self'next_collection_index, $self'collection_creation_price)) = $self;
+    ($self'owner, $self'next_collection_index, $self'collection_creation_price)~$SimpleNftMaster$_fun_forward(__tact_context_get_sender(), $body, false, null());
+    return (($self'owner, $self'next_collection_index, $self'collection_creation_price), ());
 }

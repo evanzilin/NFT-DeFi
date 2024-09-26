@@ -1,6 +1,7 @@
 PROGRAM{
   DECLPROC __tact_verify_address
   DECLPROC __tact_load_address
+  DECLPROC __tact_load_address_opt
   DECLPROC __tact_store_address
   DECLPROC __tact_store_address_opt
   DECLPROC __tact_create_address
@@ -10,12 +11,14 @@ PROGRAM{
   DECLPROC __tact_context_get
   DECLPROC __tact_context_get_sender
   DECLPROC __tact_store_bool
+  DECLPROC __tact_slice_eq_bits
   DECLPROC __tact_dict_set_code
   DECLPROC __tact_dict_get_code
   DECLPROC __tact_string_builder_start
   DECLPROC __tact_string_builder_start_string
   DECLPROC __tact_string_builder_end
   DECLPROC __tact_string_builder_append
+  DECLPROC __tact_int_to_string
   DECLPROC $Deploy$_load
   DECLPROC $DeployOk$_store
   DECLPROC $DeployOk$_store_cell
@@ -26,6 +29,7 @@ PROGRAM{
   DECLPROC $ReportRoyaltyParams$_store_cell
   DECLPROC $RoyaltyParams$_store
   DECLPROC $RoyaltyParams$_load
+  DECLPROC $CollectionSetupParams$_load
   DECLPROC $Transfer$_store
   DECLPROC $Transfer$_store_cell
   DECLPROC $RoyaltyParams$_not_null
@@ -34,10 +38,10 @@ PROGRAM{
   DECLPROC $SimpleNftCollection$_load
   DECLPROC $StateInit$_not_null
   DECLPROC $StateInit$_to_external
-  DECLPROC $Context$_get_value
   DECLPROC $CollectionData$_to_external
   DECLPROC $RoyaltyParams$_get_numerator
   DECLPROC $RoyaltyParams$_get_denominator
+  DECLPROC $RoyaltyParams$_get_destination
   DECLPROC $RoyaltyParams$_to_external
   DECLPROC $CollectionMasterData$_to_external
   DECLPROC $NftItem$init$_store
@@ -55,6 +59,7 @@ PROGRAM{
   DECLPROC $SendParameters$_constructor_bounce_to_value_mode_body_code_data
   DECLPROC $SendParameters$_constructor_to_value_bounce_mode_body_code_data
   DECLPROC $Transfer$_constructor_query_id_new_owner_response_destination_custom_payload_forward_amount_forward_payload
+  DECLPROC $SendParameters$_constructor_to_value
   DECLPROC $SimpleNftCollection$_fun_getNftItemInit
   DECLPROC $SimpleNftCollection$_fun_mint
   DECLPROC $CollectionMasterData$_constructor_master_mint_limit_price
@@ -66,11 +71,11 @@ PROGRAM{
   DECLPROC $SimpleNftCollection$_fun_royalty_params
   DECLPROC $SimpleNftCollection$_fun_forward
   DECLPROC $SimpleNftCollection$_fun_notify
-  DECLPROC $SendParameters$_constructor_to_value
   DECLPROC $LogEventMintRecord$_constructor_minter_item_id_generate_number
   DECLPROC $SendParameters$_constructor_to_value_mode_bounce_body
   DECLPROC $ReportRoyaltyParams$_constructor_query_id_numerator_denominator_destination
   DECLPROC $DeployOk$_constructor_queryId
+  DECLPROC $SimpleNftCollection$_internal_binary_CollectionSetupParams
   DECLPROC $SimpleNftCollection$_internal_text_247c7bd5f39e2258d80ac36a0419a1ab5779757825a6cc0e915368f00610a18a
   DECLPROC $SimpleNftCollection$_internal_binary_GetRoyaltyParams
   DECLPROC $SimpleNftCollection$_internal_binary_Deploy
@@ -107,6 +112,20 @@ PROGRAM{
     LDMSGADDR
     SWAP
     __tact_verify_address INLINECALLDICT
+  }>
+  __tact_load_address_opt PROCINLINE:<{
+    DUP
+    2 PLDU
+    0 NEQINT
+    IF:<{
+      LDMSGADDR
+      SWAP
+      __tact_verify_address INLINECALLDICT
+    }>ELSE<{
+      2 PUSHINT
+      SDSKIPFIRST
+      PUSHNULL
+    }>
   }>
   __tact_store_address PROCINLINE:<{
     __tact_verify_address INLINECALLDICT
@@ -176,6 +195,9 @@ PROGRAM{
   __tact_store_bool PROCINLINE:<{
     SWAP
     1 STI
+  }>
+  __tact_slice_eq_bits PROCINLINE:<{
+    SDEQ
   }>
   __tact_dict_set_code PROCINLINE:<{
     s0 s2 XCHG
@@ -283,6 +305,84 @@ PROGRAM{
     }>
     3 BLKDROP
   }>
+  __tact_int_to_string PROCREF:<{
+    NEWC
+    OVER
+    0 LESSINT
+    IF:<{
+      45 PUSHINT
+      SWAP
+      8 STU
+      SWAP
+      NEGATE
+      SWAP
+    }>
+    OVER
+    1000000000000000000000000000000 PUSHINTX
+    LESS
+    IF:<{
+      0 PUSHINT
+      DUP
+      1 PUSHINT
+      UNTIL:<{
+        s0 s4 XCHG
+        10 PUSHINT
+        DIVMOD
+        48 ADDCONST
+        s5 PUSH
+        MUL
+        s1 s2 XCHG
+        ADD
+        s0 s4 XCHG
+        8 LSHIFT#
+        s0 s2 XCHG
+        INC
+        OVER
+        0 EQINT
+        s5 s3 s0 XCHG3
+      }>
+      DROP
+      s3 POP
+      3 LSHIFT#
+      STUX
+    }>ELSE<{
+      NIL
+      0 PUSHINT
+      UNTIL:<{
+        s3 PUSH
+        10 PUSHINT
+        MOD
+        s1 s2 XCHG
+        TPUSH
+        SWAP
+        INC
+        s0 s3 XCHG
+        10 PUSHINT
+        DIV
+        DUP
+        0 EQINT
+        s1 s4 XCHG
+      }>
+      s3 POP
+      s2 PUSH
+      DEC
+      s0 s3 XCHG
+      REPEAT:<{
+        s0 s2 PUSH2
+        INDEXVAR
+        48 ADDCONST
+        ROT
+        8 STU
+        s0 s2 XCHG
+        DEC
+        -ROT
+      }>
+      DROP
+      NIP
+    }>
+    ENDC
+    CTOS
+  }>
   $Deploy$_load PROCINLINE:<{
     32 LDU
     SWAP
@@ -364,6 +464,38 @@ PROGRAM{
     __tact_load_address INLINECALLDICT
     s3 s3 s0 XCHG3
   }>
+  $CollectionSetupParams$_load PROCREF:<{
+    32 LDU
+    SWAP
+    512348107 PUSHINT
+    EQUAL
+    129 THROWIFNOT
+    __tact_load_address INLINECALLDICT
+    SWAP
+    __tact_load_address INLINECALLDICT
+    SWAP
+    LDREF
+    LDREF
+    LDREF
+    SWAP
+    CTOS
+    $RoyaltyParams$_load INLINECALLDICT
+    s0 s3 XCHG
+    LDREF
+    DROP
+    CTOS
+    257 PUSHINT
+    LDIX
+    257 PUSHINT
+    LDIX
+    DROP
+    s5 s9 XCHG
+    s5 s8 XCHG
+    s5 s7 XCHG
+    s5 s6 XCHG
+    s3 s4 XCHG
+    s2 s3 XCHG
+  }>
   $Transfer$_store PROCREF:<{
     1607220500 PUSHINT
     s0 s7 XCHG2
@@ -405,10 +537,12 @@ PROGRAM{
     3 UNTUPLE
   }>
   $SimpleNftCollection$_store PROCINLINE:<{
-    s7 s8 XCHG2
+    s9 s10 XCHG2
+    32 STU
+    s1 s7 XCHG
     32 STU
     s0 s5 XCHG2
-    __tact_store_address INLINECALLDICT
+    __tact_store_address_opt INLINECALLDICT
     s0 s3 XCHG2
     __tact_store_address INLINECALLDICT
     NEWC
@@ -429,14 +563,36 @@ PROGRAM{
       ROT
       1 STI
     }>
-    s1 s2 XCHG
-    STREF
-    NEWC
-    s0 s3 XCHG2
-    STSLICER
-    ENDC
-    ROT
-    STREF
+    s2 PUSH
+    ISNULL
+    NOT
+    IF:<{
+      TRUE
+      SWAP
+      1 STI
+      s1 s2 XCHG
+      STREF
+    }>ELSE<{
+      s2 POP
+      FALSE
+      ROT
+      1 STI
+    }>
+    s2 PUSH
+    ISNULL
+    NOT
+    IF:<{
+      TRUE
+      SWAP
+      1 STI
+      s1 s2 XCHG
+      STREF
+    }>ELSE<{
+      s2 POP
+      FALSE
+      ROT
+      1 STI
+    }>
     s0 s2 XCHG
     NEWC
     257 PUSHINT
@@ -444,8 +600,10 @@ PROGRAM{
     s1 s3 XCHG
     257 PUSHINT
     STIX
+    s1 s3 XCHG
+    1 STI
     ENDC
-    SWAP
+    ROT
     STREF
     ENDC
     SWAP
@@ -456,7 +614,8 @@ PROGRAM{
   }>
   $SimpleNftCollection$_load PROCINLINE:<{
     32 LDU
-    __tact_load_address INLINECALLDICT
+    32 LDU
+    __tact_load_address_opt INLINECALLDICT
     SWAP
     __tact_load_address INLINECALLDICT
     SWAP
@@ -472,11 +631,22 @@ PROGRAM{
       PUSHNULL
     }>
     SWAP
-    LDREF
-    LDREF
+    1 LDI
     SWAP
-    CTOS
+    IF:<{
+      LDREF
+    }>ELSE<{
+      PUSHNULL
+      SWAP
+    }>
+    1 LDI
     SWAP
+    IF:<{
+      LDREF
+    }>ELSE<{
+      PUSHNULL
+      SWAP
+    }>
     LDREF
     DROP
     CTOS
@@ -484,10 +654,12 @@ PROGRAM{
     LDIX
     257 PUSHINT
     LDIX
+    1 LDI
     DROP
-    s5 s8 XCHG
-    s5 s7 XCHG
-    s5 s6 XCHG
+    s6 s10 XCHG
+    s6 s9 XCHG
+    s6 s8 XCHG
+    s6 s7 XCHG
   }>
   $StateInit$_not_null PROCINLINE:<{
     DUP
@@ -497,10 +669,6 @@ PROGRAM{
   }>
   $StateInit$_to_external PROCINLINE:<{
   }>
-  $Context$_get_value PROCINLINE:<{
-    s1 s3 XCHG
-    3 BLKDROP
-  }>
   $CollectionData$_to_external PROCINLINE:<{
   }>
   $RoyaltyParams$_get_numerator PROCINLINE:<{
@@ -509,6 +677,9 @@ PROGRAM{
   $RoyaltyParams$_get_denominator PROCINLINE:<{
     DROP
     NIP
+  }>
+  $RoyaltyParams$_get_destination PROCINLINE:<{
+    2 1 BLKDROP2
   }>
   $RoyaltyParams$_to_external PROCINLINE:<{
   }>
@@ -520,42 +691,28 @@ PROGRAM{
     257 PUSHINT
     STIX
   }>
-  $SimpleNftCollection$init$_load PROCREF:<{
+  $SimpleNftCollection$init$_load PROCINLINE:<{
     __tact_load_address INLINECALLDICT
-    SWAP
-    __tact_load_address INLINECALLDICT
-    SWAP
-    LDREF
-    LDREF
-    SWAP
-    CTOS
-    LDREF
-    SWAP
-    CTOS
     SWAP
     257 PUSHINT
     LDIX
-    257 PUSHINT
-    LDIX
-    LDREF
-    DROP
-    CTOS
-    $RoyaltyParams$_load INLINECALLDICT
-    s3 POP
-    s6 s9 XCHG
-    s6 s8 XCHG
-    s6 s7 XCHG
-    ROT
+    -ROT
   }>
   $SimpleNftCollection$_contract_init PROCREF:<{
-    -ROT
     0 PUSHINT
-    s0 s3 XCHG
-    $RoyaltyParams$_as_optional INLINECALLDICT
-    s4 s7 s4 XCHG3
-    s1 s6 XCHG
-    s1 s5 XCHG
-    s1 s3 XCHG
+    PUSHNULL
+    PUSHNULL
+    PUSHNULL
+    PUSHNULL
+    s4 s4 PUSH2
+    2575 PUSHINT
+    __tact_context_get_sender INLINECALLDICT
+    s10 s(-1) PUXC
+    __tact_slice_eq_bits INLINECALLDICT
+    THROWANYIFNOT
+    s6 s8 XCHG
+    s5 s6 XCHG
+    FALSE
   }>
   $SimpleNftCollection$_contract_load PROCREF:<{
     c4 PUSH
@@ -567,7 +724,7 @@ PROGRAM{
     SWAP
     IFJMP:<{
       $SimpleNftCollection$_load INLINECALLDICT
-      1 8 BLKDROP2
+      1 10 BLKDROP2
     }>
     MYADDR
     11 PLDU
@@ -575,9 +732,9 @@ PROGRAM{
     EQUAL
     137 THROWIFNOT
     $SimpleNftCollection$init$_load INLINECALLDICT
-    s0 s9 XCHG
+    s0 s2 XCHG
     ENDS
-    8 ROLL
+    SWAP
     $SimpleNftCollection$_contract_init INLINECALLDICT
   }>
   $SimpleNftCollection$_contract_store PROCINLINE:<{
@@ -588,7 +745,7 @@ PROGRAM{
     TRUE
     SWAP
     1 STI
-    8 -ROLL
+    10 -ROLL
     $SimpleNftCollection$_store INLINECALLDICT
     ENDC
     c4 POP
@@ -756,6 +913,14 @@ PROGRAM{
   }>
   $Transfer$_constructor_query_id_new_owner_response_destination_custom_payload_forward_amount_forward_payload PROCINLINE:<{
   }>
+  $SendParameters$_constructor_to_value PROCINLINE:<{
+    TRUE
+    -ROT
+    0 PUSHINT
+    PUSHNULL
+    PUSHNULL
+    PUSHNULL
+  }>
   $SimpleNftCollection$_fun_getNftItemInit PROCREF:<{
     __tact_context_sys GETGLOB
     MYADDR
@@ -764,66 +929,99 @@ PROGRAM{
   }>
   $SimpleNftCollection$_fun_mint PROCREF:<{
     62742 PUSHINT
-    s10 PUSH
+    s12 PUSH
     -1 GTINT
     THROWANYIFNOT
-    s9 PUSH
+    s11 PUSH
+    s0 s10 XCHG
+    s9 s11 XCHG
     s0 s8 XCHG
-    s7 s9 XCHG
+    s7 s11 XCHG
     s0 s6 XCHG
-    s5 s9 XCHG
+    s5 s11 XCHG
     s0 s4 XCHG
-    s3 s9 XCHG
-    s0 s9 s10 XCHG3
+    s3 s11 XCHG
+    s0 s11 s12 XCHG3
     $SimpleNftCollection$_fun_getNftItemInit INLINECALLDICT
-    __tact_string_builder_start_string INLINECALLDICT
-    s5 PUSH
-    __tact_string_builder_append INLINECALLDICT
-    s2 s1 PUSH2
+    s0 s12 XCHG
+    100000000 PUSHINT
+    SUB
+    s1 s12 PUSH2
     $global_contractAddress INLINECALLDICT
+    100000000 PUSHINT
     FALSE
     2 PUSHINT
     0 PUSHINT
-    s0 s4 XCHG
-    __tact_string_builder_end INLINECALLDICT
-    s4 PUSH
+    DUP
     $global_emptySlice INLINECALLDICT
-    s4 s6 XCHG
-    s3 18 s() XCHG
-    s15 PUSH
-    3 -ROLL
+    s2 s3 XCHG
+    s2 20 s() XCHG
+    16 s() PUSH
+    s13 s2 s(-1) PUXC2
     $Transfer$_constructor_query_id_new_owner_response_destination_custom_payload_forward_amount_forward_payload INLINECALLDICT
     $Transfer$_store_cell INLINECALLDICT
-    s1 s6 XCHG
-    s5 s13 XCHG
-    s2 s4 XCHG
-    s3 s14 XCHG
-    s0 s0 s14 XCHG3
+    s3 s6 XCHG
+    s5 s4 s0 XCHG3
+    s3 17 s() XCHG
+    -ROT
+    s0 16 s() XCHG
     $SendParameters$_constructor_to_value_bounce_mode_body_code_data INLINECALLDICT
     $global_send INLINECALLDICT
-    s0 s5 XCHG
-    INC
+    s9 PUSH
+    3 MULCONST
+    100 PUSHINT
+    DIV
+    s6 s(-1) PUXC
+    $SendParameters$_constructor_to_value INLINECALLDICT
+    $global_send INLINECALLDICT
+    s6 PUSH
+    __tact_not_null INLINECALLDICT
+    s0 s10 XCHG
+    97 MULCONST
+    100 PUSHINT
+    DIV
+    s1 s10 XCHG
+    $SendParameters$_constructor_to_value INLINECALLDICT
+    $global_send INLINECALLDICT
+    s7 PUSH
+    __tact_int_to_string INLINECALLDICT
+    B{b5ee9c7241010101001c00003464756d702873656c662e6e6578745f6974656d5f696e64657829e9b321d2} B>boc <s PUSHSLICE
+    x{46696c6520636f6e7472616374732f73696d706c655f6e66745f636f6c6c656374696f6e2e746163743a39313a393a} PUSHSLICE
+    STRDUMP
+    DROP
+    STRDUMP
+    DROP
+    STRDUMP
+    DROP
     s0 s7 XCHG
+    INC
+    s0 s9 XCHG
+    s6 s8 XCHG
+    s5 s7 XCHG
     s4 s6 XCHG
     s3 s5 XCHG
-    s4 s0 s3 XCHG3
-    s0 s2 XCHG
+    s4 s3 s0 XCHG3
+    s1 s2 XCHG
   }>
   $CollectionMasterData$_constructor_master_mint_limit_price PROCINLINE:<{
   }>
   $SimpleNftCollection$_fun_get_master_data PROCREF:<{
-    s5 s1 s0 PUSH3
+    s6 s2 s1 PUSH3
     $CollectionMasterData$_constructor_master_mint_limit_price INLINECALLDICT
   }>
   $CollectionData$_constructor_next_item_index_collection_content_owner_address PROCINLINE:<{
   }>
   $SimpleNftCollection$_fun_get_collection_data PROCREF:<{
     __tact_string_builder_start_string INLINECALLDICT
-    s4 PUSH
+    s5 PUSH
+    __tact_not_null INLINECALLDICT
     $Cell$_fun_asSlice INLINECALLDICT
     __tact_string_builder_append INLINECALLDICT
     __tact_string_builder_end INLINECALLDICT
-    s8 s7 s(-1) PU2XC
+    s8 PUSH
+    __tact_not_null INLINECALLDICT
+    s11 PUSH
+    -ROT
     $CollectionData$_constructor_next_item_index_collection_content_owner_address INLINECALLDICT
   }>
   $SimpleNftCollection$_fun_get_nft_address_by_index PROCREF:<{
@@ -839,7 +1037,7 @@ PROGRAM{
     __tact_string_builder_end INLINECALLDICT
   }>
   $SimpleNftCollection$_fun_royalty_params PROCREF:<{
-    s4 PUSH
+    s5 PUSH
     $RoyaltyParams$_not_null INLINECALLDICT
   }>
   $SimpleNftCollection$_fun_forward PROCREF:<{
@@ -871,14 +1069,6 @@ PROGRAM{
     PUSHNULL
     $SimpleNftCollection$_fun_forward INLINECALLDICT
   }>
-  $SendParameters$_constructor_to_value PROCINLINE:<{
-    TRUE
-    -ROT
-    0 PUSHINT
-    PUSHNULL
-    PUSHNULL
-    PUSHNULL
-  }>
   $LogEventMintRecord$_constructor_minter_item_id_generate_number PROCINLINE:<{
   }>
   $SendParameters$_constructor_to_value_mode_bounce_body PROCINLINE:<{
@@ -891,13 +1081,47 @@ PROGRAM{
   }>
   $DeployOk$_constructor_queryId PROCINLINE:<{
   }>
+  $SimpleNftCollection$_internal_binary_CollectionSetupParams PROCINLINE:<{
+    s7 POP
+    s9 POP
+    s9 POP
+    s9 POP
+    s9 POP
+    s9 POP
+    s10 POP
+    2575 PUSHINT
+    __tact_context_get_sender INLINECALLDICT
+    s10 s(-1) PUXC
+    __tact_slice_eq_bits INLINECALLDICT
+    THROWANYIFNOT
+    39515 PUSHINT
+    s0 s3 XCHG
+    0 EQINT
+    s1 s3 XCHG
+    THROWANYIFNOT
+    3 3 BLKSWAP
+    $RoyaltyParams$_as_optional INLINECALLDICT
+    s4 s6 s4 XCHG3
+    s1 s3 XCHG
+    TRUE
+  }>
   $SimpleNftCollection$_internal_text_247c7bd5f39e2258d80ac36a0419a1ab5779757825a6cc0e915368f00610a18a PROCINLINE:<{
+    34877 PUSHINT
+    OVER
+    -1 EQINT
+    THROWANYIFNOT
     __tact_context_get INLINECALLDICT
     DROP
     s2 POP
-    __tact_context_get INLINECALLDICT
-    $Context$_get_value INLINECALLDICT
-    s3 PUSH
+    s4 PUSH
+    0 GTINT
+    IF:<{
+      57324 PUSHINT
+      s12 s5 PUSH2
+      LEQ
+      THROWANYIFNOT
+    }>
+    s1 s3 PUSH2
     GEQ
     1139 THROWIFNOT
     __tact_my_balance INLINECALLDICT
@@ -907,37 +1131,14 @@ PROGRAM{
     TUCK
     MIN
     SUB
-    DUP
     30000000 PUSHINT
     ADD
-    s1 s3 XCHG
+    s1 s2 XCHG
     SUB
-    DUP
-    3 MULCONST
-    100 PUSHINT
-    DIV
-    SWAP
-    97 MULCONST
-    100 PUSHINT
-    DIV
-    s0 s3 XCHG
-    30000000 PUSHINT
-    ADD
-    30000000 PUSHINT
-    ADD
-    s1 s3 XCHG
-    SUB
-    s8 s2 PUXC
-    $SendParameters$_constructor_to_value INLINECALLDICT
-    $global_send INLINECALLDICT
-    s8 s1 PUXC
-    $SendParameters$_constructor_to_value INLINECALLDICT
-    $global_send INLINECALLDICT
-    30000000 PUSHINT
     $SimpleNftCollection$_fun_mint INLINECALLDICT
     __tact_context_get_sender INLINECALLDICT
     RANDU256
-    s9 s(-1) PUXC
+    s11 s(-1) PUXC
     $LogEventMintRecord$_constructor_minter_item_id_generate_number INLINECALLDICT
     $LogEventMintRecord$_store_cell INLINECALLDICT
     $global_emit INLINECALLDICT
@@ -949,13 +1150,15 @@ PROGRAM{
     0 PUSHINT
     64 PUSHINT
     FALSE
-    s9 PUSH
-    $RoyaltyParams$_not_null INLINECALLDICT
-    $RoyaltyParams$_get_numerator INLINECALLDICT
     s10 PUSH
     $RoyaltyParams$_not_null INLINECALLDICT
+    $RoyaltyParams$_get_numerator INLINECALLDICT
+    s11 PUSH
+    $RoyaltyParams$_not_null INLINECALLDICT
     $RoyaltyParams$_get_denominator INLINECALLDICT
-    s13 PUSH
+    s12 PUSH
+    $RoyaltyParams$_not_null INLINECALLDICT
+    $RoyaltyParams$_get_destination INLINECALLDICT
     s3 s7 XCHG
     $ReportRoyaltyParams$_constructor_query_id_numerator_denominator_destination INLINECALLDICT
     $ReportRoyaltyParams$_store_cell INLINECALLDICT
@@ -972,38 +1175,38 @@ PROGRAM{
   %get_master_data PROC:<{
     $SimpleNftCollection$_contract_load INLINECALLDICT
     $SimpleNftCollection$_fun_get_master_data INLINECALLDICT
-    8 3 BLKDROP2
+    10 3 BLKDROP2
     $CollectionMasterData$_to_external INLINECALLDICT
   }>
   %get_collection_data PROC:<{
     $SimpleNftCollection$_contract_load INLINECALLDICT
     $SimpleNftCollection$_fun_get_collection_data INLINECALLDICT
-    8 3 BLKDROP2
+    10 3 BLKDROP2
     $CollectionData$_to_external INLINECALLDICT
   }>
   %get_nft_address_by_index PROC:<{
     $SimpleNftCollection$_contract_load INLINECALLDICT
-    8 ROLL
+    10 ROLL
     $SimpleNftCollection$_fun_get_nft_address_by_index INLINECALLDICT
-    8 1 BLKDROP2
+    10 1 BLKDROP2
   }>
   %getNftItemInit PROC:<{
     $SimpleNftCollection$_contract_load INLINECALLDICT
-    8 ROLL
+    10 ROLL
     $SimpleNftCollection$_fun_getNftItemInit INLINECALLDICT
-    8 2 BLKDROP2
+    10 2 BLKDROP2
     $StateInit$_to_external INLINECALLDICT
   }>
   %get_nft_content PROC:<{
     $SimpleNftCollection$_contract_load INLINECALLDICT
-    2 8 BLKSWAP
+    2 10 BLKSWAP
     $SimpleNftCollection$_fun_get_nft_content INLINECALLDICT
-    8 1 BLKDROP2
+    10 1 BLKDROP2
   }>
   %royalty_params PROC:<{
     $SimpleNftCollection$_contract_load INLINECALLDICT
     $SimpleNftCollection$_fun_royalty_params INLINECALLDICT
-    8 3 BLKDROP2
+    10 3 BLKDROP2
     $RoyaltyParams$_to_external INLINECALLDICT
   }>
   lazy_deployment_completed PROC:<{
@@ -1028,6 +1231,16 @@ PROGRAM{
       DROP
       DUP
       32 PLDU
+    }>
+    DUP
+    512348107 PUSHINT
+    EQUAL
+    IFJMP:<{
+      DROP
+      $CollectionSetupParams$_load INLINECALLDICT
+      1 9 BLKDROP2
+      $SimpleNftCollection$_internal_binary_CollectionSetupParams INLINECALLDICT
+      TRUE
     }>
     DUP
     1765620048 PUSHINT
@@ -1083,7 +1296,7 @@ PROGRAM{
     s0 s2 XCHG
     __tact_context_sender SETGLOB
     $SimpleNftCollection$_contract_load INLINECALLDICT
-    2 8 BLKSWAP
+    2 10 BLKSWAP
     $SimpleNftCollection$_contract_router_internal INLINECALLDICT
     130 THROWIFNOT
     $SimpleNftCollection$_contract_store INLINECALLDICT

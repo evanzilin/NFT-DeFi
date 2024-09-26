@@ -2,163 +2,108 @@
 #pragma allow-post-modification;
 #pragma compute-asm-ltr;
 
-#include "tact_SimpleNFTMaster.headers.fc";
-#include "tact_SimpleNFTMaster.stdlib.fc";
-#include "tact_SimpleNFTMaster.storage.fc";
+#include "tact_SimpleNftMaster.headers.fc";
+#include "tact_SimpleNftMaster.stdlib.fc";
+#include "tact_SimpleNftMaster.storage.fc";
 
 ;;
-;; Contract SimpleNFTMaster functions
+;; Contract SimpleNftMaster functions
 ;;
 
-(slice, int) $SimpleNFTMaster$_contract_init() impure inline_ref {
-    var (($self'owner, $self'next_collection_index)) = (null(), 0);
-    $self'owner = __tact_context_get_sender();
-    return ($self'owner, $self'next_collection_index);
+(slice, int, int) $SimpleNftMaster$_contract_init(slice $owner, int $creation_price) impure inline_ref {
+    var (($self'owner, $self'next_collection_index, $self'collection_creation_price)) = (null(), 0, 0);
+    $self'owner = $owner;
+    $self'collection_creation_price = $creation_price;
+    return ($self'owner, $self'next_collection_index, $self'collection_creation_price);
 }
 
-((slice, int), (cell, cell)) $SimpleNFTMaster$_fun_getNftCollectionInit((slice, int) $self, slice $master, int $collection_index, slice $owner, int $itemPrice, int $mintLimit, int $saleable, int $editable, slice $title, slice $image, slice $metadata) impure inline_ref {
-    var (($self'owner, $self'next_collection_index)) = $self;
-    return (($self'owner, $self'next_collection_index), $SimpleNFTCollection$_init_child(__tact_context_sys, $master, $collection_index, $owner, $itemPrice, $mintLimit, $saleable, $editable, $title, $image, $metadata));
+((slice, int, int), (cell, cell)) $SimpleNftMaster$_fun_getCollectionItemInit((slice, int, int) $self, int $item_index) impure inline_ref {
+    var (($self'owner, $self'next_collection_index, $self'collection_creation_price)) = $self;
+    return (($self'owner, $self'next_collection_index, $self'collection_creation_price), $SimpleNftCollection$_init_child(__tact_context_sys, my_address(), $item_index));
 }
 
-((slice, int), ()) $SimpleNFTMaster$_fun_mint((slice, int) $self, slice $owner, int $itemPrice, int $mintLimit, int $saleable, int $editable, slice $title, slice $image, slice $metadata) impure inline_ref {
-    var (($self'owner, $self'next_collection_index)) = $self;
-    int $msgValue = $Context$_get_value(__tact_context_get());
-    throw_unless(17188, ($Context$_get_value(__tact_context_get()) >= 1500000000));
+((slice, int, int), (int, int)) $SimpleNftMaster$_fun_get_master_data((slice, int, int) $self) impure inline_ref {
+    var (($self'owner, $self'next_collection_index, $self'collection_creation_price)) = $self;
+    return (($self'owner, $self'next_collection_index, $self'collection_creation_price), $MasterData$_constructor_next_collection_index_collection_creation_price($self'next_collection_index, $self'collection_creation_price));
+}
+
+((slice, int, int), slice) $SimpleNftMaster$_fun_get_collection_address_by_index((slice, int, int) $self, int $collection_index) impure inline_ref {
+    var (($self'owner, $self'next_collection_index, $self'collection_creation_price)) = $self;
+    var ($initCode'code, $initCode'data) = ($self'owner, $self'next_collection_index, $self'collection_creation_price)~$SimpleNftMaster$_fun_getCollectionItemInit($collection_index);
+    return (($self'owner, $self'next_collection_index, $self'collection_creation_price), $global_contractAddress(($initCode'code, $initCode'data)));
+}
+
+((slice, int, int), int) $SimpleNftMaster$_fun_get_next_collection_index((slice, int, int) $self) impure inline_ref {
+    var (($self'owner, $self'next_collection_index, $self'collection_creation_price)) = $self;
+    return (($self'owner, $self'next_collection_index, $self'collection_creation_price), $self'next_collection_index);
+}
+
+;;
+;; Receivers of a Contract SimpleNftMaster
+;;
+
+(((slice, int, int)), ()) $SimpleNftMaster$_internal_binary_CollectionMintParams((slice, int, int) $self, (int, slice, cell, cell, (int, int, slice), int, int) $msg) impure inline {
+    var ($self'owner, $self'next_collection_index, $self'collection_creation_price) = $self;
+    var ($msg'queryId, $msg'owner_address, $msg'collection_content, $msg'nft_individual_content_url, ($msg'royalty_params'numerator, $msg'royalty_params'denominator, $msg'royalty_params'destination), $msg'mint_limit, $msg'nft_price) = $msg;
     throw_unless(16095, ($self'next_collection_index >= 0));
-    var ($collection_init'code, $collection_init'data) = ($self'owner, $self'next_collection_index)~$SimpleNFTMaster$_fun_getNftCollectionInit($self'owner, $self'next_collection_index, $owner, $itemPrice, $mintLimit, $saleable, $editable, $title, $image, $metadata);
-    int $collectionStartFee = ($msgValue - 930000000);
-    $global_send($SendParameters$_constructor_to_value_mode_bounce_body_code_data($global_contractAddress(($collection_init'code, $collection_init'data)), $collectionStartFee, 2, false, $Transfer$_store_cell($Transfer$_constructor_query_id_new_owner(0, $self'owner)), $collection_init'code, $collection_init'data));
+    var ($ctx'bounced, $ctx'sender, $ctx'value, $ctx'raw) = __tact_context_get();
+    throw_unless(31551, ($ctx'value >= $self'collection_creation_price));
+    var ($collection_init'code, $collection_init'data) = ($self'owner, $self'next_collection_index, $self'collection_creation_price)~$SimpleNftMaster$_fun_getCollectionItemInit($self'next_collection_index);
+    $global_send($SendParameters$_constructor_to_value_bounce_mode_body_code_data($global_contractAddress(($collection_init'code, $collection_init'data)), 300000000, false, 2, $CollectionSetupParams$_store_cell($CollectionSetupParams$_constructor_owner_address_master_address_collection_content_nft_individual_content_url_royalty_params_mint_limit_nft_price($msg'owner_address, my_address(), $msg'collection_content, $msg'nft_individual_content_url, ($msg'royalty_params'numerator, $msg'royalty_params'denominator, $msg'royalty_params'destination), $msg'mint_limit, $msg'nft_price)), $collection_init'code, $collection_init'data));
     $self'next_collection_index = ($self'next_collection_index + 1);
-    return (($self'owner, $self'next_collection_index), ());
+    return (($self'owner, $self'next_collection_index, $self'collection_creation_price), ());
 }
 
-((slice, int), int) $SimpleNFTMaster$_fun_get_creation_cost((slice, int) $self) impure inline_ref {
-    var (($self'owner, $self'next_collection_index)) = $self;
-    return (($self'owner, $self'next_collection_index), 1500000000);
+(((slice, int, int)), ()) $SimpleNftMaster$_internal_binary_Withdraw((slice, int, int) $self, (slice) $msg) impure inline {
+    var ($self'owner, $self'next_collection_index, $self'collection_creation_price) = $self;
+    var ($msg'to) = $msg;
+    throw_unless(15074, ( __tact_slice_eq_bits($self'owner, __tact_context_get_sender()) ));
+    $global_send($SendParameters$_constructor_to_value_bounce_mode($msg'to, (__tact_my_balance() - 300000000), false, 2));
+    return (($self'owner, $self'next_collection_index, $self'collection_creation_price), ());
 }
 
-((slice, int), slice) $SimpleNFTMaster$_fun_get_collection_address((slice, int) $self, int $collection_index, slice $owner, int $itemPrice, int $mintLimit, int $saleable, int $editable, slice $title, slice $image, slice $metadata) impure inline_ref {
-    var (($self'owner, $self'next_collection_index)) = $self;
-    var ($initCode'code, $initCode'data) = ($self'owner, $self'next_collection_index)~$SimpleNFTMaster$_fun_getNftCollectionInit($self'owner, $collection_index, $owner, $itemPrice, $mintLimit, $saleable, $editable, $title, $image, $metadata);
-    return (($self'owner, $self'next_collection_index), $global_contractAddress(($initCode'code, $initCode'data)));
-}
-
-((slice, int), int) $SimpleNFTMaster$_fun_get_next_collection_index((slice, int) $self) impure inline_ref {
-    var (($self'owner, $self'next_collection_index)) = $self;
-    return (($self'owner, $self'next_collection_index), $self'next_collection_index);
-}
-
-((slice, int), slice) $SimpleNFTMaster$_fun_balance((slice, int) $self) impure inline_ref {
-    var (($self'owner, $self'next_collection_index)) = $self;
-    return (($self'owner, $self'next_collection_index), $Int$_fun_toCoinsString(__tact_my_balance()));
-}
-
-((slice, int), ()) $SimpleNFTMaster$_fun_requireOwner((slice, int) $self) impure inline_ref {
-    var (($self'owner, $self'next_collection_index)) = $self;
-    throw_unless(132, ( __tact_slice_eq_bits($self'owner, __tact_context_get_sender()) ));
-    return (($self'owner, $self'next_collection_index), ());
-}
-
-((slice, int), slice) $SimpleNFTMaster$_fun_owner((slice, int) $self) impure inline_ref {
-    var (($self'owner, $self'next_collection_index)) = $self;
-    return (($self'owner, $self'next_collection_index), $self'owner);
-}
-
-;;
-;; Receivers of a Contract SimpleNFTMaster
-;;
-
-(((slice, int)), ()) $SimpleNFTMaster$_internal_binary_CollectionMintMsg((slice, int) $self, (slice, int, int, int, int, slice, slice, slice) $msg) impure inline {
-    var ($self'owner, $self'next_collection_index) = $self;
-    var ($msg'owner, $msg'itemPrice, $msg'mintLimit, $msg'saleable, $msg'editable, $msg'title, $msg'image, $msg'metadata) = $msg;
-    ($self'owner, $self'next_collection_index)~$SimpleNFTMaster$_fun_mint(__tact_context_get_sender(), $msg'itemPrice, $msg'mintLimit, $msg'saleable, $msg'editable, $msg'title, $msg'image, $msg'metadata);
-    return (($self'owner, $self'next_collection_index), ());
-}
-
-(((slice, int)), ()) $SimpleNFTMaster$_internal_binary_TransferOwner((slice, int) $self, (slice) $msg) impure inline {
-    var ($self'owner, $self'next_collection_index) = $self;
+(((slice, int, int)), ()) $SimpleNftMaster$_internal_binary_TransferOwner((slice, int, int) $self, (slice) $msg) impure inline {
+    var ($self'owner, $self'next_collection_index, $self'collection_creation_price) = $self;
     var ($msg'new_owner) = $msg;
-    ($self'owner, $self'next_collection_index)~$SimpleNFTMaster$_fun_requireOwner();
+    throw_unless(15074, ( __tact_slice_eq_bits($self'owner, __tact_context_get_sender()) ));
     $self'owner = $msg'new_owner;
-    return (($self'owner, $self'next_collection_index), ());
+    return (($self'owner, $self'next_collection_index, $self'collection_creation_price), ());
 }
 
-((slice, int), ()) $SimpleNFTMaster$_internal_text_6c7f095b2834dcd10181b530fba875659e91af767b1d084243958c07bfe40df5((slice, int) $self) impure inline {
-    var ($self'owner, $self'next_collection_index) = $self;
-    return (($self'owner, $self'next_collection_index), ());
-}
-
-((slice, int), ()) $SimpleNFTMaster$_internal_text_095190194aee611ce895c5503adf85fd864de7905746142f608d3eb2faad14e4((slice, int) $self) impure inline {
-    var ($self'owner, $self'next_collection_index) = $self;
-    ($self'owner, $self'next_collection_index)~$SimpleNFTMaster$_fun_requireOwner();
-    $global_send($SendParameters$_constructor_to_bounce_value_mode(__tact_context_get_sender(), true, (__tact_my_balance() - 30000000), 2));
-    return (($self'owner, $self'next_collection_index), ());
-}
-
-(((slice, int)), ()) $SimpleNFTMaster$_internal_binary_Deploy((slice, int) $self, (int) $deploy) impure inline {
-    var ($self'owner, $self'next_collection_index) = $self;
+(((slice, int, int)), ()) $SimpleNftMaster$_internal_binary_Deploy((slice, int, int) $self, (int) $deploy) impure inline {
+    var ($self'owner, $self'next_collection_index, $self'collection_creation_price) = $self;
     var ($deploy'queryId) = $deploy;
-    ($self'owner, $self'next_collection_index)~$SimpleNFTMaster$_fun_notify($DeployOk$_store_cell($DeployOk$_constructor_queryId($deploy'queryId)));
-    return (($self'owner, $self'next_collection_index), ());
+    ($self'owner, $self'next_collection_index, $self'collection_creation_price)~$SimpleNftMaster$_fun_notify($DeployOk$_store_cell($DeployOk$_constructor_queryId($deploy'queryId)));
+    return (($self'owner, $self'next_collection_index, $self'collection_creation_price), ());
 }
 
 ;;
-;; Get methods of a Contract SimpleNFTMaster
+;; Get methods of a Contract SimpleNftMaster
 ;;
 
-_ %getNftCollectionInit(slice $master, int $collection_index, slice $owner, int $itemPrice, int $mintLimit, int $saleable, int $editable, slice $title, slice $image, slice $metadata) method_id(73740) {
-    slice $master = __tact_verify_address($master);
-    int $collection_index = $collection_index;
-    slice $owner = __tact_verify_address($owner);
-    int $itemPrice = $itemPrice;
-    int $mintLimit = $mintLimit;
-    int $saleable = $saleable;
-    int $editable = $editable;
-    slice $title = $title;
-    slice $image = $image;
-    slice $metadata = $metadata;
-    var self = $SimpleNFTMaster$_contract_load();
-    var res = self~$SimpleNFTMaster$_fun_getNftCollectionInit($master, $collection_index, $owner, $itemPrice, $mintLimit, $saleable, $editable, $title, $image, $metadata);
+_ %getCollectionItemInit(int $item_index) method_id(68369) {
+    int $item_index = $item_index;
+    var self = $SimpleNftMaster$_contract_load();
+    var res = self~$SimpleNftMaster$_fun_getCollectionItemInit($item_index);
     return $StateInit$_to_external(res);
 }
 
-_ %get_creation_cost() method_id(121501) {
-    var self = $SimpleNFTMaster$_contract_load();
-    var res = self~$SimpleNFTMaster$_fun_get_creation_cost();
-    return res;
+_ %get_master_data() method_id(84263) {
+    var self = $SimpleNftMaster$_contract_load();
+    var res = self~$SimpleNftMaster$_fun_get_master_data();
+    return $MasterData$_to_external(res);
 }
 
-_ %get_collection_address(int $collection_index, slice $owner, int $itemPrice, int $mintLimit, int $saleable, int $editable, slice $title, slice $image, slice $metadata) method_id(96158) {
+_ %get_collection_address_by_index(int $collection_index) method_id(118464) {
     int $collection_index = $collection_index;
-    slice $owner = __tact_verify_address($owner);
-    int $itemPrice = $itemPrice;
-    int $mintLimit = $mintLimit;
-    int $saleable = $saleable;
-    int $editable = $editable;
-    slice $title = $title;
-    slice $image = $image;
-    slice $metadata = $metadata;
-    var self = $SimpleNFTMaster$_contract_load();
-    var res = self~$SimpleNFTMaster$_fun_get_collection_address($collection_index, $owner, $itemPrice, $mintLimit, $saleable, $editable, $title, $image, $metadata);
+    var self = $SimpleNftMaster$_contract_load();
+    var res = self~$SimpleNftMaster$_fun_get_collection_address_by_index($collection_index);
     return res;
 }
 
 _ %get_next_collection_index() method_id(122229) {
-    var self = $SimpleNFTMaster$_contract_load();
-    var res = self~$SimpleNFTMaster$_fun_get_next_collection_index();
-    return res;
-}
-
-_ %balance() method_id(104128) {
-    var self = $SimpleNFTMaster$_contract_load();
-    var res = self~$SimpleNFTMaster$_fun_balance();
-    return res;
-}
-
-_ %owner() method_id(83229) {
-    var self = $SimpleNFTMaster$_contract_load();
-    var res = self~$SimpleNFTMaster$_fun_owner();
+    var self = $SimpleNftMaster$_contract_load();
+    var res = self~$SimpleNftMaster$_fun_get_next_collection_index();
     return res;
 }
 
@@ -167,10 +112,10 @@ _ lazy_deployment_completed() method_id {
 }
 
 ;;
-;; Routing of a Contract SimpleNFTMaster
+;; Routing of a Contract SimpleNftMaster
 ;;
 
-((slice, int), int) $SimpleNFTMaster$_contract_router_internal((slice, int) self, int msg_bounced, slice in_msg) impure inline_ref {
+((slice, int, int), int) $SimpleNftMaster$_contract_router_internal((slice, int, int) self, int msg_bounced, slice in_msg) impure inline_ref {
     ;; Handle bounced messages
     if (msg_bounced) {
         return (self, true);
@@ -183,42 +128,32 @@ _ lazy_deployment_completed() method_id {
     }
     
     
-    ;; Receive CollectionMintMsg message
-    if (op == 3660129350) {
-        var msg = in_msg~$CollectionMintMsg$_load();
-        self~$SimpleNFTMaster$_internal_binary_CollectionMintMsg(msg);
+    ;; Receive CollectionMintParams message
+    if (op == 783943994) {
+        var msg = in_msg~$CollectionMintParams$_load();
+        self~$SimpleNftMaster$_internal_binary_CollectionMintParams(msg);
+        return (self, true);
+    }
+    
+    ;; Receive Withdraw message
+    if (op == 1318511648) {
+        var msg = in_msg~$Withdraw$_load();
+        self~$SimpleNftMaster$_internal_binary_Withdraw(msg);
         return (self, true);
     }
     
     ;; Receive TransferOwner message
     if (op == 836118768) {
         var msg = in_msg~$TransferOwner$_load();
-        self~$SimpleNFTMaster$_internal_binary_TransferOwner(msg);
+        self~$SimpleNftMaster$_internal_binary_TransferOwner(msg);
         return (self, true);
     }
     
     ;; Receive Deploy message
     if (op == 2490013878) {
         var msg = in_msg~$Deploy$_load();
-        self~$SimpleNFTMaster$_internal_binary_Deploy(msg);
+        self~$SimpleNftMaster$_internal_binary_Deploy(msg);
         return (self, true);
-    }
-    
-    ;; Text Receivers
-    if (op == 0) {
-        var text_op = slice_hash(in_msg);
-        
-        ;; Receive "deposit" message
-        if (text_op == 0x6c7f095b2834dcd10181b530fba875659e91af767b1d084243958c07bfe40df5) {
-            self~$SimpleNFTMaster$_internal_text_6c7f095b2834dcd10181b530fba875659e91af767b1d084243958c07bfe40df5();
-            return (self, true);
-        }
-        
-        ;; Receive "withdraw" message
-        if (text_op == 0x095190194aee611ce895c5503adf85fd864de7905746142f608d3eb2faad14e4) {
-            self~$SimpleNFTMaster$_internal_text_095190194aee611ce895c5503adf85fd864de7905746142f608d3eb2faad14e4();
-            return (self, true);
-        }
     }
     
     return (self, false);
@@ -235,14 +170,14 @@ _ lazy_deployment_completed() method_id {
     __tact_context_sender = msg_sender_addr;
     
     ;; Load contract data
-    var self = $SimpleNFTMaster$_contract_load();
+    var self = $SimpleNftMaster$_contract_load();
     
     ;; Handle operation
-    int handled = self~$SimpleNFTMaster$_contract_router_internal(msg_bounced, in_msg);
+    int handled = self~$SimpleNftMaster$_contract_router_internal(msg_bounced, in_msg);
     
     ;; Throw if not handled
     throw_unless(130, handled);
     
     ;; Persist state
-    $SimpleNFTMaster$_contract_store(self);
+    $SimpleNftMaster$_contract_store(self);
 }

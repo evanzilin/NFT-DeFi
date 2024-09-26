@@ -1,9 +1,9 @@
 # TACT Compilation Report
-Contract: SimpleNFTMaster
-BOC Size: 1641 bytes
+Contract: SimpleNftMaster
+BOC Size: 1453 bytes
 
 # Types
-Total Types: 17
+Total Types: 26
 
 ## StateInit
 TLB: `_ code:^cell data:^cell = StateInit`
@@ -29,83 +29,98 @@ Signature: `DeployOk{queryId:uint64}`
 TLB: `factory_deploy#6d0ff13b queryId:uint64 cashback:address = FactoryDeploy`
 Signature: `FactoryDeploy{queryId:uint64,cashback:address}`
 
-## ChangeOwner
-TLB: `change_owner#819dbe99 queryId:uint64 newOwner:address = ChangeOwner`
-Signature: `ChangeOwner{queryId:uint64,newOwner:address}`
+## SimpleNftCollection$Data
+TLB: `null`
+Signature: `null`
 
-## ChangeOwnerOk
-TLB: `change_owner_ok#327b2b4a queryId:uint64 newOwner:address = ChangeOwnerOk`
-Signature: `ChangeOwnerOk{queryId:uint64,newOwner:address}`
+## LogEventMintRecord
+TLB: `log_event_mint_record#a3877d65 minter:address item_id:int257 generate_number:int257 = LogEventMintRecord`
+Signature: `LogEventMintRecord{minter:address,item_id:int257,generate_number:int257}`
 
-## NftCollectionData
-TLB: `_ owner:address itemPrice:int257 mintLimit:int257 saleable:bool editable:bool title:^string image:^string metadata:^string = NftCollectionData`
-Signature: `NftCollectionData{owner:address,itemPrice:int257,mintLimit:int257,saleable:bool,editable:bool,title:^string,image:^string,metadata:^string}`
+## GetRoyaltyParams
+TLB: `get_royalty_params#693d3950 query_id:uint64 = GetRoyaltyParams`
+Signature: `GetRoyaltyParams{query_id:uint64}`
 
-## NftCollectionDataWithIndex
-TLB: `_ collection_index:int257 owner:address itemPrice:int257 mintLimit:int257 saleable:bool editable:bool title:^string image:^string metadata:^string = NftCollectionDataWithIndex`
-Signature: `NftCollectionDataWithIndex{collection_index:int257,owner:address,itemPrice:int257,mintLimit:int257,saleable:bool,editable:bool,title:^string,image:^string,metadata:^string}`
+## ReportRoyaltyParams
+TLB: `report_royalty_params#a8cb00ad query_id:uint64 numerator:uint16 denominator:uint16 destination:address = ReportRoyaltyParams`
+Signature: `ReportRoyaltyParams{query_id:uint64,numerator:uint16,denominator:uint16,destination:address}`
 
-## NftItemData
-TLB: `_ owner:address collection_address:address item_index:int257 individual_content:^cell = NftItemData`
-Signature: `NftItemData{owner:address,collection_address:address,item_index:int257,individual_content:^cell}`
+## CollectionData
+TLB: `_ next_item_index:int257 collection_content:^cell owner_address:address = CollectionData`
+Signature: `CollectionData{next_item_index:int257,collection_content:^cell,owner_address:address}`
+
+## RoyaltyParams
+TLB: `_ numerator:int257 denominator:int257 destination:address = RoyaltyParams`
+Signature: `RoyaltyParams{numerator:int257,denominator:int257,destination:address}`
+
+## CollectionSetupParams
+TLB: `collection_setup_params#1e89cfcb owner_address:address master_address:address collection_content:^cell nft_individual_content_url:^cell royalty_params:RoyaltyParams{numerator:int257,denominator:int257,destination:address} mint_limit:int257 nft_price:int257 = CollectionSetupParams`
+Signature: `CollectionSetupParams{owner_address:address,master_address:address,collection_content:^cell,nft_individual_content_url:^cell,royalty_params:RoyaltyParams{numerator:int257,denominator:int257,destination:address},mint_limit:int257,nft_price:int257}`
+
+## CollectionMintParams
+TLB: `collection_mint_params#2eba093a queryId:int257 owner_address:address collection_content:^cell nft_individual_content_url:^cell royalty_params:RoyaltyParams{numerator:int257,denominator:int257,destination:address} mint_limit:int257 nft_price:int257 = CollectionMintParams`
+Signature: `CollectionMintParams{queryId:int257,owner_address:address,collection_content:^cell,nft_individual_content_url:^cell,royalty_params:RoyaltyParams{numerator:int257,denominator:int257,destination:address},mint_limit:int257,nft_price:int257}`
+
+## Transfer
+TLB: `transfer#5fcc3d14 query_id:uint64 new_owner:address response_destination:Maybe address custom_payload:Maybe ^cell forward_amount:coins forward_payload:remainder<slice> = Transfer`
+Signature: `Transfer{query_id:uint64,new_owner:address,response_destination:Maybe address,custom_payload:Maybe ^cell,forward_amount:coins,forward_payload:remainder<slice>}`
+
+## OwnershipAssigned
+TLB: `ownership_assigned#05138d91 query_id:uint64 prev_owner:address forward_payload:remainder<slice> = OwnershipAssigned`
+Signature: `OwnershipAssigned{query_id:uint64,prev_owner:address,forward_payload:remainder<slice>}`
+
+## Excesses
+TLB: `excesses#d53276db query_id:uint64 = Excesses`
+Signature: `Excesses{query_id:uint64}`
+
+## GetStaticData
+TLB: `get_static_data#2fcb26a2 query_id:uint64 = GetStaticData`
+Signature: `GetStaticData{query_id:uint64}`
+
+## ReportStaticData
+TLB: `report_static_data#8b771735 query_id:uint64 index_id:int257 collection:address = ReportStaticData`
+Signature: `ReportStaticData{query_id:uint64,index_id:int257,collection:address}`
+
+## GetNftData
+TLB: `_ is_initialized:bool index:int257 collection_address:address owner_address:address individual_content:^cell = GetNftData`
+Signature: `GetNftData{is_initialized:bool,index:int257,collection_address:address,owner_address:address,individual_content:^cell}`
+
+## CollectionMasterData
+TLB: `_ master:address mint_limit:int257 price:int257 = CollectionMasterData`
+Signature: `CollectionMasterData{master:address,mint_limit:int257,price:int257}`
+
+## NftItem$Data
+TLB: `null`
+Signature: `null`
 
 ## TransferOwner
 TLB: `transfer_owner#31d628f0 new_owner:address = TransferOwner`
 Signature: `TransferOwner{new_owner:address}`
 
 ## Withdraw
-TLB: `withdraw#ede3a95b address:address = Withdraw`
-Signature: `Withdraw{address:address}`
+TLB: `withdraw#4e96e420 to:address = Withdraw`
+Signature: `Withdraw{to:address}`
 
-## CollectionMintMsg
-TLB: `collection_mint_msg#da292446 owner:address itemPrice:int257 mintLimit:int257 saleable:bool editable:bool title:^string image:^string metadata:^string = CollectionMintMsg`
-Signature: `CollectionMintMsg{owner:address,itemPrice:int257,mintLimit:int257,saleable:bool,editable:bool,title:^string,image:^string,metadata:^string}`
+## MasterData
+TLB: `_ next_collection_index:int257 collection_creation_price:int257 = MasterData`
+Signature: `MasterData{next_collection_index:int257,collection_creation_price:int257}`
 
-## Transfer
-TLB: `transfer#5e19f431 query_id:uint64 new_owner:address = Transfer`
-Signature: `Transfer{query_id:uint64,new_owner:address}`
-
-## CollectionData
-TLB: `_ next_item_index:int257 owner_address:address = CollectionData`
-Signature: `CollectionData{next_item_index:int257,owner_address:address}`
-
-## ItemData
-TLB: `_ owner:address collection_address:address item_index:int257 individual_content:^cell = ItemData`
-Signature: `ItemData{owner:address,collection_address:address,item_index:int257,individual_content:^cell}`
+## SimpleNftMaster$Data
+TLB: `null`
+Signature: `null`
 
 # Get Methods
-Total Get Methods: 6
+Total Get Methods: 4
 
-## getNftCollectionInit
-Argument: master
+## getCollectionItemInit
+Argument: item_index
+
+## get_master_data
+
+## get_collection_address_by_index
 Argument: collection_index
-Argument: owner
-Argument: itemPrice
-Argument: mintLimit
-Argument: saleable
-Argument: editable
-Argument: title
-Argument: image
-Argument: metadata
-
-## get_creation_cost
-
-## get_collection_address
-Argument: collection_index
-Argument: owner
-Argument: itemPrice
-Argument: mintLimit
-Argument: saleable
-Argument: editable
-Argument: title
-Argument: image
-Argument: metadata
 
 ## get_next_collection_index
-
-## balance
-
-## owner
 
 # Error Codes
 2: Stack underflow
@@ -133,9 +148,15 @@ Argument: metadata
 136: Invalid address
 137: Masterchain support is not enabled for this contract
 1139: NFT creation underpriced
-3220: Token is not available to transfer
+2575: Not from master
+15074: Not from owner
 16095: non-sequential Collections
-17188: Collection mint underpriced
+27499: initialized tx need from collection
+31551: Creation underpriced
+34877: Collection settings is not setup
+39515: Collection settings is already setup
+49280: not owner
+49469: not from collection
 57324: Mint limit reached
 62742: non-sequential NFTs
 
@@ -143,20 +164,18 @@ Argument: metadata
 
 ```mermaid
 graph TD
-SimpleNFTMaster
-SimpleNFTMaster --> BaseTrait
-SimpleNFTMaster --> Deployable
+SimpleNftMaster
+SimpleNftMaster --> BaseTrait
+SimpleNftMaster --> Deployable
 Deployable --> BaseTrait
-SimpleNFTMaster --> Ownable
-Ownable --> BaseTrait
 ```
 
 # Contract Dependency Diagram
 
 ```mermaid
 graph TD
-SimpleNFTMaster
-SimpleNFTMaster --> SimpleNFTCollection
-SimpleNFTCollection --> SimpleNFTItem
-SimpleNFTMaster --> SimpleNFTItem
+SimpleNftMaster
+SimpleNftMaster --> SimpleNftCollection
+SimpleNftCollection --> NftItem
+SimpleNftMaster --> NftItem
 ```

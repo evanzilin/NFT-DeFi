@@ -1,9 +1,9 @@
 # TACT Compilation Report
 Contract: SimpleNftCollection
-BOC Size: 2047 bytes
+BOC Size: 2473 bytes
 
 # Types
-Total Types: 20
+Total Types: 21
 
 ## StateInit
 TLB: `_ code:^cell data:^cell = StateInit`
@@ -48,6 +48,10 @@ Signature: `CollectionData{next_item_index:int257,collection_content:^cell,owner
 ## RoyaltyParams
 TLB: `_ numerator:int257 denominator:int257 destination:address = RoyaltyParams`
 Signature: `RoyaltyParams{numerator:int257,denominator:int257,destination:address}`
+
+## CollectionSetupParams
+TLB: `collection_setup_params#1e89cfcb owner_address:address master_address:address collection_content:^cell nft_individual_content_url:^cell royalty_params:RoyaltyParams{numerator:int257,denominator:int257,destination:address} mint_limit:int257 nft_price:int257 = CollectionSetupParams`
+Signature: `CollectionSetupParams{owner_address:address,master_address:address,collection_content:^cell,nft_individual_content_url:^cell,royalty_params:RoyaltyParams{numerator:int257,denominator:int257,destination:address},mint_limit:int257,nft_price:int257}`
 
 ## Transfer
 TLB: `transfer#5fcc3d14 query_id:uint64 new_owner:address response_destination:Maybe address custom_payload:Maybe ^cell forward_amount:coins forward_payload:remainder<slice> = Transfer`
@@ -130,9 +134,13 @@ Argument: individual_content
 136: Invalid address
 137: Masterchain support is not enabled for this contract
 1139: NFT creation underpriced
+2575: Not from master
 27499: initialized tx need from collection
+34877: Collection settings is not setup
+39515: Collection settings is already setup
 49280: not owner
 49469: not from collection
+57324: Mint limit reached
 62742: non-sequential NFTs
 
 # Trait Inheritance Diagram
