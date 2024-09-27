@@ -56,11 +56,12 @@ export function useMasterContract() {
       const index = await masterContract?.getGetNextCollectionIndex();
       console.log("Found index: ", index);
       const address = await masterContract?.getGetCollectionAddressByIndex(index || 0n);
-      console.log("Found address: ", address);
-      return({
+      const strAddress = address?.toString();
+      const result = {
         index,
-        address
-      })
+        address: strAddress
+      }
+      return result;
     },
     mintCollection: async (data: CollectionMintData) => {
       return new Promise((resolve, reject) => {

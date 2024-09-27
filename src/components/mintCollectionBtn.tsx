@@ -23,8 +23,7 @@ const MintCollectionBtn = (props: {data: MintCollectionData}) => {
     const mintAction = async () => {
         Pending(true)
         const collectionData = await masterContract.newCollectionData();
-        const creationPrice = masterContract.collectionCreationPrice;
-        if (!collectionData.index || !collectionData.address || !creationPrice) {
+        if (!collectionData.address) {
           alert("Collection data not found!");
           Pending(false);
           return;
@@ -48,7 +47,7 @@ const MintCollectionBtn = (props: {data: MintCollectionData}) => {
         }
         try {
           await masterContract.mintCollection(dataToSend);
-          alert(`Dreated: ${collectionData.address}`)
+          alert(`Remember your future address: ${collectionData.address}`)
           Pending(false);
           return;
         } catch(e) {

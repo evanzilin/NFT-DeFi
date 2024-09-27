@@ -54,7 +54,7 @@ export function useCollectionContract() {
                 const opened = client?.open(contract) as OpenedContract<SimpleNftCollection>
                 const masterData = await opened.getGetMasterData()
                 console.log("Owner address: ", wallet, Address.parse(wallet))
-
+                console.log("Important data: ", masterData);
                 opened?.send(sender, {
                     value: masterData.price
                 }, "Mint").then((result) => {

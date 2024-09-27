@@ -31,7 +31,7 @@ const SingleItemPage = () => {
             <TonInfo />
             <div className="snftContent">
             <Section>
-              <MintItemBtn />
+              <h2>Nft data will be here</h2>
             </Section>
             </div>
          </div>

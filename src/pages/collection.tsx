@@ -11,27 +11,35 @@ import TonInfo from '../components/info';
 import WithdrawBtn from '../components/withdrawBtn';
 import MintItemBtn from '../components/mintItemBtn';
 import { useParams } from 'react-router-dom';
+import Header from '../components/header';
 
 const SingleCollectionPage = () => {
 
   const {network} = useTonConnect()
   const { collection } = useParams();
 
+  if (!collection) {
+    return (
+      <div className="app">
+           <div className="snftBody">
+              <Header />
+              <div className="snftContent">
+              <Section>
+                <h1>Invalid collection</h1>
+              </Section>
+              </div>
+           </div>
+      </div>
+    );
+  }
+
   return (
     <div className="app">
          <div className="snftBody">
-            <TonConnectButton />
-            <TonConnectBtn />
-            <div className="snftHeading">
-                {`Simple NFT - collection: ${collection}`}
-                <p>
-                  {network === CHAIN.TESTNET ? "testnet" : "mainnet"}
-                </p>
-            </div>
-            <TonInfo />
+            <Header />
             <div className="snftContent">
             <Section>
-              <MintItemBtn />
+              <MintItemBtn collection={collection} />
             </Section>
             </div>
          </div>
