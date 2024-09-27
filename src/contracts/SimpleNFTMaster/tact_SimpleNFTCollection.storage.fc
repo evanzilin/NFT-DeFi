@@ -197,16 +197,16 @@ cell $Transfer$_store_cell((int, slice, slice, cell, int, slice) v) inline {
 
 ;;
 ;; Type: CollectionMasterData
-;; TLB: _ master:address mint_limit:int257 price:int257 = CollectionMasterData
+;; TLB: _ master:address mint_limit:int257 price:int257 index_in_collection:int257 = CollectionMasterData
 ;;
 
-(slice, int, int) $CollectionMasterData$_to_external(((slice, int, int)) v) inline {
-    var (v'master, v'mint_limit, v'price) = v; 
-    return (v'master, v'mint_limit, v'price);
+(slice, int, int, int) $CollectionMasterData$_to_external(((slice, int, int, int)) v) inline {
+    var (v'master, v'mint_limit, v'price, v'index_in_collection) = v; 
+    return (v'master, v'mint_limit, v'price, v'index_in_collection);
 }
 
-((slice, int, int)) $CollectionMasterData$_constructor_master_mint_limit_price(slice $master, int $mint_limit, int $price) inline {
-    return ($master, $mint_limit, $price);
+((slice, int, int, int)) $CollectionMasterData$_constructor_master_mint_limit_price_index_in_collection(slice $master, int $mint_limit, int $price, int $index_in_collection) inline {
+    return ($master, $mint_limit, $price, $index_in_collection);
 }
 
 ;;

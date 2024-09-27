@@ -2,10 +2,8 @@ import { useEffect, useState } from "react";
 import { Address, beginCell, Cell, fromNano, toNano, OpenedContract } from "@ton/core";
 import { useAsyncInitialize } from "./useAsyncInitialize";
 import { useTonClient } from "./useTonCLient";
-import { collectionToWatch, collectionVacuumContract, masterContract, masterTonContract, OFFCHAIN_CONTENT_PREFIX } from "../config";
 import { useTonConnect } from "./useTonConnect";
-import { VacuumNft } from "../contracts/VacuumNft/tact_VacuumNft";
-import { SimpleNftCollection } from "../contracts/SimpleNFTCollection/tact_SimpleNFTCollection";
+import { SimpleNftCollection } from "../wrappers/SimpleNFTCollection";
 
 const sleep = (time: number) => new Promise((resolve) => setTimeout(resolve, time))
 
@@ -28,8 +26,16 @@ export function useCollectionContract() {
 
     return {
         balance: balance,
-        getMasterData: (address: string) => {
-            return customCollection(address)?.getGetMasterData();
+        getMasterData: async (address: string) => {
+            return new Promise((resolve, reject) => {
+                try {
+                    const data = customCollection(address)?.getGetMasterData();
+                    resolve(data)
+                } catch (e: any) {
+                    resolve(null)
+                }
+            })
+
         },
         getNftAddressByIndex: (address: string, index: number) => {
             return customCollection(address)?.getGetNftAddressByIndex(BigInt(index))

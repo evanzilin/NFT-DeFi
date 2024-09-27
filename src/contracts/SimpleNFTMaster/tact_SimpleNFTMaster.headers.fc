@@ -85,7 +85,7 @@ builder $SimpleNftMaster$_store(builder build_0, (slice, int, int) v) inline;
 (cell, cell) $StateInit$_to_external(((cell, cell)) v) inline;
 
 ;; $MasterData$_to_external
-(int, int) $MasterData$_to_external(((int, int)) v) inline;
+(slice, int, int) $MasterData$_to_external(((slice, int, int)) v) inline;
 
 ;; $SimpleNftCollection$init$_store
 builder $SimpleNftCollection$init$_store(builder build_0, (slice, int) v) inline;
@@ -120,11 +120,11 @@ slice $global_contractAddress((cell, cell) $s) impure inline;
 ;; $SimpleNftMaster$_fun_getCollectionItemInit
 ((slice, int, int), (cell, cell)) $SimpleNftMaster$_fun_getCollectionItemInit((slice, int, int) $self, int $item_index) impure inline_ref;
 
-;; $MasterData$_constructor_next_collection_index_collection_creation_price
-((int, int)) $MasterData$_constructor_next_collection_index_collection_creation_price(int $next_collection_index, int $collection_creation_price) inline;
+;; $MasterData$_constructor_master_next_collection_index_collection_creation_price
+((slice, int, int)) $MasterData$_constructor_master_next_collection_index_collection_creation_price(slice $master, int $next_collection_index, int $collection_creation_price) inline;
 
 ;; $SimpleNftMaster$_fun_get_master_data
-((slice, int, int), (int, int)) $SimpleNftMaster$_fun_get_master_data((slice, int, int) $self) impure inline_ref;
+((slice, int, int), (slice, int, int)) $SimpleNftMaster$_fun_get_master_data((slice, int, int) $self) impure inline_ref;
 
 ;; $SimpleNftMaster$_fun_get_collection_address_by_index
 ((slice, int, int), slice) $SimpleNftMaster$_fun_get_collection_address_by_index((slice, int, int) $self, int $collection_index) impure inline_ref;

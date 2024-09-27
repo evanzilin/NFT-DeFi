@@ -1299,6 +1299,7 @@ export type CollectionMasterData = {
     master: Address;
     mint_limit: bigint;
     price: bigint;
+    index_in_collection: bigint;
 }
 
 export function storeCollectionMasterData(src: CollectionMasterData) {
@@ -1307,6 +1308,9 @@ export function storeCollectionMasterData(src: CollectionMasterData) {
         b_0.storeAddress(src.master);
         b_0.storeInt(src.mint_limit, 257);
         b_0.storeInt(src.price, 257);
+        let b_1 = new Builder();
+        b_1.storeInt(src.index_in_collection, 257);
+        b_0.storeRef(b_1.endCell());
     };
 }
 
@@ -1315,21 +1319,25 @@ export function loadCollectionMasterData(slice: Slice) {
     let _master = sc_0.loadAddress();
     let _mint_limit = sc_0.loadIntBig(257);
     let _price = sc_0.loadIntBig(257);
-    return { $$type: 'CollectionMasterData' as const, master: _master, mint_limit: _mint_limit, price: _price };
+    let sc_1 = sc_0.loadRef().beginParse();
+    let _index_in_collection = sc_1.loadIntBig(257);
+    return { $$type: 'CollectionMasterData' as const, master: _master, mint_limit: _mint_limit, price: _price, index_in_collection: _index_in_collection };
 }
 
 function loadTupleCollectionMasterData(source: TupleReader) {
     let _master = source.readAddress();
     let _mint_limit = source.readBigNumber();
     let _price = source.readBigNumber();
-    return { $$type: 'CollectionMasterData' as const, master: _master, mint_limit: _mint_limit, price: _price };
+    let _index_in_collection = source.readBigNumber();
+    return { $$type: 'CollectionMasterData' as const, master: _master, mint_limit: _mint_limit, price: _price, index_in_collection: _index_in_collection };
 }
 
 function loadGetterTupleCollectionMasterData(source: TupleReader) {
     let _master = source.readAddress();
     let _mint_limit = source.readBigNumber();
     let _price = source.readBigNumber();
-    return { $$type: 'CollectionMasterData' as const, master: _master, mint_limit: _mint_limit, price: _price };
+    let _index_in_collection = source.readBigNumber();
+    return { $$type: 'CollectionMasterData' as const, master: _master, mint_limit: _mint_limit, price: _price, index_in_collection: _index_in_collection };
 }
 
 function storeTupleCollectionMasterData(source: CollectionMasterData) {
@@ -1337,6 +1345,7 @@ function storeTupleCollectionMasterData(source: CollectionMasterData) {
     builder.writeAddress(source.master);
     builder.writeNumber(source.mint_limit);
     builder.writeNumber(source.price);
+    builder.writeNumber(source.index_in_collection);
     return builder.build();
 }
 
@@ -1516,6 +1525,7 @@ function dictValueParserWithdraw(): DictionaryValue<Withdraw> {
 
 export type MasterData = {
     $$type: 'MasterData';
+    master: Address;
     next_collection_index: bigint;
     collection_creation_price: bigint;
 }
@@ -1523,6 +1533,7 @@ export type MasterData = {
 export function storeMasterData(src: MasterData) {
     return (builder: Builder) => {
         let b_0 = builder;
+        b_0.storeAddress(src.master);
         b_0.storeInt(src.next_collection_index, 257);
         b_0.storeInt(src.collection_creation_price, 257);
     };
@@ -1530,25 +1541,29 @@ export function storeMasterData(src: MasterData) {
 
 export function loadMasterData(slice: Slice) {
     let sc_0 = slice;
+    let _master = sc_0.loadAddress();
     let _next_collection_index = sc_0.loadIntBig(257);
     let _collection_creation_price = sc_0.loadIntBig(257);
-    return { $$type: 'MasterData' as const, next_collection_index: _next_collection_index, collection_creation_price: _collection_creation_price };
+    return { $$type: 'MasterData' as const, master: _master, next_collection_index: _next_collection_index, collection_creation_price: _collection_creation_price };
 }
 
 function loadTupleMasterData(source: TupleReader) {
+    let _master = source.readAddress();
     let _next_collection_index = source.readBigNumber();
     let _collection_creation_price = source.readBigNumber();
-    return { $$type: 'MasterData' as const, next_collection_index: _next_collection_index, collection_creation_price: _collection_creation_price };
+    return { $$type: 'MasterData' as const, master: _master, next_collection_index: _next_collection_index, collection_creation_price: _collection_creation_price };
 }
 
 function loadGetterTupleMasterData(source: TupleReader) {
+    let _master = source.readAddress();
     let _next_collection_index = source.readBigNumber();
     let _collection_creation_price = source.readBigNumber();
-    return { $$type: 'MasterData' as const, next_collection_index: _next_collection_index, collection_creation_price: _collection_creation_price };
+    return { $$type: 'MasterData' as const, master: _master, next_collection_index: _next_collection_index, collection_creation_price: _collection_creation_price };
 }
 
 function storeTupleMasterData(source: MasterData) {
     let builder = new TupleBuilder();
+    builder.writeAddress(source.master);
     builder.writeNumber(source.next_collection_index);
     builder.writeNumber(source.collection_creation_price);
     return builder.build();
@@ -1707,11 +1722,11 @@ const NftItem_types: ABIType[] = [
     {"name":"GetStaticData","header":801842850,"fields":[{"name":"query_id","type":{"kind":"simple","type":"uint","optional":false,"format":64}}]},
     {"name":"ReportStaticData","header":2339837749,"fields":[{"name":"query_id","type":{"kind":"simple","type":"uint","optional":false,"format":64}},{"name":"index_id","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"collection","type":{"kind":"simple","type":"address","optional":false}}]},
     {"name":"GetNftData","header":null,"fields":[{"name":"is_initialized","type":{"kind":"simple","type":"bool","optional":false}},{"name":"index","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"collection_address","type":{"kind":"simple","type":"address","optional":false}},{"name":"owner_address","type":{"kind":"simple","type":"address","optional":false}},{"name":"individual_content","type":{"kind":"simple","type":"cell","optional":false}}]},
-    {"name":"CollectionMasterData","header":null,"fields":[{"name":"master","type":{"kind":"simple","type":"address","optional":false}},{"name":"mint_limit","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"price","type":{"kind":"simple","type":"int","optional":false,"format":257}}]},
+    {"name":"CollectionMasterData","header":null,"fields":[{"name":"master","type":{"kind":"simple","type":"address","optional":false}},{"name":"mint_limit","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"price","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"index_in_collection","type":{"kind":"simple","type":"int","optional":false,"format":257}}]},
     {"name":"NftItem$Data","header":null,"fields":[{"name":"collection_address","type":{"kind":"simple","type":"address","optional":false}},{"name":"item_index","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"is_initialized","type":{"kind":"simple","type":"bool","optional":false}},{"name":"owner","type":{"kind":"simple","type":"address","optional":true}},{"name":"individual_content","type":{"kind":"simple","type":"cell","optional":true}}]},
     {"name":"TransferOwner","header":836118768,"fields":[{"name":"new_owner","type":{"kind":"simple","type":"address","optional":false}}]},
     {"name":"Withdraw","header":1318511648,"fields":[{"name":"to","type":{"kind":"simple","type":"address","optional":false}}]},
-    {"name":"MasterData","header":null,"fields":[{"name":"next_collection_index","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"collection_creation_price","type":{"kind":"simple","type":"int","optional":false,"format":257}}]},
+    {"name":"MasterData","header":null,"fields":[{"name":"master","type":{"kind":"simple","type":"address","optional":false}},{"name":"next_collection_index","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"collection_creation_price","type":{"kind":"simple","type":"int","optional":false,"format":257}}]},
     {"name":"SimpleNftMaster$Data","header":null,"fields":[{"name":"owner","type":{"kind":"simple","type":"address","optional":false}},{"name":"next_collection_index","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"collection_creation_price","type":{"kind":"simple","type":"uint","optional":false,"format":32}}]},
 ]
 

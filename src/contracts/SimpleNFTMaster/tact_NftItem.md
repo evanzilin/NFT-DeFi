@@ -86,8 +86,8 @@ TLB: `_ is_initialized:bool index:int257 collection_address:address owner_addres
 Signature: `GetNftData{is_initialized:bool,index:int257,collection_address:address,owner_address:address,individual_content:^cell}`
 
 ## CollectionMasterData
-TLB: `_ master:address mint_limit:int257 price:int257 = CollectionMasterData`
-Signature: `CollectionMasterData{master:address,mint_limit:int257,price:int257}`
+TLB: `_ master:address mint_limit:int257 price:int257 index_in_collection:int257 = CollectionMasterData`
+Signature: `CollectionMasterData{master:address,mint_limit:int257,price:int257,index_in_collection:int257}`
 
 ## NftItem$Data
 TLB: `null`
@@ -102,8 +102,8 @@ TLB: `withdraw#4e96e420 to:address = Withdraw`
 Signature: `Withdraw{to:address}`
 
 ## MasterData
-TLB: `_ next_collection_index:int257 collection_creation_price:int257 = MasterData`
-Signature: `MasterData{next_collection_index:int257,collection_creation_price:int257}`
+TLB: `_ master:address next_collection_index:int257 collection_creation_price:int257 = MasterData`
+Signature: `MasterData{master:address,next_collection_index:int257,collection_creation_price:int257}`
 
 ## SimpleNftMaster$Data
 TLB: `null`

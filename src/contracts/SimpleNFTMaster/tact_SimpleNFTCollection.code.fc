@@ -38,9 +38,9 @@
     return (($self'next_item_index, $self'collection_index, $self'owner_address, $self'master_address, $self'royalty_params, $self'collection_content, $self'individual_content_url, $self'mint_limit, $self'price, $self'is_setup), ());
 }
 
-((int, int, slice, slice, tuple, cell, cell, int, int, int), (slice, int, int)) $SimpleNftCollection$_fun_get_master_data((int, int, slice, slice, tuple, cell, cell, int, int, int) $self) impure inline_ref {
+((int, int, slice, slice, tuple, cell, cell, int, int, int), (slice, int, int, int)) $SimpleNftCollection$_fun_get_master_data((int, int, slice, slice, tuple, cell, cell, int, int, int) $self) impure inline_ref {
     var (($self'next_item_index, $self'collection_index, $self'owner_address, $self'master_address, $self'royalty_params, $self'collection_content, $self'individual_content_url, $self'mint_limit, $self'price, $self'is_setup)) = $self;
-    return (($self'next_item_index, $self'collection_index, $self'owner_address, $self'master_address, $self'royalty_params, $self'collection_content, $self'individual_content_url, $self'mint_limit, $self'price, $self'is_setup), $CollectionMasterData$_constructor_master_mint_limit_price($self'master_address, $self'mint_limit, $self'price));
+    return (($self'next_item_index, $self'collection_index, $self'owner_address, $self'master_address, $self'royalty_params, $self'collection_content, $self'individual_content_url, $self'mint_limit, $self'price, $self'is_setup), $CollectionMasterData$_constructor_master_mint_limit_price_index_in_collection($self'master_address, $self'mint_limit, $self'price, $self'collection_index));
 }
 
 ((int, int, slice, slice, tuple, cell, cell, int, int, int), (int, cell, slice)) $SimpleNftCollection$_fun_get_collection_data((int, int, slice, slice, tuple, cell, cell, int, int, int) $self) impure inline_ref {

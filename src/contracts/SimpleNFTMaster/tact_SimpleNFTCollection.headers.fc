@@ -124,7 +124,7 @@ _ $RoyaltyParams$_get_destination((int, int, slice) v) inline;
 (int, int, slice) $RoyaltyParams$_to_external(((int, int, slice)) v) inline;
 
 ;; $CollectionMasterData$_to_external
-(slice, int, int) $CollectionMasterData$_to_external(((slice, int, int)) v) inline;
+(slice, int, int, int) $CollectionMasterData$_to_external(((slice, int, int, int)) v) inline;
 
 ;; $SimpleNftCollection$init$_load
 (slice, ((slice, int))) $SimpleNftCollection$init$_load(slice sc_0) inline;
@@ -177,11 +177,11 @@ slice $global_contractAddress((cell, cell) $s) impure inline;
 ;; $SimpleNftCollection$_fun_mint
 ((int, int, slice, slice, tuple, cell, cell, int, int, int), ()) $SimpleNftCollection$_fun_mint((int, int, slice, slice, tuple, cell, cell, int, int, int) $self, slice $sender, int $msgValue) impure inline_ref;
 
-;; $CollectionMasterData$_constructor_master_mint_limit_price
-((slice, int, int)) $CollectionMasterData$_constructor_master_mint_limit_price(slice $master, int $mint_limit, int $price) inline;
+;; $CollectionMasterData$_constructor_master_mint_limit_price_index_in_collection
+((slice, int, int, int)) $CollectionMasterData$_constructor_master_mint_limit_price_index_in_collection(slice $master, int $mint_limit, int $price, int $index_in_collection) inline;
 
 ;; $SimpleNftCollection$_fun_get_master_data
-((int, int, slice, slice, tuple, cell, cell, int, int, int), (slice, int, int)) $SimpleNftCollection$_fun_get_master_data((int, int, slice, slice, tuple, cell, cell, int, int, int) $self) impure inline_ref;
+((int, int, slice, slice, tuple, cell, cell, int, int, int), (slice, int, int, int)) $SimpleNftCollection$_fun_get_master_data((int, int, slice, slice, tuple, cell, cell, int, int, int) $self) impure inline_ref;
 
 ;; $CollectionData$_constructor_next_item_index_collection_content_owner_address
 ((int, cell, slice)) $CollectionData$_constructor_next_item_index_collection_content_owner_address(int $next_item_index, cell $collection_content, slice $owner_address) inline;

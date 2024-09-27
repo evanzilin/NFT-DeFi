@@ -38,7 +38,7 @@ PROGRAM{
   DECLPROC $SendParameters$_constructor_to_value_bounce_mode_body_code_data
   DECLPROC $SendParameters$_constructor_bounce_to_value_mode_body_code_data
   DECLPROC $SimpleNftMaster$_fun_getCollectionItemInit
-  DECLPROC $MasterData$_constructor_next_collection_index_collection_creation_price
+  DECLPROC $MasterData$_constructor_master_next_collection_index_collection_creation_price
   DECLPROC $SimpleNftMaster$_fun_get_master_data
   DECLPROC $SimpleNftMaster$_fun_get_collection_address_by_index
   DECLPROC $SimpleNftMaster$_fun_get_next_collection_index
@@ -509,11 +509,11 @@ PROGRAM{
     ROT
     $SimpleNftCollection$_init_child INLINECALLDICT
   }>
-  $MasterData$_constructor_next_collection_index_collection_creation_price PROCINLINE:<{
+  $MasterData$_constructor_master_next_collection_index_collection_creation_price PROCINLINE:<{
   }>
   $SimpleNftMaster$_fun_get_master_data PROCREF:<{
-    2DUP
-    $MasterData$_constructor_next_collection_index_collection_creation_price INLINECALLDICT
+    s2 s1 s0 PUSH3
+    $MasterData$_constructor_master_next_collection_index_collection_creation_price INLINECALLDICT
   }>
   $SimpleNftMaster$_fun_get_collection_address_by_index PROCREF:<{
     $SimpleNftMaster$_fun_getCollectionItemInit INLINECALLDICT
@@ -643,7 +643,7 @@ PROGRAM{
   %get_master_data PROC:<{
     $SimpleNftMaster$_contract_load INLINECALLDICT
     $SimpleNftMaster$_fun_get_master_data INLINECALLDICT
-    3 2 BLKDROP2
+    3 3 BLKDROP2
     $MasterData$_to_external INLINECALLDICT
   }>
   %get_collection_address_by_index PROC:<{

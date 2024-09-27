@@ -22,9 +22,9 @@
     return (($self'owner, $self'next_collection_index, $self'collection_creation_price), $SimpleNftCollection$_init_child(__tact_context_sys, my_address(), $item_index));
 }
 
-((slice, int, int), (int, int)) $SimpleNftMaster$_fun_get_master_data((slice, int, int) $self) impure inline_ref {
+((slice, int, int), (slice, int, int)) $SimpleNftMaster$_fun_get_master_data((slice, int, int) $self) impure inline_ref {
     var (($self'owner, $self'next_collection_index, $self'collection_creation_price)) = $self;
-    return (($self'owner, $self'next_collection_index, $self'collection_creation_price), $MasterData$_constructor_next_collection_index_collection_creation_price($self'next_collection_index, $self'collection_creation_price));
+    return (($self'owner, $self'next_collection_index, $self'collection_creation_price), $MasterData$_constructor_master_next_collection_index_collection_creation_price($self'owner, $self'next_collection_index, $self'collection_creation_price));
 }
 
 ((slice, int, int), slice) $SimpleNftMaster$_fun_get_collection_address_by_index((slice, int, int) $self, int $collection_index) impure inline_ref {

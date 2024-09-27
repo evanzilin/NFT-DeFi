@@ -1299,6 +1299,7 @@ export type CollectionMasterData = {
     master: Address;
     mint_limit: bigint;
     price: bigint;
+    index_in_collection: bigint;
 }
 
 export function storeCollectionMasterData(src: CollectionMasterData) {
@@ -1307,6 +1308,9 @@ export function storeCollectionMasterData(src: CollectionMasterData) {
         b_0.storeAddress(src.master);
         b_0.storeInt(src.mint_limit, 257);
         b_0.storeInt(src.price, 257);
+        let b_1 = new Builder();
+        b_1.storeInt(src.index_in_collection, 257);
+        b_0.storeRef(b_1.endCell());
     };
 }
 
@@ -1315,21 +1319,25 @@ export function loadCollectionMasterData(slice: Slice) {
     let _master = sc_0.loadAddress();
     let _mint_limit = sc_0.loadIntBig(257);
     let _price = sc_0.loadIntBig(257);
-    return { $$type: 'CollectionMasterData' as const, master: _master, mint_limit: _mint_limit, price: _price };
+    let sc_1 = sc_0.loadRef().beginParse();
+    let _index_in_collection = sc_1.loadIntBig(257);
+    return { $$type: 'CollectionMasterData' as const, master: _master, mint_limit: _mint_limit, price: _price, index_in_collection: _index_in_collection };
 }
 
 function loadTupleCollectionMasterData(source: TupleReader) {
     let _master = source.readAddress();
     let _mint_limit = source.readBigNumber();
     let _price = source.readBigNumber();
-    return { $$type: 'CollectionMasterData' as const, master: _master, mint_limit: _mint_limit, price: _price };
+    let _index_in_collection = source.readBigNumber();
+    return { $$type: 'CollectionMasterData' as const, master: _master, mint_limit: _mint_limit, price: _price, index_in_collection: _index_in_collection };
 }
 
 function loadGetterTupleCollectionMasterData(source: TupleReader) {
     let _master = source.readAddress();
     let _mint_limit = source.readBigNumber();
     let _price = source.readBigNumber();
-    return { $$type: 'CollectionMasterData' as const, master: _master, mint_limit: _mint_limit, price: _price };
+    let _index_in_collection = source.readBigNumber();
+    return { $$type: 'CollectionMasterData' as const, master: _master, mint_limit: _mint_limit, price: _price, index_in_collection: _index_in_collection };
 }
 
 function storeTupleCollectionMasterData(source: CollectionMasterData) {
@@ -1337,6 +1345,7 @@ function storeTupleCollectionMasterData(source: CollectionMasterData) {
     builder.writeAddress(source.master);
     builder.writeNumber(source.mint_limit);
     builder.writeNumber(source.price);
+    builder.writeNumber(source.index_in_collection);
     return builder.build();
 }
 
@@ -1516,6 +1525,7 @@ function dictValueParserWithdraw(): DictionaryValue<Withdraw> {
 
 export type MasterData = {
     $$type: 'MasterData';
+    master: Address;
     next_collection_index: bigint;
     collection_creation_price: bigint;
 }
@@ -1523,6 +1533,7 @@ export type MasterData = {
 export function storeMasterData(src: MasterData) {
     return (builder: Builder) => {
         let b_0 = builder;
+        b_0.storeAddress(src.master);
         b_0.storeInt(src.next_collection_index, 257);
         b_0.storeInt(src.collection_creation_price, 257);
     };
@@ -1530,25 +1541,29 @@ export function storeMasterData(src: MasterData) {
 
 export function loadMasterData(slice: Slice) {
     let sc_0 = slice;
+    let _master = sc_0.loadAddress();
     let _next_collection_index = sc_0.loadIntBig(257);
     let _collection_creation_price = sc_0.loadIntBig(257);
-    return { $$type: 'MasterData' as const, next_collection_index: _next_collection_index, collection_creation_price: _collection_creation_price };
+    return { $$type: 'MasterData' as const, master: _master, next_collection_index: _next_collection_index, collection_creation_price: _collection_creation_price };
 }
 
 function loadTupleMasterData(source: TupleReader) {
+    let _master = source.readAddress();
     let _next_collection_index = source.readBigNumber();
     let _collection_creation_price = source.readBigNumber();
-    return { $$type: 'MasterData' as const, next_collection_index: _next_collection_index, collection_creation_price: _collection_creation_price };
+    return { $$type: 'MasterData' as const, master: _master, next_collection_index: _next_collection_index, collection_creation_price: _collection_creation_price };
 }
 
 function loadGetterTupleMasterData(source: TupleReader) {
+    let _master = source.readAddress();
     let _next_collection_index = source.readBigNumber();
     let _collection_creation_price = source.readBigNumber();
-    return { $$type: 'MasterData' as const, next_collection_index: _next_collection_index, collection_creation_price: _collection_creation_price };
+    return { $$type: 'MasterData' as const, master: _master, next_collection_index: _next_collection_index, collection_creation_price: _collection_creation_price };
 }
 
 function storeTupleMasterData(source: MasterData) {
     let builder = new TupleBuilder();
+    builder.writeAddress(source.master);
     builder.writeNumber(source.next_collection_index);
     builder.writeNumber(source.collection_creation_price);
     return builder.build();
@@ -1637,8 +1652,8 @@ function initSimpleNftMaster_init_args(src: SimpleNftMaster_init_args) {
 }
 
 async function SimpleNftMaster_init(owner: Address, creation_price: bigint) {
-    const __code = Cell.fromBase64('te6ccgECHwEABaEAART/APSkE/S88sgLAQIBYgIDAuTQAdDTAwFxsKMB+kABINdJgQELuvLgiCDXCwoggQT/uvLQiYMJuvLgiFRQUwNvBPhhAvhi2zxVEts88uCCyPhDAcx/AcoAVSBaINdJgQELuvLgiCDXCwoggQT/uvLQiYMJuvLgiM8WEoEBAc8Ayx/J7VQcBAIBIBARBPYBkjB/4HAh10nCH5UwINcLH94gghAuugk6uo8IMNs8bBnbPH/gIIIQTpbkILrjAiCCEDHWKPC6jjow0x8BghAx1ijwuvLggfpAASDXSYEBC7ry4Igg1wsKIIEE/7ry0ImDCbry4IgxgTri+EIVxwUU8vR/4IIQlGqYtroFBgcIAfbTHwGCEC66CTq68uCBgQEB1wD6QAEg10mBAQu68uCIINcLCiCBBP+68tCJgwm68uCIAdTU1AHQgQEB1wCBAQHXAPpAASDXSYEBC7ry4Igg1wsKIIEE/7ry0ImDCbry4IhDMAPUMNCBAQHXAIEBAdcAMBBZEFgQVxBWEDQJAvY4gT7fKsL/8vT4QW8kMDGBez8yKr7y9CkQO0Ca2zxccFnIcAHLAXMBywFwAcsAEszMyfkAyHIBywFwAcsAEsoHy//J0CDXSYEBC7ry4Igg1wsKIIEE/7ry0ImDCbry4IiCEBHhowBwcvgoEI0HEGwQWxBKAxERAwIREAIaCgGcMNMfAYIQTpbkILry4IH6QAEg10mBAQu68uCIINcLCiCBBP+68tCJgwm68uCIMYE64vhCUlDHBfL0+CdvEIIQEeGjAKFwckMwbW1t2zx/DgFYjqfTHwGCEJRqmLa68uCB0z8BMcgBghCv+Q9XWMsfyz/J+EIBcG3bPH/gMHANAAQQIwI2UP7IVYDbPMkQJhBZEEgQN0CHEEYQRds8AqRYCw4BpIIQHonPy1AKyx9QCCDXSYEBC7ry4Igg1wsKIIEE/7ry0ImDCbry4IjPFlAGINdJgQELuvLgiCDXCwoggQT/uvLQiYMJuvLgiM8WFMwSzMhQMwQMAHxQI4EBAc8AgQEBzwABINdJgQELuvLgiCDXCwoggQT/uvLQiYMJuvLgiM8WAsiBAQHPABOBAQHPAMkBzMkBzAE6bW0ibrOZWyBu8tCAbyIBkTLiECRwAwSAQlAj2zwOAcrIcQHKAVAHAcoAcAHKAlAFINdJgQELuvLgiCDXCwoggQT/uvLQiYMJuvLgiM8WUAP6AnABymgjbrORf5MkbrPilzMzAXABygDjDSFus5x/AcoAASBu8tCAAcyVMXABygDiyQH7AA8AmH8BygDIcAHKAHABygAkbrOdfwHKAAQgbvLQgFAEzJY0A3ABygDiJG6znX8BygAEIG7y0IBQBMyWNANwAcoA4nABygACfwHKAALJWMwCASASEwIBahUWAhW4sR2zxVAts8bDKBwaAhG4kn2zzbPGwygcFAACXAIBIBcYAhGzXXbPNs8bDGAcHQARrV92omhpAADAAhWvYG2eKoFtnjYYwBwZAYbbPHBZyHABywFzAcsBcAHLABLMzMn5AMhyAcsBcAHLABLKB8v/ydAg10mBAQu68uCIINcLCiCBBP+68tCJgwm68uCIGgEO+EP4KFjbPBsA0gLQ9AQwbSGBbAYBgBD0D2+h8uCHAYFsBiICgBD0FwKBeeoBgBD0D2+h8uCHEoF56gECgBD0F8gByPQAyQHMcAHKAEADWSDXSYEBC7ry4Igg1wsKIIEE/7ry0ImDCbry4IjPFoEBAc8AyQHc7UTQ1AH4Y9IAAY4r+kABINdJgQELuvLgiCDXCwoggQT/uvLQiYMJuvLgiAGBAQHXANMfVSBsE+D4KNcLCoMJuvLgifpAASDXSYEBC7ry4Igg1wsKIIEE/7ry0ImDCbry4IgBgQEB1wBZAtEB2zweAAIhAARwAQ==');
-    const __system = Cell.fromBase64('te6cckECZAEAEloAAQHAAQIBSAIgAQW4mOgDART/APSkE/S88sgLBAIBYgUQAuTQAdDTAwFxsKMB+kABINdJgQELuvLgiCDXCwoggQT/uvLQiYMJuvLgiFRQUwNvBPhhAvhi2zxVEts88uCCyPhDAcx/AcoAVSBaINdJgQELuvLgiCDXCwoggQT/uvLQiYMJuvLgiM8WEoEBAc8Ayx/J7VQdBgT2AZIwf+BwIddJwh+VMCDXCx/eIIIQLroJOrqPCDDbPGwZ2zx/4CCCEE6W5CC64wIgghAx1ijwuo46MNMfAYIQMdYo8Lry4IH6QAEg10mBAQu68uCIINcLCiCBBP+68tCJgwm68uCIMYE64vhCFccFFPL0f+CCEJRqmLa6BwkNDgH20x8BghAuugk6uvLggYEBAdcA+kABINdJgQELuvLgiCDXCwoggQT/uvLQiYMJuvLgiAHU1NQB0IEBAdcAgQEB1wD6QAEg10mBAQu68uCIINcLCiCBBP+68tCJgwm68uCIQzAD1DDQgQEB1wCBAQHXADAQWRBYEFcQVhA0CAAEECMC9jiBPt8qwv/y9PhBbyQwMYF7PzIqvvL0KRA7QJrbPFxwWchwAcsBcwHLAXABywASzMzJ+QDIcgHLAXABywASygfL/8nQINdJgQELuvLgiCDXCwoggQT/uvLQiYMJuvLgiIIQEeGjAHBy+CgQjQcQbBBbEEoDEREDAhEQAhoKAjZQ/shVgNs8yRAmEFkQSBA3QIcQRhBF2zwCpFgLWQGkghAeic/LUArLH1AIINdJgQELuvLgiCDXCwoggQT/uvLQiYMJuvLgiM8WUAYg10mBAQu68uCIINcLCiCBBP+68tCJgwm68uCIzxYUzBLMyFAzBAwAfFAjgQEBzwCBAQHPAAEg10mBAQu68uCIINcLCiCBBP+68tCJgwm68uCIzxYCyIEBAc8AE4EBAc8AyQHMyQHMAZww0x8BghBOluQguvLggfpAASDXSYEBC7ry4Igg1wsKIIEE/7ry0ImDCbry4IgxgTri+EJSUMcF8vT4J28QghAR4aMAoXByQzBtbW3bPH9ZAViOp9MfAYIQlGqYtrry4IHTPwExyAGCEK/5D1dYyx/LP8n4QgFwbds8f+AwcA8BOm1tIm6zmVsgbvLQgG8iAZEy4hAkcAMEgEJQI9s8WQIBIBEVAgEgEhMCFbixHbPFUC2zxsMoHRoCEbiSfbPNs8bDKB0UAAJcAgFqFhwCASAXGAARrV92omhpAADAAhWvYG2eKoFtnjYYwB0ZAYbbPHBZyHABywFzAcsBcAHLABLMzMn5AMhyAcsBcAHLABLKB8v/ydAg10mBAQu68uCIINcLCiCBBP+68tCJgwm68uCIGgEO+EP4KFjbPBsA0gLQ9AQwbSGBbAYBgBD0D2+h8uCHAYFsBiICgBD0FwKBeeoBgBD0D2+h8uCHEoF56gECgBD0F8gByPQAyQHMcAHKAEADWSDXSYEBC7ry4Igg1wsKIIEE/7ry0ImDCbry4IjPFoEBAc8AyQIRs112zzbPGwxgHR8B3O1E0NQB+GPSAAGOK/pAASDXSYEBC7ry4Igg1wsKIIEE/7ry0ImDCbry4IgBgQEB1wDTH1UgbBPg+CjXCwqDCbry4In6QAEg10mBAQu68uCIINcLCiCBBP+68tCJgwm68uCIAYEBAdcAWQLRAds8HgAEcAEAAiECAVghTQEFswGgIgEU/wD0pBP0vPLICyMCAWIkNQOa0AHQ0wMBcbCjAfpAASDXSYEBC7ry4Igg1wsKIIEE/7ry0ImDCbry4IhUUFMDbwT4YQL4Yts8VRnbPPLggsj4QwHMfwHKAFWQ2zzJ7VRHJTEDuO2i7fsBkjB/4HAh10nCH5UwINcLH94gghAeic/Luo6qMNs8bBk3OTk5OTk6gQoP+EJSoMcF8vSCAJpbA8AAE/L0VSJvA0RkE39/4CCCEGk9OVC64wLAAJEw4w1wJigpAaTTHwGCEB6Jz8u68uCB+kABINdJgQELuvLgiCDXCwoggQT/uvLQiYMJuvLgiAH6QAEg10mBAQu68uCIINcLCiCBBP+68tCJgwm68uCIAdTU1AHQJwCMgQEB1wCBAQHXAPpAASDXSYEBC7ry4Igg1wsKIIEE/7ry0ImDCbry4IhDMAPUMNCBAQHXAIEBAdcAMBBZEFgQVxBWEDQQIwH6MNMfAYIQaT05ULry4IHTPwEx+EFvJBAjXwNwgEBwKiBu8tCAbyNbKyBu8tCAbyMwMSwgbvLQgG8jbCEQN8hVMIIQqMsArVAFyx8Tyz/LD8sPASDXSYEBC7ry4Igg1wsKIIEE/7ry0ImDCbry4IjPFskQNEEwFEMwbW3bPH9ZAVr5AYLwJHx71fOeIljYCsNqBBmhq1d5dXglpswOkVNo8AYQoYq6joXbPH/bMeAqAvKCAIg9IcD/8vT4QW8kMDIkwgCZggDf7FPFu/L03lMTvvLkc/gnbxAioYIJycOAZrYIoYIJycOAoBKh2zz4QvgQUrDIVSCCEKOHfWVQBMsfWCDXSYEBC7ry4Igg1wsKIIEE/7ry0ImDCbry4IjPFoEBAc8AgQEBzwDJKzAC9IIA9RYswv/y9CsKEJsIEHsGEFsEEDtAvNs8DIIQBfXhAKFTHHBZyHABywFzAcsBcAHLABLMzMn5AMhyAcsBcAHLABLKB8v/ydAg10mBAQu68uCIINcLCiCBBP+68tCJgwm68uCIghAF9eEAcHJwIMjJ0BAjAhEUAlYQQywEflRNMMhVUNs8yRA2RUADEREDWREQEEYQRds8KacDgGSpBFJgf1lwbW1t2zwmIG7y0IAKp2GAZKkEGn9ZcG1tbS1ZWS4A2IIQX8w9FFAHyx8Vyz9QAyDXSYEBC7ry4Igg1wsKIIEE/7ry0ImDCbry4IjPFgEgbpUwcAHLAY4eINdJgQELuvLgiCDXCwoggQT/uvLQiYMJuvLgiM8W4iFus5V/AcoAzJRwMsoA4gH6AgHPFgLW2zwn2zyNBpkdW1wKHNlbGYubmV4dF9pdGVtX2luZGV4KYI0L0ZpbGUgY29udHJhY3RzL3NpbXBsZV9uZnRfY29sbGVjdGlvbi50YWN0OjkxOjk6g/hQw/hQw/hQwB6QJEGgQVxBGEDVEMBJZLwDeyCHBAJiALQHLBwGjAd4hgjgyfLJzQRnTt6mqHbmOIHAgcY4UBHqpDKYwJagSoASqBwKkIcAARTDmMDOqAs8BjitvAHCOESN6qQgSb4wBpAN6qQQgwAAU5jMipQOcUwJvgaYwWMsHAqVZ5DAx4snQADDIgljAAAAAAAAAAAAAAAABActnzMlw+wAD9lCayx8Xyx9QBSBulTBwAcsBjh4g10mBAQu68uCIINcLCiCBBP+68tCJgwm68uCIzxbiUAMg10mBAQu68uCIINcLCiCBBP+68tCJgwm68uCIzxbIIm6zlTJwWMoA4w0ibrOWfwHKABLMlTJwWMoA4iJus5UycFjKAOMNAjIzNAByfwHKAAIgbvLQgG8jEDRQI4EBAc8AgQEBzwABINdJgQELuvLgiCDXCwoggQT/uvLQiYMJuvLgiM8WAAx/AcoAEswAKsiBAQHPABOBAQHPABPKAMlYzMkBzAIBIDZFAgEgNzsCASA4OgIVtWu7Z4qjO2eNlDBHOQE+MchvAAFvjG1vjAHQ2zxvIgHJkyFus5YBbyJZzMnoMWICFbeW22eKoTtnjZRQR0MCASA8QQIBZj0/AhCpJ9s82zxso0c+AAZUdiECEKrX2zzbPGyjR0AAECUgbvLQgG8jAhW09HtniqE7Z42UMEdCAYbbPHBZyHABywFzAcsBcAHLABLMzMn5AMhyAcsBcAHLABLKB8v/ydAg10mBAQu68uCIINcLCiCBBP+68tCJgwm68uCIQwEO+EP4KFjbPEQAogLQ9AQwbQGBeeoBgBD0D2+h8uCHAYF56iICgBD0F8gByPQAyQHMcAHKAEADWSDXSYEBC7ry4Igg1wsKIIEE/7ry0ImDCbry4IjPFoEBAc8AyQIBIEZjAhG5Bb2zzbPGyjhHTAKO7UTQ1AH4Y9IAAY6E2zxsGuD4KNcLCoMJuvLgifpAASDXSYEBC7ry4Igg1wsKIIEE/7ry0ImDCbry4IgBgQEB1wBZAtEB2zxISwL00x/THyDXCwHDAI4f+kABINdJgQELuvLgiCDXCwoggQT/uvLQiYMJuvLgiJRy1yFt4gH6QAEg10mBAQu68uCIINcLCiCBBP+68tCJgwm68uCIAdQB0NIAAZFt4w0B0gABkdSSbQHi0gABkdSSbQHi1DDQgQEB1wCBAQFJSgBagQEB1wCBAQHXAPpAASDXSYEBC7ry4Igg1wsKIIEE/7ry0ImDCbry4IhDMG8DABrXANIAMBBqEGkQaBBnAC5wbW1tbVNEgQoP+EJSoMcF8vQQaBBWcAFWyG8AAW+MbW+MJSBu8tCA0Ns8byIByZMhbrOWAW8iWczJ6DEoIG7y0IArWWIBBbJ6oE4BFP8A9KQT9LzyyAtPAgFiUFwDetAB0NMDAXGwowH6QAEg10mBAQu68uCIINcLCiCBBP+68tCJgwm68uCIVFBTA28E+GEC+GLbPFUU2zzy4IJeUVsDWgGSMH/gcCHXScIflTAg1wsf3iCCEF/MPRS6jwUw2zxsFuCCEC/LJqK64wIwcFJTWADc0x8BghBfzD0UuvLggdM/+kABINdJgQELuvLgiCDXCwoggQT/uvLQiYMJuvLgiAEg1wsBwwCOH/pAASDXSYEBC7ry4Igg1wsKIIEE/7ry0ImDCbry4IiUctchbeIB0gABkdSSbQHi+gBRVRUUQzADkvhBbyQQThA9TLor2zwjwACOsTZfAzc3ODgkgWtrB8cFFvL0fwUgbvLQgHEDyAGCENUydttYyx/LP8lHMH9VMG1t2zzjDlAzBH9UWVUALPgnbxAhoYIJycOAZrYIoYIJycOAoKED6jeCAMCAAiBu8tCALccFEvL0U3TCAI7JcVOtfxESyFUgghAFE42RUATLHxLLPwEg10mBAQu68uCIINcLCiCBBP+68tCJgwm68uCIzxYBzxbJJxBLAxERARRDMG1t2zwQbJI4PeIQO0qY2zyhIW6zk1s1MOMNWVlWVwBkbDH6QAEg10mBAQu68uCIINcLCiCBBP+68tCJgwm68uCIMPoAMXHXIfoAMfoAMKcDqwABSgEgbvLQgAehcX8EyAGCENUydttYyx/LP8kQSEEwGBRDMG1t2zxZAcLTHwGCEC/LJqK68uCB0z8BMfhBbyQQI18DcIBAf1Q0ichVIIIQi3cXNVAEyx8Syz+BAQHPAAEg10mBAQu68uCIINcLCiCBBP+68tCJgwm68uCIzxbJEDRBMBRDMG1t2zx/WQHKyHEBygFQBwHKAHABygJQBSDXSYEBC7ry4Igg1wsKIIEE/7ry0ImDCbry4IjPFlAD+gJwAcpoI26zkX+TJG6z4pczMwFwAcoA4w0hbrOcfwHKAAEgbvLQgAHMlTFwAcoA4skB+wBaAJh/AcoAyHABygBwAcoAJG6znX8BygAEIG7y0IBQBMyWNANwAcoA4iRus51/AcoABCBu8tCAUATMljQDcAHKAOJwAcoAAn8BygACyVjMAN7I+EMBzH8BygBVQFBUINdJgQELuvLgiCDXCwoggQT/uvLQiYMJuvLgiM8WEoEBAc8AygBYIG6VMHABywGOHiDXSYEBC7ry4Igg1wsKIIEE/7ry0ImDCbry4IjPFuIhbrOVfwHKAMyUcDLKAOLJ7VQCAVhdYwIRuPz9s82zxsVYXmEB9O1E0NQB+GPSAAGOYvpAASDXSYEBC7ry4Igg1wsKIIEE/7ry0ImDCbry4IgBgQEB1wDSACDXCwHDAI4f+kABINdJgQELuvLgiCDXCwoggQT/uvLQiYMJuvLgiJRy1yFt4gHSAAGR1JJtAeJVQGwV4Pgo1wsKgwm68uCJXwFW+kABINdJgQELuvLgiCDXCwoggQT/uvLQiYMJuvLgiAGBAQHXAFkC0QHbPGAAIG1tggDBPfhCUlDHBfL0cFkBYMhvAAFvjG1vjCEgbvLQgNDbPCIgbvLQgAFvIgHJkyFus5YBbyJZzMnoMSRURjAoWWIAuiDXSiHXSZcgwgAiwgCxjkoDbyKAfyLPMasCoQWrAlFVtgggwgCcIKoCFdcYUDPPFkAU3llvAlNBocIAmcgBbwJQRKGqAo4SMTPCAJnUMNAg10oh10mScCDi4uhfAwARuCvu1E0NIAAYdvRkDQ==');
+    const __code = Cell.fromBase64('te6ccgECHwEABaMAART/APSkE/S88sgLAQIBYgIDAuTQAdDTAwFxsKMB+kABINdJgQELuvLgiCDXCwoggQT/uvLQiYMJuvLgiFRQUwNvBPhhAvhi2zxVEts88uCCyPhDAcx/AcoAVSBaINdJgQELuvLgiCDXCwoggQT/uvLQiYMJuvLgiM8WEoEBAc8Ayx/J7VQcBAIBIBARBPYBkjB/4HAh10nCH5UwINcLH94gghAuugk6uo8IMNs8bBnbPH/gIIIQTpbkILrjAiCCEDHWKPC6jjow0x8BghAx1ijwuvLggfpAASDXSYEBC7ry4Igg1wsKIIEE/7ry0ImDCbry4IgxgTri+EIVxwUU8vR/4IIQlGqYtroFBgcIAfbTHwGCEC66CTq68uCBgQEB1wD6QAEg10mBAQu68uCIINcLCiCBBP+68tCJgwm68uCIAdTU1AHQgQEB1wCBAQHXAPpAASDXSYEBC7ry4Igg1wsKIIEE/7ry0ImDCbry4IhDMAPUMNCBAQHXAIEBAdcAMBBZEFgQVxBWEDQJAvY4gT7fKsL/8vT4QW8kMDGBez8yKr7y9CkQO0Ca2zxccFnIcAHLAXMBywFwAcsAEszMyfkAyHIBywFwAcsAEsoHy//J0CDXSYEBC7ry4Igg1wsKIIEE/7ry0ImDCbry4IiCEBHhowBwcvgoEI0HEGwQWxBKAxERAwIREAIaCgGcMNMfAYIQTpbkILry4IH6QAEg10mBAQu68uCIINcLCiCBBP+68tCJgwm68uCIMYE64vhCUlDHBfL0+CdvEIIQEeGjAKFwckMwbW1t2zx/DgFYjqfTHwGCEJRqmLa68uCB0z8BMcgBghCv+Q9XWMsfyz/J+EIBcG3bPH/gMHANAAQQIwI2UP7IVYDbPMkQJhBZEEgQN0CHEEYQRds8AqRYCw4BpIIQHonPy1AKyx9QCCDXSYEBC7ry4Igg1wsKIIEE/7ry0ImDCbry4IjPFlAGINdJgQELuvLgiCDXCwoggQT/uvLQiYMJuvLgiM8WFMwSzMhQMwQMAHxQI4EBAc8AgQEBzwABINdJgQELuvLgiCDXCwoggQT/uvLQiYMJuvLgiM8WAsiBAQHPABOBAQHPAMkBzMkBzAE6bW0ibrOZWyBu8tCAbyIBkTLiECRwAwSAQlAj2zwOAcrIcQHKAVAHAcoAcAHKAlAFINdJgQELuvLgiCDXCwoggQT/uvLQiYMJuvLgiM8WUAP6AnABymgjbrORf5MkbrPilzMzAXABygDjDSFus5x/AcoAASBu8tCAAcyVMXABygDiyQH7AA8AmH8BygDIcAHKAHABygAkbrOdfwHKAAQgbvLQgFAEzJY0A3ABygDiJG6znX8BygAEIG7y0IBQBMyWNANwAcoA4nABygACfwHKAALJWMwCASASEwIBahUWAhW4sR2zxVAts8bDKBwaAhG4kn2zzbPGwzgcFAAGVHIQAgEgFxgCEbNdds82zxsMYBwdABGtX3aiaGkAAMACFa9gbZ4qgW2eNhjAHBkBhts8cFnIcAHLAXMBywFwAcsAEszMyfkAyHIBywFwAcsAEsoHy//J0CDXSYEBC7ry4Igg1wsKIIEE/7ry0ImDCbry4IgaAQ74Q/goWNs8GwDSAtD0BDBtIYFsBgGAEPQPb6Hy4IcBgWwGIgKAEPQXAoF56gGAEPQPb6Hy4IcSgXnqAQKAEPQXyAHI9ADJAcxwAcoAQANZINdJgQELuvLgiCDXCwoggQT/uvLQiYMJuvLgiM8WgQEBzwDJAdztRNDUAfhj0gABjiv6QAEg10mBAQu68uCIINcLCiCBBP+68tCJgwm68uCIAYEBAdcA0x9VIGwT4Pgo1wsKgwm68uCJ+kABINdJgQELuvLgiCDXCwoggQT/uvLQiYMJuvLgiAGBAQHXAFkC0QHbPB4AAiEABHAB');
+    const __system = Cell.fromBase64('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');
     let builder = beginCell();
     builder.storeRef(__system);
     builder.storeUint(0, 1);
@@ -1707,11 +1722,11 @@ const SimpleNftMaster_types: ABIType[] = [
     {"name":"GetStaticData","header":801842850,"fields":[{"name":"query_id","type":{"kind":"simple","type":"uint","optional":false,"format":64}}]},
     {"name":"ReportStaticData","header":2339837749,"fields":[{"name":"query_id","type":{"kind":"simple","type":"uint","optional":false,"format":64}},{"name":"index_id","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"collection","type":{"kind":"simple","type":"address","optional":false}}]},
     {"name":"GetNftData","header":null,"fields":[{"name":"is_initialized","type":{"kind":"simple","type":"bool","optional":false}},{"name":"index","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"collection_address","type":{"kind":"simple","type":"address","optional":false}},{"name":"owner_address","type":{"kind":"simple","type":"address","optional":false}},{"name":"individual_content","type":{"kind":"simple","type":"cell","optional":false}}]},
-    {"name":"CollectionMasterData","header":null,"fields":[{"name":"master","type":{"kind":"simple","type":"address","optional":false}},{"name":"mint_limit","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"price","type":{"kind":"simple","type":"int","optional":false,"format":257}}]},
+    {"name":"CollectionMasterData","header":null,"fields":[{"name":"master","type":{"kind":"simple","type":"address","optional":false}},{"name":"mint_limit","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"price","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"index_in_collection","type":{"kind":"simple","type":"int","optional":false,"format":257}}]},
     {"name":"NftItem$Data","header":null,"fields":[{"name":"collection_address","type":{"kind":"simple","type":"address","optional":false}},{"name":"item_index","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"is_initialized","type":{"kind":"simple","type":"bool","optional":false}},{"name":"owner","type":{"kind":"simple","type":"address","optional":true}},{"name":"individual_content","type":{"kind":"simple","type":"cell","optional":true}}]},
     {"name":"TransferOwner","header":836118768,"fields":[{"name":"new_owner","type":{"kind":"simple","type":"address","optional":false}}]},
     {"name":"Withdraw","header":1318511648,"fields":[{"name":"to","type":{"kind":"simple","type":"address","optional":false}}]},
-    {"name":"MasterData","header":null,"fields":[{"name":"next_collection_index","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"collection_creation_price","type":{"kind":"simple","type":"int","optional":false,"format":257}}]},
+    {"name":"MasterData","header":null,"fields":[{"name":"master","type":{"kind":"simple","type":"address","optional":false}},{"name":"next_collection_index","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"collection_creation_price","type":{"kind":"simple","type":"int","optional":false,"format":257}}]},
     {"name":"SimpleNftMaster$Data","header":null,"fields":[{"name":"owner","type":{"kind":"simple","type":"address","optional":false}},{"name":"next_collection_index","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"collection_creation_price","type":{"kind":"simple","type":"uint","optional":false,"format":32}}]},
 ]
 

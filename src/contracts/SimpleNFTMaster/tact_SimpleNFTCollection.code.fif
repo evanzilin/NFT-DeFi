@@ -57,7 +57,7 @@ PROGRAM{
   DECLPROC $NftItem$_init_child
   DECLPROC $SimpleNftCollection$_fun_getNftItemInit
   DECLPROC $SimpleNftCollection$_fun_mint
-  DECLPROC $CollectionMasterData$_constructor_master_mint_limit_price
+  DECLPROC $CollectionMasterData$_constructor_master_mint_limit_price_index_in_collection
   DECLPROC $SimpleNftCollection$_fun_get_master_data
   DECLPROC $CollectionData$_constructor_next_item_index_collection_content_owner_address
   DECLPROC $SimpleNftCollection$_fun_get_collection_data
@@ -965,11 +965,12 @@ PROGRAM{
     s4 s3 s0 XCHG3
     s1 s2 XCHG
   }>
-  $CollectionMasterData$_constructor_master_mint_limit_price PROCINLINE:<{
+  $CollectionMasterData$_constructor_master_mint_limit_price_index_in_collection PROCINLINE:<{
   }>
   $SimpleNftCollection$_fun_get_master_data PROCREF:<{
     s6 s2 s1 PUSH3
-    $CollectionMasterData$_constructor_master_mint_limit_price INLINECALLDICT
+    s11 PUSH
+    $CollectionMasterData$_constructor_master_mint_limit_price_index_in_collection INLINECALLDICT
   }>
   $CollectionData$_constructor_next_item_index_collection_content_owner_address PROCINLINE:<{
   }>
@@ -1101,7 +1102,7 @@ PROGRAM{
   %get_master_data PROC:<{
     $SimpleNftCollection$_contract_load INLINECALLDICT
     $SimpleNftCollection$_fun_get_master_data INLINECALLDICT
-    10 3 BLKDROP2
+    10 4 BLKDROP2
     $CollectionMasterData$_to_external INLINECALLDICT
   }>
   %get_collection_data PROC:<{

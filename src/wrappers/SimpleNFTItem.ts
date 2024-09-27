@@ -1,1 +1,1 @@
-export * from '../contracts/SimpleNFTItem/tact_SimpleNFTItem';
+export * from '../contracts/SimpleNFTMaster/tact_NftItem';

@@ -161,16 +161,16 @@ cell $CollectionSetupParams$_store_cell((slice, slice, cell, cell, (int, int, sl
 
 ;;
 ;; Type: MasterData
-;; TLB: _ next_collection_index:int257 collection_creation_price:int257 = MasterData
+;; TLB: _ master:address next_collection_index:int257 collection_creation_price:int257 = MasterData
 ;;
 
-(int, int) $MasterData$_to_external(((int, int)) v) inline {
-    var (v'next_collection_index, v'collection_creation_price) = v; 
-    return (v'next_collection_index, v'collection_creation_price);
+(slice, int, int) $MasterData$_to_external(((slice, int, int)) v) inline {
+    var (v'master, v'next_collection_index, v'collection_creation_price) = v; 
+    return (v'master, v'next_collection_index, v'collection_creation_price);
 }
 
-((int, int)) $MasterData$_constructor_next_collection_index_collection_creation_price(int $next_collection_index, int $collection_creation_price) inline {
-    return ($next_collection_index, $collection_creation_price);
+((slice, int, int)) $MasterData$_constructor_master_next_collection_index_collection_creation_price(slice $master, int $next_collection_index, int $collection_creation_price) inline {
+    return ($master, $next_collection_index, $collection_creation_price);
 }
 
 ;;
