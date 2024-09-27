@@ -3,6 +3,8 @@ import { theOpenNetworkAuth, tonPreconnect } from "../functions";
 import { useTonConnectUI } from "@tonconnect/ui-react";
 import { useCollectionContract } from "../hooks/useCollectionContract";
 import { Address } from "@ton/core";
+import { CollectionMintData, useMasterContract } from "../hooks/useMasterContract";
+import { useTonConnect } from "../hooks/useTonConnect";
 
 export interface MintCollectionData {
     dataFile?: string, 
@@ -15,20 +17,45 @@ const MintCollectionBtn = (props: {data: MintCollectionData}) => {
 
     const [pending, Pending] = useState(false);
     const [tonConnectUI, setOptions] = useTonConnectUI();
-    // const { deploy } = useCollectionContract();
+    const {network, wallet, sender } = useTonConnect();
+    const masterContract = useMasterContract()
 
-    const mintAction = () => {
+    const mintAction = async () => {
         Pending(true)
-        /* deploy(
-            props.data.dataFile,
-            props.data.itemFile,
-            props.data.price,
-            props.data.mintLimit,
-            props.data.royaltyPercent
-        ).then((address) => {
-            alert(address);
-            Pending(false)
-        }) */
+        const collectionData = await masterContract.newCollectionData();
+        const creationPrice = masterContract.collectionCreationPrice;
+        if (!collectionData.index || !collectionData.address || !creationPrice) {
+          alert("Collection data not found!");
+          Pending(false);
+          return;
+        }
+        if (!wallet) {
+          alert("Wallet not connected!");
+          Pending(false);
+          return;
+        }
+        const dataToSend: CollectionMintData = {
+          collectionDataUrl: props.data.dataFile || "",
+          itemDataUrl: props.data.itemFile || "",
+          item_price: props.data.price || 0,
+          mint_limit: props.data.mintLimit || 0,
+          owner_address: wallet,
+          royaltyParams: {
+            numenator: Math.min(props.data.royaltyPercent || 0, 100),
+            denumenator: 1000,
+            destination: wallet
+          }
+        }
+        try {
+          await masterContract.mintCollection(dataToSend);
+          alert(`Dreated: ${collectionData.address}`)
+          Pending(false);
+          return;
+        } catch(e) {
+          alert(e);
+          Pending(false);
+          return;
+        }
     }
 
     return (

@@ -3,6 +3,7 @@ import { CHAIN } from "@tonconnect/ui-react";
 import { TonClient } from "@ton/ton";
 import { useAsyncInitialize } from "./useAsyncInitialize";
 import { useTonConnect } from "./useTonConnect";
+import { defaultEndpoint } from "../config";
 
 export function useTonClient() {
     const {network} = useTonConnect()
@@ -12,7 +13,8 @@ export function useTonClient() {
             if(!network) return;
 
             return new TonClient({
-                endpoint: await getHttpEndpoint({
+                endpoint: // defaultEndpoint
+                 await getHttpEndpoint({
                     network: network === CHAIN.MAINNET ? "mainnet" : "testnet"
                 })
             })

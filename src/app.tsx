@@ -21,6 +21,7 @@ import MintItemBtn from "./components/mintItemBtn";
 import CollectionCreatePage from "./pages/createCollection";
 import SingleCollectionPage from "./pages/collection";
 import MainPage from "./pages/mainPage";
+import AccountPage from "./pages/account";
 
 
 const App = () => {
@@ -29,7 +30,8 @@ const App = () => {
   return (
     <BrowserRouter>
         <Routes>
-          <Route path="/creatrecollection" element={<CollectionCreatePage />}/>
+          <Route path="/account" element={<AccountPage />}/>
+          <Route path="/collection/create" element={<CollectionCreatePage />}/>
           <Route path="/collection/:collection" element={<SingleCollectionPage />} />
           <Route path="/item/:item" element={<SingleCollectionPage />} />
           <Route path="/" element={<MainPage />} />

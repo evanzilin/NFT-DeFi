@@ -22,6 +22,11 @@ const CollectionCreateForm = () => {
   
   return (
     <div className="form">
+      <p>Collection data url sample: </p>
+      <p>Collection data:</p>
+      <p>https://s.getgems.io/nft/c/66eb584daac141e834f514c1/meta.json</p>
+      <p>Item data:</p>
+      <p>https://s.getgems.io/nft/c/66eb584daac141e834f514c1/1/meta.json</p>
       <p>Collection data url: </p>
       <input type="text" value={formData.dataFile} onChange={updateFormData("dataFile")} />
       <p>Item data url: </p>

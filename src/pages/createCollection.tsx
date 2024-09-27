@@ -11,23 +11,16 @@ import TonInfo from '../components/info';
 import WithdrawBtn from '../components/withdrawBtn';
 import MintItemBtn from '../components/mintItemBtn';
 import { useParams } from 'react-router-dom';
+import Header from '../components/header';
 
 const CollectionCreatePage = () => {
 
-  const {network} = useTonConnect();
+  const {network, wallet } = useTonConnect();
 
   return (
     <div className="app">
          <div className="snftBody">
-            <TonConnectButton />
-            <TonConnectBtn />
-            <div className="snftHeading">
-                Simple NFT - collection create
-                <p>
-                  {network === CHAIN.TESTNET ? "testnet" : "mainnet"}
-                </p>
-            </div>
-            <TonInfo />
+            <Header />
             <div className="snftContent">
             <Section>
               <h3>Create NFT collection:</h3>
