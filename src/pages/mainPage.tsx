@@ -10,37 +10,27 @@ import { useTonConnect } from '../hooks/useTonConnect';
 import TonInfo from '../components/info';
 import WithdrawBtn from '../components/withdrawBtn';
 import MintItemBtn from '../components/mintItemBtn';
+import PageLinkSection from '../components/pageLinkSection';
 
 const MainPage = () => {
 
   const {network} = useTonConnect()
 
   return (
-    <div className="app">
+    <div className="app mainPage">
          <div className="snftBody">
-            <TonConnectButton />
-            <TonConnectBtn />
-            <div className="snftHeading">
-                Simple NFT - Homepage
-                <p>
-                  {network === CHAIN.TESTNET ? "testnet" : "mainnet"}
-                </p>
+            <div className="snftHeader">
+               <div className="snftLogo">
+                  SimpleNFT app
+               </div>
+               <TonConnectButton />
             </div>
-            <TonInfo />
-            <div className="snftContent">
-            <Section>
-              <h3>Create NFT collection:</h3>
-                <CollectionCreateForm />
-            </Section>
-            <Section>
-                <h3>Mint item</h3>
-                <NftMintForm />
-                <MintItemBtn />
-            </Section>
-            <Section>
-                Withdraw assets
-                <WithdrawBtn />
-            </Section>
+            <div className="sectionNavBkock">
+               <div className="sectionNavInner">
+                  <PageLinkSection />
+                  <PageLinkSection />
+                  <PageLinkSection />
+               </div>
             </div>
          </div>
     </div>
