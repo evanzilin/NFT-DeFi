@@ -38,6 +38,7 @@ const MainPage = () => {
               title={"Connect telegram account"}
               url={"/account"}
             />
+            <WithdrawBtn />
           </div>
         </div>
       </div>
