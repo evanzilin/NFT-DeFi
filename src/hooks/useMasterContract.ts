@@ -69,10 +69,20 @@ export function useMasterContract() {
           resolve(false);
           return;
         }
-
         const collectionContentCell = makeCellForLink(data.collectionDataUrl);
         const itemContentCell = makeCellForLink(data.itemDataUrl);
         const wrappedRoyaltyParams = getWrappedRoyaltyParams(data.royaltyParams)
+        
+        const mintCollectionDataObject = {
+          $$type: "CollectionMintParams" as "CollectionMintParams",
+          queryId: 0n, 
+          owner_address: Address.parse(data.owner_address), 
+          collection_content: collectionContentCell,
+          nft_individual_content_url: itemContentCell,
+          nft_price: toNano(String(data.item_price)),
+          mint_limit: BigInt(data.mint_limit),
+          royalty_params: wrappedRoyaltyParams
+        }
 
         masterContract
           ?.send(
@@ -80,7 +90,8 @@ export function useMasterContract() {
             {
               value: toNano(creationTonPrice),
             },
-            {
+            mintCollectionDataObject
+            /* {
               $$type: "CollectionMintParams",
               queryId: 0n, 
               owner_address: Address.parse(data.owner_address), 
@@ -89,7 +100,7 @@ export function useMasterContract() {
               nft_price: BigInt(data.item_price),
               mint_limit: BigInt(data.mint_limit),
               royalty_params: wrappedRoyaltyParams
-            }
+            } */
           )
           .then((result) => {
             console.log("Result: ", result);

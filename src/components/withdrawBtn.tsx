@@ -12,7 +12,7 @@ const WithdrawBtn = () => {
     const { wallet, sender } = useTonConnect();
     const { withdraw } = useMasterContract();
 
-    const mintCollection = async () => {
+    const makeWithdraw = async () => {
         console.log(wallet);
         console.log(sender)
         if (pending || !wallet) return;
@@ -22,7 +22,7 @@ const WithdrawBtn = () => {
     }
 
     return (
-      <div className="btn connectBtn" onClick={mintCollection}>
+      <div className="btn connectBtn" onClick={makeWithdraw}>
            <p>
              {"Withdraw assets"}
            </p>

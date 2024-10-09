@@ -12,11 +12,10 @@ const CollectionCreateForm = () => {
 
   const updateFormData = (param: keyof MintCollectionData) => {
       return (event: any) => {
-          const updatedData = new Map();
-          for( let key in formData) {
-            updatedData.set(key, key === param ? event.target?.value || "" : formData[key])
-          }
-          setFormData(Object.fromEntries(updatedData))
+          setFormData((prevData) => ({
+            ...prevData,
+            [param]: event.target.value || ""
+          }));
       }
   }
   
