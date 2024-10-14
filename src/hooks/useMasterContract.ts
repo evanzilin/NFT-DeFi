@@ -14,12 +14,9 @@ import { useAsyncInitialize } from "./useAsyncInitialize";
 import { useTonClient } from "./useTonCLient";
 import { masterTonContract } from "../config";
 import { useTonConnect } from "./useTonConnect";
-import {
-  SimpleNftCollection,
-  Withdraw,
-} from "../contracts/SimpleNFTMaster/tact_SimpleNFTCollection";
 import { getWrappedRoyaltyParams, makeCellForLink, UnwrappedRoyaltyParams } from "../utils/mint";
 import { RoyaltyParams } from "../wrappers/SimpleNFTCollection";
+import { addCollection } from "../utils/storage";
 
 const sleep = (time: number) =>
   new Promise((resolve) => setTimeout(resolve, time));
@@ -64,7 +61,7 @@ export function useMasterContract() {
       return result;
     },
     mintCollection: async (data: CollectionMintData) => {
-      return new Promise((resolve, reject) => {
+      return new Promise(async (resolve, reject) => {
         if (!wallet) {
           resolve(false);
           return;
@@ -72,7 +69,8 @@ export function useMasterContract() {
         const collectionContentCell = makeCellForLink(data.collectionDataUrl);
         const itemContentCell = makeCellForLink(data.itemDataUrl);
         const wrappedRoyaltyParams = getWrappedRoyaltyParams(data.royaltyParams)
-        
+        const index = await masterContract?.getGetNextCollectionIndex();
+        const address = await masterContract?.getGetCollectionAddressByIndex(index || 0n);
         const mintCollectionDataObject = {
           $$type: "CollectionMintParams" as "CollectionMintParams",
           queryId: 0n, 
@@ -91,19 +89,10 @@ export function useMasterContract() {
               value: toNano(creationTonPrice),
             },
             mintCollectionDataObject
-            /* {
-              $$type: "CollectionMintParams",
-              queryId: 0n, 
-              owner_address: Address.parse(data.owner_address), 
-              collection_content: collectionContentCell,
-              nft_individual_content_url: itemContentCell,
-              nft_price: BigInt(data.item_price),
-              mint_limit: BigInt(data.mint_limit),
-              royalty_params: wrappedRoyaltyParams
-            } */
           )
           .then((result) => {
             console.log("Result: ", result);
+            if (address) addCollection(address.toString());
             resolve(true);
           })
           .catch((e) => {

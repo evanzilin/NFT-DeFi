@@ -7,7 +7,6 @@ type stringAction = {
     payload: string
 }
 
-
 export const actionNames = {
     selectItem: "SELECT_ITEM",
     updateList: "UPDATE_LIST",

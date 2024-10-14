@@ -1,13 +1,9 @@
 import React, { useEffect, useState } from "react";
 import MintCollectionBtn, { MintCollectionData } from "./mintCollectionBtn";
 import { useParams } from "react-router-dom";
-import { useTonConnectUI } from "@tonconnect/ui-react";
-import { useTonConnect } from "../hooks/useTonConnect";
 
 const CollectionCreateForm = () => {
 
-  const { collection } = useParams();
-  
   const [formData, setFormData] = useState<MintCollectionData>({})
 
   const updateFormData = (param: keyof MintCollectionData) => {

@@ -4,6 +4,7 @@ import { useAsyncInitialize } from "./useAsyncInitialize";
 import { useTonClient } from "./useTonCLient";
 import { useTonConnect } from "./useTonConnect";
 import { SimpleNftCollection } from "../wrappers/SimpleNFTCollection";
+import { addNft } from "../utils/storage";
 
 const sleep = (time: number) => new Promise((resolve) => setTimeout(resolve, time))
 
@@ -55,10 +56,19 @@ export function useCollectionContract() {
                 const masterData = await opened.getGetMasterData()
                 console.log("Owner address: ", wallet, Address.parse(wallet))
                 console.log("Important data: ", masterData);
+                const collectionData = await customCollection(address)?.getGetCollectionData();
+                const nextNftAddress = 
+                collectionData ? 
+                await customCollection(address)?.getGetNftAddressByIndex(collectionData.next_item_index) 
+                : null;
                 opened?.send(sender, {
                     value: masterData.price
                 }, "Mint").then((result) => {
                     console.log("Result: ", result);
+                    addNft({
+                        collection: address,
+                        address: nextNftAddress?.toString() || ""
+                    });
                     resolve(true)
                 }).catch((e) => {
                     console.log("Error: ", e);

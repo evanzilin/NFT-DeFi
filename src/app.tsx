@@ -1,8 +1,7 @@
-import React, { useEffect, useState, Suspense, lazy } from "react";
-import { Routes, Route, HashRouter, BrowserRouter } from "react-router-dom";
+import React from "react";
+import { Routes, Route, BrowserRouter } from "react-router-dom";
 import "./scss/app.scss";
 import "./scss/app.scss";
-import { useTonConnect } from "./hooks/useTonConnect";
 
 import CollectionCreatePage from "./pages/createCollection";
 import SingleCollectionPage from "./pages/collection";
@@ -11,7 +10,6 @@ import AccountPage from "./pages/account";
 
 
 const App = () => {
-  const { network } = useTonConnect();
 
   return (
     <BrowserRouter>
