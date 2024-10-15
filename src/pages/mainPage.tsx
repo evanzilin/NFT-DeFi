@@ -17,6 +17,7 @@ import WithdrawBtn from "../components/withdrawBtn";
 import MintItemBtn from "../components/mintItemBtn";
 import PageLinkSection from "../components/pageLinkSection";
 import Header from "../components/header";
+import DisplayAddressList from "../components/displayAddress";
 
 const MainPage = () => {
   const { network } = useTonConnect();
@@ -40,6 +41,7 @@ const MainPage = () => {
             />
             <WithdrawBtn />
           </div>
+          <DisplayAddressList />
         </div>
       </div>
     </div>

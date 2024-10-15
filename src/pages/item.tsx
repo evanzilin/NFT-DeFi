@@ -8,9 +8,8 @@ import TonConnectBtn from '../components/connectBtn';
 import { tonMainfestUrl } from '../config';
 import { useTonConnect } from '../hooks/useTonConnect';
 import TonInfo from '../components/info';
-import WithdrawBtn from '../components/withdrawBtn';
-import MintItemBtn from '../components/mintItemBtn';
 import { useParams } from 'react-router-dom';
+import DisplayAddressList from '../components/displayAddress';
 
 const SingleItemPage = () => {
 
@@ -34,6 +33,7 @@ const SingleItemPage = () => {
               <h2>Nft data will be here</h2>
             </Section>
             </div>
+            <DisplayAddressList />
          </div>
     </div>
   );

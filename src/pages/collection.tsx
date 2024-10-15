@@ -12,6 +12,7 @@ import WithdrawBtn from '../components/withdrawBtn';
 import MintItemBtn from '../components/mintItemBtn';
 import { useParams } from 'react-router-dom';
 import Header from '../components/header';
+import DisplayAddressList from '../components/displayAddress';
 
 const SingleCollectionPage = () => {
 
@@ -42,6 +43,7 @@ const SingleCollectionPage = () => {
               <MintItemBtn collection={collection} />
             </Section>
             </div>
+            <DisplayAddressList />
          </div>
     </div>
   );

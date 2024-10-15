@@ -7,10 +7,7 @@ import NftMintForm from '../components/nftMintForm';
 import TonConnectBtn from '../components/connectBtn';
 import { tonMainfestUrl } from '../config';
 import { useTonConnect } from '../hooks/useTonConnect';
-import TonInfo from '../components/info';
-import WithdrawBtn from '../components/withdrawBtn';
-import MintItemBtn from '../components/mintItemBtn';
-import PageLinkSection from '../components/pageLinkSection';
+import DisplayAddressList from '../components/displayAddress';
 
 const AccountPage = () => {
 
@@ -25,6 +22,7 @@ const AccountPage = () => {
                </div>
                <TonConnectButton />
             </div>
+            <DisplayAddressList />
          </div>
     </div>
     )
