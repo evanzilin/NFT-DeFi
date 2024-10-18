@@ -13,10 +13,10 @@ export function useTonClient() {
             if(!network) return;
 
             return new TonClient({
-                endpoint: // defaultEndpoint
-                 await getHttpEndpoint({
+                endpoint: defaultEndpoint
+                /* await getHttpEndpoint({
                     network: network === CHAIN.MAINNET ? "mainnet" : "testnet"
-                })
+                }) */
             })
         }, [network])
     }
