@@ -1,7 +1,7 @@
 import React, { ChangeEvent, useEffect, useState } from "react";
 import MintCollectionBtn, { MintCollectionData } from "./mintCollectionBtn";
 import { useParams } from "react-router-dom";
-import { BACKEND_URL } from "config";
+import { BACKEND_URL } from "../config";
 
 const CollectionCreateForm = () => {
 
@@ -28,7 +28,7 @@ const CollectionCreateForm = () => {
 
         try {
             // Example: send the file to your backend (adjust the URL to your API)
-            const response = await fetch(`${BACKEND_URL}/api/loadphoto`, {
+            const response = await fetch(`${BACKEND_URL}files/loadphoto`, {
                 method: 'POST',
                 body: formData,
             });
