@@ -51,8 +51,10 @@ export function useMasterContract() {
     collectionCreationPrice: creationTonPrice,
     newCollectionData: async () => {
       const index = await masterContract?.getGetNextCollectionIndex();
+      await sleep(1101);
       console.log("Found index: ", index);
       const address = await masterContract?.getGetCollectionAddressByIndex(index || 0n);
+      await sleep(1101);
       const strAddress = address?.toString();
       const result = {
         index,
@@ -70,7 +72,10 @@ export function useMasterContract() {
         const itemContentCell = makeCellForLink(data.itemDataUrl);
         const wrappedRoyaltyParams = getWrappedRoyaltyParams(data.royaltyParams)
         const index = await masterContract?.getGetNextCollectionIndex();
+        await sleep(1101);
         const address = await masterContract?.getGetCollectionAddressByIndex(index || 0n);
+        await sleep(1101);
+        alert("Awaiting...")
         const mintCollectionDataObject = {
           $$type: "CollectionMintParams" as "CollectionMintParams",
           queryId: 0n, 

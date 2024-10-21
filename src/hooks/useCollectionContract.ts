@@ -5,8 +5,7 @@ import { useTonClient } from "./useTonCLient";
 import { useTonConnect } from "./useTonConnect";
 import { SimpleNftCollection } from "../wrappers/SimpleNFTCollection";
 import { addNft } from "../utils/storage";
-
-const sleep = (time: number) => new Promise((resolve) => setTimeout(resolve, time))
+import { sleep } from "../utils/common";
 
 export function useCollectionContract() {
     const { client } = useTonClient();

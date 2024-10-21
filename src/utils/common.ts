@@ -1,8 +1,2 @@
 
-export async function sleep (time: number) {
-    return new Promise((resolve) => {
-        setTimeout(() => {
-            resolve(true)
-        }, time)
-    })
-}
+export const sleep = (time: number) => new Promise((resolve) => setTimeout(resolve, time))

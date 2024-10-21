@@ -75,6 +75,9 @@ const CollectionCreateForm = () => {
     };
     const response = await fetch(`${BACKEND_URL}files/loadcollection`, {
       method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
       body: JSON.stringify({
         entry: collectionMintData,
       }),
