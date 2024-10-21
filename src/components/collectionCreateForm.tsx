@@ -73,7 +73,7 @@ const CollectionCreateForm = () => {
         image: itemPhotoUrl || "",
       },
     };
-    const response = await fetch(`${BACKEND_URL}files/loadphoto`, {
+    const response = await fetch(`${BACKEND_URL}files/loadcollection`, {
       method: "POST",
       body: JSON.stringify({
         entry: collectionMintData,
