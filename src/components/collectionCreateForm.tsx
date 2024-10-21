@@ -2,13 +2,14 @@ import React, { ChangeEvent, useEffect, useState } from "react";
 import MintCollectionBtn, { MintCollectionData } from "./mintCollectionBtn";
 import { useParams } from "react-router-dom";
 import { BACKEND_URL } from "../config";
+import { CollectionDataUrls, CollectionMintEntry } from "../types";
 
 const CollectionCreateForm = () => {
   const [formData, setFormData] = useState<MintCollectionData>({});
   const [collectionPhotoUrl, setCollectionPhotoUrl] = useState<string | null>(
     null
   );
-  const [collectionBackgrountUrl, setCollectionBackgroundUrl] = useState<
+  const [collectionBackgroundUrl, setCollectionBackgroundUrl] = useState<
     string | null
   >(null);
   const [itemPhotoUrl, setItemPhotoUrl] = useState<string | null>(null);
@@ -58,6 +59,32 @@ const CollectionCreateForm = () => {
     }
   };
 
+  const saveCollectionEntry = async () => {
+    if (!collectionName) return;
+    const collectionMintData: CollectionMintEntry = {
+      collection: {
+        name: collectionName,
+        description: collectionDesc,
+        imageUrl: collectionPhotoUrl || "",
+        backgroundUrl: collectionBackgroundUrl || "",
+        social_links: [],
+      },
+      item: {
+        image: itemPhotoUrl || "",
+      },
+    };
+    const response = await fetch(`${BACKEND_URL}files/loadphoto`, {
+      method: "POST",
+      body: JSON.stringify({
+        entry: collectionMintData,
+      }),
+    });
+    const result: CollectionDataUrls = await response.json();
+    alert("Loaded");
+    updateFormData("dataFile")({ target: { value: result.collectionFileUrl } });
+    updateFormData("itemFile")({ target: { value: result.itemFileUrl } });
+  };
+
   return (
     <div className="form">
       <div className="formActionRow">
@@ -86,15 +113,15 @@ const CollectionCreateForm = () => {
             type="file"
             onChange={(e) => fileBackendLoad(e, "collectionBackgroundUrl")}
           />
-          {collectionBackgrountUrl && (
+          {collectionBackgroundUrl && (
             <div>
               <p>File uploaded successfully:</p>
               <a
-                href={collectionBackgrountUrl}
+                href={collectionBackgroundUrl}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                {collectionBackgrountUrl}
+                {collectionBackgroundUrl}
               </a>
             </div>
           )}
@@ -112,16 +139,21 @@ const CollectionCreateForm = () => {
               </a>
             </div>
           )}
-        <input
+          <p>Collection name:</p>
+          <input
             type="text"
             value={collectionName}
             onChange={(e) => setCollcetionName(e.target.value)}
-          />  
-        <input
+          />
+          <p>Collection description:</p>
+          <input
             type="text"
             value={collectionDesc}
             onChange={(e) => setCollcetionDesc(e.target.value)}
-          />  
+          />
+          <div className="btn" onClick={saveCollectionEntry}>
+            Load collection data
+          </div>
         </div>
         <div className="formColumn columnStep2">
           <p>Collection data url: </p>
