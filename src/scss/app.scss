@@ -70,6 +70,10 @@ body {
     place-items: center;
 }
 
+.formActionRow {
+    display:flex;
+}
+
 @media (max-width: 1024px) {
     .sectionNavInner {
         display: block;
@@ -79,5 +83,11 @@ body {
     .pageLinkSection {
         width: 100%;
         margin-bottom: 20px;
+    }
+
+    .formActionRow {
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
     }
 }
