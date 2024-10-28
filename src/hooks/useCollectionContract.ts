@@ -35,6 +35,10 @@ export function useCollectionContract() {
         return customCollection(address)?.getGetNftAddressByIndex(BigInt(index));
     };
 
+    const getCollectionData = (address: string) => {
+        return customCollection(address)?.getGetCollectionData();
+    };
+
     const getNftContent = (address: string, index: number) => {
         return customCollection(address)?.getGetNftContent(BigInt(index), new Cell({}));
     };
@@ -84,6 +88,7 @@ export function useCollectionContract() {
         getMasterData,
         getNftAddressByIndex,
         getNftContent,
+        getCollectionData,
         mint
     };
 }
