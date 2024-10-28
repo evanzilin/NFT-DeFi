@@ -45,13 +45,20 @@ const SingleCollectionPage = () => {
   }
 
   useEffect(() => {
+    console.log("Effected")
     const fetchCollectionData = async () => {
+      console.log("Fetching")
       getCollectionData(collection)
-        .then((data) => setColllectionInfo(data))
+        .then((data) => {
+          console.log("Data: ", data)
+          setColllectionInfo(data)
+        })
         .catch((err) => alert(err));
     };
     fetchCollectionData();
-  }, [collection]);
+  }, []);
+
+  console.log(collectionInfo, collectionInfo?.cover_image, collectionInfo?.image)
 
   return (
     <div className="app">
@@ -59,9 +66,9 @@ const SingleCollectionPage = () => {
         <Header />
         <div className="imgBlock">
           <p>Collection background:</p>
-          <img src={collectionInfo?.cover_image} />
+          <img src={collectionInfo?.cover_image} width={900} height={200} />
           <p>Collection image:</p>
-          <img src={collectionInfo?.image} />
+          <img src={collectionInfo?.image} width={200} height={200} />
         </div>
         <div className="snftContent">
           <Section>

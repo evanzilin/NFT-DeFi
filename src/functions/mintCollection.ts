@@ -10,14 +10,14 @@ export async function mintNftCollection (data: {
 }
 
 export async function getCollectionData (address: string): Promise<CollectionStandardData> {
-    const dataUrl = `${BACKEND_URL}/collectiondata/${address}`;
+    const dataUrl = `${BACKEND_URL}collectiondata/${address}`;
     return new Promise (async (resolve, reject) => {
         const collectionDataRequest = await fetch(dataUrl);
         if (collectionDataRequest.status !== 200) {
             reject("Failed to get data");
         }
         const fastServerRequestResult = await collectionDataRequest.json();
-        const collectionDataUrl = fastServerRequestResult?.contentUrl;
+        const collectionDataUrl = fastServerRequestResult.collection?.contentUrl;
         if (!collectionDataUrl) {
             reject("Collection data unknown")
         }
@@ -26,6 +26,7 @@ export async function getCollectionData (address: string): Promise<CollectionSta
             reject("Failed to get collection info")
         }
         const collectionInfo: CollectionStandardData = await collectionInfoRequest.json();
-        return collectionInfo;
+        console.log("Received:", collectionInfo)
+        resolve(collectionInfo);
     })
 }
