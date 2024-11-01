@@ -47,10 +47,14 @@ const SingleItemPage = () => {
         .then((data) => {
           setItemInfo(data);
           const contentUrl = data?.content;
+          console.log("Url:", contentUrl, data)
           if (contentUrl)
             fetch(contentUrl)
               .then((res) => res.json())
-              .then((res: ItemFileData) => setNftContent(res));
+              .then((res: ItemFileData) => {
+                console.log("Received:", res)
+                setNftContent(res)
+              });
         })
         .catch((err) => alert(err));
     };
@@ -76,13 +80,10 @@ const SingleItemPage = () => {
     <div className="app">
       <Header />
       <div className="snftBody">
-        <TonConnectButton />
-        <TonConnectBtn />
         <div className="snftHeading">
-          {`Simple NFT - item: ${item}`}
+          {`Item: ${item}`}
           <p>{network === CHAIN.TESTNET ? "testnet" : "mainnet"}</p>
         </div>
-        <TonInfo />
         <div className="snftContent">
           <Section>
             <h2>{nftContent?.name}</h2>

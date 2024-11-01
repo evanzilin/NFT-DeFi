@@ -81,7 +81,7 @@ class BackendService {
     return new Promise((resolve) => {
       this.get(`item/${address}`)
         .then((result) => {
-          resolve(result.date);
+          resolve(result.data);
         })
         .catch((e) => {
           console.log(e);
@@ -96,7 +96,7 @@ class BackendService {
     return new Promise((resolve) => {
       this.get(`collection/${address}`)
         .then((result) => {
-          resolve(result.date);
+          resolve(result.data);
         })
         .catch((e) => {
           console.log(e);
@@ -109,7 +109,7 @@ class BackendService {
     return new Promise((resolve) => {
       this.get(`master/${address}`)
         .then((result) => {
-          resolve(result.date);
+          resolve(result.data);
         })
         .catch((e) => {
           console.log(e);
@@ -124,7 +124,7 @@ class BackendService {
     return new Promise((resolve) => {
       this.get(`collectionmaster/${address}`)
         .then((result) => {
-          resolve(result.date);
+          resolve(result.data);
         })
         .catch((e) => {
           console.log(e);
