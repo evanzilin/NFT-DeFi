@@ -17,7 +17,7 @@ import { useParams } from "react-router-dom";
 import DisplayAddressList from "../components/displayAddress";
 import Header from "../components/header";
 import { ItemDataType, ItemFileData } from "../types";
-import { backend } from "services/backend";
+import { backend } from "../services/backend";
 
 const SingleItemPage = () => {
   const { network } = useTonConnect();
