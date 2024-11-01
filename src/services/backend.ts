@@ -36,9 +36,7 @@ class BackendService {
         const endpoint = `${BACKEND_URL}${path}`;
 
         const res = await fetch(endpoint, {
-          method: "GET",
-          credentials: "include",
-          mode: "cors",
+          method: "GET"
         });
         const json: any = await res.json();
         resolve(json);
