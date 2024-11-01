@@ -7,6 +7,7 @@ import CollectionCreatePage from "./pages/createCollection";
 import SingleCollectionPage from "./pages/collection";
 import MainPage from "./pages/mainPage";
 import AccountPage from "./pages/account";
+import SingleItemPage from "./pages/item";
 
 
 const App = () => {
@@ -17,7 +18,7 @@ const App = () => {
           <Route path="/account" element={<AccountPage />}/>
           <Route path="/collection/create" element={<CollectionCreatePage />}/>
           <Route path="/collection/:collection" element={<SingleCollectionPage />} />
-          <Route path="/item/:item" element={<SingleCollectionPage />} />
+          <Route path="/item/:item" element={<SingleItemPage />} />
           <Route path="/" element={<MainPage />} />
         </Routes>
     </BrowserRouter>
