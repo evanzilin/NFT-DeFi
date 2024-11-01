@@ -45,12 +45,9 @@ const SingleCollectionPage = () => {
   }
 
   useEffect(() => {
-    console.log("Effected")
     const fetchCollectionData = async () => {
-      console.log("Fetching")
       getCollectionData(collection)
         .then((data) => {
-          console.log("Data: ", data)
           setColllectionInfo(data)
         })
         .catch((err) => alert(err));
