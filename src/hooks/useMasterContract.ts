@@ -9,13 +9,12 @@ import {
 import {
   CollectionMintParams,
   SimpleNftMaster,
-} from "../contracts/SimpleNFTMaster/tact_SimpleNFTMaster";
+} from "../contracts/SimpleNftMaster/tact_SimpleNftMaster";
 import { useAsyncInitialize } from "./useAsyncInitialize";
 import { useTonClient } from "./useTonCLient";
 import { masterTonContract } from "../config";
 import { useTonConnect } from "./useTonConnect";
 import { getWrappedRoyaltyParams, makeCellForLink, UnwrappedRoyaltyParams } from "../utils/mint";
-import { RoyaltyParams } from "../wrappers/SimpleNFTCollection";
 import { addCollection } from "../utils/storage";
 
 const sleep = (time: number) =>

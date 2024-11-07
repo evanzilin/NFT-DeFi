@@ -1,9 +1,9 @@
 import { Address, OpenedContract } from "@ton/core";
-import { NftItem } from "../wrappers/SimpleNFTItem";
 import { useAsyncInitialize } from "./useAsyncInitialize";
 import { useTonClient } from "./useTonCLient";
 import { useTonConnect } from "./useTonConnect";
 import { hexToString } from "../utils/mint";
+import { NftItem } from "../contracts/SimpleNftMaster/tact_NftItem";
 
 export function useItemContract() { 
     const { client } = useTonClient();

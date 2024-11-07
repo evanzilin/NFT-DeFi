@@ -3,9 +3,9 @@ import { Address, beginCell, Cell, fromNano, toNano, OpenedContract } from "@ton
 import { useAsyncInitialize } from "./useAsyncInitialize";
 import { useTonClient } from "./useTonCLient";
 import { useTonConnect } from "./useTonConnect";
-import { SimpleNftCollection } from "../wrappers/SimpleNFTCollection";
 import { addNft } from "../utils/storage";
 import { sleep } from "../utils/common";
+import { SimpleNftCollection } from "../contracts/SimpleNftMaster/tact_SimpleNftCollection";
 
 export function useCollectionContract() {
     const { client } = useTonClient();

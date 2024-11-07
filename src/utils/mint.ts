@@ -1,5 +1,5 @@
 import { Address, beginCell, Cell } from "@ton/core";
-import { RoyaltyParams } from "../wrappers/SimpleNFTCollection";
+import { RoyaltyParams } from "../contracts/SimpleNftMaster/tact_SimpleNftCollection";
 
 export const OFFCHAIN_CONTENT_PREFIX = 0x01;
 
