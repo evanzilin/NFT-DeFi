@@ -8,6 +8,7 @@ import TonConnectBtn from '../components/connectBtn';
 import { tonMainfestUrl } from '../config';
 import { useTonConnect } from '../hooks/useTonConnect';
 import DisplayAddressList from '../components/displayAddress';
+import Header from '../components/header';
 
 const AccountPage = () => {
 
@@ -16,11 +17,9 @@ const AccountPage = () => {
   return (
     <div className="app mainPage">
          <div className="snftBody">
-            <div className="snftHeader">
-               <div className="snftLogo">
-                  SimpleNFT app
-               </div>
-               <TonConnectButton />
+            <Header />
+            <div className="pageInner">
+               Will be an owner page
             </div>
             <DisplayAddressList />
          </div>

@@ -15,7 +15,7 @@ const App = () => {
   return (
     <BrowserRouter>
         <Routes>
-          <Route path="/account" element={<AccountPage />}/>
+          <Route path="/owner/:address" element={<AccountPage />}/>
           <Route path="/collection/create" element={<CollectionCreatePage />}/>
           <Route path="/collection/:collection" element={<SingleCollectionPage />} />
           <Route path="/item/:item" element={<SingleItemPage />} />
