@@ -8,6 +8,7 @@ import SingleCollectionPage from "./pages/collection";
 import MainPage from "./pages/mainPage";
 import AccountPage from "./pages/account";
 import SingleItemPage from "./pages/item";
+import ConfirmWalletPage from "./pages/confirmWallet";
 
 
 const App = () => {
@@ -15,6 +16,7 @@ const App = () => {
   return (
     <BrowserRouter>
         <Routes>
+          <Route path="/walletconfirm" element={<ConfirmWalletPage />}/>
           <Route path="/owner/:address" element={<AccountPage />}/>
           <Route path="/collection/create" element={<CollectionCreatePage />}/>
           <Route path="/collection/:collection" element={<SingleCollectionPage />} />

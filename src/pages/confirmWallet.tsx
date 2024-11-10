@@ -1,9 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import Header from '../components/header';
 import { getSignableMessage } from '../utils/common';
+import { useTonConnect } from '../hooks/useTonConnect';
+import { useTonClient } from '../hooks/useTonCLient';
 
 const ConfirmWalletPage = () => {
 
+    const {connected, wallet} = useTonConnect();
+    const { client } = useTonClient();
+    
     const signMessage = () => {
          const msg = getSignableMessage();
          console.log("Msg:", msg)
@@ -22,4 +27,4 @@ const ConfirmWalletPage = () => {
       )
   }
   
-  export default ConfirmWalletPage
+  export default ConfirmWalletPage;
