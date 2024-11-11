@@ -20,7 +20,7 @@ import Header from "../components/header";
 import DisplayAddressList from "../components/displayAddress";
 import { useCollectionContract } from "../hooks/useCollectionContract";
 import { hexToString } from "../utils/mint";
-import { getCollectionData } from "../functions/mintCollection";
+import { getCollectionDataFromBackend } from "../functions/mintCollection";
 import { CollectionStandardData } from "../types";
 
 const SingleCollectionPage = () => {
@@ -46,9 +46,9 @@ const SingleCollectionPage = () => {
 
   useEffect(() => {
     const fetchCollectionData = async () => {
-      getCollectionData(collection)
+      getCollectionDataFromBackend(collection)
         .then((data) => {
-          setColllectionInfo(data)
+          setColllectionInfo(data.standardData)
         })
         .catch((err) => alert(err));
     };

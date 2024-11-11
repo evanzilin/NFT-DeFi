@@ -6,6 +6,7 @@ import { useTonConnect } from "./useTonConnect";
 import { addNft } from "../utils/storage";
 import { sleep } from "../utils/common";
 import { SimpleNftCollection } from "../contracts/SimpleNftMaster/tact_SimpleNftCollection";
+import { getCollectionDataFromBackend, getCollectionMasterData } from "../functions/mintCollection";
 
 export function useCollectionContract() {
     const { client } = useTonClient();
@@ -54,22 +55,18 @@ export function useCollectionContract() {
         try {
             const contract = SimpleNftCollection.fromAddress(Address.parse(address));
             const opened = client?.open(contract) as OpenedContract<SimpleNftCollection>;
-            const masterData = await opened.getGetMasterData();
-            await sleep(1101);
+            const masterData = await getCollectionMasterData(address);
             console.log("Owner address: ", wallet, Address.parse(wallet));
             console.log("Master data: ", masterData);
 
-            const collectionData = await opened.getGetCollectionData();
-            console.log("Sleep start")
-            await sleep(1101);
-            console.log("Sleep")
+            const collectionData = await  getCollectionDataFromBackend(address)
             const nextNftAddress = collectionData
-                ? await opened.getGetNftAddressByIndex(collectionData.next_item_index)
+                ? collectionData.nextItemAddress
                 : null;
             await sleep(1101);
             console.log("Nft address info:", collectionData, nextNftAddress);
 
-            await opened?.send(sender, { value: masterData.price }, "Mint");
+            await opened?.send(sender, { value: BigInt(masterData.price) }, "Mint");
             await sleep(1101);
             addNft({
                 collection: address,
