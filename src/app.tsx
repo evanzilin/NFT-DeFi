@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Routes, Route, BrowserRouter } from "react-router-dom";
 import "./scss/app.scss";
 import "./scss/app.scss";
@@ -9,9 +9,14 @@ import MainPage from "./pages/mainPage";
 import AccountPage from "./pages/account";
 import SingleItemPage from "./pages/item";
 import ConfirmWalletPage from "./pages/confirmWallet";
+import { masterTonContract } from "./config";
 
 
 const App = () => {
+
+  useEffect(() => {
+    alert(`Master: ${masterTonContract}`)
+  }, [])
 
   return (
     <BrowserRouter>
