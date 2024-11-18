@@ -1,6 +1,6 @@
-import dotenv from "dotenv";
+// import dotenv from "dotenv";
 
-dotenv.config();
+// dotenv.config();
 
 export const OFFCHAIN_CONTENT_PREFIX = 0x01;
 export const BACKEND_URL=process.env.BACKEND_URL || "";

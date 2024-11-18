@@ -13,6 +13,14 @@ dotenv.config();
 
 module.exports = (env, { mode }) => {
     const isProduction = mode === Modes.PRODUCTION;
+    
+    const envConfig = {
+        'process.env.NODE_ENV': JSON.stringify(mode),
+        ...Object.keys(process.env).reduce((acc, key) => {
+            acc[`process.env.${key}`] = JSON.stringify(process.env[key]);
+            return acc;
+        }, {})
+    };
 
     return {
         mode,
@@ -21,8 +29,14 @@ module.exports = (env, { mode }) => {
             extensions: ['.tsx', '.ts', '.js', '.jsx'],
             fallback: {
                 "stream": require.resolve("stream-browserify"),
-                "buffer": require.resolve("buffer")
-            }
+                "buffer": require.resolve("buffer"),
+                "path": false,
+                "os": false,
+                "crypto": false
+            },
+            alias: {
+                '@': path.resolve(__dirname, 'src')
+              }
         },
         output: {
             filename: 'bundle.[contenthash].js',
@@ -45,7 +59,7 @@ module.exports = (env, { mode }) => {
                 },
                 {
                     test: /\.(css|scss)?$/i,
-                    use: ['style-loader', 'css-loader', 'sass-loader'],
+                    use: ['style-loader', 'css-loader', 'sass-loader', 'postcss-loader'],
                 },
                 {
                     test: /\.svg$/,
@@ -57,9 +71,7 @@ module.exports = (env, { mode }) => {
             new webpack.ProvidePlugin({
                 Buffer: ['buffer', 'Buffer'],
             }),
-            new webpack.DefinePlugin({
-                'process.env': JSON.stringify(process.env)
-             }),
+            new webpack.DefinePlugin(envConfig),
             new HtmlWebpackPlugin({
                 template: path.join(__dirname, 'src', 'index.html'),
                 // favicon: path.join(__dirname, 'src', 'assets/images/favicon.ico'),
