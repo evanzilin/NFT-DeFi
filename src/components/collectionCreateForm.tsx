@@ -55,6 +55,7 @@ const CollectionCreateForm = () => {
         console.log("File uploaded successfully:", result.url);
       } catch (error) {
         console.error("Error uploading file:", error);
+        alert("Error in loading file. Such as our server was shut down. Ask us to restart it")
       }
     }
   };
