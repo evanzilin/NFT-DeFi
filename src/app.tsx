@@ -10,7 +10,9 @@ import AccountPage from "./pages/account";
 import SingleItemPage from "./pages/item";
 import ConfirmWalletPage from "./pages/confirmWallet";
 import { masterTonContract } from "./config";
-
+import CreateCollectionPage from "./pages/create-collection";
+import CreateCollectionStepPage from "./pages/create-collection-step";
+import MintPage from "./pages/mint";
 
 const App = () => {
 
@@ -21,9 +23,12 @@ const App = () => {
   return (
     <BrowserRouter>
         <Routes>
+           <Route path="/collection/create" element={<CreateCollectionPage />}/>
+          <Route path="/collection/create/:step" element={<CreateCollectionStepPage />}/>
+          <Route path="/mint" element={<MintPage />}/>
           <Route path="/walletconfirm" element={<ConfirmWalletPage />}/>
           <Route path="/owner/:address" element={<AccountPage />}/>
-          <Route path="/collection/create" element={<CollectionCreatePage />}/>
+          {/* <Route path="/collection/create" element={<CollectionCreatePage />}/> */}
           <Route path="/collection/:collection" element={<SingleCollectionPage />} />
           <Route path="/item/:item" element={<SingleItemPage />} />
           <Route path="/" element={<MainPage />} />

@@ -5,6 +5,7 @@ import store from "./state/store";
 import App from "./app";
 import { TonConnectUIProvider } from "@tonconnect/ui-react";
 import { tonMainfestUrl } from "./config";
+import "./global.css";
 
 const root = ReactDOM.createRoot(
   document.getElementById("root") as HTMLElement
