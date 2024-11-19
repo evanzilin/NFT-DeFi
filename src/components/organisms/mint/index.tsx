@@ -196,7 +196,7 @@ export default function Mint() {
                         {isLoading ? 'LOADING...' : displayCount >= nftData.length ? 'SHOW LESS' : 'LOAD MORE'}
                     </span>
                 </div>
-                </div>
+             </div>
 
         </div>
     )

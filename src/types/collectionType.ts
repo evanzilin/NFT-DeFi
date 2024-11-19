@@ -13,3 +13,17 @@ export interface NftType {
     ownerAddress: string;
     price: number;
 }
+
+export interface NFT {
+    id: string;              
+    name: string;            
+    description: string;  
+    collectionName: string;   
+    image: string;               
+    owner: string;            
+    contractAddress: string;
+    metaData: {
+        key: string;
+        value: string;
+    }[];
+}

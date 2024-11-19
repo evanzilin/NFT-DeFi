@@ -6,15 +6,16 @@ interface ContractCardType {
     className: string;
     text: string;
     address: string;
+    length?: number;
     onClick?: () => void;
 }
 
-export default function ContractCard({ className, text, address, onClick }: ContractCardType) {
+export default function ContractCard({ className, text, address, length , onClick }: ContractCardType) {
     const [copied, setCopied] = useState(false);
 
     const formatAddress = (addr: string) => {
         if (addr.length > 14) {
-            return `${addr.slice(0, 10)}...${addr.slice(-4)}`;
+            return `${addr.slice(0, length)}...${addr.slice(-4)}`;
         }
         return addr;
     };
@@ -26,14 +27,14 @@ export default function ContractCard({ className, text, address, onClick }: Cont
     };
 
     return (
-        <div className={`${className} flex justify-center gap-[20px] relative`}>
+        <div className={`${className} flex justify-between gap-[20px] relative`}>
             <div className="flex items-center gap-[5px]">
-                <span className="text-[16px]">
+                <div className="text-[16px]">
                     <a className="hover:text-blue-500 underline cursor-pointer" onClick={onClick}>{text}:</a>
-                </span>
-                <span className={`font-spline-sans-mono text-[16px] --light ${copied ? 'text-[#0099FE]' : 'text-white'}`}>
-                    {formatAddress(address)}
-                </span>
+                </div>
+                <div className={`flex justify-start font-spline-sans-mono text-[16px] --light ${copied ? 'text-[#0099FE]' : 'text-white'}`}>
+                   {formatAddress(address)}
+                </div>
             </div>
             <div className="flex items-center font-spline-sans-mono">
                 {copied && (
@@ -41,7 +42,7 @@ export default function ContractCard({ className, text, address, onClick }: Cont
                         COPIED!
                     </span>
                 )}
-                <BiCopy onClick={handleCopy} className={`cursor-pointer w-[19px] h-[19px] ${copied ? 'text-[#0099FE]' : 'text-white'}`} />
+                <BiCopy onClick={handleCopy} className={`cursor-pointer w-[24px] h-[24px] ${copied ? 'text-[#0099FE]' : 'text-white'}`} />
             </div>
         </div>
     );

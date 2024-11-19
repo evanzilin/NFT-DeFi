@@ -14,7 +14,7 @@ import CreateCollectionPage from "./pages/create-collection";
 import CreateCollectionStepPage from "./pages/create-collection-step";
 import MintPage from "./pages/mint";
 import OwnerPage from "./pages/owner";
-
+import NftPage from "./pages/nft";
 const App = () => {
 
   useEffect(() => {
@@ -28,7 +28,7 @@ const App = () => {
           <Route path="/owner/:address" element={<OwnerPage />}/>
           <Route path="/collection/create/:step" element={<CreateCollectionStepPage />}/>
           <Route path="/mint" element={<MintPage />}/>
-          {/* <Route path="/nft/:id" element={<NftPage />}/> */}
+          <Route path="/nft/:id" element={<NftPage />}/>
           <Route path="/walletconfirm" element={<ConfirmWalletPage />}/>
           {/* <Route path="/owner/:address" element={<AccountPage />}/> */}
           {/* <Route path="/collection/create" element={<CollectionCreatePage />}/> */}
