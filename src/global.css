@@ -13,6 +13,7 @@
   html {
     /* overflow: hidden; */
     box-sizing: border-box;
+    
   }
   
   *,
@@ -40,6 +41,10 @@
     font-family: "Silkscreen", sans-serif;
     font-weight: 400;
     font-style: normal;
+  }
+
+  body > div:first-child {
+    max-width: 430px;
   }
 
   img {
@@ -85,6 +90,10 @@
 
   .line-height-1 {
     line-height: 1;
+  }
+
+  .line-height-16 {
+    line-height: 16px;
   }
   
   .--light {

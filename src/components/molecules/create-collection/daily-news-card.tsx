@@ -1,6 +1,11 @@
 import * as React from "react";
-import { DailyNewsCardType } from "../../../types/DailyNewsCardType";
 
+interface DailyNewsCardType  {
+    className: string
+    title: string
+    description: string
+    image: string
+}
 export default function DailyNewsCard({ title, description, image, className }: DailyNewsCardType) {
     return(
         <div className={className}>

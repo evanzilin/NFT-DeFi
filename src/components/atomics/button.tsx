@@ -1,5 +1,9 @@
 import * as React from "react";
-import { ButtonType } from "types/ButtonType";
+interface  ButtonType  {
+    className: string;
+    image: string;
+    text: string;
+}
 
 export default function Button({ className, image, text, disabled, onClick }: ButtonType & { disabled?: boolean, onClick?: () => void }) {
     return (

@@ -1,5 +1,13 @@
 import * as React from "react";
-import { CollectionCardType } from "../../../types/CollectionCardType";
+interface  CollectionCardType {
+    className: string,
+    image: string
+    name: string
+    value: number
+    totalMintCount: number
+    currentMintedCount: number
+}
+
 export default function CollectionCard({className, image, name, value, totalMintCount, currentMintedCount }: CollectionCardType) {
     // Format name to show first 6 chars, ... and last 3 chars
     const formatName = (name: string) => {

@@ -26,7 +26,7 @@ export default function ContractCard({ className, text, address, onClick }: Cont
     };
 
     return (
-        <div className={`${className} flex justify-between relative`}>
+        <div className={`${className} flex justify-center gap-[20px] relative`}>
             <div className="flex items-center gap-[5px]">
                 <span className="text-[16px]">
                     <a className="hover:text-blue-500 underline cursor-pointer" onClick={onClick}>{text}:</a>

@@ -1,6 +1,11 @@
 import * as React from "react";
 import { CiSearch } from "react-icons/ci";
-import { SearchInputType } from "types/SearchInputType";
+
+interface SearchInputType {
+    className?: string;
+    placeholder?: string;
+}
+
 export default function SearchInput({className, placeholder}: SearchInputType) {
     return (
         <div className={`${className}  flex gap-[11px] pt-[7px] pb-[7px] pl-[12px] pr-[12px] border-[#4E4E4E] border-[2px] focus:border-[#333333] transition-all duration-300 duration-300`}>
