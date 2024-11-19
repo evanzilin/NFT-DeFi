@@ -8,12 +8,18 @@ export default function Social({
   telegram, 
   twitter, 
   rocket, 
-  spa 
+  spa,
+  value,
+  onChange,
+  isEditView
 }: {
   telegram?: string;
   twitter?: string;
   rocket?: string;
   spa?: string;
+  value: string;
+  onChange: (value: string) => void;
+  isEditView: boolean;
 }) {
     const socialLinks = [
         { icon: FaTelegramPlane, link: telegram, label: 'Telegram' },
@@ -22,16 +28,35 @@ export default function Social({
         { icon: MdOutlineSpa, link: spa, label: 'Spa' },
     ];
 
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        onChange(e.target.value);
+    };
+
     return (
-        <div className="w-full flex justify-between items-center gap-[10px]">
+        <div className=" flex justify-between items-center gap-[10px]">
             {socialLinks
-                .filter(({ link }) => link) // Only show icons with links provided
+                .filter(({ link }) => link)
                 .map(({ icon: Icon, link, label }) => (
-                        <Icon className="w-[29px] h-[24px] text-white" aria-label={label} />
+                    isEditView ? (
+                        <Icon key={label} className="w-[29px] h-[24px] text-white" aria-label={label} />
+                    ) : (
+                        <a 
+                            key={label} 
+                            href={link} 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                        >
+                            <Icon className="w-[29px] h-[24px] text-white hover:text-[#0099FE] transition-colors" aria-label={label} />
+                        </a>
+                    )
                 ))}
-             <input  
-                className="w-full h-[40px] p-[10px] bg-[#232323] outline-none text-center text-[20px] font-spline-sans-mono placeholder-[#606060]" 
-            />
+            {isEditView && (
+                <input  
+                    className="w-full h-[31px] p-[5px] bg-[#232323] outline-none text-[16px] font-spline-sans-mono placeholder-[#606060]" 
+                    value={value}
+                    onChange={handleInputChange}
+                />
+            )}
         </div>
     );
 }

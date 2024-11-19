@@ -28,6 +28,7 @@ const App = () => {
           <Route path="/owner/:address" element={<OwnerPage />}/>
           <Route path="/collection/create/:step" element={<CreateCollectionStepPage />}/>
           <Route path="/mint" element={<MintPage />}/>
+          {/* <Route path="/nft/:id" element={<NftPage />}/> */}
           <Route path="/walletconfirm" element={<ConfirmWalletPage />}/>
           {/* <Route path="/owner/:address" element={<AccountPage />}/> */}
           {/* <Route path="/collection/create" element={<CollectionCreatePage />}/> */}

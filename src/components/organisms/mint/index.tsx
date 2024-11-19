@@ -4,7 +4,7 @@ import MintButton from "@/components/molecules/mint/mint-button";
 import ContractCard from "@/components/atomics/contract-card";
 import Direction from "@/components/atomics/direction";
 import { nftData } from "@/data/nft-data";
-import NFTCard from "@/components/nft-card";
+import NFTCard from "@/components/atomics/nft-card";
 import { useNavigate } from "react-router-dom";
 
 export default function Mint() {

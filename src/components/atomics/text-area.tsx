@@ -8,6 +8,7 @@ interface TextAreaType {
     label?: string;
     essential?: boolean;
     totalTextCount?: number;
+    notEditable?: boolean;
   }
 
 export default function TextArea({
@@ -17,7 +18,8 @@ export default function TextArea({
     onChange, 
     label, 
     essential, 
-    totalTextCount
+    totalTextCount,
+    notEditable
   }: TextAreaType) {
     return (
         <div className={`relative`}>
@@ -31,14 +33,17 @@ export default function TextArea({
                 )}
             </div>
             <textarea  
-                className={`${className} w-full h-[200px] p-[10px] bg-[#232323] outline-none text-[13px] font-spline-sans-mono placeholder-[#606060]`}
+                className={`${className} w-full h-[200px] p-[10px] ${notEditable ? 'bg-black' : 'bg-[#232323]'} outline-none text-[13px] font-spline-sans-mono placeholder-[#606060]`}
                 placeholder={placeholder} 
                 value={value} 
-                onChange={onChange} 
+                onChange={onChange}
+                readOnly={notEditable}
             />
-            <div className="absolute bottom-[6px] right-[4px] text-[13px] font-spline-sans-mono">
-                <span>{value?.length}/{totalTextCount}</span>
-            </div>
+            {!notEditable && (      
+                <div className="absolute bottom-[6px] right-[4px] text-[13px] font-spline-sans-mono">
+                    <span>{value?.length}/{totalTextCount}</span>
+                </div>
+            )}
         </div>      
     )
 }

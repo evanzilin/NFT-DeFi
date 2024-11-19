@@ -8,7 +8,7 @@ interface OwnerViewProps {
 
 export default function OwnerView({ isOwnerView, handleViewToggle, className = '' }: OwnerViewProps) {
     return (
-        <div className={`absolute bg-black top-0 left-[50%] w-[190px] translate-x-[-50%] flex items-center justify-center gap-[10px] px-[14px] py-[6px] ${className}`}>
+        <div className={`absolute z-[1] bg-black top-0 left-[50%] w-[190px] translate-x-[-50%] flex items-center justify-center gap-[10px] px-[14px] py-[6px] ${className}`}>
             <div 
                 className={`text-[18px] transition-all duration-300 ${
                     isOwnerView ? 'text-[#FE0000]' : 'text-[#0099FE]'

@@ -5,16 +5,16 @@ export const ownerdata = {
      name: "@punk_monsters",
      address: "OGDREe1UU#78vR34m2gl232323IL3l",
      stats: [
-        { title: 'CREATED', value: 2475, subtitle: 'COLLECTIONS' },
-        { title: 'EARNED', value: 3579, subtitle: 'TON' },
-        { title: 'EARNED', value: 3579, subtitle: 'TON' },
+        { title: 'CREATED', value: 2475, subtitle: 'COLLECTIONS', isVisible: true },
+        { title: 'EARNED', value: 3579, subtitle: 'TON', isVisible: true },
+        { title: 'EARNED', value: 3579, subtitle: 'TON', isVisible: true },
      ],
      info: "Pixel art game background with button level up. Game design concept in retro style. Vector illustration. Game screen pixelPixel art game background with button level up. Game design concept in retro style. Vector illustration. Game screen pixelPixel art game background with button level up. Game design concept in retro style. Vector illustration. Game screen pixelPixe  l art game background",
      socials: [
-        {telegram: "https://t.me/punk_monsters" },
-        {rocket: "https://t.me/punk_monsters"},
-        {twitter: "https://twitter.com/punk_monsters" },
-        {spa: "https://punkmonsters.io" }
+        { type: 'telegram', url: "https://t.me/punk_monsters" },
+        { type: 'rocket', url: "https://t.me/punk_monsters" },
+        { type: 'twitter', url: "https://twitter.com/punk_monsters" },
+        { type: 'spa', url: "https://punkmonsters.io" }
      ],
      collections: [
         {
@@ -65,55 +65,64 @@ export const ownerdata = {
             image: "/assets/avatar.png", 
             name: "PUNK_MsfdfERS",
             id: "#6586",
-            mint_price: "10"
+            ownerAddress: "OGDREe1UU#78vR34m2gIL3l",
+            price: 10
         },
         {
             image: "/assets/avatar.png", 
             name: "PUNK_MsfdfERS",
             id: "#6586",
-            mint_price: "10"
+            ownerAddress: "OGDREe1UU#78vR34m2gIL3l",
+            price: 10
         },  
         {
             image: "/assets/avatar.png", 
             name: "PUNK_MsfdfERS",
             id: "#6586",
-            mint_price: "10"
+            ownerAddress: "OGDREe1UU#78vR34m2gIL3l",
+            price: 10
         },
         {
             image: "/assets/avatar.png", 
             name: "PUNK_MsfdfERS",
             id: "#6586",
-            mint_price: "10"
+            ownerAddress: "OGDREe1UU#78vR34m2gIL3l",
+            price: 10
         },
         {
             image: "/assets/avatar.png", 
             name: "PUNK_MsfdfERS",
             id: "#6586",
-            mint_price: "10"
+            ownerAddress: "OGDREe1UU#78vR34m2gIL3l",
+            price: 10
         },  
         {
             image: "/assets/avatar.png", 
             name: "PUNK_MsfdfERS",
             id: "#6586",
-            mint_price: "10"
+            ownerAddress: "OGDREe1UU#78vR34m2gIL3l",
+            price: 10
         },
         {
             image: "/assets/avatar.png", 
             name: "PUNK_MsfdfERS",
             id: "#6586",
-            mint_price: "10"
+            ownerAddress: "OGDREe1UU#78vR34m2gIL3l",
+            price: 10
         },
         {
             image: "/assets/avatar.png", 
             name: "PUNK_MsfdfERS",
             id: "#6586",
-            mint_price: "10"
+            ownerAddress: "OGDREe1UU#78vR34m2gIL3l",
+            price: 10
         },  
         {
             image: "/assets/avatar.png", 
             name: "PUNK_MsfdfERS",
             id: "#6586",
-            mint_price: "10"
+            ownerAddress: "OGDREe1UU#78vR34m2gIL3l",
+            price: 10
         },
      ]
 }
