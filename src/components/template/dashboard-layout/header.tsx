@@ -7,9 +7,49 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { FaTelegramPlane } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
 import { FaDiscord } from "react-icons/fa6";
+import { useTonConnect } from "@/hooks/useTonConnect";
+import {
+    TonConnectButton,
+  } from "@tonconnect/ui-react";
+import TonWeb from 'tonweb';
+
+// Add type for wallet
+interface Wallet {
+    account: {
+        address: string;
+    };
+    disconnect: () => Promise<void>;
+}
 
 export default function Header() {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const tonButtonRef = React.useRef<HTMLDivElement>(null);
+    const {wallet} = useTonConnect() as { wallet: Wallet | null };
+
+    console.log(wallet, "wallet");
+
+    const truncateAddress = (address: string): string => {
+        if (!address) return '';
+        try {
+            // Convert raw address to user-friendly format
+            const rawAddress = new TonWeb.utils.Address(address);
+            const userFriendlyAddress = rawAddress.toString(true, true, true);
+            return `${userFriendlyAddress.slice(0, 8)}...${userFriendlyAddress.slice(-4)}`;
+        } catch (e) {
+            return `${address.slice(0, 6)}...${address.slice(-4)}`;
+        }
+    };
+
+    const handleConnectWallet = () => {
+        tonButtonRef.current?.querySelector('button')?.click();
+    };
+
+    const handleDisconnect = async () => {
+        console.log(wallet, "wallet");
+        if (wallet && typeof wallet !== 'string') {
+            await wallet.disconnect();
+        }
+    };
 
     return (
         <>
@@ -50,12 +90,45 @@ export default function Header() {
                                 />
                             </div>
                           <div className='relative h-full'>
-                            <div className="mt-[76px] border-[#1E1E1E] border-t-[1px] pt-[16px] pl-[20px] sl:pl-[20px] flex flex-col gap-[20px]">
+                            <div className="mt-[76px] border-[#1E1E1E] border-t-[1px] pt-[16px] pl-[20px] pr-[30px] sl:pl-[20px] flex flex-col gap-[20px]">
                                 <div className='hover:cursor-pointer font-silkscreen text-[25px] sl:text-[30px]'>
                                     <span>HOME</span>
                                 </div>
-                                <div className='hover:cursor-pointer font-silkscreen text-[25px] sl:text-[30px]'>
-                                    <span>CONNECT WALLET</span>
+                                <div className='hover:cursor-pointer font-silkscreen text-[25px] sl:text-[30px] flex justify-between items-center gap-[15px]'>
+                                    {wallet ? (
+                                        <>
+                                            <div className="flex items-center gap-[15px]">
+                                                <img 
+                                                    src="/assets/connected-wallet.svg" 
+                                                    className="w-[33px] h-[30px]"
+                                                />
+                                                <span className="text-[#0099FE] text-[20px] font-spline-sans-mono">{typeof wallet === 'string' ? truncateAddress(wallet) : truncateAddress(wallet.account.address)}</span>
+                                            </div>
+                                            <div
+                                                onClick={handleDisconnect}
+                                                className="hover:cursor-pointer"
+                                            >
+                                                <img 
+                                                    src="/assets/red-cancel.svg" 
+                                                    className="w-[25px] h-[25px]"
+                                                />
+                                            </div>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <p>CONNECT WALLET</p>
+                                            <div>
+                                                <img 
+                                                    src="/assets/connect-wallet.svg" 
+                                                    className="w-[33px] h-[30px]"
+                                                    onClick={handleConnectWallet}
+                                                />
+                                                <div ref={tonButtonRef} className="absolute opacity-0 pointer-events-none">
+                                                    <TonConnectButton />
+                                                </div>
+                                            </div>
+                                        </>
+                                    )}
                                 </div>
                                 <div className='hover:cursor-pointer font-silkscreen text-[25px] sl:text-[30px]'>
                                     <span>MY COLLECTIONS</span>

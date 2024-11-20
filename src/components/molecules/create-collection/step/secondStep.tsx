@@ -53,7 +53,7 @@ export default function CreateCollectionSecondStep() {
                 ))}
                 <SelectInput 
                     label="SBT" 
-                    essential={true} 
+                    essential={false}
                     value={formData.SBT}
                     onChange={(value) => handleInputChange('SBT', value)}
                 />

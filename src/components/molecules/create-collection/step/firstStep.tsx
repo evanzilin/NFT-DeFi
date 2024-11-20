@@ -106,14 +106,14 @@ export default function CreateCollectionFirstStep() {
                 image={isAllUploaded ? "/assets/button.svg" : "/assets/disable-button.svg"}     
                 text={isLoading ? "UPLOADING" : isUploaded ? "UPLOADED!" : "LOAD DATA"}
                 onClick={fileBackendLoad}
-                disabled={!isAllUploaded || isLoading}
+                disabled={!isAllUploaded || isLoading || isUploaded}
                 isLoading={isLoading}/>
                 
             <div className="flex flex-col justify-center mb-[14px] space-y-4">
-                {['cover', 'picture', 'nft'].map((type) => (
+                {['cover', 'icon', 'nft'].map((type) => (
                     <div key={type} className={`flex flex-col justify-center items-center text-center ${isUploaded ? 'text-white' : 'text-[#484848]'}`}>
                         <div className="text-[24px] uppercase">{type} url</div>
-                        <div className="text-[16px] font-spline-sans-mono transition-all duration-300 truncate max-w-[calc(100%-500px)]">
+                        <div className={`text-[16px] font-spline-sans-mono transition-all duration-300 truncate ${isUploaded ? 'max-w-[calc(100%-500px)]' : 'max-w-full'}`}>
                             {ipfsUrl[type] || 'N/A'}
                         </div>
                     </div>
