@@ -1,5 +1,15 @@
 import * as React from "react";
 import CancelButton from "./cancel-button";
+
+type Props = {
+    className?: string;
+    maxResolution?: { width: number; height: number };
+    maxFileSize?: number; 
+    text?: string;
+    onUpload?: (file: File) => void;
+    onRemove?: (e?: React.MouseEvent<HTMLButtonElement>) => void;
+}
+
 export default function UploadButton({ 
     className,
     maxResolution, 
@@ -7,14 +17,7 @@ export default function UploadButton({
     text,
     onUpload,
     onRemove
-}: { 
-    className?: string;
-    maxResolution?: { width: number; height: number };
-    maxFileSize?: number; 
-    text?: string;
-    onUpload?: () => void;
-    onRemove?: (e?: React.MouseEvent<HTMLButtonElement>) => void;
-}) {
+}: Props) {
     const fileInputRef = React.useRef<HTMLInputElement>(null);
     const [selectedImage, setSelectedImage] = React.useState<string | null>(null);
 
@@ -40,13 +43,13 @@ export default function UploadButton({
                     return;
                 }
                 setSelectedImage(imageUrl);
-                onUpload?.();
+                onUpload?.(file);
             };
             
             img.src = imageUrl;
         } else {
             setSelectedImage(URL.createObjectURL(file));
-            onUpload?.();
+            onUpload?.(file);
         }
     };
 

@@ -6,18 +6,70 @@ import Button from "@/components/atomics/button";
 import { uploadButtonData } from "@/data/upload-button";
 import Help from "@/components/atomics/help";
 import { useNavigate } from "react-router-dom";
+import { BACKEND_URL } from "@/config";
 export default function CreateCollectionFirstStep() {
-    const navigate = useNavigate();
-    
+    const navigate = useNavigate();    
     const [uploadedFiles, setUploadedFiles] = React.useState({
-        cover: false,
-        icon: false,
-        nft: false
+        cover: null,
+        icon: null,
+        nft: null
     });
-
+ 
     const isAllUploaded = Object.values(uploadedFiles).every(value => value);
 
     const [showHelp, setShowHelp] = React.useState(false);
+
+    const [ipfsUrl, setIpfsUrl] = React.useState({
+        cover: null,
+        icon: null,
+        nft: null
+    });
+
+    const [isLoading, setIsLoading] = React.useState(false);
+    const [isUploaded, setIsUploaded] = React.useState(false);
+
+    const handleFileUpload = (file: File, type: string) => {
+        setUploadedFiles(prev => ({
+            ...prev,
+            [type.toLowerCase()]: file
+        }));
+    };
+
+      const fileBackendLoad = async () => {
+        setIsLoading(true);
+        setIsUploaded(false);
+        
+        try {
+            for (const [type, file] of Object.entries(uploadedFiles)) {
+                if (file) {
+                    const formData = new FormData();
+                    formData.append("file", file);
+
+                    const response = await fetch(`${BACKEND_URL}files/loadphoto`, {
+                        method: "POST",
+                        body: formData,
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`File upload failed for ${type}`);
+                    }
+
+                    const result = await response.json();
+                    
+                    setIpfsUrl(prev => ({
+                        ...prev,
+                        [type]: result.url
+                    }));
+                }
+            }
+            setIsUploaded(true);
+        } catch (error) {
+            console.error("Error uploading files:", error);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
 
     return (
         <div className="w-full flex flex-col justify-center items-center pt-[20px] pl-[30px] pr-[30px] pb-[70px]">    
@@ -41,13 +93,10 @@ export default function CreateCollectionFirstStep() {
                         maxResolution={{width: item.maxResolution.width, height: item.maxResolution.height}}
                         maxFileSize= {item.maxFileSize}
                         text={item.text}
-                        onUpload={() => setUploadedFiles(prev => ({
-                            ...prev,
-                            [item.text.toLowerCase()]: true
-                        }))}
+                        onUpload={(file) => handleFileUpload(file, item.text)}
                         onRemove={() => setUploadedFiles(prev => ({
                             ...prev,
-                            [item.text.toLowerCase()]: false
+                            [item.text.toLowerCase()]: null
                         }))}
                     />
                 ))}
@@ -55,35 +104,32 @@ export default function CreateCollectionFirstStep() {
            <Button 
                 className="w-[64%] mt-[20px] mb-[20px] text-[24px]" 
                 image={isAllUploaded ? "/assets/button.svg" : "/assets/disable-button.svg"}     
-                text="LOAD DATA"
-                onClick={() => {
-                }}
-                disabled={!isAllUploaded}/>
-            <div className="flex flex-col justify-center mb-[14px]">
-                <div className="flex flex-col justify-center text-center">
-                    <span className="text-[#484848] text-[24px]">cover url</span>
-                    <span className="text-[#484848] text-[16px] font-spline-sans-mono">N/A</span>
-                </div>
-                <div className="flex flex-col justify-center text-center">
-                    <span className="text-[#484848] text-[24px]">PICTURE URL</span>
-                    <span className="text-[#484848] text-[16px] font-spline-sans-mono">N/A</span>
-                </div>
-                <div className="flex flex-col justify-center text-center">
-                    <span className="text-[#484848] text-[24px]">NFT URL</span>
-                    <span className="text-[#484848] text-[16px] font-spline-sans-mono">N/A</span>
-                </div>             
+                text={isLoading ? "UPLOADING" : isUploaded ? "UPLOADED!" : "LOAD DATA"}
+                onClick={fileBackendLoad}
+                disabled={!isAllUploaded || isLoading}
+                isLoading={isLoading}/>
+                
+            <div className="flex flex-col justify-center mb-[14px] space-y-4">
+                {['cover', 'picture', 'nft'].map((type) => (
+                    <div key={type} className={`flex flex-col justify-center items-center text-center ${isUploaded ? 'text-white' : 'text-[#484848]'}`}>
+                        <div className="text-[24px] uppercase">{type} url</div>
+                        <div className="text-[16px] font-spline-sans-mono transition-all duration-300 truncate max-w-[calc(100%-500px)]">
+                            {ipfsUrl[type] || 'N/A'}
+                        </div>
+                    </div>
+                ))}
             </div>
             <StepLoad currentIndex={0} totalIndex={3} />
             <div 
                 className="w-full relative flex justify-center items-center mt-[14px]"
             >
-               <span className={`text-[${isAllUploaded ? '#0099FE' : '#484848'}] text-[32px]`}> NEXT </span>
+               <span className={`text-[${isUploaded ? '#0099FE' : '#484848'}] text-[32px]`}> NEXT </span>
                <div 
                className="absolute top-[50%] right-[60px]  translate-y-[-50%] w-[17px] h-[29px] text-[#0099FE]"
-               onClick={() => isAllUploaded && navigate('/collection/create/2')}>
+               onClick={() => isUploaded && navigate('/collection/create/2')}>
                     <Direction 
                         className="w-full h-full"
-                        color={isAllUploaded ? "#0099FE" : "#484848"} />
+                        color={isUploaded ? "#0099FE" : "#484848"} />
                 </div>
             </div>
         </div>
