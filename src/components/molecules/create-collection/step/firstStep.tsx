@@ -3,10 +3,10 @@ import Direction from "@/components/atomics/direction";
 import StepLoad from "@/components/atomics/step-load";
 import UploadButton from "@/components/atomics/upload-button";
 import Button from "@/components/atomics/button";
-import CancelButton from "@/components/atomics/cancel-button";
 import { uploadButtonData } from "@/data/upload-button";
-
+import { useNavigate } from "react-router-dom";
 export default function CreateCollectionFirstStep() {
+    const navigate = useNavigate();
     const [uploadedFiles, setUploadedFiles] = React.useState({
         cover: false,
         icon: false,
@@ -49,7 +49,8 @@ export default function CreateCollectionFirstStep() {
                 className="w-[64%] mt-[20px] mb-[20px] text-[24px]" 
                 image={isAllUploaded ? "/assets/button.svg" : "/assets/disable-button.svg"}     
                 text="LOAD DATA"
-                onClick={() => {}} 
+                onClick={() => {
+                }}
                 disabled={!isAllUploaded}/>
             <div className="flex flex-col justify-center mb-[14px]">
                 <div className="flex flex-col justify-center text-center">
@@ -66,10 +67,16 @@ export default function CreateCollectionFirstStep() {
                 </div>             
             </div>
             <StepLoad currentIndex={1} totalIndex={3} />
-            <div className="w-full relative flex justify-center mt-[14px]">
-               <span className="text-[#484848] text-[32px]"> NEXT </span>
-               <div className="absolute top-[50%] right-[60px]  translate-y-[-50%] text-[#0099FE]">
-                    <Direction color="#484848" />
+            <div 
+                className="w-full relative flex justify-center items-center mt-[14px]"
+            >
+               <span className={`text-[${isAllUploaded ? '#0099FE' : '#484848'}] text-[32px]`}> NEXT </span>
+               <div 
+               className="absolute top-[50%] right-[60px]  translate-y-[-50%] w-[17px] h-[29px] text-[#0099FE]"
+               onClick={() => isAllUploaded && navigate('/collection/create/2')}>
+                    <Direction 
+                        className="w-full h-full"
+                        color={isAllUploaded ? "#0099FE" : "#484848"} />
                 </div>
             </div>
         </div>

@@ -5,8 +5,10 @@ import TextArea from "@/components/atomics/text-area";
 import StepLoad from "@/components/atomics/step-load";
 import Direction from "@/components/atomics/direction";
 import MetaData from "@/components/atomics/meta-data";
+import { useNavigate } from "react-router-dom";
 
 export default function ThirdStep() {
+    const navigate = useNavigate();
     const [formData, setFormData] = useState({
         collectionName: '',
         description: '',
@@ -108,10 +110,13 @@ export default function ThirdStep() {
             </div>
 
             <StepLoad currentIndex={1} totalIndex={3} />
-            <div className="w-full relative flex justify-center mt-[14px]">
+            <div className="w-full relative flex justify-center items-center mt-[14px]">
                 <span className={`text-[32px] ${true ? 'text-[#0099FE]' : 'text-[#484848]'}`}> CREATE </span>
-                <div className="absolute top-[50%] left-[60px] translate-y-[-50%] rotate-[180deg] text-[#0099FE]">
-                    <Direction color="#0099FE" />
+                <div className="absolute left-[60px] rotate-[180deg] text-[#0099FE] w-[17px] h-[29px]"
+                 onClick={() => {navigate('/collection/create/2')}}>
+                    <Direction 
+                        className="w-full h-full"
+                        color="#0099FE" />
                 </div>
             </div>
         </div>

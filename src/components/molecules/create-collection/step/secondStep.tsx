@@ -3,13 +3,12 @@ import { useState } from "react";
 import Input from "@/components/atomics/Input";
 import Direction from "@/components/atomics/direction";
 import StepLoad from "@/components/atomics/step-load";
-import UploadButton from "@/components/atomics/upload-button";
-import Button from "@/components/atomics/button";
-import CancelButton from "@/components/atomics/cancel-button";
 import SelectInput from "@/components/atomics/select-input";
 import { inputData } from "@/data/input-data";
+import { useNavigate } from "react-router-dom";
 
-export default function CreateCollectionSecondStep() {
+export default function CreateCollectionSecondStep() {  
+    const navigate = useNavigate();
     const [formData, setFormData] = useState({
         ...inputData.reduce((acc, input) => ({
             ...acc,
@@ -62,11 +61,21 @@ export default function CreateCollectionSecondStep() {
             <StepLoad currentIndex={1} totalIndex={3} />
             <div className="w-full relative flex justify-center mt-[14px]">
                 <span className={`text-[32px] ${isPriceValid() ? 'text-[#0099FE]' : 'text-[#484848]'}`}> NEXT </span>
-                <div className="absolute top-[50%] right-[60px] translate-y-[-50%] text-[#0099FE]">
-                    <Direction color={isPriceValid() ? "#0099FE" : "#484848"} />
+                <div 
+                    className={`absolute top-[50%] right-[60px] translate-y-[-50%] w-[17px] h-[29px] ${isPriceValid() ? 'text-[#0099FE]' : 'text-[#484848]'}` }
+                    onClick={() => {isPriceValid() && navigate('/collection/create/3')}}
+                >
+                    <Direction 
+                        className="w-full h-full"
+                        color={isPriceValid() ? "#0099FE" : "#484848"} />
                 </div>
-                <div className="absolute top-[50%] left-[60px] translate-y-[-50%] rotate-[180deg] text-[#0099FE]">
-                    <Direction color="#0099FE" />
+                <div 
+                    className="absolute top-[50%] left-[60px] translate-y-[-50%] rotate-[180deg] w-[17px] h-[29px] text-[#0099FE] hover:cursor-pointer"
+                    onClick={() => {navigate('/collection/create/1')}}
+                >
+                    <Direction 
+                        className="w-full h-full"
+                        color="#0099FE" />
                 </div>
             </div>
         </div>
