@@ -1,0 +1,198 @@
+import * as React from "react";
+import ContractCard from "@/components/atomics/contract-card";
+import Direction from "@/components/atomics/direction";
+import OwnerView from "@/components/atomics/owner-view";
+import { useNavigate } from "react-router-dom";
+import OwnerAvatar from "@/components/molecules/owner/owner-avatar";
+import StatCard from "@/components/atomics/stat-card";
+import { ownerdata } from "@/data/owner";
+import TextArea from "@/components/atomics/text-area";
+import Social from "@/components/molecules/owner/social";
+import ImageUploadButton from "@/components/atomics/image-upload-button";
+import EditView from "@/components/atomics/edit-view";
+import { useState } from "react";
+interface OwnerProps  {
+  className?: string;
+}
+
+export default function OwnerEditView({ className }: OwnerProps) {
+  const navigate = useNavigate();
+  const [isOwnerView, setIsOwnerView] = React.useState(false);
+  const [isEditView, setIsEditView] = React.useState(false);
+  const [ownerData, setOwnerData] = useState(ownerdata);
+  const [socialValues, setSocialValues] = useState(ownerdata.socials.map(s => s.url));
+
+  const handleViewToggle = React.useCallback(() => {
+    setIsOwnerView(prev => !prev);
+  }, []);
+
+  const showEdit = () => {
+    setIsEditView(true);
+  }
+
+  const handleEdit = () => {
+    setIsEditView(false);
+  };
+
+  const handleCancel = () => {
+    setIsEditView(false);
+  };
+
+    const updateBackground = (file) => {
+        if (file) {
+            setOwnerData(prev => ({
+                ...prev,
+                background: URL.createObjectURL(file)
+            }));
+        }
+    }
+
+    const updateAvatar = (file) => {
+        if (file) {
+            setOwnerData(prev => ({
+                ...prev,
+                avatar: URL.createObjectURL(file)
+            }));
+        }
+    }
+
+    const updateInfo = (e) => {
+        setOwnerData(prev => ({
+            ...prev,
+            info: e.target.value
+        }));
+    }
+    const updateState = (index) => {
+      console.log(index, "index")
+      setOwnerData(prev => ({
+        ...prev,
+        stats: prev.stats.map((s, i) => 
+          i === index ? { ...s, isVisible: !s.isVisible } : s
+        )
+      }));
+    }
+
+  const handleSocialChange = (index: number, value: string) => {
+    // Update the socialValues state
+    setSocialValues(prev => {
+      const newValues = [...prev];
+      newValues[index] = value;
+      return newValues;
+    });
+
+    // Update the ownerData state with new social URL
+    setOwnerData(prev => ({
+      ...prev,
+      socials: prev.socials.map((social, i) => 
+        i === index ? { ...social, url: value } : social
+      )
+    }));
+  };
+
+  return (
+    <div className={`w-full relative`}>
+      {!isEditView && (
+        <OwnerView 
+          isOwnerView={isOwnerView}
+          handleViewToggle={handleViewToggle}
+        />
+      )}
+      {isEditView && (
+        <EditView 
+          className="absolute top-0 left-[50%] translate-x-[-50%] z-[1] bg-black"
+          handleEdit={handleEdit}
+          handleCancel={handleCancel}
+        />
+      )}
+      <div className="relative w-full h-[180px]">
+        <img src={ownerData.background} className={`${isEditView ? 'opacity-40' : ''}`} alt="background" />
+        {isEditView && (
+            <ImageUploadButton 
+                className="absolute top-[24px] right-[24px]"
+                maxResolution={{width: 640,height: 480}}
+                maxFileSize={300}
+                onFileSelect={(file) => {
+                    updateBackground(file);
+                }}
+            />
+        )}
+        {isOwnerView && (
+          <div className={`${isEditView ? 'opacity-40' : ''} absolute bottom-[-49px] left-[28px] z-[1] hover:cursor-pointer`} onClick={showEdit}>
+            <img src="/assets/edit.svg"/>
+          </div>
+        )}
+        <div className={`${isEditView ? 'opacity-40' : ''} absolute bottom-[-49px] right-[28px] z-[1] hover:cursor-pointer`}>
+            <img src="/assets/share.svg"/>
+        </div>
+        <div className="w-full absolute left-[50%] translate-x-[-50%] translate-y-[-80px] flex flex-col items-center justify-center">
+          <div className="relative">
+            <OwnerAvatar 
+                className={`${isEditView ? 'opacity-40' : ''} w-[143px] rounded-full`}
+                image={ownerData.avatar} 
+            />
+            {isEditView && (
+                <ImageUploadButton 
+                    className="absolute z-[10] top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%]"
+                maxResolution={{width: 640,height: 480}}
+                maxFileSize={300}
+                onFileSelect={(file) => {
+                    updateAvatar(file);
+                }}
+                />
+            )}
+            </div>  
+          
+          <div className={`${isEditView ? 'opacity-40' : ''} text-[32px]`}>
+            <span>{ownerData.name}</span>
+          </div>
+          <ContractCard 
+            className={`${isEditView ? 'opacity-40' : ''} pt-[10px] pb-[10px]`}  
+            text="WALLET" 
+            address="OGDREe1UU#78vR34m2gl232323IL3l" />
+        </div>
+      </div>
+
+      <div className="px-[30px] pt-[193px]">
+        <div className="flex justify-center gap-[10px] pb-[50px]">
+          {ownerData.stats.map((stat, index) => (
+            <StatCard 
+              key={index}   
+              {...stat} 
+              isOwnerView= {isEditView}
+              onChange={() => { updateState(index)}}/>
+          ))}
+        </div>
+
+        <div className="flex flex-col">
+          <span className="text-[24px]">INFO:</span>
+          <TextArea 
+            className="h-[173px]"
+            value={ownerData.info}
+            totalTextCount={100}
+            notEditable={!isEditView}
+            onChange={(e) => {
+                updateInfo(e)
+            }}
+          />
+        </div>
+        {/* <div className="pt-[20px] pb-[23px] flex pr-[1px] items-end justify-end">
+          <div className="right-[10px] flex items-center justify-center gap-[10px]">
+            <span className="text-[#0099FE] text-[24px]">MORE</span>
+            <Direction color="#0099FE" className="w-[11px] h-[19px] rotate-[90deg]"/>
+          </div>
+        </div> */}
+        <div className={`flex ${isEditView ? 'flex-col gap-[10px]' : 'flex-row gap-[20px]'} py-[30px]`}>
+           {ownerData.socials.map((social, index) => (
+            <Social 
+              key={index} 
+              {...{ [social.type]: social.url }}
+              value={social.url}
+              onChange={(value) => handleSocialChange(index, value)}
+              isEditView={isEditView}
+            />
+           ))}
+        </div>
+      </div>
+    </div>
+  );
+} 
