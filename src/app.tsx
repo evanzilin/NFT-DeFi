@@ -17,9 +17,9 @@ import OwnerPage from "./pages/owner";
 import NftPage from "./pages/nft";
 const App = () => {
 
-  useEffect(() => {
-    alert(`Master: ${masterTonContract}`)
-  }, [])
+  // useEffect(() => {
+  //   alert(`Master: ${masterTonContract}`)
+  // }, [])
 
   return (
     <BrowserRouter>

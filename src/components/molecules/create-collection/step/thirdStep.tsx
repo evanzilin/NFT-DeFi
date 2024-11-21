@@ -16,7 +16,6 @@ import Loading from "@/components/atomics/loading";
 export default function ThirdStep() {
     const navigate = useNavigate();
     const { ipfsUrls, formData: secondStepFormData } = useCollection();
-    console.log(secondStepFormData);
     const masterContract = useMasterContract()
     const {network, wallet, sender } = useTonConnect();
     const [isLoading, setIsLoading] = useState(false);
@@ -51,7 +50,6 @@ export default function ThirdStep() {
             }
 
             await masterContract.mintCollection(dataToSend);
-            alert("Collection minted successfully!");
             // navigate('/');
         } catch (e) {
             console.error("Minting error:", e);
@@ -66,6 +64,7 @@ export default function ThirdStep() {
                 alert("An unexpected error occurred while minting the collection");
             }
         } finally {
+            navigate('/collection/create');
             setIsLoading(false);
         }
     }

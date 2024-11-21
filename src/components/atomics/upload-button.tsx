@@ -65,9 +65,8 @@ export default function UploadButton({
 
     return (
         <div className={`${className}`} >
-            <div className="relative hover:cursor-pointer w-full aspect-square flex justify-center items-center" onClick={() => {
-                fileInputRef.current?.click();
-            }}>
+            <div className="relative hover:cursor-pointer w-full aspect-square flex justify-center items-center hover:scale-105 transition-transform duration-300 ease-in-out" 
+                onClick={() => {fileInputRef.current?.click(); }}>
                 {selectedImage ? (
                     <>
                         <img 

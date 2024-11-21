@@ -25,7 +25,12 @@ export default function Help({className, title, description, onClose, onOk}: Hel
                 <p className="text-[21px] font-spline-sans-mono">
                     {description}
                 </p>
-                <Button className="w-full  custom-aspect-320-63 text-[16px]" image="/assets/upload-button.svg"  text="OK" onClick={() => {onOk()}}/>
+                <Button    
+                    className="w-full  custom-aspect-320-63 text-[16px] py-[50px] hover:cursor-pointer hover:scale-105 transition-transform duration-300 ease-in-out" 
+                    image="/assets/upload-button.svg" 
+                    text="OK" 
+                    onClick={() => {onOk()}}
+                />
             </main>
         </div>
     )

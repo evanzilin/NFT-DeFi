@@ -4,7 +4,7 @@ import StepLoad from "@/components/atomics/step-load";
 import UploadButton from "@/components/atomics/upload-button";
 import Button from "@/components/atomics/button";
 import { uploadButtonData } from "@/data/upload-button";
-import Help from "@/components/atomics/help";
+import FirstStepHelp from "@/components/atomics/first-step-help";
 import { useNavigate } from "react-router-dom";
 import { BACKEND_URL } from "@/config";
 import { useCollection } from '@/context/CollectionContext';
@@ -79,12 +79,18 @@ export default function CreateCollectionFirstStep() {
 
 
     return (
-        <div className="w-full flex flex-col justify-center items-center pt-[20px] pl-[30px] pr-[30px] pb-[70px]">    
+        <div className="w-full flex flex-col justify-center items-center pt-[20px] pl-[30px] pr-[30px] pb-[70px] relative">    
+            {showHelp && 
+                <FirstStepHelp 
+                    className="absolute z-[10] top-0 left-0 w-full bg-black"
+                    onClose={() => setShowHelp(false)} 
+                    onOk={() => setShowHelp(false)}
+                />}
             <header className="flex flex-col justify-center text-[32px] text-center">
                 <div className="relative">
                     <span>STEP_1</span>
                     <div 
-                        className="absolute top-[50%] left-[calc(50%+85px)] translate-x-[-50%] translate-y-[-50%] text-[#0099FE] hover:cursor-pointer"
+                        className="absolute top-[50%] left-[calc(50%+85px)] translate-x-[-50%] translate-y-[-50%] text-[#0099FE] hover:cursor-pointer hover:scale-105 transition-transform duration-300 ease-in-out"
                         onClick={() => setShowHelp(true)}
                     >
                         <span>?</span>
@@ -109,7 +115,7 @@ export default function CreateCollectionFirstStep() {
                 ))}
             </div>
            <Button 
-                className="w-[64%] mt-[20px] mb-[20px] text-[24px]" 
+                className={`${isAllUploaded && !isLoading && !isUploaded ? 'hover:scale-105 transition-transform duration-300 ease-in-out': ''}  'w-[64%] mt-[20px] mb-[20px] text-[24px]`} 
                 image={isAllUploaded ? "/assets/button.svg" : "/assets/disable-button.svg"}     
                 text={isLoading ? "LOADING" : isUploaded ? "LOADED!" : "LOAD DATA"}
                 onClick={fileBackendLoad}
