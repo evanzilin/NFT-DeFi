@@ -2,7 +2,7 @@ import React, { useEffect } from "react";
 import { Routes, Route, BrowserRouter } from "react-router-dom";
 import "./scss/app.scss";
 import "./scss/app.scss";
-
+import { CollectionProvider } from '@/context/CollectionContext';
 import CollectionCreatePage from "./pages/createCollection";
 import SingleCollectionPage from "./pages/collection";
 import MainPage from "./pages/mainPage";
@@ -23,6 +23,7 @@ const App = () => {
 
   return (
     <BrowserRouter>
+      <CollectionProvider>
         <Routes>
           <Route path="/collection/create" element={<CreateCollectionPage />}/>
           <Route path="/owner/:address" element={<OwnerPage />}/>
@@ -36,6 +37,7 @@ const App = () => {
           <Route path="/item/:item" element={<SingleItemPage />} />
           <Route path="/" element={<MainPage />} />
         </Routes>
+      </CollectionProvider>
     </BrowserRouter>
   );
 };

@@ -162,13 +162,9 @@ export default function Header() {
                                                     {user?.name || 'Connected'}
                                                 </span>
                                             </div>
-                                            <div
-                                                onClick={telegramLogout}
-                                                className="hover:cursor-pointer"
-                                            >
+                                            <div className="hover:cursor-pointer">
                                                 <FaTelegramPlane 
                                                     className='text-white w-[25px] h-[25px]' 
-                                                    onClick={telegramLogout}
                                                 />
                                             </div>
                                         </>
@@ -177,7 +173,6 @@ export default function Header() {
                                             <p>VERIFY TELEGRAM</p>
                                             <FaTelegramPlane 
                                                 className='text-white w-[25px] h-[25px]' 
-                                                onClick={telegramLogin}
                                             />
                                         </div>
                                     )}

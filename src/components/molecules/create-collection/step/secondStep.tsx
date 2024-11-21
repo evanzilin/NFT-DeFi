@@ -6,16 +6,23 @@ import StepLoad from "@/components/atomics/step-load";
 import SelectInput from "@/components/atomics/select-input";
 import { inputData } from "@/data/input-data";
 import { useNavigate } from "react-router-dom";
+import { useCollection } from '@/context/CollectionContext';
 
 export default function CreateCollectionSecondStep() {  
     const navigate = useNavigate();
+    const { setFormData: setContextFormData } = useCollection();
     const [formData, setFormData] = useState({
         ...inputData.reduce((acc, input) => ({
             ...acc,
-            [input.label]: ''
+            [input.label]: input.value
         }), {}),
         SBT: false
     });
+
+    React.useEffect(() => {
+        setContextFormData(formData);
+    }, [formData, setContextFormData]);
+
     const handleInputChange = (label: string, value: string | boolean) => {
         setFormData(prev => ({
             ...prev,

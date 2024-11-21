@@ -7,6 +7,8 @@ import { uploadButtonData } from "@/data/upload-button";
 import Help from "@/components/atomics/help";
 import { useNavigate } from "react-router-dom";
 import { BACKEND_URL } from "@/config";
+import { useCollection } from '@/context/CollectionContext';
+
 export default function CreateCollectionFirstStep() {
     const navigate = useNavigate();    
     const [uploadedFiles, setUploadedFiles] = React.useState({
@@ -28,6 +30,8 @@ export default function CreateCollectionFirstStep() {
     const [isLoading, setIsLoading] = React.useState(false);
     const [isUploaded, setIsUploaded] = React.useState(false);
 
+    const { setIpfsUrls } = useCollection();
+
     const handleFileUpload = (file: File, type: string) => {
         setUploadedFiles(prev => ({
             ...prev,
@@ -40,6 +44,7 @@ export default function CreateCollectionFirstStep() {
         setIsUploaded(false);
         
         try {
+            const newIpfsUrls = { cover: null, icon: null, nft: null };
             for (const [type, file] of Object.entries(uploadedFiles)) {
                 if (file) {
                     const formData = new FormData();
@@ -56,12 +61,14 @@ export default function CreateCollectionFirstStep() {
 
                     const result = await response.json();
                     
+                    newIpfsUrls[type] = result.url;
                     setIpfsUrl(prev => ({
                         ...prev,
                         [type]: result.url
                     }));
                 }
             }
+            setIpfsUrls(newIpfsUrls);
             setIsUploaded(true);
         } catch (error) {
             console.error("Error uploading files:", error);
@@ -104,7 +111,7 @@ export default function CreateCollectionFirstStep() {
            <Button 
                 className="w-[64%] mt-[20px] mb-[20px] text-[24px]" 
                 image={isAllUploaded ? "/assets/button.svg" : "/assets/disable-button.svg"}     
-                text={isLoading ? "UPLOADING" : isUploaded ? "UPLOADED!" : "LOAD DATA"}
+                text={isLoading ? "LOADING" : isUploaded ? "LOADED!" : "LOAD DATA"}
                 onClick={fileBackendLoad}
                 disabled={!isAllUploaded || isLoading || isUploaded}
                 isLoading={isLoading}/>
@@ -113,7 +120,7 @@ export default function CreateCollectionFirstStep() {
                 {['cover', 'icon', 'nft'].map((type) => (
                     <div key={type} className={`flex flex-col justify-center items-center text-center ${isUploaded ? 'text-white' : 'text-[#484848]'}`}>
                         <div className="text-[24px] uppercase">{type} url</div>
-                        <div className={`text-[16px] font-spline-sans-mono transition-all duration-300 truncate ${isUploaded ? 'max-w-[calc(100%-500px)]' : 'max-w-full'}`}>
+                        <div className={`text-[16px] font-spline-sans-mono transition-all duration-300 truncate ${isUploaded || isLoading ? 'max-w-[calc(100%-500px)]' : 'max-w-full'}`}>
                             {ipfsUrl[type] || 'N/A'}
                         </div>
                     </div>
