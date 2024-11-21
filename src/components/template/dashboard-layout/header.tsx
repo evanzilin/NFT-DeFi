@@ -8,10 +8,9 @@ import { FaTelegramPlane } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
 import { FaDiscord } from "react-icons/fa6";
 import { useTonConnect } from "@/hooks/useTonConnect";
-import {
-    TonConnectButton,
-  } from "@tonconnect/ui-react";
+import { TonConnectButton, useTonConnectUI } from "@tonconnect/ui-react";
 import TonWeb from 'tonweb';
+import { useTelegram } from "@/hooks/useTelegram";
 
 // Add type for wallet
 interface Wallet {
@@ -21,12 +20,22 @@ interface Wallet {
     disconnect: () => Promise<void>;
 }
 
+// Add type for TelegramUser
+interface TelegramUser {
+    name?: string;
+}
+
 export default function Header() {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const tonButtonRef = React.useRef<HTMLDivElement>(null);
     const {wallet} = useTonConnect() as { wallet: Wallet | null };
-
-    console.log(wallet, "wallet");
+    const [tonConnectUI] = useTonConnectUI();
+    const { isAuthenticated, login: telegramLogin, logout: telegramLogout, user } = useTelegram() as {
+        isAuthenticated: boolean;
+        login: () => void;
+        logout: () => void;
+        user: TelegramUser | null;
+    };
 
     const truncateAddress = (address: string): string => {
         if (!address) return '';
@@ -45,9 +54,15 @@ export default function Header() {
     };
 
     const handleDisconnect = async () => {
-        console.log(wallet, "wallet");
-        if (wallet && typeof wallet !== 'string') {
-            await wallet.disconnect();
+        try {
+            if (tonConnectUI) {
+                await tonConnectUI.disconnect(); // Call the disconnect method
+                console.log("Wallet disconnected successfully");
+            } else {
+                console.warn("TonConnectUI is not initialized");
+            }
+        } catch (error) {
+            console.error("Failed to disconnect:", error);
         }
     };
 
@@ -94,7 +109,7 @@ export default function Header() {
                                 <div className='hover:cursor-pointer font-silkscreen text-[25px] sl:text-[30px]'>
                                     <span>HOME</span>
                                 </div>
-                                <div className='hover:cursor-pointer font-silkscreen text-[25px] sl:text-[30px] flex justify-between items-center gap-[15px]'>
+                                <div className='font-silkscreen text-[25px] sl:text-[30px] flex justify-between items-center gap-[15px]'>
                                     {wallet ? (
                                         <>
                                             <div className="flex items-center gap-[15px]">
@@ -136,8 +151,36 @@ export default function Header() {
                                 <div className='hover:cursor-pointer font-silkscreen text-[25px] sl:text-[30px]'>
                                     <span>CREATE COLLECTION</span>
                                 </div>
-                                <div className='hover:cursor-pointer font-silkscreen text-[25px] sl:text-[30px]'>
-                                    <span>VERIFY TELEGRAM</span>
+                                <div className='font-silkscreen text-[25px] sl:text-[30px] flex justify-between items-center gap-[15px]'>
+                                    {isAuthenticated ? (
+                                        <>
+                                            <div className="flex items-center gap-[15px]">
+                                                <FaTelegramPlane 
+                                                    className='text-[#0099FE] w-[25px] h-[25px]' 
+                                                />
+                                                <span className="text-[#0099FE] text-[20px] font-spline-sans-mono">
+                                                    {user?.name || 'Connected'}
+                                                </span>
+                                            </div>
+                                            <div
+                                                onClick={telegramLogout}
+                                                className="hover:cursor-pointer"
+                                            >
+                                                <FaTelegramPlane 
+                                                    className='text-white w-[25px] h-[25px]' 
+                                                    onClick={telegramLogout}
+                                                />
+                                            </div>
+                                        </>
+                                    ) : (
+                                        <div className="w-full flex items-center justify-between">
+                                            <p>VERIFY TELEGRAM</p>
+                                            <FaTelegramPlane 
+                                                className='text-white w-[25px] h-[25px]' 
+                                                onClick={telegramLogin}
+                                            />
+                                        </div>
+                                    )}
                                 </div>
                                 <div className='hover:cursor-pointer font-silkscreen text-[25px] sl:text-[30px]'>
                                     <span>DOMAINS</span>
