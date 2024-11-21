@@ -10,6 +10,7 @@ interface TextAreaType {
     totalTextCount?: number;
     notEditable?: boolean;
     isLoading?: boolean;
+    onHelpClick?: () => void;
   }
 
 export default function TextArea({
@@ -21,7 +22,8 @@ export default function TextArea({
     essential, 
     totalTextCount,
     notEditable,
-    isLoading
+    isLoading,
+    onHelpClick
   }: TextAreaType) {
     return (
         <div className={`relative`}>
@@ -30,7 +32,7 @@ export default function TextArea({
                 {label}
                 {label && (
                     <div className="absolute right-0 top-0">
-                        <span className={`${isLoading ? 'text-[#484848]' : 'text-[#0099FE]'}`}>?</span>
+                        <span className={`${isLoading ? 'text-[#484848]' : 'text-[#0099FE]'}`} onClick={onHelpClick}>?</span>
                     </div>
                 )}
             </div>

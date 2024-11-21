@@ -9,6 +9,7 @@ export type MetaDataType = {
     onAddPair: () => void;
     onRemovePair: (index: number) => void;
     onUpdatePair: (index: number, field: 'key' | 'value', value: string) => void;
+    onHelpClick?: () => void;
 };
 
 export default function MetaData({
@@ -17,13 +18,14 @@ export default function MetaData({
     onAddPair,
     onRemovePair,
     onUpdatePair,
-    isLoading
+    isLoading,
+    onHelpClick
 }: MetaDataType) {
     return (
         <div className={`${isLoading ? 'text-[#484848]' : ''} relative text-[24px] text-center pb-[10px]`}>
             {label}
             <div className="absolute right-0 top-0">
-                <span className={`${isLoading ? 'text-[#484848]' : 'text-[#0099FE]'}`}>?</span>
+                <span className={`${isLoading ? 'text-[#484848]' : 'text-[#0099FE]'}`} onClick={onHelpClick}>?</span>
             </div>
 
             {pairs.map((pair, index) => (

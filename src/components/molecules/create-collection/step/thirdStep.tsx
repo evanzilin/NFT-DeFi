@@ -12,6 +12,9 @@ import { CollectionDataUrls, CollectionMintEntry } from "@/types";
 import { CollectionMintData, useMasterContract } from "@/hooks/useMasterContract";
 import { useTonConnect } from "@/hooks/useTonConnect";
 import Loading from "@/components/atomics/loading";
+import Help from "@/components/atomics/help";
+import ThirdStepHelp from "@/components/atomics/third-step-help";
+import { helpDescription } from "@/data/help";
 
 export default function ThirdStep() {
     const navigate = useNavigate();
@@ -19,6 +22,8 @@ export default function ThirdStep() {
     const masterContract = useMasterContract()
     const {network, wallet, sender } = useTonConnect();
     const [isLoading, setIsLoading] = useState(false);
+    const [showHelp, setShowHelp] = useState(false);
+    const [helpTitle, setHelpTitle] = useState('');
 
     const mintAction = async (collectionUrl: string, itemUrl: string) => {
         setIsLoading(true);
@@ -154,11 +159,28 @@ export default function ThirdStep() {
     };
 
     return (
-        <div className="flex flex-col justify-center items-center pt-[20px] pb-[70px]">
+        <div className="flex flex-col justify-center items-center pt-[20px] pb-[70px] relative">    
+            {showHelp && (
+                helpTitle === 'STEP 3' ? (
+                    <ThirdStepHelp 
+                        className="absolute z-[10] top-0 left-0 w-full bg-black"
+                        onClose={() => setShowHelp(false)} 
+                        onOk={() => setShowHelp(false)}
+                    />
+                ) : (
+                    <Help 
+                        className="absolute z-[10] top-0 left-0 w-full bg-black"
+                        onClose={() => setShowHelp(false)} 
+                        onOk={() => setShowHelp(false)}
+                        title={helpTitle}
+                        description={helpDescription[helpTitle]}
+                    />
+                )
+            )}
             <header className="flex flex-col justify-center text-[32px] text-center">
                 <div className="relative">
                     <span className={`${isLoading ? 'text-[#484848]' : 'text-white'}`}>STEP_3</span>
-                    <div className={`${isLoading ? 'text-[#484848]' : 'text-[#0099FE]'} absolute top-[50%] left-[calc(50%+85px)] translate-x-[-50%] translate-y-[-50%] hover:cursor-pointer `}>
+                    <div onClick={() => {setShowHelp(true); setHelpTitle('STEP 3')}} className={`${isLoading ? 'text-[#484848]' : 'text-[#0099FE]'} absolute top-[50%] left-[calc(50%+85px)] translate-x-[-50%] translate-y-[-50%] hover:cursor-pointer `}>
                         <span>?</span>
                     </div>
                 </div>
@@ -173,6 +195,7 @@ export default function ThirdStep() {
                     isLoading= {isLoading}
                     value={formData.collectionName}
                     onChange={(e) => handleChange('collectionName', e.target.value)}
+                    onHelpClick={() => {setShowHelp(true); setHelpTitle('COLLECTION NAME')}}
                 />
                 <TextArea 
                     label="Description"
@@ -182,6 +205,7 @@ export default function ThirdStep() {
                     isLoading= {isLoading}
                     value={formData.description}
                     onChange={(e) => handleChange('description', e.target.value)}
+                    onHelpClick={() => {setShowHelp(true); setHelpTitle('DESCRIPTION')}}
                 />
                 <Input 
                     label="NFT Name" 
@@ -190,6 +214,7 @@ export default function ThirdStep() {
                     isLoading= {isLoading}
                     value={formData.nftName}
                     onChange={(e) => handleChange('nftName', e.target.value)}
+                    onHelpClick={() => {setShowHelp(true); setHelpTitle('NFT NAME')}}
                 />
                 <TextArea 
                     label="NFT Description"
@@ -198,6 +223,7 @@ export default function ThirdStep() {
                     isLoading= {isLoading}
                     value={formData.nftDescription}
                     onChange={(e) => handleChange('nftDescription', e.target.value)}
+                    onHelpClick={() => {setShowHelp(true); setHelpTitle('NFT DESCRIPTION')}}
                 />
                 <MetaData 
                     label="Metadata"
@@ -206,6 +232,7 @@ export default function ThirdStep() {
                     isLoading= {isLoading}
                     onRemovePair={handleRemovePair}
                     onUpdatePair={handleUpdatePair}
+                    onHelpClick={() => {setShowHelp(true); setHelpTitle('METADATA')}}
                 />
             </div> 
  
