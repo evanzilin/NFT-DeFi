@@ -52,7 +52,10 @@
     height: 100%;
     background-size: contain;
   }
-
+  
+   input {
+    color: black;
+   }
   
   .font-silkscreen {
     font-family: "Silkscreen", sans-serif;

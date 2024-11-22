@@ -27,11 +27,12 @@ export default function ThirdStep() {
 
     const mintAction = async (collectionUrl: string, itemUrl: string) => {
         setIsLoading(true);
+        const collectionData = await masterContract.newCollectionData();
         try {
             if (!wallet) {
                 throw new Error("Please connect your wallet first");
             }
-            
+            console.log(secondStepFormData);
             // Ensure we have valid numbers for royalty calculation
             const royaltyPercent = Number(secondStepFormData['ROLALITY %']) || 0;
             const normalizedRoyalty = Math.min(Math.max(royaltyPercent, 0), 100);
@@ -49,13 +50,8 @@ export default function ThirdStep() {
                 }
             }
 
-            // Validate required fields before proceeding
-            if (!dataToSend.item_price || !dataToSend.mint_limit) {
-                throw new Error("Price and mint limit are required");
-            }
-
             await masterContract.mintCollection(dataToSend);
-            // navigate('/');
+            navigate(`/collection/${collectionData.address}`);
         } catch (e) {
             console.error("Minting error:", e);
             if (e instanceof Error) {
@@ -69,7 +65,6 @@ export default function ThirdStep() {
                 alert("An unexpected error occurred while minting the collection");
             }
         } finally {
-            navigate('/collection/create');
             setIsLoading(false);
         }
     }
