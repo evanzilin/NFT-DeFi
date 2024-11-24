@@ -95,6 +95,8 @@ export function useMasterContract() {
             mintCollectionDataObject
           );
 
+          console.log(result, 'result');
+
           if (address) {
             addCollection(address.toString());
             resolve({ success: true, address: address.toString(), transaction: result });

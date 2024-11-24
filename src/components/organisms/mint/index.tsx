@@ -50,17 +50,17 @@ export default function Mint({collection, collectionInfo, collectionMasterInfo }
 
     // Memoize stats calculation
     const stats = useMemo(() => ({
-        name: collectionInfo?.standardData.name ?? '',
-        description: collectionInfo?.standardData.description ?? '',
-        background: collectionInfo?.standardData.cover_image ?? '',
-        image: collectionInfo?.standardData.image ?? '',
+        name: collectionInfo?.standardData.name || '',
+        description: collectionInfo?.standardData.description || '',
+        background: collectionInfo?.standardData.cover_image || '',
+        image: collectionInfo?.standardData.image || '',
         minted_nfts: collectionInfo?.nextItemIndex,
         nextItemAddress: collectionInfo?.nextItemAddress,
-        total: collectionMasterInfo?.mint_limit ?? 0,
-        price: collectionMasterInfo?.price ?? 0,
-        earned:  (collectionInfo?.nextItemIndex)* (collectionMasterInfo?.price ?? 0),
+        total: collectionMasterInfo?.mint_limit || 0,
+        price: (collectionMasterInfo?.price || 0) / 1000000000,
+        earned: (collectionInfo?.nextItemIndex || 0) * ((collectionMasterInfo?.price || 0) / 1000000000),
         available: collectionMasterInfo?.mint_limit > 0 
-            ? collectionMasterInfo?.mint_limit - collectionInfo?.nextItemIndex 
+            ? (collectionMasterInfo?.mint_limit || 0) - (collectionInfo?.nextItemIndex || 0)
             : 0
     }), [
         collectionInfo?.standardData.name,

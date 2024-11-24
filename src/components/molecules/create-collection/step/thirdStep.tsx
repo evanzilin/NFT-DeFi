@@ -57,13 +57,15 @@ export default function ThirdStep() {
                 address?: string;
                 transaction?: any;
             }
-            console.log(dataToSend, 'dataToSend');
+            console.log(dataToSend, );
             const result = await masterContract.mintCollection(dataToSend) as MintResult;
             console.log(result);
-            if (result.success && result.transaction) {
-                await sleep(2000);
+            if (result.success ) {
+                await sleep(3000);
                 navigate(`/collection/${collectionData.address}`);
-            } 
+            } else {
+                throw new Error("Transaction failed");
+            }
         } catch (e) {
             console.error("Minting error:", e);
             if (e instanceof Error) {
