@@ -64,45 +64,47 @@ export function useMasterContract() {
     mintCollection: async (data: CollectionMintData) => {
       return new Promise(async (resolve, reject) => {
         if (!wallet) {
-          resolve(false);
+          reject(new Error("Wallet not connected"));
           return;
         }
-        const collectionContentCell = makeCellForLink(data.collectionDataUrl);
-        const itemContentCell = makeCellForLink(data.itemDataUrl);
-        const wrappedRoyaltyParams = getWrappedRoyaltyParams(data.royaltyParams)
-        const index = await masterContract?.getGetNextCollectionIndex();
-        await sleep(1101);
-        const address = await masterContract?.getGetCollectionAddressByIndex(index || 0n);
-        await sleep(1101);
-        alert("Awaiting...")
-        const mintCollectionDataObject = {
-          $$type: "CollectionMintParams" as "CollectionMintParams",
-          queryId: 0n, 
-          owner_address: Address.parse(data.owner_address), 
-          collection_content: collectionContentCell,
-          nft_individual_content_url: itemContentCell,
-          nft_price: toNano(String(data.item_price)),
-          mint_limit: BigInt(data.mint_limit),
-          royalty_params: wrappedRoyaltyParams
-        }
+        try {
+          const collectionContentCell = makeCellForLink(data.collectionDataUrl);
+          const itemContentCell = makeCellForLink(data.itemDataUrl);
+          const wrappedRoyaltyParams = getWrappedRoyaltyParams(data.royaltyParams)
+          const index = await masterContract?.getGetNextCollectionIndex();
+          await sleep(1101);
+          const address = await masterContract?.getGetCollectionAddressByIndex(index || 0n);
+          await sleep(1101);
 
-        masterContract
-          ?.send(
+          const mintCollectionDataObject = {
+            $$type: "CollectionMintParams" as "CollectionMintParams",
+            queryId: 0n, 
+            owner_address: Address.parse(data.owner_address), 
+            collection_content: collectionContentCell,
+            nft_individual_content_url: itemContentCell,
+            nft_price: toNano(String(data.item_price)),
+            mint_limit: BigInt(data.mint_limit),
+            royalty_params: wrappedRoyaltyParams
+          }
+
+          const result = await masterContract?.send(
             sender,
             {
               value: toNano(creationTonPrice),
             },
             mintCollectionDataObject
-          )
-          .then((result) => {
-            console.log("Result: ", result);
-            if (address) addCollection(address.toString());
-            resolve(true);
-          })
-          .catch((e) => {
-            console.log("Error: ", e);
-            resolve(false);
-          });
+          );
+
+          if (address) {
+            addCollection(address.toString());
+            resolve({ success: true, address: address.toString(), transaction: result });
+          } else {
+            reject(new Error("Failed to get collection address"));
+          }
+        } catch (e) {
+          console.error("Mint collection error:", e);
+          reject(e);
+        }
       });
     },
     withdraw: async (toAddress: string) => {

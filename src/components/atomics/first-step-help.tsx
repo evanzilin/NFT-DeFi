@@ -29,7 +29,7 @@ export default function FirstStepHelp({className, title, description, onClose, o
                    <span className="text-red-500">ATTENTION!</span>  All uploaded files cannot be changed later. They are uploaded to IPFS - a decentralized storage protocol that ensures the immutability and availability of all uploaded data. 
                 </p>
                 <Button 
-                    className="w-full  custom-aspect-320-63 text-[16px] hover:cursor-pointer hover:scale-105 transition-transform duration-300 ease-in-out" 
+                    className="w-full  custom-aspect-320-63 text-[24px] hover:cursor-pointer hover:scale-105 transition-transform duration-300 ease-in-out" 
                     image="/assets/button.svg" 
                     text="OK" 
                     onClick={() => {onOk()}}

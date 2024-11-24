@@ -16,6 +16,8 @@ import Help from "@/components/atomics/help";
 import ThirdStepHelp from "@/components/atomics/third-step-help";
 import { helpDescription } from "@/data/help";
 
+const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
 export default function ThirdStep() {
     const navigate = useNavigate();
     const { ipfsUrls, formData: secondStepFormData } = useCollection();
@@ -28,12 +30,12 @@ export default function ThirdStep() {
     const mintAction = async (collectionUrl: string, itemUrl: string) => {
         setIsLoading(true);
         const collectionData = await masterContract.newCollectionData();
+        console.log(collectionData);
         try {
             if (!wallet) {
                 throw new Error("Please connect your wallet first");
             }
-            console.log(secondStepFormData);
-            // Ensure we have valid numbers for royalty calculation
+            
             const royaltyPercent = Number(secondStepFormData['ROLALITY %']) || 0;
             const normalizedRoyalty = Math.min(Math.max(royaltyPercent, 0), 100);
             
@@ -50,12 +52,21 @@ export default function ThirdStep() {
                 }
             }
 
-            await masterContract.mintCollection(dataToSend);
-            navigate(`/collection/${collectionData.address}`);
+            interface MintResult {
+                success: boolean;
+                address?: string;
+                transaction?: any;
+            }
+            console.log(dataToSend, 'dataToSend');
+            const result = await masterContract.mintCollection(dataToSend) as MintResult;
+            console.log(result);
+            if (result.success && result.transaction) {
+                await sleep(2000);
+                navigate(`/collection/${collectionData.address}`);
+            } 
         } catch (e) {
             console.error("Minting error:", e);
             if (e instanceof Error) {
-                // Handle specific error types
                 if (e.message.includes("Reject request")) {
                     alert("Transaction was rejected. Please try again.");
                 } else {
