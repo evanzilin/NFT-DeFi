@@ -9,7 +9,7 @@ import { useNavigate } from "react-router-dom";
 import { useCollection } from '@/context/CollectionContext';
 import Help from "@/components/atomics/help";
 import { helpDescription } from "@/data/help";
-
+import MotionModal from "@/components/atomics/motion-modal";
 export default function CreateCollectionSecondStep() {  
     const navigate = useNavigate();
     const { setFormData: setContextFormData } = useCollection();
@@ -41,14 +41,15 @@ export default function CreateCollectionSecondStep() {
 
     return (
         <div className="w-full flex flex-col justify-center items-center pt-[20px] pb-[70px] relative">
-            {showHelp && 
+            <MotionModal isOpen={showHelp}>
                 <Help 
                     className="absolute z-[10] top-0 left-0 w-full bg-black"
                     onClose={() => setShowHelp(false)} 
                     onOk={() => setShowHelp(false)}
                     title={helpTitle}
                     description={helpDescription[helpTitle]}
-                />}
+                />
+            </MotionModal>
             <header className="flex flex-col justify-center text-[32px] text-center">
                 <div className="relative">
                     <span>STEP_2</span>

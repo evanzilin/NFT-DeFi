@@ -14,7 +14,10 @@ import { useTonConnect } from "@/hooks/useTonConnect";
 import Loading from "@/components/atomics/loading";
 import Help from "@/components/atomics/help";
 import ThirdStepHelp from "@/components/atomics/third-step-help";
+import CollectionSuccessMessage from "@/components/atomics/collection-success-message";
+import CollectionErrorMessage from "@/components/atomics/collection-error-message";
 import { helpDescription } from "@/data/help";
+import MotionModal from "@/components/atomics/motion-modal";
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -26,7 +29,10 @@ export default function ThirdStep() {
     const [isLoading, setIsLoading] = useState(false);
     const [showHelp, setShowHelp] = useState(false);
     const [helpTitle, setHelpTitle] = useState('');
-
+    const [collectionAddress, setCollectionAddress] = useState<string | null>(null);
+    const [showSuccessMessage, setShowSuccessMessage] = useState(false);
+    const [showErrorMessage, setShowErrorMessage] = useState(true);
+    const [errorMessage, setErrorMessage] = useState('');
     const mintAction = async (collectionUrl: string, itemUrl: string) => {
         setIsLoading(true);
         const collectionData = await masterContract.newCollectionData();
@@ -59,11 +65,14 @@ export default function ThirdStep() {
             }
             console.log(dataToSend, );
             const result = await masterContract.mintCollection(dataToSend) as MintResult;
+            setCollectionAddress(result.address || null);
             console.log(result);
             if (result.success ) {
                 await sleep(3000);
-                navigate(`/collection/${collectionData.address}`);
-            } else {
+                setShowSuccessMessage(true);
+            } else {    
+                setShowErrorMessage(true);
+                setErrorMessage(result.transaction.error);
                 throw new Error("Transaction failed");
             }
         } catch (e) {
@@ -168,8 +177,8 @@ export default function ThirdStep() {
 
     return (
         <div className="flex flex-col justify-center items-center pt-[20px] pb-[70px] relative">    
-            {showHelp && (
-                helpTitle === 'STEP 3' ? (
+            <MotionModal isOpen={showHelp}>
+                {helpTitle === 'STEP 3' ? (
                     <ThirdStepHelp 
                         className="absolute z-[10] top-0 left-0 w-full bg-black"
                         onClose={() => setShowHelp(false)} 
@@ -183,8 +192,24 @@ export default function ThirdStep() {
                         title={helpTitle}
                         description={helpDescription[helpTitle]}
                     />
-                )
-            )}
+                )}
+            </MotionModal>
+            <MotionModal isOpen={showSuccessMessage}>
+                <CollectionSuccessMessage 
+                    className="absolute z-[10] top-0 left-0 w-full bg-black"
+                    collectionName={formData.collectionName}
+                    onClose={() => setShowSuccessMessage(false)}
+                    onClick={() => {navigate(`/collection/${collectionAddress}`)}}
+                />
+            </MotionModal>
+            <MotionModal isOpen={showErrorMessage}>
+                <CollectionErrorMessage 
+                    className="absolute z-[10] top-0 left-0 w-full bg-black"
+                    errorMessage={errorMessage}
+                    onClose={() => setShowErrorMessage(false)}
+                    onClick={() => {setShowErrorMessage(false)}}
+                />
+            </MotionModal>
             <header className="flex flex-col justify-center text-[32px] text-center">
                 <div className="relative">
                     <span className={`${isLoading ? 'text-[#484848]' : 'text-white'}`}>STEP_3</span>
