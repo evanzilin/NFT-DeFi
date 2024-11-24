@@ -9,6 +9,8 @@ interface TextAreaType {
     essential?: boolean;
     totalTextCount?: number;
     notEditable?: boolean;
+    isLoading?: boolean;
+    onHelpClick?: () => void;
   }
 
 export default function TextArea({
@@ -19,21 +21,23 @@ export default function TextArea({
     label, 
     essential, 
     totalTextCount,
-    notEditable
+    notEditable,
+    isLoading,
+    onHelpClick
   }: TextAreaType) {
     return (
         <div className={`relative`}>
-            <div className="relative text-[24px] text-center pb-[10px]">
-                {essential && <span className="text-[#FF0000]">*</span>}
+            <div className={`${isLoading ? 'text-[#484848]' : ''} relative text-[24px] text-center pb-[10px]`}>
+                {essential && <span className={`${isLoading ? 'text-[#484848]' : 'text-[#FF0000]'} `}>*</span>}
                 {label}
                 {label && (
                     <div className="absolute right-0 top-0">
-                        <span className="text-[#0099FE]">?</span>
+                        <span className={`${isLoading ? 'text-[#484848]' : 'text-[#0099FE]'}`} onClick={onHelpClick}>?</span>
                     </div>
                 )}
             </div>
             <textarea  
-                className={`${className} w-full h-[200px] p-[10px] ${notEditable ? 'bg-black' : 'bg-[#232323]'} outline-none text-[13px] font-spline-sans-mono placeholder-[#606060]`}
+                className={`${className} w-full h-[200px] p-[10px] ${notEditable ? 'bg-black' : 'bg-[#232323]'} ${isLoading ? 'text-[#484848] cursor-not-allowed' : ''} outline-none text-[13px] font-spline-sans-mono placeholder-[#606060]`}
                 placeholder={placeholder} 
                 value={value} 
                 onChange={onChange}
@@ -41,7 +45,7 @@ export default function TextArea({
             />
             {!notEditable && (      
                 <div className="absolute bottom-[6px] right-[4px] text-[13px] font-spline-sans-mono">
-                    <span>{value?.length}/{totalTextCount}</span>
+                    <span className={`${isLoading ? 'text-[#484848]' : ''}`}>{value?.length}/{totalTextCount}</span>
                 </div>
             )}
         </div>      

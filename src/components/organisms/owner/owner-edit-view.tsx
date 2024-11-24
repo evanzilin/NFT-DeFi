@@ -22,9 +22,12 @@ export default function OwnerEditView({ className }: OwnerProps) {
   const [ownerData, setOwnerData] = useState(ownerdata);
   const [socialValues, setSocialValues] = useState(ownerdata.socials.map(s => s.url));
 
-  const handleViewToggle = React.useCallback(() => {
-    setIsOwnerView(prev => !prev);
-  }, []);
+  // const handleViewToggle = React.useCallback(() => {
+  //   setIsOwnerView(prev => !prev);
+  // }, []);
+  const handleViewToggle = () => {
+    setIsOwnerView(!isOwnerView);
+  }
 
   const showEdit = () => {
     setIsEditView(true);
@@ -35,6 +38,8 @@ export default function OwnerEditView({ className }: OwnerProps) {
   };
 
   const handleCancel = () => {
+    setOwnerData(ownerdata);
+    setSocialValues(ownerdata.socials.map(s => s.url));
     setIsEditView(false);
   };
 
@@ -99,7 +104,7 @@ export default function OwnerEditView({ className }: OwnerProps) {
       )}
       {isEditView && (
         <EditView 
-          className="absolute top-0 left-[50%] translate-x-[-50%] z-[1] bg-black"
+          className="fixed top-[90px] left-[50%] translate-x-[-50%] z-[1] bg-black"
           handleEdit={handleEdit}
           handleCancel={handleCancel}
         />
@@ -109,7 +114,7 @@ export default function OwnerEditView({ className }: OwnerProps) {
         {isEditView && (
             <ImageUploadButton 
                 className="absolute top-[24px] right-[24px]"
-                maxResolution={{width: 640,height: 480}}
+                maxResolution={{width: 2880,height: 640}}
                 maxFileSize={300}
                 onFileSelect={(file) => {
                     updateBackground(file);
@@ -133,7 +138,7 @@ export default function OwnerEditView({ className }: OwnerProps) {
             {isEditView && (
                 <ImageUploadButton 
                     className="absolute z-[10] top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%]"
-                maxResolution={{width: 640,height: 480}}
+                maxResolution={{width: 1024, height: 1024}}
                 maxFileSize={300}
                 onFileSelect={(file) => {
                     updateAvatar(file);
@@ -147,6 +152,7 @@ export default function OwnerEditView({ className }: OwnerProps) {
           </div>
           <ContractCard 
             className={`${isEditView ? 'opacity-40' : ''} pt-[10px] pb-[10px]`}  
+            length={7}
             text="WALLET" 
             address="OGDREe1UU#78vR34m2gl232323IL3l" />
         </div>
@@ -158,7 +164,8 @@ export default function OwnerEditView({ className }: OwnerProps) {
             <StatCard 
               key={index}   
               {...stat} 
-              isOwnerView= {isEditView}
+              isOwnerView={isOwnerView}
+              isEditView= {isEditView}
               onChange={() => { updateState(index)}}/>
           ))}
         </div>

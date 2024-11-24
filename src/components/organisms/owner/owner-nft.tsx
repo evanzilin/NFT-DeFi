@@ -10,14 +10,14 @@ interface OwnerNftType {
 
 export default function OwnerNft({ nftData }: OwnerNftType) {
     const navigate = useNavigate();
-    const [displayCount, setDisplayCount] = React.useState(20);
+    const [displayCount, setDisplayCount] = React.useState(8);
     const [isLoading, setIsLoading] = React.useState(false);
 
     const handleLoadMore = () => {
         setIsLoading(true);
         setTimeout(() => {
             if (displayCount >= nftData.length) {
-                setDisplayCount(20 );
+                setDisplayCount(8);
             } else {
                 setDisplayCount(prev => Math.min(prev + 4, nftData.length));
             }

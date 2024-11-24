@@ -5,9 +5,11 @@ interface InputType {
   placeholder?: string;
   value?: string;
   onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void;
+  onHelpClick?: () => void;
   label?: string;
   essential?: boolean;
   type?: string;
+  isLoading?: boolean;
 }
 
 export default function Input({ 
@@ -15,27 +17,30 @@ export default function Input({
   placeholder, 
   value, 
   onChange, 
+  onHelpClick,
   label, 
   essential, 
-  type 
+  type,
+  isLoading
 }: InputType) {
     return (
         <div className={className}>
-            <div className="relative text-[24px] text-center pb-[10px]">
-                {essential && <span className="text-[#FF0000]">*</span>}
+            <div className={`${isLoading ? 'text-[#484848]' : ''} relative text-[24px] text-center pb-[10px]`}>
+                {essential && <span className={`${isLoading ? 'text-[#484848]' : 'text-[#FF0000]'}`}>*</span>}
                 {label}
                 {label && (
                     <div className="absolute right-0 top-0">
-                        <span className="text-[#0099FE]">?</span>
+                        <span className={`${isLoading ? 'text-[#484848]' : 'text-[#0099FE]'}`} onClick={onHelpClick}>?</span>
                     </div>
                 )}
             </div>
             <input  
-                className="w-full h-[40px] p-[10px] bg-[#232323] outline-none text-center text-[20px] font-spline-sans-mono placeholder-[#606060]" 
+                className={`${isLoading ? 'cursor-not-allowed text-[#484848]' : ''} w-full h-[40px] bg-[#232323] p-[10px] outline-none text-center text-[20px] font-spline-sans-mono placeholder-[#606060]`} 
                 placeholder={placeholder} 
                 type={type}
                 value={value} 
-                onChange={onChange} />
+                onChange={onChange}
+                disabled={isLoading} />
         </div>      
     )
 }

@@ -10,7 +10,7 @@ export default function CreateCollectionButton({
     return (
         <div 
             onClick={onClick}
-            className={`${className} left-1/2 -translate-x-1/2 -translate-y-1/2 aspect-square flex items-center justify-center relative hover:cursor-pointer`}
+            className={`${className} left-1/2 -translate-x-1/2 -translate-y-1/2 aspect-square flex items-center justify-center relative hover:cursor-pointer hover:scale-105 transition-transform duration-300 ease-in-out`}
         >
             <img src={"/assets/create-collection-button.svg"} alt="Create Collection" />
             <div className="font-silkscreen flex flex-col text-white absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">

@@ -6,16 +6,27 @@ import StepLoad from "@/components/atomics/step-load";
 import SelectInput from "@/components/atomics/select-input";
 import { inputData } from "@/data/input-data";
 import { useNavigate } from "react-router-dom";
+import { useCollection } from '@/context/CollectionContext';
+import Help from "@/components/atomics/help";
+import { helpDescription } from "@/data/help";
 
 export default function CreateCollectionSecondStep() {  
     const navigate = useNavigate();
+    const { setFormData: setContextFormData } = useCollection();
+    const [showHelp, setShowHelp] = useState(false);
+    const [helpTitle, setHelpTitle] = useState("");
     const [formData, setFormData] = useState({
         ...inputData.reduce((acc, input) => ({
             ...acc,
-            [input.label]: ''
+            [input.label]: input.value
         }), {}),
         SBT: false
     });
+
+    React.useEffect(() => {
+        setContextFormData(formData);
+    }, [formData, setContextFormData]);
+
     const handleInputChange = (label: string, value: string | boolean) => {
         setFormData(prev => ({
             ...prev,
@@ -29,11 +40,19 @@ export default function CreateCollectionSecondStep() {
     };
 
     return (
-        <div className="w-full flex flex-col justify-center items-center pt-[20px] pb-[70px] ">
+        <div className="w-full flex flex-col justify-center items-center pt-[20px] pb-[70px] relative">
+            {showHelp && 
+                <Help 
+                    className="absolute z-[10] top-0 left-0 w-full bg-black"
+                    onClose={() => setShowHelp(false)} 
+                    onOk={() => setShowHelp(false)}
+                    title={helpTitle}
+                    description={helpDescription[helpTitle]}
+                />}
             <header className="flex flex-col justify-center text-[32px] text-center">
                 <div className="relative">
                     <span>STEP_2</span>
-                    <div className="absolute top-[50%] left-[calc(50%+85px)] translate-x-[-50%] translate-y-[-50%] text-[#0099FE] hover:cursor-pointer ">
+                    <div className="absolute top-[50%] left-[calc(50%+85px)] translate-x-[-50%] translate-y-[-50%] text-[#0099FE] hover:cursor-pointer" onClick={() => {setShowHelp(true); setHelpTitle('Step2')}}>
                         <span>?</span>
                     </div>
                 </div>
@@ -49,13 +68,15 @@ export default function CreateCollectionSecondStep() {
                         type={input.type} 
                         value={formData[input.label]}
                         onChange={(e) => handleInputChange(input.label, e.target.value)}
+                        onHelpClick={() => {setShowHelp(true); setHelpTitle(input.label)}}
                     />
                 ))}
                 <SelectInput 
                     label="SBT" 
-                    essential={true} 
+                    essential={false}
                     value={formData.SBT}
                     onChange={(value) => handleInputChange('SBT', value)}
+                    onHelpClick={() => {setShowHelp(true); setHelpTitle('SBT')}}
                 />
             </div>
             <StepLoad currentIndex={1} totalIndex={3} />

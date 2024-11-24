@@ -21,7 +21,6 @@ export default function CreateCollectionStepPage() {
        <>
             <Header />
             <CreateCollectionStep step={stepNumber} />
-            <Footer />
        </>
     )
 }

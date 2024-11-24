@@ -51,7 +51,7 @@ const MintCollectionBtn = (props: {data: MintCollectionData}) => {
         }
         try {
           await masterContract.mintCollection(dataToSend);
-          alert(`Remember your future address: ${collectionData.address}`)
+          alert(`Remember your future address: ${collectionData.address}, collection index: ${collectionData.index}`)
           Pending(false);
           return;
         } catch(e) {

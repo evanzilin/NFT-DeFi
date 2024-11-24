@@ -6,9 +6,102 @@ import StepLoad from "@/components/atomics/step-load";
 import Direction from "@/components/atomics/direction";
 import MetaData from "@/components/atomics/meta-data";
 import { useNavigate } from "react-router-dom";
+import { useCollection } from '@/context/CollectionContext';
+import { BACKEND_URL } from "@/config";
+import { CollectionDataUrls, CollectionMintEntry } from "@/types";
+import { CollectionMintData, useMasterContract } from "@/hooks/useMasterContract";
+import { useTonConnect } from "@/hooks/useTonConnect";
+import Loading from "@/components/atomics/loading";
+import Help from "@/components/atomics/help";
+import ThirdStepHelp from "@/components/atomics/third-step-help";
+import { helpDescription } from "@/data/help";
 
 export default function ThirdStep() {
     const navigate = useNavigate();
+    const { ipfsUrls, formData: secondStepFormData } = useCollection();
+    const masterContract = useMasterContract()
+    const {network, wallet, sender } = useTonConnect();
+    const [isLoading, setIsLoading] = useState(false);
+    const [showHelp, setShowHelp] = useState(false);
+    const [helpTitle, setHelpTitle] = useState('');
+
+    const mintAction = async (collectionUrl: string, itemUrl: string) => {
+        setIsLoading(true);
+        const collectionData = await masterContract.newCollectionData();
+        try {
+            if (!wallet) {
+                throw new Error("Please connect your wallet first");
+            }
+            console.log(secondStepFormData);
+            // Ensure we have valid numbers for royalty calculation
+            const royaltyPercent = Number(secondStepFormData['ROLALITY %']) || 0;
+            const normalizedRoyalty = Math.min(Math.max(royaltyPercent, 0), 100);
+            
+            const dataToSend: CollectionMintData = {
+                collectionDataUrl: collectionUrl,
+                itemDataUrl: itemUrl,
+                item_price: Number(secondStepFormData['PRICE IN TON']),
+                mint_limit: Number(secondStepFormData['MINT LIMIT']),
+                owner_address: wallet,
+                royaltyParams: {
+                    numenator: normalizedRoyalty * 10,
+                    denumenator: 1000,
+                    destination: wallet
+                }
+            }
+
+            await masterContract.mintCollection(dataToSend);
+            navigate(`/collection/${collectionData.address}`);
+        } catch (e) {
+            console.error("Minting error:", e);
+            if (e instanceof Error) {
+                // Handle specific error types
+                if (e.message.includes("Reject request")) {
+                    alert("Transaction was rejected. Please try again.");
+                } else {
+                    alert(`Failed to mint collection: ${e.message}`);
+                }
+            } else {
+                alert("An unexpected error occurred while minting the collection");
+            }
+        } finally {
+            setIsLoading(false);
+        }
+    }
+
+    const saveCollectionEntry = async () => {
+        setIsLoading(true);
+        try {
+            const collectionMintData: CollectionMintEntry = {
+              collection: {
+                name: formData.collectionName,
+                description: formData.description,
+                imageUrl: ipfsUrls.icon || "",
+                backgroundUrl: ipfsUrls.cover || "",
+                social_links: [],
+              },
+              item: {
+                image: ipfsUrls.nft || "",
+              },
+            };
+            const response = await fetch(`${BACKEND_URL}files/loadcollection`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json"
+              },
+              body: JSON.stringify({
+                entry: collectionMintData,
+              }),
+            });
+            const result: CollectionDataUrls = await response.json();
+            await mintAction(result.collectionFileUrl, result.itemFileUrl);
+        } catch (error) {
+            alert("Error saving collection: " + error);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
     const [formData, setFormData] = useState({
         collectionName: '',
         description: '',
@@ -56,18 +149,37 @@ export default function ThirdStep() {
         });
     };
 
-    console.log(formData);
+    const isFormValid = () => {
+        return formData.collectionName.trim() !== '' && formData.description.trim() !== '';
+    };
 
     return (
-        <div className="flex flex-col justify-center items-center pt-[20px] pb-[70px]">
+        <div className="flex flex-col justify-center items-center pt-[20px] pb-[70px] relative">    
+            {showHelp && (
+                helpTitle === 'STEP 3' ? (
+                    <ThirdStepHelp 
+                        className="absolute z-[10] top-0 left-0 w-full bg-black"
+                        onClose={() => setShowHelp(false)} 
+                        onOk={() => setShowHelp(false)}
+                    />
+                ) : (
+                    <Help 
+                        className="absolute z-[10] top-0 left-0 w-full bg-black"
+                        onClose={() => setShowHelp(false)} 
+                        onOk={() => setShowHelp(false)}
+                        title={helpTitle}
+                        description={helpDescription[helpTitle]}
+                    />
+                )
+            )}
             <header className="flex flex-col justify-center text-[32px] text-center">
                 <div className="relative">
-                    <span>STEP_3</span>
-                    <div className="absolute top-[50%] left-[calc(50%+85px)] translate-x-[-50%] translate-y-[-50%] text-[#0099FE] hover:cursor-pointer ">
+                    <span className={`${isLoading ? 'text-[#484848]' : 'text-white'}`}>STEP_3</span>
+                    <div onClick={() => {setShowHelp(true); setHelpTitle('STEP 3')}} className={`${isLoading ? 'text-[#484848]' : 'text-[#0099FE]'} absolute top-[50%] left-[calc(50%+85px)] translate-x-[-50%] translate-y-[-50%] hover:cursor-pointer `}>
                         <span>?</span>
                     </div>
                 </div>
-                <span>CUSTOMIZE</span>          
+                <span className={`${isLoading ? 'text-[#484848]' : 'text-white'}`}>CUSTOMIZE</span>          
             </header>
             <div className="w-full flex flex-col gap-[20px] pt-[30px] pb-[22px] pl-[30px] pr-[30px]">
                 <Input 
@@ -75,49 +187,68 @@ export default function ThirdStep() {
                     placeholder="Simple collection"
                     essential={true} 
                     type="text"
+                    isLoading= {isLoading}
                     value={formData.collectionName}
                     onChange={(e) => handleChange('collectionName', e.target.value)}
+                    onHelpClick={() => {setShowHelp(true); setHelpTitle('COLLECTION NAME')}}
                 />
                 <TextArea 
                     label="Description"
                     placeholder="Simple description"
                     essential={true}
                     totalTextCount={700}
+                    isLoading= {isLoading}
                     value={formData.description}
                     onChange={(e) => handleChange('description', e.target.value)}
+                    onHelpClick={() => {setShowHelp(true); setHelpTitle('DESCRIPTION')}}
                 />
                 <Input 
                     label="NFT Name" 
                     placeholder="Simple collection"
                     type="text"
+                    isLoading= {isLoading}
                     value={formData.nftName}
                     onChange={(e) => handleChange('nftName', e.target.value)}
+                    onHelpClick={() => {setShowHelp(true); setHelpTitle('NFT NAME')}}
                 />
                 <TextArea 
                     label="NFT Description"
                     placeholder="Simple description"
                     totalTextCount={700}
+                    isLoading= {isLoading}
                     value={formData.nftDescription}
                     onChange={(e) => handleChange('nftDescription', e.target.value)}
+                    onHelpClick={() => {setShowHelp(true); setHelpTitle('NFT DESCRIPTION')}}
                 />
                 <MetaData 
                     label="Metadata"
                     pairs={formData.metadata}
                     onAddPair={handleAddPair}
+                    isLoading= {isLoading}
                     onRemovePair={handleRemovePair}
                     onUpdatePair={handleUpdatePair}
+                    onHelpClick={() => {setShowHelp(true); setHelpTitle('METADATA')}}
                 />
-            </div>
-
-            <StepLoad currentIndex={1} totalIndex={3} />
-            <div className="w-full relative flex justify-center items-center mt-[14px]">
-                <span className={`text-[32px] ${true ? 'text-[#0099FE]' : 'text-[#484848]'}`}> CREATE </span>
-                <div className="absolute left-[60px] rotate-[180deg] text-[#0099FE] w-[17px] h-[29px]"
-                 onClick={() => {navigate('/collection/create/2')}}>
+            </div> 
+ 
+            <div className="w-full relative flex flex-col justify-center items-center mt-[14px]">
+                <span 
+                    className={`text-[32px] ${isFormValid() || isLoading ? 'text-[#0099FE] hover:cursor-pointer' : 'text-[#484848]'}`}
+                    onClick={() => isFormValid() && saveCollectionEntry()}
+                > 
+                    {isLoading ? 'CREATING' : 'CREATE'}
+                </span>
+                
+                {!isLoading && (
+                    <div className="absolute left-[60px] rotate-[180deg] text-[#0099FE] w-[17px] h-[29px]"
+                    onClick={() => {navigate('/collection/create/2')}}>
                     <Direction 
                         className="w-full h-full"
-                        color="#0099FE" />
-                </div>
+                            color="#0099FE" />
+                    </div>
+                )}
+
+                <Loading isLoading={isLoading} />
             </div>
         </div>
     )
