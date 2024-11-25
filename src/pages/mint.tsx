@@ -31,7 +31,6 @@ export default function NFTMintPage() {
 
       try {
         const collectionData = await backend.getCollectionData(collection);
-        console.log(collectionData, 'collectionData');
         setCollectionInfo(collectionData);
         // setCollectionMasterInfo(masterData);
       } catch (err) {

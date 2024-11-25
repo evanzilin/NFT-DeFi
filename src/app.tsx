@@ -15,6 +15,7 @@ import CreateCollectionStepPage from "./pages/create-collection-step";
 import NFTSMintPage from "./pages/mint";
 import OwnerPage from "./pages/owner";
 import NftPage from "./pages/nft";
+import { ToastContainer } from "react-toastify";
 const App = () => {
 
   // useEffect(() => {
@@ -24,6 +25,7 @@ const App = () => {
   return (
     <BrowserRouter>
       <CollectionProvider>
+        <ToastContainer />
         <Routes>
           <Route path="/collection/create" element={<CreateCollectionPage />}/>
           <Route path="/owner/:address" element={<OwnerPage />}/>

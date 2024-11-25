@@ -2,25 +2,29 @@ import * as React from "react";
 import { NFT } from "@/types/collectionType";
 import ContractCard from "@/components/atomics/contract-card";
 import Button from "@/components/atomics/button";
-import { ItemDataType, ItemFileData } from "@/types";
+import { CollectionDataCache, CollectionFileData, ItemDataType, ItemFileData } from "@/types";
 import { useNavigate } from "react-router-dom";
-import { CollectionTotalData } from "@/types";
-import { getCollectionDataFromBackend } from "@/functions/mintCollection";
 import { useState, useEffect } from "react";
 
 interface NftProps {
     nftData: NFT;
     itemInfo: ItemDataType | null;
     nftContent: ItemFileData | null;
-    collectionData: CollectionTotalData | null;
+    collectionData: CollectionDataCache | null;
 }
 
 export default function Nft({ nftData, itemInfo, nftContent, collectionData }: NftProps) {
     const navigate = useNavigate();
+    const [collectionInfo, setCollectionInfo] = useState<CollectionFileData | null>(null);
 
-    const handleCollectionNavigation = React.useCallback(() => {
-        navigate(`/collection/${itemInfo?.collection_address}`);
-    }, [navigate, itemInfo?.collection_address]);
+    useEffect(() => {
+       const fetchData = async () => {
+        const response = await fetch(collectionData?.data_url || '');
+        const data = await response.json();
+        setCollectionInfo(data);
+       }
+       fetchData();
+    }, [collectionData]);
 
     const renderMetadata = () => {
         if (!nftData.metaData?.length) return null;
@@ -61,7 +65,7 @@ export default function Nft({ nftData, itemInfo, nftContent, collectionData }: N
                         COLLECTION:
                     </a>
                     <span className="text-[16px] font-spline-sans-mono ml-2">
-                        {collectionData?.standardData.name || ''}
+                        {collectionInfo?.name}
                     </span>
                 </div>
                 
@@ -70,12 +74,14 @@ export default function Nft({ nftData, itemInfo, nftContent, collectionData }: N
                     text="CONTRACT" 
                     length={10}
                     address={itemInfo?.collection_address || ""} 
+                    onClick={() => navigate(`/collection/${itemInfo?.collection_address}`)}
                 />
                 <ContractCard 
                     className="pt-[10px] pb-[10px]"
                     length={14}
                     text="OWNER" 
                     address={itemInfo?.owner_address || ""} 
+                    onClick={() => navigate(`/owner/${itemInfo?.owner_address}`)}
                 />
                 
                 <section className="metadata-section">
@@ -95,7 +101,7 @@ export default function Nft({ nftData, itemInfo, nftContent, collectionData }: N
                         className="w-[calc(100%-40px)] text-[24px] mt-[34px]"
                         image="/assets/button.svg"
                         text="GO TO COLLECTION" 
-                        onClick={handleCollectionNavigation}
+                        onClick={() => navigate(`/collection/${itemInfo?.collection_address}`)}
                     />
                 </div>
             </div>

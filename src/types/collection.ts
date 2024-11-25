@@ -12,7 +12,7 @@ export interface CollectionDataCache {
   mint_limit: number;
   price: number;
   next_item_index?: number;
-  naex_item_address?: string;
+  next_item_address?: string;
   data_url: string;
   item_data_url?: string;
 }

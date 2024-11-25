@@ -31,7 +31,7 @@ export default function ThirdStep() {
     const [helpTitle, setHelpTitle] = useState('');
     const [collectionAddress, setCollectionAddress] = useState<string | null>(null);
     const [showSuccessMessage, setShowSuccessMessage] = useState(false);
-    const [showErrorMessage, setShowErrorMessage] = useState(true);
+    const [showErrorMessage, setShowErrorMessage] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
     const mintAction = async (collectionUrl: string, itemUrl: string) => {
         setIsLoading(true);
@@ -68,7 +68,7 @@ export default function ThirdStep() {
             setCollectionAddress(result.address || null);
             console.log(result);
             if (result.success ) {
-                await sleep(3000);
+                await sleep(24000);
                 setShowSuccessMessage(true);
             } else {    
                 setShowErrorMessage(true);

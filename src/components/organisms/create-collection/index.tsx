@@ -4,11 +4,41 @@ import DailyNewsCard from "../../molecules/create-collection/daily-news-card";
 import { dailyNewsData, collectionData } from "../../../data/daily-news";
 import CollectionCard from "../../../components/molecules/create-collection/collection-card";
 import { useNavigate } from "react-router-dom";
+import { useTonConnect } from "@/hooks/useTonConnect";
+import { toast } from "react-toastify";
+import 'react-toastify/dist/ReactToastify.css';
+
 export default function CreateCollection() {
     const navigate = useNavigate();
+    const {network, wallet, sender } = useTonConnect();
     const scrollContainerRef = React.useRef<HTMLDivElement>(null);
     const [displayCount, setDisplayCount] = React.useState(4);
     const [isLoading, setIsLoading] = React.useState(false);
+
+    const handleCreateCollection = () => {
+        if (!wallet) {
+            toast.error('Please connect your wallet first!', {
+                position: "top-right",
+                autoClose: 2000,
+                hideProgressBar: false,
+                pauseOnHover: true,
+                draggable: true,
+                closeButton: false,
+                closeOnClick: false,
+                icon: false,
+                style: {
+                    height: "32px",
+                    background: "#FF0000",
+                    color: "#000000",
+                    fontSize: "16px",
+                    padding: "0px",
+                    fontFamily:"font-spline-sans-mono"
+                },
+            });
+            return;
+        }
+        navigate('/collection/create/1');
+    }
 
     const handleScrollRight = () => {
         if (scrollContainerRef.current) {
@@ -53,7 +83,9 @@ export default function CreateCollection() {
                         <span className="text-center">SIMPLIFYING <a className="text-[#0099FE]">WEB3</a> MONETIZATION FOR DEVELOPERS</span>              
                     </div>
                 </div>
-              <CreateCollectionButton className="w-[163px]" onClick={() => navigate('/collection/create/1')}/>
+              <CreateCollectionButton 
+                className="w-[163px]" 
+                onClick={()=>handleCreateCollection()}/>
             </div>
             <div className="pl-[12px] pt-[116px]">
                 <div className="pl-[20px] pb-[23px]">

@@ -7,6 +7,7 @@ import { addNft } from "../utils/storage";
 import { sleep } from "../utils/common";
 import { SimpleNftCollection } from "../contracts/SimpleNftMaster/tact_SimpleNftCollection";
 import { getCollectionDataFromBackend, getCollectionMasterData } from "../functions/mintCollection";
+import { backend } from "../services/backend";
 
 export function useCollectionContract() {
     const { client } = useTonClient();
@@ -59,9 +60,9 @@ export function useCollectionContract() {
             console.log("Owner address: ", wallet, Address.parse(wallet));
             console.log("Master data: ", masterData);
 
-            const collectionData = await  getCollectionDataFromBackend(address)
+            const collectionData = await backend.getCollectionData(address);
             const nextNftAddress = collectionData
-                ? collectionData.nextItemAddress
+                ? collectionData.next_item_address
                 : null;
             await sleep(1101);
             console.log("Nft address info:", collectionData, nextNftAddress);
