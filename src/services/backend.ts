@@ -1,8 +1,10 @@
 import {
   CollctionDataType,
   CollectionMasterDataType,
+  CollectionDataCache,
   ItemDataType,
   MasterDataType,
+  OwnerData,
 } from "../types";
 import { BACKEND_URL } from "../config";
 
@@ -92,11 +94,26 @@ class BackendService {
 
   public async getCollectionData(
     address: string
-  ): Promise<CollctionDataType | null> {
+  ): Promise<CollectionDataCache | null> {
     return new Promise((resolve) => {
-      this.get(`collection/${address}`)
+      this.get(`collectiondata/${address}`)
         .then((result) => {
-          resolve(result.data);
+          resolve(result.collection);
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve(null);
+        });
+    });
+  }
+
+public async getOwnerData(
+    address: string
+  ): Promise<OwnerData| null> {
+    return new Promise((resolve) => {
+      this.get(`owner/${address}`)
+        .then((result) => {
+          resolve(result);
         })
         .catch((e) => {
           console.log(e);
