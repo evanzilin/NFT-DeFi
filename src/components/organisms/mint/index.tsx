@@ -12,6 +12,9 @@ import { useCollectionContract } from "@/hooks/useCollectionContract";
 import { useMemo } from "react";
 import clsx from "clsx";
 import { useParams } from "react-router-dom";
+import MotionModal from "@/components/atomics/motion-modal";
+import NftSuccessMessage from "@/components/atomics/nft-success-message";   
+import NftErrorMessage from "@/components/atomics/nft-error-message";
 interface MintProps {
     collection: string | undefined,
     collectionInfo: CollectionTotalData;
@@ -25,6 +28,10 @@ const LOADING_DELAY = 300;
 
 export default function Mint({collection, collectionInfo, collectionMasterInfo }: MintProps) {
     const navigate = useNavigate();
+    
+    const [showSuccessMessage, setShowSuccessMessage] = React.useState(false);
+    const [showErrorMessage, setShowErrorMessage] = React.useState(true);
+    
     const { mint } = useCollectionContract();
     
     const mintNft = async () => {
@@ -34,6 +41,7 @@ export default function Mint({collection, collectionInfo, collectionMasterInfo }
         }
         try {
             const result = await mint(collection);
+            console.log(result);
             navigate(`/nft/${stats.nextItemAddress}`);
             
         } catch (error) {
@@ -113,7 +121,6 @@ export default function Mint({collection, collectionInfo, collectionMasterInfo }
                    handleViewToggle={handleViewToggle}
                 />
              <div className="relative w-full h-[180px]">
-               
                 <img src={stats.background} alt="background" />
                 <div className="w-full absolute left-[50%] translate-x-[-50%] translate-y-[-80px] flex flex-col items-center justify-center">
                     <PictureAvatar className="w-[160px]" image={stats.image} />
@@ -124,6 +131,29 @@ export default function Mint({collection, collectionInfo, collectionMasterInfo }
                         <span>ROYALTY: 45%</span>
                     </div>
                 </div>
+             </div>
+             <div className="relative">
+                <MotionModal isOpen={showSuccessMessage}>
+                    <NftSuccessMessage 
+                    className="absolute z-[10] top-0 left-0 w-full bg-black"
+                        avatar={stats.image}
+                        index={stats.minted_nfts}
+                        collectionName={stats.name}
+                        onClose={() => setShowSuccessMessage(false)}
+                        onClick={() => {navigate(`/nft/${stats.nextItemAddress}`)}}
+                    />
+                </MotionModal>
+                <MotionModal isOpen={showErrorMessage}>
+                    <NftErrorMessage 
+                        className="absolute z-[10] top-0 left-0 w-full bg-black"
+                        avatar={stats.image}
+                        index={stats.minted_nfts}
+                        collectionName={stats.name}
+                        errorMessage="Error message"
+                        onClose={() => setShowErrorMessage(false)}
+                        onClick={() => setShowErrorMessage(false)}
+                    />
+                </MotionModal>
              </div>
 
              <div className="px-[30px]">
