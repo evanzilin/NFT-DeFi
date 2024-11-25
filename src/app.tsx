@@ -35,7 +35,7 @@ const App = () => {
           {/* <Route path="/collection/create" element={<CollectionCreatePage />}/> */}
           {/* <Route path="/collection/:collection" element={<SingleCollectionPage />} /> */}
           <Route path="/item/:item" element={<SingleItemPage />} />
-          <Route path="/" element={<MainPage />} />
+          <Route path="/" element={<CreateCollectionPage />} />
         </Routes>
       </CollectionProvider>
     </BrowserRouter>

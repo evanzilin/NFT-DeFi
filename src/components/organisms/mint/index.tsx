@@ -7,18 +7,19 @@ import { nftData } from "@/data/nft-data";
 import NFTCard from "@/components/atomics/nft-card";
 import OwnerView from "@/components/atomics/owner-view";
 import { useNavigate } from "react-router-dom";
-import { CollectionTotalData, CollectionMasterStandardData } from "@/types";
+import { CollectionDataCache, CollectionFileData, ItemFileData } from "@/types";
 import { useCollectionContract } from "@/hooks/useCollectionContract";
 import { useMemo } from "react";
 import clsx from "clsx";
+import { useEffect } from "react";
 import { useParams } from "react-router-dom";
 import MotionModal from "@/components/atomics/motion-modal";
 import NftSuccessMessage from "@/components/atomics/nft-success-message";   
 import NftErrorMessage from "@/components/atomics/nft-error-message";
 interface MintProps {
     collection: string | undefined,
-    collectionInfo: CollectionTotalData;
-    collectionMasterInfo: CollectionMasterStandardData;
+    collectionInfo: CollectionDataCache;
+    // collectionMasterInfo: CollectionMasterStandardData;
   }
 
 // Constants for better maintainability
@@ -26,11 +27,35 @@ const INITIAL_DISPLAY_COUNT = 20;
 const LOAD_MORE_INCREMENT = 4;
 const LOADING_DELAY = 300;
 
-export default function Mint({collection, collectionInfo, collectionMasterInfo }: MintProps) {
+export default function Mint({collection, collectionInfo }: MintProps) {
     const navigate = useNavigate();
-    
+    console.log(collectionInfo, 'collectionInfo');
     const [showSuccessMessage, setShowSuccessMessage] = React.useState(false);
-    const [showErrorMessage, setShowErrorMessage] = React.useState(true);
+    const [showErrorMessage, setShowErrorMessage] = React.useState(false);
+    const [metadata, setMetadata] = React.useState<CollectionFileData | null>(null);
+    const [itemMetadata, setItemMetadata] = React.useState<ItemFileData | null>(null);
+
+    const fetchMetadata = async (collectionUrl: string, itemUrl: string) => {
+        try {
+            const collectionResponse = await fetch(collectionUrl);
+            const collectionData = await collectionResponse.json();
+            setMetadata(collectionData);
+
+            const itemResponse = await fetch(itemUrl);
+            const itemData = await itemResponse.json();
+            setItemMetadata(itemData);
+            console.log(itemData, 'itemData', collectionData);
+        } catch (error) {
+            console.error('Error fetching metadata:', error);
+        }
+    };
+
+    // Add useEffect to fetch metadata when component mounts
+    useEffect(() => {
+        if (collectionInfo?.data_url && collectionInfo?.item_data_url) {
+            fetchMetadata(collectionInfo.data_url, collectionInfo.item_data_url);
+        }
+    }, [collectionInfo?.data_url, collectionInfo?.item_data_url]);
     
     const { mint } = useCollectionContract();
     
@@ -58,27 +83,27 @@ export default function Mint({collection, collectionInfo, collectionMasterInfo }
 
     // Memoize stats calculation
     const stats = useMemo(() => ({
-        name: collectionInfo?.standardData.name || '',
-        description: collectionInfo?.standardData.description || '',
-        background: collectionInfo?.standardData.cover_image || '',
-        image: collectionInfo?.standardData.image || '',
-        minted_nfts: collectionInfo?.nextItemIndex,
-        nextItemAddress: collectionInfo?.nextItemAddress,
-        total: collectionMasterInfo?.mint_limit || 0,
-        price: (collectionMasterInfo?.price || 0) / 1000000000,
-        earned: (collectionInfo?.nextItemIndex || 0) * ((collectionMasterInfo?.price || 0) / 1000000000),
-        available: collectionMasterInfo?.mint_limit > 0 
-            ? (collectionMasterInfo?.mint_limit || 0) - (collectionInfo?.nextItemIndex || 0)
+        name: metadata?.name || '',
+        description: metadata?.description || '',
+        background: metadata?.backgroundUrl || '',
+        image: metadata?.imageUrl || '',
+        minted_nfts: collectionInfo?.next_item_index || 0,
+        nextItemAddress: collectionInfo?.naex_item_address || '',
+        total: collectionInfo?.mint_limit || 0,
+        price: (collectionInfo?.price || 0) / 1000000000,
+        earned: (collectionInfo?.next_item_index || 0) * ((collectionInfo?.price || 0) / 1000000000),
+        available: collectionInfo?.mint_limit > 0 
+            ? (collectionInfo?.mint_limit || 0) - (collectionInfo?.next_item_index || 0)
             : 0
     }), [
-        collectionInfo?.standardData.name,
-        collectionInfo?.standardData.description,
-        collectionInfo?.standardData.cover_image,
-        collectionInfo?.standardData.image, 
-        collectionMasterInfo?.mint_limit,
-        collectionInfo?.nextItemIndex,
-        collectionMasterInfo?.index_in_collection,
-        collectionMasterInfo?.price
+        metadata?.name,
+        metadata?.description,
+        metadata?.backgroundUrl,
+        metadata?.imageUrl,
+        collectionInfo?.next_item_index,
+        collectionInfo?.naex_item_address,
+        collectionInfo?.mint_limit,
+        collectionInfo?.price
     ]);
 
     // Extract view components for better organization
