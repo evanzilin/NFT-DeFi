@@ -1,5 +1,5 @@
 
-export const ownerdata = {
+export const exampleOwnerData = {
      background: "/assets/owner-bg.png",
      avatar: "/assets/avatar.png",
      name: "@punk_monsters",

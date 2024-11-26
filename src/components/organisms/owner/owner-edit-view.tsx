@@ -5,26 +5,35 @@ import OwnerView from "@/components/atomics/owner-view";
 import { useNavigate } from "react-router-dom";
 import OwnerAvatar from "@/components/molecules/owner/owner-avatar";
 import StatCard from "@/components/atomics/stat-card";
-import { ownerdata } from "@/data/owner";
+import { exampleOwnerData } from "@/data/owner";
 import TextArea from "@/components/atomics/text-area";
 import Social from "@/components/molecules/owner/social";
 import ImageUploadButton from "@/components/atomics/image-upload-button";
 import EditView from "@/components/atomics/edit-view";
-import { useState } from "react";
+import { useState, useMemo } from "react";
+import { OwnerData } from "@/types";
+
 interface OwnerProps  {
   className?: string;
+  ownerDatas: OwnerData | null;
 }
 
-export default function OwnerEditView({ className }: OwnerProps) {
+export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
   const navigate = useNavigate();
   const [isOwnerView, setIsOwnerView] = React.useState(false);
   const [isEditView, setIsEditView] = React.useState(false);
-  const [ownerData, setOwnerData] = useState(ownerdata);
-  const [socialValues, setSocialValues] = useState(ownerdata.socials.map(s => s.url));
+  const [ownerData, setOwnerData] = useState(exampleOwnerData);
+  const [socialValues, setSocialValues] = useState(exampleOwnerData.socials.map(s => s.url));
 
   // const handleViewToggle = React.useCallback(() => {
   //   setIsOwnerView(prev => !prev);
   // }, []);
+  const stats = useMemo(() => ({
+    created_collections: ownerDatas?.collections?.length || 0,
+    minted_nfts: ownerDatas?.collections?.reduce((sum, collection) => sum + collection.next_item_index , 0) || 0,
+    earned: ownerDatas?.collections?.reduce((sum, collection) => sum + (collection.next_item_index  * collection.price/1000000000), 0) || 0,
+  }), [ownerDatas]);
+
   const handleViewToggle = () => {
     setIsOwnerView(!isOwnerView);
   }
@@ -38,8 +47,8 @@ export default function OwnerEditView({ className }: OwnerProps) {
   };
 
   const handleCancel = () => {
-    setOwnerData(ownerdata);
-    setSocialValues(ownerdata.socials.map(s => s.url));
+    setOwnerData(exampleOwnerData);
+    setSocialValues(exampleOwnerData.socials.map(s => s.url));
     setIsEditView(false);
   };
 
@@ -160,14 +169,36 @@ export default function OwnerEditView({ className }: OwnerProps) {
 
       <div className="px-[30px] pt-[193px]">
         <div className="flex justify-center gap-[10px] pb-[50px]">
-          {ownerData.stats.map((stat, index) => (
-            <StatCard 
-              key={index}   
-              {...stat} 
-              isOwnerView={isOwnerView}
-              isEditView= {isEditView}
-              onChange={() => { updateState(index)}}/>
-          ))}
+          <StatCard 
+            key="collections"
+            title="Created"
+            subtitle="COLLECTIONS"
+            value={stats.created_collections}
+            isVisible={ownerData.stats[0].isVisible}
+            isOwnerView={isOwnerView}
+            isEditView={isEditView}
+            onChange={() => updateState(0)}
+          />
+          <StatCard 
+            key="nfts"
+            title="Minted"
+            subtitle="NFTs"
+            value={stats.minted_nfts}
+            isVisible={ownerData.stats[1].isVisible}
+            isOwnerView={isOwnerView}
+            isEditView={isEditView}
+            onChange={() => updateState(1)}
+          />
+          <StatCard 
+            key="earned"
+            title="Earned"
+            subtitle="TON"
+            value={stats.earned}
+            isVisible={ownerData.stats[2].isVisible}
+            isOwnerView={isOwnerView}
+            isEditView={isEditView}
+            onChange={() => updateState(2)}
+          />
         </div>
 
         <div className="flex flex-col">

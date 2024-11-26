@@ -1,18 +1,15 @@
 import * as React from "react";
-import CreateCollectionButton from "../../molecules/create-collection/create-collection-button";
-import DailyNewsCard from "../../molecules/create-collection/daily-news-card";
-import { dailyNewsData, collectionData } from "../../../data/daily-news";
-import CollectionCard from "../../../components/molecules/create-collection/collection-card";
+import CollectionCard from "@/components/molecules/create-collection/collection-card";
 import { useNavigate } from "react-router-dom";
 import { CollectionType } from "@/types/collectionType";
-
+import { useEffect, useState } from "react";
 interface OwnerCollectionProps {
-    collectionData: CollectionType[];
+    collectionData: any[];
 }
 
 export default function OwnerCollection({ collectionData }: OwnerCollectionProps) {
     const navigate = useNavigate();
-    const scrollContainerRef = React.useRef<HTMLDivElement>(null);
+
     const [displayCount, setDisplayCount] = React.useState(4);
     const [isLoading, setIsLoading] = React.useState(false);
 
@@ -41,11 +38,10 @@ export default function OwnerCollection({ collectionData }: OwnerCollectionProps
                             className={`w-full flex-shrink-0 transition-all duration-300 ease-in-out ${
                                 isLoading ? 'animate-pulse opacity-60' : 'opacity-100'
                             }`}
-                            image={item.image}
-                            name={item.name}
-                            value={item.value}
-                            totalMintCount={item.totalMintCount}
-                            currentMintedCount={item.currentMintedCount}
+                            data_url={item.data_url}
+                            value={item.price*item.next_item_index/1000000000}
+                            totalMintCount={item.next_item_index}
+                            currentMintedCount={item.mint_limit}
                         />
                     ))}
                 </div>

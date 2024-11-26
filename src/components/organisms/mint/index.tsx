@@ -158,7 +158,7 @@ export default function Mint({collection, collectionInfo }: MintProps) {
         return mintedNFTs.slice(0, state.displayCount);
     }, [state.displayCount, stats.minted_nfts, itemMetadata, metadata]);
   
-    console.log(stats.nextItemAddress,collectionInfo, 'stats.nextItemAddress');
+    // console.log(stats.nextItemAddress,collectionInfo, 'stats.nextItemAddress');
 
     return (
         <div className="w-full">
@@ -245,7 +245,7 @@ export default function Mint({collection, collectionInfo }: MintProps) {
                         length={8} 
                         text="OWNER" 
                         address={stats.owner_address} 
-                        onClick={() => {navigate(`/owner/OGDREe1UU#78vR34m2gl232323IL3l`)}}
+                        onClick={() => {navigate(`/owner/${stats.owner_address}`)}}
                         />
                 </div>
 
