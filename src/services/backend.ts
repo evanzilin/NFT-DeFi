@@ -149,6 +149,19 @@ public async getOwnerData(
         });
     });
   }
+
+  public async getDeployStatus(address: string): Promise<boolean> {
+    return new Promise((resolve) => {
+      this.get(`isdeploy/${address}`)
+        .then((result) => {
+          resolve(result.deploy || false);
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve(false);
+        });
+    });
+  }
 }
 
 export const backend = BackendService.getInstance();
