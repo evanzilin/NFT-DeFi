@@ -128,8 +128,8 @@ export default function CreateCollectionFirstStep() {
                 {['cover', 'icon', 'nft'].map((type) => (
                     <div key={type} className={`flex flex-col justify-center items-center text-center ${isUploaded ? 'text-white' : 'text-[#484848]'}`}>
                         <div className="text-[24px] uppercase">{type} url</div>
-                        <div className={`text-[16px] font-spline-sans-mono transition-all duration-300 truncate ${isUploaded || isLoading ? 'max-w-[calc(100%-500px)]' : 'max-w-full'}`}>
-                            {ipfsUrl[type] || 'N/A'}
+                        <div className={`text-[16px] font-spline-sans-mono transition-all duration-300`}>
+                            {ipfsUrl[type] ? ipfsUrl[type].slice(0, 28) + '...' : 'N/A'}
                         </div>
                     </div>
                 ))}

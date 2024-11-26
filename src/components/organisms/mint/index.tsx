@@ -16,6 +16,7 @@ import { useParams } from "react-router-dom";
 import MotionModal from "@/components/atomics/motion-modal";
 import NftSuccessMessage from "@/components/atomics/nft-success-message";   
 import NftErrorMessage from "@/components/atomics/nft-error-message";
+import { backend } from "@/services/backend";
 interface MintProps {
     collection: string | undefined,
     collectionInfo: CollectionDataCache;
@@ -32,6 +33,7 @@ export default function Mint({collection, collectionInfo }: MintProps) {
     const navigate = useNavigate();
     const [showSuccessMessage, setShowSuccessMessage] = React.useState(false);
     const [showErrorMessage, setShowErrorMessage] = React.useState(false);
+    const [errorMessage, setErrorMessage] = React.useState('');
     const [metadata, setMetadata] = React.useState<any | null>(null);
     const [itemMetadata, setItemMetadata] = React.useState<ItemFileData | null>(null);
     const [isMinting, setIsMinting] = React.useState(false);
@@ -69,8 +71,14 @@ export default function Mint({collection, collectionInfo }: MintProps) {
             const result = await mint(collection);
             console.log(result);
             if(result) {
-                await sleep(24000);
-                setShowSuccessMessage(true);
+                await sleep(120000);
+                const isDeployed = await backend.getDeployStatus(collection);
+                if (isDeployed) {
+                    setShowSuccessMessage(true);
+                } else {
+                    setShowErrorMessage(true);
+                    setErrorMessage("Failed to mint!");
+                }
             } else {
                 setShowErrorMessage(true);
             }
@@ -173,7 +181,7 @@ export default function Mint({collection, collectionInfo }: MintProps) {
              <div className="relative">
                 <MotionModal isOpen={showSuccessMessage}>
                     <NftSuccessMessage 
-                    className="absolute z-[10] top-0 left-0 w-full bg-black"
+                        className="absolute z-[10] top-0 left-0 w-full bg-black"
                         avatar={stats.image}
                         index={stats.minted_nfts}
                         collectionName={stats.name}

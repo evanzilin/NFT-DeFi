@@ -18,6 +18,7 @@ import CollectionSuccessMessage from "@/components/atomics/collection-success-me
 import CollectionErrorMessage from "@/components/atomics/collection-error-message";
 import { helpDescription } from "@/data/help";
 import MotionModal from "@/components/atomics/motion-modal";
+import { backend } from "@/services/backend";
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -63,16 +64,21 @@ export default function ThirdStep() {
                 address?: string;
                 transaction?: any;
             }
-            console.log(dataToSend, );
             const result = await masterContract.mintCollection(dataToSend) as MintResult;
             setCollectionAddress(result.address || null);
-            console.log(result);
-            if (result.success ) {
-                await sleep(24000);
-                setShowSuccessMessage(true);
-            } else {    
+            if (result.success && result.address) {
+                await sleep(120000);
+                const isDeployed =  await backend.getDeployStatus(result.address);
+                console.log(isDeployed, result.address, 'isDeployed');
+                if (isDeployed) {             
+                    setShowSuccessMessage(true);
+                } else {
+                    setShowErrorMessage(true);
+                    setErrorMessage("Collection is not deployed");
+                }
+            } else {  
                 setShowErrorMessage(true);
-                setErrorMessage(result.transaction.error);
+                setErrorMessage(result.transaction.error);  
                 throw new Error("Transaction failed");
             }
         } catch (e) {
