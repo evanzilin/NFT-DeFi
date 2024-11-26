@@ -37,13 +37,9 @@ export default function ImageUploadButton({ className, maxResolution, maxFileSiz
         const file = event.target.files?.[0];
         if (!file) return;
 
-        const isValid = await validateImage(file);
-        if (isValid) {
-            onFileSelect?.(file);
-        } else {
-            onFileSelect?.(null);
-        }
-        
+        // const isValid = await validateImage(file);
+        onFileSelect?.(file);
+       
         if (fileInputRef.current) {
             fileInputRef.current.value = '';
         }
