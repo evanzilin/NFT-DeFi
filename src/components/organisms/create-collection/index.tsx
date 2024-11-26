@@ -5,11 +5,11 @@ import { dailyNewsData, collectionData } from "../../../data/daily-news";
 import CollectionCard from "../../../components/molecules/create-collection/collection-card";
 import { useNavigate } from "react-router-dom";
 import { useTonConnect } from "@/hooks/useTonConnect";
-import { toast } from "react-toastify";
-import 'react-toastify/dist/ReactToastify.css';
+import { useSnackbar } from "notistack";
 
 export default function CreateCollection() {
     const navigate = useNavigate();
+    const snackbar = useSnackbar();
     const {network, wallet, sender } = useTonConnect();
     const scrollContainerRef = React.useRef<HTMLDivElement>(null);
     const [displayCount, setDisplayCount] = React.useState(4);
@@ -17,24 +17,7 @@ export default function CreateCollection() {
 
     const handleCreateCollection = () => {
         if (!wallet) {
-            toast.error('Please connect your wallet first!', {
-                position: "top-right",
-                autoClose: 2000,
-                hideProgressBar: false,
-                pauseOnHover: true,
-                draggable: true,
-                closeButton: false,
-                closeOnClick: false,
-                icon: false,
-                style: {
-                    height: "32px",
-                    background: "#FF0000",
-                    color: "#000000",
-                    fontSize: "16px",
-                    padding: "0px",
-                    fontFamily:"font-spline-sans-mono"
-                },
-            });
+            snackbar.enqueueSnackbar("Wallet is not connected!", {variant: "error"})
             return;
         }
         navigate('/collection/create/1');
