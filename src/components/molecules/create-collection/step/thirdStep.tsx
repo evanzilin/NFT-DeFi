@@ -66,16 +66,28 @@ export default function ThirdStep() {
             }
             const result = await masterContract.mintCollection(dataToSend) as MintResult;
             setCollectionAddress(result.address || null);
+            
             if (result.success && result.address) {
-                await sleep(120000);
-                const isDeployed =  await backend.getDeployStatus(result.address);
-                console.log(isDeployed, result.address, 'isDeployed');
-                if (isDeployed) {             
-                    setShowSuccessMessage(true);
-                } else {
-                    setShowErrorMessage(true);
-                    setErrorMessage("Collection is not deployed");
+                // Check deployment status every 5 seconds for 2 minutes
+                const maxAttempts = 24; // 2 minutes = 120 seconds / 5 seconds = 24 attempts
+                let attempts = 0;
+                
+                while (attempts < maxAttempts) {
+                    const isDeployed = await backend.getDeployStatus(result.address);
+                    console.log(`Deployment check attempt ${attempts + 1}:`, isDeployed);
+                    
+                    if (isDeployed) {
+                        setShowSuccessMessage(true);
+                        return;
+                    }
+                    
+                    await sleep(5000); // Wait 5 seconds before next check
+                    attempts++;
                 }
+                
+                // If we get here, deployment didn't complete within 2 minutes
+                setShowErrorMessage(true);
+                setErrorMessage("Collection deployment timed out after 2 minutes");
             } else {  
                 setShowErrorMessage(true);
                 setErrorMessage(result.transaction.error);  

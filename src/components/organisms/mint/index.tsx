@@ -71,14 +71,24 @@ export default function Mint({collection, collectionInfo }: MintProps) {
             const result = await mint(collection);
             console.log(result);
             if(result) {
-                await sleep(120000);
-                const isDeployed = await backend.getDeployStatus(collection);
-                if (isDeployed) {
-                    setShowSuccessMessage(true);
-                } else {
-                    setShowErrorMessage(true);
-                    setErrorMessage("Failed to mint!");
+                // Check deployment status every 5 seconds for up to 2 minutes
+                const MAX_ATTEMPTS = 24; // 2 minutes = 120 seconds / 5 seconds = 24 attempts
+                let attempts = 0;
+                if(collectionInfo?.next_item_address) { 
+                    while (attempts < MAX_ATTEMPTS) {
+                        const isDeployed = await backend.getDeployStatus(collectionInfo?.next_item_address);
+                    if (isDeployed) {
+                        setShowSuccessMessage(true);
+                        return;
+                    }
+                    await sleep(5000); // Wait 5 seconds before next check
+                    attempts++;
                 }
+                }
+                
+                // If we get here, deployment didn't complete within 2 minutes
+                setShowErrorMessage(true);
+                setErrorMessage("Deployment timeout after 2 minutes!");
             } else {
                 setShowErrorMessage(true);
             }
