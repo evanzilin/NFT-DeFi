@@ -39,7 +39,8 @@ module.exports = (env, { mode }) => {
               }
         },
         output: {
-            filename: 'bundle.[contenthash].js',
+            filename: '[name].[contenthash].js',
+            chunkFilename: '[name].[contenthash].js',
             path: path.resolve(__dirname, 'build'),
             publicPath: '/',
         },
@@ -83,9 +84,27 @@ module.exports = (env, { mode }) => {
             })
         ],
 
+        optimization: {
+            splitChunks: {
+                chunks: 'all',
+                maxInitialRequests: Infinity,
+                minSize: 0,
+                cacheGroups: {
+                    vendor: {
+                        test: /[\\/]node_modules[\\/]/,
+                        name(module) {
+                            const packageName = module.context.match(/[\\/]node_modules[\\/](.*?)([\\/]|$)/)[1];
+                            return `vendor.${packageName.replace('@', '')}`;
+                        },
+                    },
+                },
+            },
+        },
+
         performance: {
-            maxEntrypointSize: Infinity,
-            maxAssetSize: 1024 ** 2,
+            hints: isProduction ? 'warning' : false,
+            maxEntrypointSize: 512000,
+            maxAssetSize: 512000,
         },
 
         devtool: isProduction ? 'source-map' : 'inline-source-map',
