@@ -33,11 +33,11 @@ export default function Header() {
     const {wallet} = useTonConnect() as { wallet: Wallet | null };
     const [tonConnectUI] = useTonConnectUI();
 
-    React.useEffect(() => {      // Added curly brace here
-        if (wallet) {
-            snackbar.enqueueSnackbar("Wallet connected successfully!", { variant: "success" });
-        }
-    }, [wallet]);
+    // React.useEffect(() => {      // Added curly brace here
+    //     if (wallet) {
+    //         snackbar.enqueueSnackbar("Wallet connected successfully!", { variant: "success" });
+    //     }
+    // }, [wallet]);
 
     const { isAuthenticated, login: telegramLogin, logout: telegramLogout, user } = useTelegram() as {
         isAuthenticated: boolean;

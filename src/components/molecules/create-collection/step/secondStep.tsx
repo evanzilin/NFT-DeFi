@@ -28,15 +28,52 @@ export default function CreateCollectionSecondStep() {
     }, [formData, setContextFormData]);
 
     const handleInputChange = (label: string, value: string | boolean) => {
+        let processedValue = value;
+        
+        if (label === 'MINT LIMIT' && typeof value === 'string') {
+            // Remove any non-numeric characters
+            processedValue = value.replace(/[^\d]/g, '');
+            // Convert empty string to '0'
+            processedValue = processedValue === '' ? '0' : processedValue;
+        }
+        
+        if (label === 'ROYALTY %' && typeof value === 'string') {
+            // Remove any non-numeric characters
+            processedValue = value.replace(/[^\d]/g, '');
+            // Ensure value is between 0-100
+            const numValue = parseInt(processedValue as string) || 0;
+            processedValue = numValue > 100 ? '100' : processedValue;
+            // Convert empty string to '0'
+            processedValue = processedValue === '' ? '0' : processedValue;
+        }
+
+        if (label === 'PRICE IN TON' && typeof value === 'string') {
+            // Allow only numbers and one decimal point
+            processedValue = value.replace(/[^\d.]/g, '');
+            // Ensure only one decimal point
+            const parts = processedValue.split('.');
+            if (parts.length > 2) {
+                processedValue = parts[0] + '.' + parts.slice(1).join('');
+            }
+            // Convert empty string to '0'
+            processedValue = processedValue === '' ? '0' : processedValue;
+        }
+
         setFormData(prev => ({
             ...prev,
-            [label]: value
+            [label]: processedValue
         }));
     };
 
     const isPriceValid = () => {
         const price = parseFloat(formData['PRICE IN TON']);
-        return price > 0;
+        const royalty = parseInt(formData['ROYALTY %']);
+        const mintLimit = parseInt(formData['MINT LIMIT']);
+        
+        return price > 0 && 
+               royalty >= 0 && 
+               royalty <= 100 && 
+               mintLimit >= 0;
     };
 
     return (
@@ -66,7 +103,9 @@ export default function CreateCollectionSecondStep() {
                         label={input.label} 
                         placeholder={input.placeholder} 
                         essential={input.essential} 
-                        type={input.type} 
+                        type={input.label === 'MINT LIMIT' || input.label === 'ROYALTY %' ? 'number' : input.type}
+                        inputMode={input.label === 'MINT LIMIT' || input.label === 'ROYALTY %' ? 'numeric' : undefined}
+                        pattern={input.label === 'MINT LIMIT' || input.label === 'ROYALTY %' ? '[0-9]*' : undefined}
                         value={formData[input.label]}
                         onChange={(e) => handleInputChange(input.label, e.target.value)}
                         onHelpClick={() => {setShowHelp(true); setHelpTitle(input.label)}}

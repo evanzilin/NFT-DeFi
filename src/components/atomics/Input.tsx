@@ -10,6 +10,8 @@ interface InputType {
   essential?: boolean;
   type?: string;
   isLoading?: boolean;
+  inputMode?: 'none' | 'text' | 'decimal' | 'numeric' | 'tel' | 'search' | 'email' | 'url';
+  pattern?: string;
 }
 
 export default function Input({ 
@@ -21,6 +23,8 @@ export default function Input({
   label, 
   essential, 
   type,
+  inputMode,
+  pattern,
   isLoading
 }: InputType) {
     return (
@@ -37,10 +41,12 @@ export default function Input({
             <input  
                 className={`${isLoading ? 'cursor-not-allowed text-[#484848]' : ''} w-full h-[40px] bg-[#232323] p-[10px] outline-none text-center text-[20px] font-spline-sans-mono placeholder-[#606060]`} 
                 placeholder={placeholder} 
-                type={type}
                 value={value} 
                 onChange={onChange}
-                disabled={isLoading} />
+                disabled={isLoading}
+                inputMode={inputMode}
+                pattern={pattern}
+            />
         </div>      
     )
 }
