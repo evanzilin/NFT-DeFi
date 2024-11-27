@@ -104,7 +104,7 @@ export default function CreateCollectionFirstStep() {
                 {uploadButtonData.map((item, index) => (
                     <UploadButton 
                         key={index}
-                        className="w-full"
+                        className={`w-full ${isLoading ? 'pointer-events-none' : ''}`}
                         maxResolution={{width: item.maxResolution.width, height: item.maxResolution.height}}
                         maxFileSize= {item.maxFileSize}
                         text={item.text}
@@ -138,10 +138,15 @@ export default function CreateCollectionFirstStep() {
             <div 
                 className="w-full relative flex justify-center items-center mt-[14px]"
             >
-               <span className={`text-[${isUploaded ? '#0099FE' : '#484848'}] text-[32px]`}> NEXT </span>
+               <span 
+                 className={`text-[${isUploaded ? '#0099FE' : '#484848'}] text-[32px]`}
+                 onClick={() => isUploaded && navigate('/collection/create/2')}
+                > 
+                    NEXT 
+                </span>
                <div 
                className="absolute top-[50%] right-[60px]  translate-y-[-50%] w-[17px] h-[29px] text-[#0099FE]"
-               onClick={() => isUploaded && navigate('/collection/create/2')}>
+               >
                     <Direction 
                         className="w-full h-full"
                         color={isUploaded ? "#0099FE" : "#484848"} />

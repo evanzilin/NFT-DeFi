@@ -17,6 +17,7 @@ import MotionModal from "@/components/atomics/motion-modal";
 import NftSuccessMessage from "@/components/atomics/nft-success-message";   
 import NftErrorMessage from "@/components/atomics/nft-error-message";
 import { backend } from "@/services/backend";
+import { useSnackbar } from "notistack";
 interface MintProps {
     collection: string | undefined,
     collectionInfo: CollectionDataCache;
@@ -31,6 +32,7 @@ const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 export default function Mint({collection, collectionInfo }: MintProps) {
     const navigate = useNavigate();
+    const snackbar = useSnackbar();
     const [showSuccessMessage, setShowSuccessMessage] = React.useState(false);
     const [showErrorMessage, setShowErrorMessage] = React.useState(false);
     const [errorMessage, setErrorMessage] = React.useState('');
@@ -93,8 +95,16 @@ export default function Mint({collection, collectionInfo }: MintProps) {
                 setShowErrorMessage(true);
             }
         } catch (error) {
+            if (error.message.includes('Reject request')) {
+                console.warn('Transaction was cancelled by the user.');
+                snackbar.enqueueSnackbar('Transaction was cancelled by the user.', {variant: "error"});
+                // Optionally, you can set a specific error message for user cancellation
+                setErrorMessage('Transaction was cancelled.');
+            } else {
+                console.error('Minting failed:', error);
+                setErrorMessage('An unexpected error occurred.');
+            }
             setShowErrorMessage(true);
-            console.error('Minting failed:', error);
         } finally {
             setIsMinting(false);
         }

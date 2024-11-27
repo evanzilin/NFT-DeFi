@@ -19,11 +19,13 @@ import CollectionErrorMessage from "@/components/atomics/collection-error-messag
 import { helpDescription } from "@/data/help";
 import MotionModal from "@/components/atomics/motion-modal";
 import { backend } from "@/services/backend";
+import { useSnackbar } from "notistack";
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 export default function ThirdStep() {
     const navigate = useNavigate();
+    const snackbar = useSnackbar();
     const { ipfsUrls, formData: secondStepFormData } = useCollection();
     const masterContract = useMasterContract()
     const {network, wallet, sender } = useTonConnect();
@@ -97,12 +99,14 @@ export default function ThirdStep() {
             console.error("Minting error:", e);
             if (e instanceof Error) {
                 if (e.message.includes("Reject request")) {
-                    alert("Transaction was rejected. Please try again.");
+                    snackbar.enqueueSnackbar("Transaction was rejected. Please check your wallet and try again.", {variant: "error"});
+                } else if (e.message.includes("UnknownError")) {
+                    snackbar.enqueueSnackbar("An unknown error occurred. Please try again later or contact support.", {variant: "error"});
                 } else {
-                    alert(`Failed to mint collection: ${e.message}`);
+                    snackbar.enqueueSnackbar(`Failed to mint collection: ${e.message}`, {variant: "error"});
                 }
             } else {
-                alert("An unexpected error occurred while minting the collection");
+                snackbar.enqueueSnackbar("An unexpected error occurred while minting the collection");
             }
         } finally {
             setIsLoading(false);
