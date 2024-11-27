@@ -5,21 +5,50 @@ import { useNavigate } from "react-router-dom";
 import { NftType } from "@/types/collectionType";
 
 interface OwnerNftType {
-    nftData: NftType[];
+    collectionData: any[];
 }
 
-export default function OwnerNft({ nftData }: OwnerNftType) {
+export default function OwnerNft({ collectionData }: OwnerNftType) {
     const navigate = useNavigate();
     const [displayCount, setDisplayCount] = React.useState(8);
     const [isLoading, setIsLoading] = React.useState(false);
+    const [processedNFTs, setProcessedNFTs] = React.useState<NftType[]>([]);
+
+    React.useEffect(() => {
+        const processCollections = async () => {
+            const nfts: NftType[] = [];
+            
+            for (const collection of collectionData) {
+                if (collection.next_item_index === 0) continue;
+                
+                const response = await fetch(`${collection.item_data_url}`);
+                const nftData = await response.json();
+                for (let i = 0; i < collection.next_item_index; i++) {
+                    try {
+                        nfts.push({
+                            ...nftData,
+                            id: i,
+                            price: collection.price/1000000000 || 0,
+                            ownerAddress: ''
+                        });
+                    } catch (error) {
+                        console.error(`Error fetching NFT data: ${error}`);
+                    }
+                }
+            }
+            setProcessedNFTs(nfts);
+        };
+
+        processCollections();
+    }, [collectionData]);
 
     const handleLoadMore = () => {
         setIsLoading(true);
         setTimeout(() => {
-            if (displayCount >= nftData.length) {
+            if (displayCount >= processedNFTs.length) {
                 setDisplayCount(8);
             } else {
-                setDisplayCount(prev => Math.min(prev + 4, nftData.length));
+                setDisplayCount(prev => Math.min(prev + 4, processedNFTs.length));
             }
             setIsLoading(false);
         }, 300);
@@ -31,7 +60,7 @@ export default function OwnerNft({ nftData }: OwnerNftType) {
                 <span className="text-[30px] text-black">ALREADY CREATED</span>
             </div>
             <div className="w-full grid grid-cols-4 gap-[18px] transition-all duration-500 ease-in-out">
-                {nftData.slice(0, displayCount).map((item, index) => (
+                {processedNFTs.slice(0, displayCount).map((item, index) => (
                     <OwnerNFTCard 
                         key={index}
                         className={`w-full flex-shrink-0 transition-all duration-300 ease-in-out ${
@@ -56,12 +85,12 @@ export default function OwnerNft({ nftData }: OwnerNftType) {
                         src="/assets/direction.svg" 
                         className={`transition-all duration-300 ${
                             isLoading ? 'animate-spin rotate-90' : 
-                            displayCount >= nftData.length ? 'rotate-[270deg]' : 'rotate-90'
+                            displayCount >= processedNFTs.length ? 'rotate-[270deg]' : 'rotate-90'
                         }`} 
                     />
                 </div>
                 <span className="text-[#0099FE] text-[24px]">
-                    {isLoading ? 'LOADING...' : displayCount >= nftData.length ? 'SHOW LESS' : 'LOAD MORE'}
+                    {isLoading ? 'LOADING...' : displayCount >= processedNFTs.length ? 'SHOW LESS' : 'LOAD MORE'}
                 </span>
             </div>
             

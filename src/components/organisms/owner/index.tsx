@@ -2,17 +2,19 @@ import * as React from "react";
 import OwnerCollection from "./owner-collection";
 import OwnerEditView from "./owner-edit-view";
 import OwnerNft from "./owner-nft";
-import { ownerdata } from "@/data/owner";
+import { exampleOwnerData } from "@/data/owner";
+import { OwnerData } from "@/types";
 
-export default function Owner () {
+export default function Owner ({ ownerData }: { ownerData: OwnerData | null }) {
+
   return (
     <>
-      <OwnerEditView />
+      <OwnerEditView ownerDatas={ownerData} />
       <OwnerCollection 
-        collectionData = {ownerdata.collections}
+        collectionData = {ownerData?.collections || []}
       />
       <OwnerNft 
-        nftData = {ownerdata.nfts}
+        collectionData = {ownerData?.collections || []}
       />
     </>
   )

@@ -5,3 +5,4 @@ export const defaultEndpoint = `https://${
 }toncenter.com/api/v2/jsonRPC`;
 export const tonMainfestUrl = process.env.MANIFEST_URL;
 export const masterTonContract = process.env.MASTER_CONTRACT || ""; // "EQBC2lmYlEC1jUkUNB20jhhZvw4r6JvCf-M63fDaiHvx1hTh"; // "EQBU5E4lX6cHG8ZIUU5D14lMEEEJO22Uko5kyfs3X5wwlSKj";
+

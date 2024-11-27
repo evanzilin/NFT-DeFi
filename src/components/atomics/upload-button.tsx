@@ -23,34 +23,15 @@ export default function UploadButton({
 
     const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
-        if (!file) return;
-
-        // Check file size
-        if (maxFileSize && file.size > maxFileSize * 1024) {
-            alert(`File size must be less than ${maxFileSize } KB`);
-            return;
-        }
-
-        // Check image resolution
-        if (maxResolution) {
-            const img = new Image();
-            const imageUrl = URL.createObjectURL(file);
-            
-            img.onload = () => {
-                if (img.width > maxResolution.width || img.height > maxResolution.height) {
-                    URL.revokeObjectURL(imageUrl);
-                    alert(`Image resolution must be less than ${maxResolution.width}x${maxResolution.height}`);
-                    return;
-                }
-                setSelectedImage(imageUrl);
-                onUpload?.(file);
-            };
-            
-            img.src = imageUrl;
-        } else {
-            setSelectedImage(URL.createObjectURL(file));
-            onUpload?.(file);
-        }
+    if (!file) return;
+        // Check file size (convert maxFileSize from KB to bytes)
+    if (maxFileSize && file.size > maxFileSize * 1024) {
+        alert(`File size must be less than ${maxFileSize}KB`);
+        return;
+    }
+   
+   setSelectedImage(URL.createObjectURL(file));
+   onUpload?.(file);
     };
 
     const handleCancelClick = (e: React.MouseEvent<HTMLElement>) => {

@@ -6,12 +6,14 @@ import { useParams } from "react-router-dom";
 import { getCollectionDataFromBackend, getCollectionMasterData } from "@/functions/mintCollection";
 import { useState, useEffect } from "react";
 import { CollectionTotalData, CollectionMasterStandardData } from "@/types";
+import { CollectionDataCache } from "@/types/collection";
+import { backend } from "@/services/backend";
 
 export default function NFTMintPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   
-  const [collectionInfo, setCollectionInfo] = useState<CollectionTotalData | null>(null);
+  const [collectionInfo, setCollectionInfo] = useState<CollectionDataCache | null>(null);
   const [collectionMasterInfo, setCollectionMasterInfo] = useState<CollectionMasterStandardData | null>(null);
   
   const { collection } = useParams();
@@ -28,13 +30,9 @@ export default function NFTMintPage() {
       setError(null);
 
       try {
-        const [collectionData, masterData] = await Promise.all([
-          getCollectionDataFromBackend(collection),
-          getCollectionMasterData(collection)
-        ]);
-        
+        const collectionData = await backend.getCollectionData(collection);
         setCollectionInfo(collectionData);
-        setCollectionMasterInfo(masterData);
+        // setCollectionMasterInfo(masterData);
       } catch (err) {
         setError(err instanceof Error ? err : new Error("Failed to fetch collection data"));
       } finally {
@@ -52,11 +50,10 @@ export default function NFTMintPage() {
         <div className="min-h-[100vh] flex justify-center items-center text-[30px]">Loading...</div>
       ) : error ? (
         <div>Error: {error.message}</div>
-      ) : collectionInfo && collectionMasterInfo ? (
+      ) : collectionInfo  ? (
         <Mint 
           collection={collection}
           collectionInfo={collectionInfo}
-          collectionMasterInfo={collectionMasterInfo}
         />
       ) : (
         <div>No collection data available</div>

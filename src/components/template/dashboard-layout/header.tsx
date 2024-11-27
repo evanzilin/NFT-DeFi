@@ -11,6 +11,7 @@ import { useTonConnect } from "@/hooks/useTonConnect";
 import { TonConnectButton, useTonConnectUI } from "@tonconnect/ui-react";
 import TonWeb from 'tonweb';
 import { useTelegram } from "@/hooks/useTelegram";
+import { useSnackbar } from "notistack";
 
 // Add type for wallet
 interface Wallet {
@@ -26,10 +27,18 @@ interface TelegramUser {
 }
 
 export default function Header() {
+    const snackbar = useSnackbar();
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const tonButtonRef = React.useRef<HTMLDivElement>(null);
     const {wallet} = useTonConnect() as { wallet: Wallet | null };
     const [tonConnectUI] = useTonConnectUI();
+
+    // React.useEffect(() => {      // Added curly brace here
+    //     if (wallet) {
+    //         snackbar.enqueueSnackbar("Wallet connected successfully!", { variant: "success" });
+    //     }
+    // }, [wallet]);
+
     const { isAuthenticated, login: telegramLogin, logout: telegramLogout, user } = useTelegram() as {
         isAuthenticated: boolean;
         login: () => void;
@@ -57,6 +66,7 @@ export default function Header() {
         try {
             if (tonConnectUI) {
                 await tonConnectUI.disconnect(); // Call the disconnect method
+                snackbar.enqueueSnackbar("Wallet disconnected !", {variant: "success"})
                 console.log("Wallet disconnected successfully");
             } else {
                 console.warn("TonConnectUI is not initialized");

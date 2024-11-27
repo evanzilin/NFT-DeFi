@@ -15,21 +15,6 @@ export default function ImageUploadButton({ className, maxResolution, maxFileSiz
             alert('File size exceeds maximum limit');
             return false;
         }
-
-        if (maxResolution) {
-            return new Promise((resolve) => {
-                const img = new Image();
-                img.src = URL.createObjectURL(file);
-                img.onload = () => {
-                    URL.revokeObjectURL(img.src);
-                    if (img.width > maxResolution.width || img.height > maxResolution.height) {
-                        alert('Image dimensions exceed maximum resolution');
-                        resolve(false);
-                    }
-                    resolve(true);
-                };
-            });
-        }
         return true;
     };
 
@@ -40,10 +25,8 @@ export default function ImageUploadButton({ className, maxResolution, maxFileSiz
         const isValid = await validateImage(file);
         if (isValid) {
             onFileSelect?.(file);
-        } else {
-            onFileSelect?.(null);
         }
-        
+       
         if (fileInputRef.current) {
             fileInputRef.current.value = '';
         }

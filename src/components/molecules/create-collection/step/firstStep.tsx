@@ -8,6 +8,7 @@ import FirstStepHelp from "@/components/atomics/first-step-help";
 import { useNavigate } from "react-router-dom";
 import { BACKEND_URL } from "@/config";
 import { useCollection } from '@/context/CollectionContext';
+import MotionModal from "@/components/atomics/motion-modal";
 
 export default function CreateCollectionFirstStep() {
     const navigate = useNavigate();    
@@ -80,12 +81,13 @@ export default function CreateCollectionFirstStep() {
 
     return (
         <div className="w-full flex flex-col justify-center items-center pt-[20px] pl-[30px] pr-[30px] pb-[70px] relative">    
-            {showHelp && 
+            <MotionModal isOpen={showHelp}>
                 <FirstStepHelp 
                     className="absolute z-[10] top-0 left-0 w-full bg-black"
                     onClose={() => setShowHelp(false)} 
                     onOk={() => setShowHelp(false)}
-                />}
+                />
+            </MotionModal>
             <header className="flex flex-col justify-center text-[32px] text-center">
                 <div className="relative">
                     <span>STEP_1</span>
@@ -126,8 +128,8 @@ export default function CreateCollectionFirstStep() {
                 {['cover', 'icon', 'nft'].map((type) => (
                     <div key={type} className={`flex flex-col justify-center items-center text-center ${isUploaded ? 'text-white' : 'text-[#484848]'}`}>
                         <div className="text-[24px] uppercase">{type} url</div>
-                        <div className={`text-[16px] font-spline-sans-mono transition-all duration-300 truncate ${isUploaded || isLoading ? 'max-w-[calc(100%-500px)]' : 'max-w-full'}`}>
-                            {ipfsUrl[type] || 'N/A'}
+                        <div className={`text-[16px] font-spline-sans-mono transition-all duration-300`}>
+                            {ipfsUrl[type] ? ipfsUrl[type].slice(0, 28) + '...' : 'N/A'}
                         </div>
                     </div>
                 ))}

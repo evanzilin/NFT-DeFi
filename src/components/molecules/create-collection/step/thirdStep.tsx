@@ -14,7 +14,13 @@ import { useTonConnect } from "@/hooks/useTonConnect";
 import Loading from "@/components/atomics/loading";
 import Help from "@/components/atomics/help";
 import ThirdStepHelp from "@/components/atomics/third-step-help";
+import CollectionSuccessMessage from "@/components/atomics/collection-success-message";
+import CollectionErrorMessage from "@/components/atomics/collection-error-message";
 import { helpDescription } from "@/data/help";
+import MotionModal from "@/components/atomics/motion-modal";
+import { backend } from "@/services/backend";
+
+const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 export default function ThirdStep() {
     const navigate = useNavigate();
@@ -24,16 +30,19 @@ export default function ThirdStep() {
     const [isLoading, setIsLoading] = useState(false);
     const [showHelp, setShowHelp] = useState(false);
     const [helpTitle, setHelpTitle] = useState('');
-
+    const [collectionAddress, setCollectionAddress] = useState<string | null>(null);
+    const [showSuccessMessage, setShowSuccessMessage] = useState(false);
+    const [showErrorMessage, setShowErrorMessage] = useState(false);
+    const [errorMessage, setErrorMessage] = useState('');
     const mintAction = async (collectionUrl: string, itemUrl: string) => {
         setIsLoading(true);
         const collectionData = await masterContract.newCollectionData();
+        console.log(collectionData);
         try {
             if (!wallet) {
                 throw new Error("Please connect your wallet first");
             }
-            console.log(secondStepFormData);
-            // Ensure we have valid numbers for royalty calculation
+            
             const royaltyPercent = Number(secondStepFormData['ROLALITY %']) || 0;
             const normalizedRoyalty = Math.min(Math.max(royaltyPercent, 0), 100);
             
@@ -50,12 +59,43 @@ export default function ThirdStep() {
                 }
             }
 
-            await masterContract.mintCollection(dataToSend);
-            navigate(`/collection/${collectionData.address}`);
+            interface MintResult {
+                success: boolean;
+                address?: string;
+                transaction?: any;
+            }
+            const result = await masterContract.mintCollection(dataToSend) as MintResult;
+            setCollectionAddress(result.address || null);
+            
+            if (result.success && result.address) {
+                // Check deployment status every 5 seconds for 2 minutes
+                const maxAttempts = 24; // 2 minutes = 120 seconds / 5 seconds = 24 attempts
+                let attempts = 0;
+                
+                while (attempts < maxAttempts) {
+                    const isDeployed = await backend.getDeployStatus(result.address);
+                    console.log(`Deployment check attempt ${attempts + 1}:`, isDeployed);
+                    
+                    if (isDeployed) {
+                        setShowSuccessMessage(true);
+                        return;
+                    }
+                    
+                    await sleep(5000); // Wait 5 seconds before next check
+                    attempts++;
+                }
+                
+                // If we get here, deployment didn't complete within 2 minutes
+                setShowErrorMessage(true);
+                setErrorMessage("Collection deployment timed out after 2 minutes");
+            } else {  
+                setShowErrorMessage(true);
+                setErrorMessage(result.transaction.error);  
+                throw new Error("Transaction failed");
+            }
         } catch (e) {
             console.error("Minting error:", e);
             if (e instanceof Error) {
-                // Handle specific error types
                 if (e.message.includes("Reject request")) {
                     alert("Transaction was rejected. Please try again.");
                 } else {
@@ -155,8 +195,8 @@ export default function ThirdStep() {
 
     return (
         <div className="flex flex-col justify-center items-center pt-[20px] pb-[70px] relative">    
-            {showHelp && (
-                helpTitle === 'STEP 3' ? (
+            <MotionModal isOpen={showHelp}>
+                {helpTitle === 'STEP 3' ? (
                     <ThirdStepHelp 
                         className="absolute z-[10] top-0 left-0 w-full bg-black"
                         onClose={() => setShowHelp(false)} 
@@ -170,8 +210,24 @@ export default function ThirdStep() {
                         title={helpTitle}
                         description={helpDescription[helpTitle]}
                     />
-                )
-            )}
+                )}
+            </MotionModal>
+            <MotionModal isOpen={showSuccessMessage}>
+                <CollectionSuccessMessage 
+                    className="absolute z-[10] top-0 left-0 w-full bg-black"
+                    collectionName={formData.collectionName}
+                    onClose={() => setShowSuccessMessage(false)}
+                    onClick={() => {navigate(`/collection/${collectionAddress}`)}}
+                />
+            </MotionModal>
+            <MotionModal isOpen={showErrorMessage}>
+                <CollectionErrorMessage 
+                    className="absolute z-[10] top-0 left-0 w-full bg-black"
+                    errorMessage={errorMessage}
+                    onClose={() => setShowErrorMessage(false)}
+                    onClick={() => {setShowErrorMessage(false)}}
+                />
+            </MotionModal>
             <header className="flex flex-col justify-center text-[32px] text-center">
                 <div className="relative">
                     <span className={`${isLoading ? 'text-[#484848]' : 'text-white'}`}>STEP_3</span>

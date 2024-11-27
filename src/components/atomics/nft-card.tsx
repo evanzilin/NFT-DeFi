@@ -14,8 +14,8 @@ const NFTCard = ({ className, image, id, name, ownerAddress }: NFTCardProps) => 
             <img src={image} alt={name} className="w-full aspect-square" />
             <div className="flex flex-col w-full text-black">
                 <div className="flex justify-between">
-                    <p className="text-[12px] w-[calc(100%-10px)] truncate">{name.slice(0, -3)}</p>
-                    <p className="text-[12px]">{name.slice(-3)}</p>
+                    <p className="text-[12px] w-[calc(100%-10px)] truncate">{name}</p>
+                    {/* <p className="text-[12px]">{name.slice(-3)}</p> */}
                 </div>
                 <p className="text-[12px]">{id}</p>
                 <p className="text-[10px]">OWNER:</p>

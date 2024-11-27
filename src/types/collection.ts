@@ -6,6 +6,35 @@ export interface CollectionFileData {
   backgroundUrl: string;
 }
 
+export interface CollectionDataCache {
+  owner: string;
+  address: string;
+  mint_limit: number;
+  price: number;
+  next_item_index?: number;
+  next_item_address?: string;
+  data_url: string;
+  item_data_url?: string;
+}
+
+export interface OwnerData {
+  collections: {
+    address: string;
+    next_item_index: number;
+    data_url: string;
+    item_data_url: string;
+    mint_limit: number;
+    price: number;
+  }[],
+  items: {
+    address: string; 
+    minter: string;
+    data_url: string;
+    collection: string;
+    index_in_collection: string;
+  }[]
+}
+
 export interface ItemFileData {
   name?: string;
   description?: string;
