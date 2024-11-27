@@ -20,7 +20,7 @@ import Header from "../components/header";
 import DisplayAddressList from "../components/displayAddress";
 
 const MainPage = () => {
-  const { network } = useTonConnect();
+  const { network, wallet } = useTonConnect();
 
   return (
     <div className="app mainPage">
