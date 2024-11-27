@@ -22,8 +22,6 @@ import DisplayAddressList from "../components/displayAddress";
 const MainPage = () => {
   const { network, wallet } = useTonConnect();
 
-  const 
-
   return (
     <div className="app mainPage">
       <div className="snftBody">
