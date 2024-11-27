@@ -12,7 +12,7 @@ import {
 } from "../contracts/SimpleNftMaster/tact_SimpleNftMaster";
 import { useAsyncInitialize } from "./useAsyncInitialize";
 import { useTonClient } from "./useTonCLient";
-import { masterTonContract } from "../config";
+import { creationTonPrice, masterTonContract } from "../config";
 import { useTonConnect } from "./useTonConnect";
 import { getWrappedRoyaltyParams, makeCellForLink, UnwrappedRoyaltyParams } from "../utils/mint";
 import { addCollection } from "../utils/storage";
@@ -32,8 +32,6 @@ export interface CollectionMintData {
 export function useMasterContract() {
   const { client } = useTonClient();
   const { wallet, sender } = useTonConnect();
-
-  const creationTonPrice = "0.5";
 
   const masterContract = useAsyncInitialize(async () => {
     if (!client || !wallet) return;
