@@ -1,7 +1,7 @@
 import {TonConnect, isWalletInfoCurrentlyInjected } from "@tonconnect/sdk";
 
 const connector = new TonConnect({
-    manifestUrl: 'https://starmap.vorpal.finance/tonmanifest.json',
+    manifestUrl: process.env.MANIFEST_URL || "/tonmanifest.json",
 });
 
 export async function tonPreconnect() {
