@@ -20,10 +20,9 @@ import { SnackbarProvider, enqueueSnackbar } from 'notistack';
 import { WalletProvider } from '@/context/WalletContext';
 
 const App = () => {
-
-  // useEffect(() => {
-  //   alert(`Master: ${masterTonContract}`)
-  // }, [])
+  useEffect(() => {
+    alert(`Current Version: 1.10.0`);
+  }, []);
 
   return (
     <BrowserRouter>
