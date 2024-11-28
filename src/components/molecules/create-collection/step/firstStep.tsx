@@ -48,35 +48,56 @@ export default function CreateCollectionFirstStep() {
         try {
             const newIpfsUrls = { cover: null, icon: null, nft: null };
             for (const [type, file] of Object.entries(uploadedFiles)) {
-                if (file) {
-                    const formData = new FormData();
-                    formData.append("file", file);
+                if (!file) continue;
 
-                    const response = await fetch(`${BACKEND_URL}files/loadphoto`, {
-                        method: "POST",
-                        body: formData,
-                    });
+                const formData = new FormData();
+                formData.append("file", file);
 
-                    if (!response.ok) {
-                        throw new Error(`File upload failed for ${type}`);
+                const uploadWithRetry = async (retries = 3) => {
+                    for (let i = 0; i < retries; i++) {
+                        try {
+                            const response = await fetch(`${BACKEND_URL}files/loadphoto`, {
+                                method: "POST",
+                                body: formData,
+                                signal: AbortSignal.timeout(30000),
+                            });
+
+                            if (!response.ok) {
+                                throw new Error(`HTTP error! status: ${response.status}`);
+                            }
+
+                            const result = await response.json();
+                            return result;
+                        } catch (error) {
+                            if (i === retries - 1) throw error;
+                            await new Promise(resolve => setTimeout(resolve, 1000 * Math.pow(2, i)));
+                        }
                     }
+                };
 
-                    const result = await response.json();
-                    
+                try {
+                    const result = await uploadWithRetry();
                     newIpfsUrls[type] = result.url;
                     setIpfsUrl(prev => ({
                         ...prev,
                         [type]: result.url
                     }));
+                } catch (error) {
+                    console.error(`Error uploading ${type} file:`, error);
+                    throw new Error(`Failed to upload ${type} file`);
                 }
             }
+            
             setIpfsUrls(newIpfsUrls);
             setIsUploaded(true);
         } catch (error) {
             console.error("Error uploading files:", error);
-        } finally {
+            setIsUploaded(false);
             setIsLoading(false);
+            return;
         }
+        
+        setIsLoading(false);
     };
 
 
@@ -143,18 +164,18 @@ export default function CreateCollectionFirstStep() {
                 className="w-full relative flex justify-center items-center mt-[14px]"
             >
                <span 
-                 className={`text-[${isUploaded ? '#0099FE' : '#484848'}] text-[32px]`}
-                 onClick={() => isUploaded && navigate('/collection/create/2')}
+                 className={`text-[${Object.values(ipfsUrls).some(url => url !== null) ? '#0099FE' : '#484848'}]  text-[32px]`}
+                 onClick={() => Object.values(ipfsUrls).some(url => url !== null) && navigate('/collection/create/2')}
                 > 
                     NEXT 
                 </span>
                <div 
-               className="absolute top-[50%] right-[60px]  translate-y-[-50%] w-[17px] h-[29px] text-[#0099FE]"
-               onClick={() => isUploaded && navigate('/collection/create/2')}
+               className="absolute top-[50%] right-[60px] translate-y-[-50%] w-[17px] h-[29px] text-[#0099FE]"
+               onClick={() => Object.values(ipfsUrls).some(url => url !== null) && navigate('/collection/create/2')}
                >
                     <Direction 
                         className="w-full h-full"
-                        color={isUploaded ? "#0099FE" : "#484848"} />
+                        color={Object.values(ipfsUrls).some(url => url !== null) ? "#0099FE" : "#484848"} />
                 </div>
             </div>
         </div>

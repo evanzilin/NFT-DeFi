@@ -28,10 +28,8 @@ interface TelegramUser {
 
 export default function Header() {
     const { isMenuOpen, toggleMenu } = useWallet();
-    const snackbar = useSnackbar();
     const tonButtonRef = React.useRef<HTMLDivElement>(null);
     const { wallet, disconnect } = useWallet();
-    const [tonConnectUI] = useTonConnectUI();
 
     const { isAuthenticated, login: telegramLogin, logout: telegramLogout, user } = useTelegram() as {
         isAuthenticated: boolean;

@@ -97,7 +97,7 @@ export default function Mint({collection, collectionInfo }: MintProps) {
         } catch (error) {
             if (error.message.includes('Reject request')) {
                 console.warn('Transaction was cancelled by the user.');
-                snackbar.enqueueSnackbar('Transaction was cancelled by the user.', {variant: "error"});
+                snackbar.enqueueSnackbar('Transaction was cancelled by the user.', {variant: "error", autoHideDuration: 1000});
                 // Optionally, you can set a specific error message for user cancellation
                 setErrorMessage('Transaction was cancelled.');
             } else {

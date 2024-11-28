@@ -99,14 +99,14 @@ export default function ThirdStep() {
             console.error("Minting error:", e);
             if (e instanceof Error) {
                 if (e.message.includes("Reject request")) {
-                    snackbar.enqueueSnackbar("Transaction was rejected. Please check your wallet and try again.", {variant: "error"});
+                    snackbar.enqueueSnackbar("Transaction was rejected. Please check your wallet and try again.", {variant: "error", autoHideDuration: 1000});
                 } else if (e.message.includes("UnknownError")) {
-                    snackbar.enqueueSnackbar("An unknown error occurred. Please try again later or contact support.", {variant: "error"});
+                    snackbar.enqueueSnackbar("An unknown error occurred. Please try again later or contact support.", {variant: "error", autoHideDuration: 1000});
                 } else {
-                    snackbar.enqueueSnackbar(`Failed to mint collection: ${e.message}`, {variant: "error"});
+                    snackbar.enqueueSnackbar(`Failed to mint collection: ${e.message}`, {variant: "error", autoHideDuration: 1000});
                 }
             } else {
-                snackbar.enqueueSnackbar("An unexpected error occurred while minting the collection");
+                snackbar.enqueueSnackbar("An unexpected error occurred while minting the collection", {variant: "error", autoHideDuration: 1000});
             }
         } finally {
             setIsLoading(false);
