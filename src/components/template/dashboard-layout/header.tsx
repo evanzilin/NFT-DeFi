@@ -27,8 +27,8 @@ interface TelegramUser {
 }
 
 export default function Header() {
+    const { isMenuOpen, toggleMenu } = useWallet();
     const snackbar = useSnackbar();
-    const [isMenuOpen, setIsMenuOpen] = useState(false);
     const tonButtonRef = React.useRef<HTMLDivElement>(null);
     const { wallet, disconnect } = useWallet();
     const [tonConnectUI] = useTonConnectUI();
@@ -78,7 +78,7 @@ export default function Header() {
                     placeholder='Search' 
                 />
                 <button 
-                    onClick={() => setIsMenuOpen(!isMenuOpen)}
+                    onClick={toggleMenu}
                     className="z-20"
                 >
                     {isMenuOpen ? (
@@ -88,18 +88,18 @@ export default function Header() {
                     )}
                 </button>
             
-                    {isMenuOpen && (
-                        <div
-                            className="fixed top-0 right-0 h-screen w-full bg-black shadow-lg z-10"
-                        >
-                            <div className="absolute top-[20px] left-[10px] sm:left-[20px]">
-                                <img  
-                                    src="/logo.svg"
-                                    alt="logo" 
-                                    className='w-[51px] h-[51px]'
-                                />
-                            </div>
-                          <div className='relative h-full'>
+                {isMenuOpen && (
+                    <div
+                        className="fixed top-0 right-0 h-screen w-full bg-black shadow-lg z-10"
+                    >
+                        <div className="absolute top-[20px] left-[10px] sm:left-[20px]">
+                            <img  
+                                src="/logo.svg"
+                                alt="logo" 
+                                className='w-[51px] h-[51px]'
+                            />
+                        </div>
+                        <div className='relative h-full'>
                             <div className="mt-[76px] border-[#1E1E1E] border-t-[1px] pt-[16px] pl-[20px] pr-[30px] sl:pl-[20px] flex flex-col gap-[20px]">
                                 <div className='hover:cursor-pointer font-silkscreen text-[25px] sl:text-[30px]'>
                                     <span>HOME</span>
@@ -187,10 +187,9 @@ export default function Header() {
                                 <FaXTwitter className='text-white w-[28px] h-[27px]' />
                                 <FaDiscord className='text-white w-[39px] h-[28px]' />
                             </div>
-                          </div>
                         </div>
-                    )}
-               
+                    </div>
+                )}
             </header>    
         </>
     )
