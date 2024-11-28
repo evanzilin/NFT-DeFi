@@ -97,7 +97,7 @@ export default function Mint({collection, collectionInfo }: MintProps) {
         } catch (error) {
             if (error.message.includes('Reject request')) {
                 console.warn('Transaction was cancelled by the user.');
-                snackbar.enqueueSnackbar('Transaction was cancelled by the user.', {variant: "error"});
+                snackbar.enqueueSnackbar('Transaction was cancelled by the user.', {variant: "error", autoHideDuration: 1000});
                 // Optionally, you can set a specific error message for user cancellation
                 setErrorMessage('Transaction was cancelled.');
             } else {
@@ -201,7 +201,7 @@ export default function Mint({collection, collectionInfo }: MintProps) {
              <div className="relative">
                 <MotionModal isOpen={showSuccessMessage}>
                     <NftSuccessMessage 
-                        className="absolute z-[10] top-0 left-0 w-full bg-black"
+                        className="w-full bg-black"
                         avatar={stats.image}
                         index={stats.minted_nfts}
                         collectionName={stats.name}
@@ -211,7 +211,7 @@ export default function Mint({collection, collectionInfo }: MintProps) {
                 </MotionModal>
                 <MotionModal isOpen={showErrorMessage}>
                     <NftErrorMessage 
-                        className="absolute z-[10] top-0 left-0 w-full bg-black"
+                        className="w-full bg-black"
                         avatar={stats.image}
                         index={stats.minted_nfts}
                         collectionName={stats.name}

@@ -25,7 +25,7 @@ export default function Help({className, title, description, onClose, onOk}: Hel
                     <h1 className="text-[28px] text-[#0099FE] font-spline-sans-mono">
                         {title}
                     </h1>
-                    <p className="pt-[30px] pb-[20px] text-[21px] font-spline-sans-mono">
+                    <p className="pt-[10px] pb-[20px] text-[21px] font-spline-sans-mono">
                     {description}
                     </p>
                 </main>

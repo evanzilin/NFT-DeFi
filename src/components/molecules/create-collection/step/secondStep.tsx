@@ -12,7 +12,7 @@ import { helpDescription } from "@/data/help";
 import MotionModal from "@/components/atomics/motion-modal";
 export default function CreateCollectionSecondStep() {  
     const navigate = useNavigate();
-    const { setFormData: setContextFormData } = useCollection();
+    const { formData: contextFormData, setFormData: setContextFormData } = useCollection();
     const [showHelp, setShowHelp] = useState(false);
     const [helpTitle, setHelpTitle] = useState("");
     const [formData, setFormData] = useState({
@@ -20,7 +20,8 @@ export default function CreateCollectionSecondStep() {
             ...acc,
             [input.label]: input.value
         }), {}),
-        SBT: false
+        SBT: false,
+        ...contextFormData
     });
 
     React.useEffect(() => {
@@ -33,8 +34,8 @@ export default function CreateCollectionSecondStep() {
         if (label === 'MINT LIMIT' && typeof value === 'string') {
             // Remove any non-numeric characters
             processedValue = value.replace(/[^\d]/g, '');
-            // Convert empty string to '0'
-            processedValue = processedValue === '' ? '0' : processedValue;
+            // Allow empty string during typing
+            processedValue = processedValue;
         }
         
         if (label === 'ROYALTY %' && typeof value === 'string') {
@@ -43,8 +44,6 @@ export default function CreateCollectionSecondStep() {
             // Ensure value is between 0-100
             const numValue = parseInt(processedValue as string) || 0;
             processedValue = numValue > 100 ? '100' : processedValue;
-            // Convert empty string to '0'
-            processedValue = processedValue === '' ? '0' : processedValue;
         }
 
         if (label === 'PRICE IN TON' && typeof value === 'string') {
@@ -55,8 +54,6 @@ export default function CreateCollectionSecondStep() {
             if (parts.length > 2) {
                 processedValue = parts[0] + '.' + parts.slice(1).join('');
             }
-            // Convert empty string to '0'
-            processedValue = processedValue === '' ? '0' : processedValue;
         }
 
         setFormData(prev => ({
@@ -80,7 +77,7 @@ export default function CreateCollectionSecondStep() {
         <div className="w-full flex flex-col justify-center items-center pt-[20px] pb-[70px] relative">
             <MotionModal isOpen={showHelp}>
                 <Help 
-                    className="absolute z-[10] top-0 left-0 w-full bg-black"
+                    className="w-full bg-black"
                     onClose={() => setShowHelp(false)} 
                     onOk={() => setShowHelp(false)}
                     title={helpTitle}

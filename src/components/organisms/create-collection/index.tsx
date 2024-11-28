@@ -4,20 +4,25 @@ import DailyNewsCard from "../../molecules/create-collection/daily-news-card";
 import { dailyNewsData, collectionData } from "../../../data/daily-news";
 import CollectionCard from "../../../components/molecules/create-collection/collection-card";
 import { useNavigate } from "react-router-dom";
-import { useTonConnect } from "@/hooks/useTonConnect";
+import { useWallet } from "@/context/WalletContext";
 import { useSnackbar } from "notistack";
+
 
 export default function CreateCollection() {
     const navigate = useNavigate();
-    const snackbar = useSnackbar();
-    const {network, wallet, sender } = useTonConnect();
+    const { enqueueSnackbar } = useSnackbar();
+    const { wallet, isConnected, toggleMenu } = useWallet(); 
     const scrollContainerRef = React.useRef<HTMLDivElement>(null);
     const [displayCount, setDisplayCount] = React.useState(4);
     const [isLoading, setIsLoading] = React.useState(false);
 
     const handleCreateCollection = () => {
-        if (!wallet) {
-            snackbar.enqueueSnackbar("Wallet is not connected!", {variant: "error"})
+        if (!isConnected) {
+            enqueueSnackbar("Wallet is not connected!", {
+                variant: "error",
+                autoHideDuration: 1000,
+            });
+            toggleMenu();
             return;
         }
         navigate('/collection/create/1');

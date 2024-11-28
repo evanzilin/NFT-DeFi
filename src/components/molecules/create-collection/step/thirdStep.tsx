@@ -99,14 +99,14 @@ export default function ThirdStep() {
             console.error("Minting error:", e);
             if (e instanceof Error) {
                 if (e.message.includes("Reject request")) {
-                    snackbar.enqueueSnackbar("Transaction was rejected. Please check your wallet and try again.", {variant: "error"});
+                    snackbar.enqueueSnackbar("Transaction was rejected. Please check your wallet and try again.", {variant: "error", autoHideDuration: 1000});
                 } else if (e.message.includes("UnknownError")) {
-                    snackbar.enqueueSnackbar("An unknown error occurred. Please try again later or contact support.", {variant: "error"});
+                    snackbar.enqueueSnackbar("An unknown error occurred. Please try again later or contact support.", {variant: "error", autoHideDuration: 1000});
                 } else {
-                    snackbar.enqueueSnackbar(`Failed to mint collection: ${e.message}`, {variant: "error"});
+                    snackbar.enqueueSnackbar(`Failed to mint collection: ${e.message}`, {variant: "error", autoHideDuration: 1000});
                 }
             } else {
-                snackbar.enqueueSnackbar("An unexpected error occurred while minting the collection");
+                snackbar.enqueueSnackbar("An unexpected error occurred while minting the collection", {variant: "error", autoHideDuration: 1000});
             }
         } finally {
             setIsLoading(false);
@@ -162,6 +162,12 @@ export default function ThirdStep() {
     };
 
     const handleAddPair = () => {
+        // Check if the last pair has both key and value filled
+        const lastPair = formData.metadata[formData.metadata.length - 1];
+        if (!lastPair.key.trim() || !lastPair.value.trim()) {
+            return;
+        }
+
         setFormData(prev => ({
             ...prev,
             metadata: [...prev.metadata, { key: '', value: '' }]
@@ -202,13 +208,13 @@ export default function ThirdStep() {
             <MotionModal isOpen={showHelp}>
                 {helpTitle === 'STEP 3' ? (
                     <ThirdStepHelp 
-                        className="absolute z-[10] top-0 left-0 w-full bg-black"
+                        className="w-full bg-black"
                         onClose={() => setShowHelp(false)} 
                         onOk={() => setShowHelp(false)}
                     />
                 ) : (
                     <Help 
-                        className="absolute z-[10] top-0 left-0 w-full bg-black"
+                        className="w-full bg-black"
                         onClose={() => setShowHelp(false)} 
                         onOk={() => setShowHelp(false)}
                         title={helpTitle}
@@ -218,7 +224,7 @@ export default function ThirdStep() {
             </MotionModal>
             <MotionModal isOpen={showSuccessMessage}>
                 <CollectionSuccessMessage 
-                    className="absolute z-[10] top-0 left-0 w-full bg-black"
+                    className="w-full bg-black"
                     collectionName={formData.collectionName}
                     onClose={() => setShowSuccessMessage(false)}
                     onClick={() => {navigate(`/collection/${collectionAddress}`)}}
@@ -226,7 +232,7 @@ export default function ThirdStep() {
             </MotionModal>
             <MotionModal isOpen={showErrorMessage}>
                 <CollectionErrorMessage 
-                    className="absolute z-[10] top-0 left-0 w-full bg-black"
+                    className="w-full bg-black"
                     errorMessage={errorMessage}
                     onClose={() => setShowErrorMessage(false)}
                     onClick={() => {setShowErrorMessage(false)}}
