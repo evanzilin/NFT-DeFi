@@ -3,7 +3,6 @@ import SearchInput from "../../atomics/search-input";
 import { HiOutlineBars2 } from "react-icons/hi2";
 import { HiXMark } from "react-icons/hi2";
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion'
 import { FaTelegramPlane } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
 import { FaDiscord } from "react-icons/fa6";
@@ -12,6 +11,7 @@ import { TonConnectButton, useTonConnectUI } from "@tonconnect/ui-react";
 import TonWeb from 'tonweb';
 import { useTelegram } from "@/hooks/useTelegram";
 import { useSnackbar } from "notistack";
+import { useWallet } from '@/context/WalletContext';
 
 // Add type for wallet
 interface Wallet {
@@ -30,14 +30,8 @@ export default function Header() {
     const snackbar = useSnackbar();
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const tonButtonRef = React.useRef<HTMLDivElement>(null);
-    const {wallet} = useTonConnect() as { wallet: Wallet | null };
+    const { wallet, disconnect } = useWallet();
     const [tonConnectUI] = useTonConnectUI();
-
-    // React.useEffect(() => {      // Added curly brace here
-    //     if (wallet) {
-    //         snackbar.enqueueSnackbar("Wallet connected successfully!", { variant: "success" });
-    //     }
-    // }, [wallet]);
 
     const { isAuthenticated, login: telegramLogin, logout: telegramLogout, user } = useTelegram() as {
         isAuthenticated: boolean;
@@ -62,18 +56,12 @@ export default function Header() {
         tonButtonRef.current?.querySelector('button')?.click();
     };
 
-    const handleDisconnect = async () => {
-        try {
-            if (tonConnectUI) {
-                await tonConnectUI.disconnect(); // Call the disconnect method
-                snackbar.enqueueSnackbar("Wallet disconnected !", {variant: "success"})
-                console.log("Wallet disconnected successfully");
-            } else {
-                console.warn("TonConnectUI is not initialized");
-            }
-        } catch (error) {
-            console.error("Failed to disconnect:", error);
-        }
+    const handleLogoClick = () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    const handleDisconnect = () => {
+        disconnect();
     };
 
     return (
@@ -83,6 +71,7 @@ export default function Header() {
                     src="/logo.svg"
                     alt="logo" 
                     className='hover:cursor-pointer w-[51px] h-[51px]'
+                    onClick={handleLogoClick} 
                 />
                 <SearchInput 
                     className='w-full'
@@ -98,13 +87,9 @@ export default function Header() {
                         <HiOutlineBars2 className='text-[#4E4E4E] w-[51px] h-[31px] hover:cursor-pointer transition-all duration-300' />
                     )}
                 </button>
-                <AnimatePresence>
+            
                     {isMenuOpen && (
-                        <motion.div
-                            initial={{ opacity: 0, x: '100%' }}
-                            animate={{ opacity: 1, x: '0%' }}
-                            exit={{ opacity: 0, x: '100%' }}
-                            transition={{ duration: 0.3 }}
+                        <div
                             className="fixed top-0 right-0 h-screen w-full bg-black shadow-lg z-10"
                         >
                             <div className="absolute top-[20px] left-[10px] sm:left-[20px]">
@@ -119,9 +104,10 @@ export default function Header() {
                                 <div className='hover:cursor-pointer font-silkscreen text-[25px] sl:text-[30px]'>
                                     <span>HOME</span>
                                 </div>
-                                <div className='font-silkscreen text-[25px] sl:text-[30px] flex justify-between items-center gap-[15px]'>
+                                <div >
                                     {wallet ? (
-                                        <>
+                                        <div className='font-silkscreen text-[25px] sl:text-[30px] flex justify-between items-center gap-[15px]'
+                                             onClick={handleDisconnect}>
                                             <div className="flex items-center gap-[15px]">
                                                 <img 
                                                     src="/assets/connected-wallet.svg" 
@@ -130,7 +116,7 @@ export default function Header() {
                                                 <span className="text-[#0099FE] text-[20px] font-spline-sans-mono">{typeof wallet === 'string' ? truncateAddress(wallet) : truncateAddress(wallet.account.address)}</span>
                                             </div>
                                             <div
-                                                onClick={handleDisconnect}
+                                              
                                                 className="hover:cursor-pointer"
                                             >
                                                 <img 
@@ -138,21 +124,23 @@ export default function Header() {
                                                     className="w-[25px] h-[25px]"
                                                 />
                                             </div>
-                                        </>
+                                        </div>
                                     ) : (
-                                        <>
+                                        <div className='font-silkscreen text-[25px] sl:text-[30px] flex justify-between items-center gap-[15px]'
+                                             onClick={handleConnectWallet}
+                                        >
                                             <p>CONNECT WALLET</p>
                                             <div>
                                                 <img 
                                                     src="/assets/connect-wallet.svg" 
                                                     className="w-[33px] h-[30px]"
-                                                    onClick={handleConnectWallet}
+                                                   
                                                 />
                                                 <div ref={tonButtonRef} className="absolute opacity-0 pointer-events-none">
                                                     <TonConnectButton />
                                                 </div>
                                             </div>
-                                        </>
+                                        </div>
                                     )}
                                 </div>
                                 <div className='hover:cursor-pointer font-silkscreen text-[25px] sl:text-[30px]'>
@@ -200,9 +188,9 @@ export default function Header() {
                                 <FaDiscord className='text-white w-[39px] h-[28px]' />
                             </div>
                           </div>
-                        </motion.div>
+                        </div>
                     )}
-                </AnimatePresence>
+               
             </header>    
         </>
     )

@@ -6,10 +6,15 @@ import CollectionCard from "../../../components/molecules/create-collection/coll
 import { useNavigate } from "react-router-dom";
 import { useTonConnect } from "@/hooks/useTonConnect";
 import { useSnackbar } from "notistack";
+import { Slide, SlideProps } from '@mui/material';
+
+const SlideTransition = (props: SlideProps) => {
+  return <Slide {...props} direction="left" />;
+};
 
 export default function CreateCollection() {
     const navigate = useNavigate();
-    const snackbar = useSnackbar();
+    const { enqueueSnackbar, closeSnackbar } = useSnackbar();
     const {network, wallet, sender } = useTonConnect();
     const scrollContainerRef = React.useRef<HTMLDivElement>(null);
     const [displayCount, setDisplayCount] = React.useState(4);
@@ -17,7 +22,11 @@ export default function CreateCollection() {
 
     const handleCreateCollection = () => {
         if (!wallet) {
-            snackbar.enqueueSnackbar("Wallet is not connected!", {variant: "error"})
+            enqueueSnackbar("Wallet is not connected!", {
+                variant: "error",
+                autoHideDuration: 1000,
+                TransitionComponent: SlideTransition,
+            });
             return;
         }
         navigate('/collection/create/1');

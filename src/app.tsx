@@ -17,6 +17,7 @@ import OwnerPage from "./pages/owner";
 import NftPage from "./pages/nft";
 import { ToastContainer } from "react-toastify";
 import { SnackbarProvider, enqueueSnackbar } from 'notistack';
+import { WalletProvider } from '@/context/WalletContext';
 
 const App = () => {
 
@@ -26,23 +27,25 @@ const App = () => {
 
   return (
     <BrowserRouter>
-      <CollectionProvider>
-        <SnackbarProvider anchorOrigin={{ vertical: 'top', horizontal: 'right' }}>
-          <Routes>
-            <Route path="/collection/create" element={<CreateCollectionPage />}/>
-            <Route path="/owner/:address" element={<OwnerPage />}/>
-            <Route path="/collection/create/:step" element={<CreateCollectionStepPage />}/>
-            <Route path="/collection/:collection" element={<NFTSMintPage />}/>
-            <Route path="/nft/:id" element={<NftPage />}/>
-            <Route path="/walletconfirm" element={<ConfirmWalletPage />}/>
-            {/* <Route path="/owner/:address" element={<AccountPage />}/> */}
-            {/* <Route path="/collection/create" element={<CollectionCreatePage />}/> */}
-            {/* <Route path="/collection/:collection" element={<SingleCollectionPage />} /> */}
-            <Route path="/item/:item" element={<SingleItemPage />} />
-            <Route path="/" element={<CreateCollectionPage />} />
-          </Routes>
-        </SnackbarProvider>
-      </CollectionProvider>
+      <SnackbarProvider anchorOrigin={{ vertical: 'top', horizontal: 'right' }}>
+        <WalletProvider>
+          <CollectionProvider>
+            <Routes>
+              <Route path="/collection/create" element={<CreateCollectionPage />}/>
+              <Route path="/owner/:address" element={<OwnerPage />}/>
+              <Route path="/collection/create/:step" element={<CreateCollectionStepPage />}/>
+              <Route path="/collection/:collection" element={<NFTSMintPage />}/>
+              <Route path="/nft/:id" element={<NftPage />}/>
+              <Route path="/walletconfirm" element={<ConfirmWalletPage />}/>
+              {/* <Route path="/owner/:address" element={<AccountPage />}/> */}
+              {/* <Route path="/collection/create" element={<CollectionCreatePage />}/> */}
+              {/* <Route path="/collection/:collection" element={<SingleCollectionPage />} /> */}
+              <Route path="/item/:item" element={<SingleItemPage />} />
+              <Route path="/" element={<CreateCollectionPage />} />
+            </Routes>
+          </CollectionProvider>
+        </WalletProvider>
+      </SnackbarProvider>
     </BrowserRouter>
   );
 };
