@@ -162,6 +162,12 @@ export default function ThirdStep() {
     };
 
     const handleAddPair = () => {
+        // Check if the last pair has both key and value filled
+        const lastPair = formData.metadata[formData.metadata.length - 1];
+        if (!lastPair.key.trim() || !lastPair.value.trim()) {
+            return;
+        }
+
         setFormData(prev => ({
             ...prev,
             metadata: [...prev.metadata, { key: '', value: '' }]

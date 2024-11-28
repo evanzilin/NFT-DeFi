@@ -43,7 +43,7 @@ export default function MetaData({
                             value={pair.value}
                             onChange={(e) => onUpdatePair(index, 'value', e.target.value)}
                         />
-                        {pairs.length  && (
+                        {pairs.length && pair.key && pair.value && (
                             <div className="absolute top-[50%] translate-y-[-50%] right-[-25px] w-[23px] h-[23px]">
                                 <FiMinus 
                                     className={`${isLoading ? 'text-[#484848] cursor-not-allowed' : 'text-[#FF0000]'} w-full h-full cursor-pointer`} 
@@ -52,7 +52,7 @@ export default function MetaData({
                             </div>
                         )}
                     </div>
-                    {index === pairs.length - 1 && (
+                    {index === pairs.length - 1 && pair.key && pair.value && (
                         <div className="flex justify-center items-center pt-[14px]">
                             <GoPlus 
                                 className={`${isLoading ? 'text-[#484848] cursor-not-allowed' : 'text-[#0099FE]'} w-[33px] h-[33px] cursor-pointer`} 
