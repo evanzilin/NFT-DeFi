@@ -32,7 +32,7 @@ export default function CreateCollectionFirstStep() {
     });
 
     const [isLoading, setIsLoading] = React.useState(false);
-    const [isUploaded, setIsUploaded] = React.useState(Object.values(ipfsUrls).some(url => url !== null));
+    const [isUploaded, setIsUploaded] = React.useState(false);
 
     const handleFileUpload = (file: File, type: string) => {
         setUploadedFiles(prev => ({
