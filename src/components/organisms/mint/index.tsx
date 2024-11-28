@@ -201,7 +201,7 @@ export default function Mint({collection, collectionInfo }: MintProps) {
              <div className="relative">
                 <MotionModal isOpen={showSuccessMessage}>
                     <NftSuccessMessage 
-                        className="absolute z-[10] top-0 left-0 w-full bg-black"
+                        className="w-full bg-black"
                         avatar={stats.image}
                         index={stats.minted_nfts}
                         collectionName={stats.name}
@@ -211,7 +211,7 @@ export default function Mint({collection, collectionInfo }: MintProps) {
                 </MotionModal>
                 <MotionModal isOpen={showErrorMessage}>
                     <NftErrorMessage 
-                        className="absolute z-[10] top-0 left-0 w-full bg-black"
+                        className="w-full bg-black"
                         avatar={stats.image}
                         index={stats.minted_nfts}
                         collectionName={stats.name}

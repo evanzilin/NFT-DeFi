@@ -202,13 +202,13 @@ export default function ThirdStep() {
             <MotionModal isOpen={showHelp}>
                 {helpTitle === 'STEP 3' ? (
                     <ThirdStepHelp 
-                        className="absolute z-[10] top-0 left-0 w-full bg-black"
+                        className="w-full bg-black"
                         onClose={() => setShowHelp(false)} 
                         onOk={() => setShowHelp(false)}
                     />
                 ) : (
                     <Help 
-                        className="absolute z-[10] top-0 left-0 w-full bg-black"
+                        className="w-full bg-black"
                         onClose={() => setShowHelp(false)} 
                         onOk={() => setShowHelp(false)}
                         title={helpTitle}
@@ -218,7 +218,7 @@ export default function ThirdStep() {
             </MotionModal>
             <MotionModal isOpen={showSuccessMessage}>
                 <CollectionSuccessMessage 
-                    className="absolute z-[10] top-0 left-0 w-full bg-black"
+                    className="w-full bg-black"
                     collectionName={formData.collectionName}
                     onClose={() => setShowSuccessMessage(false)}
                     onClick={() => {navigate(`/collection/${collectionAddress}`)}}
@@ -226,7 +226,7 @@ export default function ThirdStep() {
             </MotionModal>
             <MotionModal isOpen={showErrorMessage}>
                 <CollectionErrorMessage 
-                    className="absolute z-[10] top-0 left-0 w-full bg-black"
+                    className="w-full bg-black"
                     errorMessage={errorMessage}
                     onClose={() => setShowErrorMessage(false)}
                     onClick={() => {setShowErrorMessage(false)}}
