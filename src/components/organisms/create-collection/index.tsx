@@ -6,11 +6,7 @@ import CollectionCard from "../../../components/molecules/create-collection/coll
 import { useNavigate } from "react-router-dom";
 import { useWallet } from "@/context/WalletContext";
 import { useSnackbar } from "notistack";
-import { Slide, SlideProps } from '@mui/material';
 
-const SlideTransition = (props: SlideProps) => {
-  return <Slide {...props} direction="left" />;
-};
 
 export default function CreateCollection() {
     const navigate = useNavigate();
@@ -25,7 +21,6 @@ export default function CreateCollection() {
             enqueueSnackbar("Wallet is not connected!", {
                 variant: "error",
                 autoHideDuration: 1000,
-                TransitionComponent: SlideTransition,
             });
             toggleMenu();
             return;
