@@ -60,6 +60,51 @@ const CollectionCreateForm = () => {
     }
   };
 
+  const filesBackendLoadMultiple = async (
+    event: ChangeEvent<HTMLInputElement>
+  ) => {
+    const files = event.target.files;
+  
+    if (files && files.length >= 3) {
+      // Создаем FormData и добавляем файлы
+      const formData = new FormData();
+      formData.append("files", files[0], "collectionPhotoUrl");
+      formData.append("files", files[1], "collectionBackgroundUrl");
+      formData.append("files", files[2], "itemPhotoUrl");
+  
+      try {
+        const response = await fetch(`${BACKEND_URL}files/loadphotos`, {
+          method: "POST",
+          body: formData,
+        });
+  
+        if (!response.ok) {
+          throw new Error("Files upload failed");
+        }
+  
+        const result = await response.json();
+        const urls = result.urls;
+  
+        if (urls.length >= 3) {
+          setCollectionPhotoUrl(urls[0]);
+          setCollectionBackgroundUrl(urls[1]);
+          setItemPhotoUrl(urls[2]);
+        } else {
+          throw new Error("Not all URLs returned from the server");
+        }
+  
+        console.log("Files uploaded successfully:", urls);
+      } catch (error) {
+        console.error("Error uploading files:", error);
+        alert(
+          "Error in loading files. Such as our server was shut down. Ask us to restart it"
+        );
+      }
+    } else {
+      alert("Please select at least 3 files for upload.");
+    }
+  };
+
   const saveCollectionEntry = async () => {
     if (!collectionName) return;
     const collectionMintData: CollectionMintEntry = {

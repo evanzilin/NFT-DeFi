@@ -10,6 +10,7 @@ import { BACKEND_URL } from "@/config";
 import { useCollection } from '@/context/CollectionContext';
 import MotionModal from "@/components/atomics/motion-modal";
 import { IoCheckmarkSharp } from "react-icons/io5";
+import { toast } from 'react-toastify';
 
 export default function CreateCollectionFirstStep() {
     const navigate = useNavigate();    
@@ -50,6 +51,12 @@ export default function CreateCollectionFirstStep() {
             for (const [type, file] of Object.entries(uploadedFiles)) {
                 if (!file) continue;
 
+                if (type !== Object.keys(uploadedFiles)[0]) {
+                    await new Promise(resolve => setTimeout(resolve, 1000));
+                }
+
+                alert(`Uploading ${type} file...`);
+
                 const formData = new FormData();
                 formData.append("file", file);
 
@@ -82,16 +89,20 @@ export default function CreateCollectionFirstStep() {
                         ...prev,
                         [type]: result.url
                     }));
+                    toast.success(`Successfully uploaded ${type} file!`);
                 } catch (error) {
                     console.error(`Error uploading ${type} file:`, error);
+                    alert(`Failed to upload ${type} file. Please try again.`);
                     throw new Error(`Failed to upload ${type} file`);
                 }
             }
             
             setIpfsUrls(newIpfsUrls);
             setIsUploaded(true);
+            alert('All files uploaded successfully!');
         } catch (error) {
             console.error("Error uploading files:", error);
+            toast.error('Failed to upload all files. Please try again.');
             setIsUploaded(false);
             setIsLoading(false);
             return;
