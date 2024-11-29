@@ -20,7 +20,7 @@ interface OwnerProps  {
 
 export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
   const navigate = useNavigate();
-  const [isOwnerView, setIsOwnerView] = React.useState(false);
+  const [isOwnerView, setIsOwnerView] = React.useState(true);
   const [isEditView, setIsEditView] = React.useState(false);
   const [ownerData, setOwnerData] = useState(exampleOwnerData);
   const [socialValues, setSocialValues] = useState(exampleOwnerData.socials.map(s => s.url));
