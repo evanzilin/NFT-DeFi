@@ -21,7 +21,7 @@ import { WalletProvider } from '@/context/WalletContext';
 
 const App = () => {
   useEffect(() => {
-    alert(`Current Version: 1.10.0`);
+    alert(`Current Version: 1.11.0`);
   }, []);
 
   return (
