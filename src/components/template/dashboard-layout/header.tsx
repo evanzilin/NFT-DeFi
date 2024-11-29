@@ -12,6 +12,8 @@ import { useTelegram } from "@/hooks/useTelegram";
 import { useSnackbar } from "notistack";
 import { useWallet } from '@/context/WalletContext';
 import { useTonConnect } from "@/hooks/useTonConnect";
+import { useNavigate } from "react-router-dom";
+import { enqueueSnackbar } from 'notistack';
 // Add type for wallet
 interface Wallet {
     account: {
@@ -26,6 +28,7 @@ interface TelegramUser {
 }
 
 export default function Header() {
+
     const { isMenuOpen, toggleMenu } = useWallet();
     const tonButtonRef = React.useRef<HTMLDivElement>(null);
     const { wallet, disconnect } = useWallet();
@@ -61,6 +64,18 @@ export default function Header() {
 
     const handleDisconnect = () => {
         disconnect();
+    };
+
+    const navigate = useNavigate();
+
+    const handleMyCollections = () => {
+        if (!wallet) {
+            enqueueSnackbar('Please connect your wallet first', { variant: 'warning' });
+            return;
+        }
+        toggleMenu();
+        const address = typeof wallet === 'string' ? wallet : wallet.account.address;
+        navigate(`/owner/${address}`);
     };
 
     return (
@@ -100,7 +115,12 @@ export default function Header() {
                         </div>
                         <div className='relative h-full'>
                             <div className="mt-[76px] border-[#1E1E1E] border-t-[1px] pt-[16px] pl-[20px] pr-[30px] sl:pl-[20px] flex flex-col gap-[20px]">
-                                <div className='hover:cursor-pointer font-silkscreen text-[25px] sl:text-[30px]'>
+                                <div className='hover:cursor-pointer font-silkscreen text-[25px] sl:text-[30px]     '
+                                    onClick={() => {
+                                        toggleMenu();
+                                        navigate('/')
+                                    }}
+                                >
                                     <span>HOME</span>
                                 </div>
                                 <div >
@@ -142,10 +162,19 @@ export default function Header() {
                                         </div>
                                     )}
                                 </div>
-                                <div className='hover:cursor-pointer font-silkscreen text-[25px] sl:text-[30px]'>
+                                <div 
+                                    className='hover:cursor-pointer font-silkscreen text-[25px] sl:text-[30px]'
+                                    onClick={handleMyCollections}
+                                >
                                     <span>MY COLLECTIONS</span>
                                 </div>
-                                <div className='hover:cursor-pointer font-silkscreen text-[25px] sl:text-[30px]'>
+                                <div 
+                                    onClick={() => {
+                                        toggleMenu();
+                                        navigate('/collection/create')
+                                    }}
+                                    className='hover:cursor-pointer font-silkscreen text-[25px] sl:text-[30px]'
+                                >
                                     <span>CREATE COLLECTION</span>
                                 </div>
                                 <div className='font-silkscreen text-[25px] sl:text-[30px] flex justify-between items-center gap-[15px]'>
