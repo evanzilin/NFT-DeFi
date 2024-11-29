@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { useTonConnectUI } from '@tonconnect/ui-react';
 import { useSnackbar } from 'notistack';
-
+import { useTonConnect } from "@/hooks/useTonConnect";
 interface Wallet {
     account: {
         address: string;
@@ -20,7 +20,7 @@ interface WalletContextType {
 const WalletContext = createContext<WalletContextType | undefined>(undefined);
 
 export function WalletProvider({ children }: { children: React.ReactNode }) {
-    const [wallet, setWallet] = useState<Wallet | null>(null);
+    const {wallet} = useTonConnect() as { wallet: Wallet | null };
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [tonConnectUI] = useTonConnectUI();
     const { enqueueSnackbar } = useSnackbar();
@@ -30,22 +30,15 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     };
 
     useEffect(() => {
-        const unsubscribe = tonConnectUI.onStatusChange((wallet) => {
-            setWallet(wallet as Wallet | null);
+      
             if (wallet) {
                 enqueueSnackbar("Wallet connected successfully!", { variant: "success", autoHideDuration: 1000 });
-            }
-        });
-
-        return () => {
-            unsubscribe();
-        };
-    }, [tonConnectUI, enqueueSnackbar]);
+        }
+    }, [wallet]);
 
     const disconnect = async () => {
         try {
             await tonConnectUI.disconnect();
-            setWallet(null);
             enqueueSnackbar("Wallet is disconnected!", {
                 variant: "info",
                 autoHideDuration: 1000,

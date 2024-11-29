@@ -6,13 +6,12 @@ import { useState } from 'react';
 import { FaTelegramPlane } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
 import { FaDiscord } from "react-icons/fa6";
-import { useTonConnect } from "@/hooks/useTonConnect";
 import { TonConnectButton, useTonConnectUI } from "@tonconnect/ui-react";
 import TonWeb from 'tonweb';
 import { useTelegram } from "@/hooks/useTelegram";
 import { useSnackbar } from "notistack";
 import { useWallet } from '@/context/WalletContext';
-
+import { useTonConnect } from "@/hooks/useTonConnect";
 // Add type for wallet
 interface Wallet {
     account: {
@@ -30,6 +29,8 @@ export default function Header() {
     const { isMenuOpen, toggleMenu } = useWallet();
     const tonButtonRef = React.useRef<HTMLDivElement>(null);
     const { wallet, disconnect } = useWallet();
+
+    // const {wallet} = useTonConnect() as { wallet: Wallet | null };
 
     const { isAuthenticated, login: telegramLogin, logout: telegramLogout, user } = useTelegram() as {
         isAuthenticated: boolean;
