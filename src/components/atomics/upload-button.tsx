@@ -1,5 +1,6 @@
 import * as React from "react";
 import CancelButton from "./cancel-button";
+import { useSnackbar } from "notistack";
 
 type Props = {
     className?: string;
@@ -20,13 +21,13 @@ export default function UploadButton({
 }: Props) {
     const fileInputRef = React.useRef<HTMLInputElement>(null);
     const [selectedImage, setSelectedImage] = React.useState<string | null>(null);
-
+    const { enqueueSnackbar } = useSnackbar();
     const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
     if (!file) return;
         // Check file size (convert maxFileSize from KB to bytes)
-    if (maxFileSize && file.size > maxFileSize * 1024) {
-        alert(`File size must be less than ${maxFileSize}KB`);
+    if (maxFileSize && file.size > maxFileSize * 1024*1024) {
+        enqueueSnackbar(`File size must be less than ${maxFileSize}MB`, { variant: 'error', autoHideDuration: 1000 });
         return;
     }
    
@@ -83,7 +84,7 @@ export default function UploadButton({
                             </div>
                             <div className="flex flex-col items-center text-[13px] font-spline-sans-mono pt-[5px]">
                                 <span className="line-height-1">{maxResolution?.width}x{maxResolution?.height}</span>
-                                <span className="line-height-1"> {maxFileSize ? `<${maxFileSize}Kb` : ''}</span>
+                                <span className="line-height-1"> {maxFileSize ? `<${maxFileSize}MB` : ''}</span>
                             </div>
                         </div>
                     </>

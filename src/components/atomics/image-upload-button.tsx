@@ -1,5 +1,5 @@
 import * as React from "react";
-
+import { useSnackbar } from "notistack";
 interface ImageUploadButton {
     className?: string;
     maxResolution?: { width: number; height: number };
@@ -9,10 +9,10 @@ interface ImageUploadButton {
 
 export default function ImageUploadButton({ className, maxResolution, maxFileSize, onFileSelect }: ImageUploadButton) {
     const fileInputRef = React.useRef<HTMLInputElement>(null);
-
+    const { enqueueSnackbar } = useSnackbar();
     const validateImage = async (file: File): Promise<boolean> => {
-        if (maxFileSize && file.size > maxFileSize * 1024) {
-            alert('File size exceeds maximum limit');
+        if (maxFileSize && file.size > maxFileSize * 1024*1024) {
+            enqueueSnackbar(`File size must be less than ${maxFileSize}MB`, { variant: 'error', autoHideDuration: 1000 });
             return false;
         }
         return true;
@@ -49,7 +49,7 @@ export default function ImageUploadButton({ className, maxResolution, maxFileSiz
             </div>
             <div className="flex flex-col items-center text-[13px] font-spline-sans-mono pt-[5px]">
                 <span className="line-height-1">{maxResolution?.width}x{maxResolution?.height}</span>
-                <span className="line-height-1"> {maxFileSize ? `<${maxFileSize}Kb` : ''}</span>
+                <span className="line-height-1"> {maxFileSize ? `<${maxFileSize}MB` : ''}</span>
             </div>
         </div>
     );
