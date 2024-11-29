@@ -42,54 +42,49 @@ export default function CreateCollectionFirstStep() {
     };
 
       const fileBackendLoad = async () => {
+        if (!uploadedFiles.cover || !uploadedFiles.icon || !uploadedFiles.nft) {
+           console.log("Please upload all files");
+            return;
+        }
         setIsLoading(true);
         setIsUploaded(false);
         
         try {
-            const newIpfsUrls = { cover: null, icon: null, nft: null };
-            for (const [type, file] of Object.entries(uploadedFiles)) {
-                if (!file) continue;
-
-                const formData = new FormData();
-                formData.append("file", file);
-
-                const uploadWithRetry = async (retries = 3) => {
-                    for (let i = 0; i < retries; i++) {
-                        try {
-                            const response = await fetch(`${BACKEND_URL}files/loadphoto`, {
-                                method: "POST",
-                                body: formData,
-                                signal: AbortSignal.timeout(30000),
-                            });
-
-                            if (!response.ok) {
-                                throw new Error(`HTTP error! status: ${response.status}`);
-                            }
-
-                            const result = await response.json();
-                            return result;
-                        } catch (error) {
-                            if (i === retries - 1) throw error;
-                            await new Promise(resolve => setTimeout(resolve, 1000 * Math.pow(2, i)));
-                        }
-                    }
-                };
-
-                try {
-                    const result = await uploadWithRetry();
-                    newIpfsUrls[type] = result.url;
-                    setIpfsUrl(prev => ({
-                        ...prev,
-                        [type]: result.url
-                    }));
-                } catch (error) {
-                    console.error(`Error uploading ${type} file:`, error);
-                    throw new Error(`Failed to upload ${type} file`);
-                }
+            const formData = new FormData();
+            // Add files in specific order
+            console.log(uploadedFiles);
+            formData.append("files", uploadedFiles.cover, "collectionBackgroundUrl");
+            formData.append("files", uploadedFiles.icon, "collectionPhotoUrl");
+            formData.append("files", uploadedFiles.nft, "itemPhotoUrl");
+            console.log(formData);
+            for (let pair of formData.entries()) {
+                console.log(pair[0], pair[1]); // This will show each file entry
             }
-            
-            setIpfsUrls(newIpfsUrls);
-            setIsUploaded(true);
+            const response = await fetch(`${BACKEND_URL}files/loadphotos`, {
+                method: "POST",
+                body: formData,
+            });
+
+            if (!response.ok) {
+                throw new Error("Files upload failed");
+            }
+
+            const result = await response.json();
+            const urls = result.urls;
+
+            if (urls.length >= 3) {
+                const newIpfsUrls = {
+                    cover: urls[0],
+                    icon: urls[1],
+                    nft: urls[2]
+                };
+                setIpfsUrl(newIpfsUrls);
+                setIpfsUrls(newIpfsUrls);
+                setIsUploaded(true);
+            } else {
+                throw new Error("Not all URLs returned from the server");
+            }
+
         } catch (error) {
             console.error("Error uploading files:", error);
             setIsUploaded(false);
