@@ -80,6 +80,7 @@ export default function Mint({collection, collectionInfo }: MintProps) {
                     while (attempts < MAX_ATTEMPTS) {
                         const isDeployed = await backend.getDeployStatus(collectionInfo?.next_item_address);
                     if (isDeployed) {
+                        setIsMinting(false);
                         setShowSuccessMessage(true);
                         return;
                     }
@@ -89,10 +90,12 @@ export default function Mint({collection, collectionInfo }: MintProps) {
                 }
                 
                 // If we get here, deployment didn't complete within 2 minutes
+                setIsMinting(false);
                 setShowErrorMessage(true);
                 setErrorMessage("Deployment timeout after 2 minutes!");
             } else {
                 setShowErrorMessage(true);
+                setIsMinting(false);
             }
         } catch (error) {
             if (error.message.includes('Reject request')) {

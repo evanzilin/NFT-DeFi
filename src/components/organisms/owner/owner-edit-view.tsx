@@ -31,7 +31,8 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
   const stats = useMemo(() => ({
     created_collections: ownerDatas?.collections?.length || 0,
     minted_nfts: ownerDatas?.collections?.reduce((sum, collection) => sum + collection.next_item_index , 0) || 0,
-    earned: ownerDatas?.collections?.reduce((sum, collection) => sum + (collection.next_item_index  * collection.price/1000000000), 0) || 0,
+    earned: Number((ownerDatas?.collections?.reduce((sum, collection) => 
+      sum + (collection.next_item_index * collection.price/1000000000), 0) || 0).toFixed(2)),
   }), [ownerDatas]);
 
   const handleViewToggle = () => {
