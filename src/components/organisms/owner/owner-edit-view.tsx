@@ -20,7 +20,7 @@ interface OwnerProps  {
 
 export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
   const navigate = useNavigate();
-  const [isOwnerView, setIsOwnerView] = React.useState(false);
+  const [isOwnerView, setIsOwnerView] = React.useState(true);
   const [isEditView, setIsEditView] = React.useState(false);
   const [ownerData, setOwnerData] = useState(exampleOwnerData);
   const [socialValues, setSocialValues] = useState(exampleOwnerData.socials.map(s => s.url));
@@ -124,7 +124,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
             <ImageUploadButton 
                 className="absolute top-[24px] right-[24px]"
                 maxResolution={{width: 2880,height: 640}}
-                maxFileSize={300}
+                maxFileSize={5}
                 onFileSelect={(file) => {
                     updateBackground(file);
                 }}
@@ -148,7 +148,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
                 <ImageUploadButton 
                     className="absolute z-[10] top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%]"
                 maxResolution={{width: 1024, height: 1024}}
-                maxFileSize={300}
+                maxFileSize={2}
                 onFileSelect={(file) => {
                     updateAvatar(file);
                 }}
