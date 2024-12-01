@@ -1,5 +1,6 @@
 import * as React from "react";
 import { useEffect, useState } from "react";
+import { fetchData } from "@/types";
 interface  CollectionCardType {
     className: string,
     data_url?: string,
@@ -13,12 +14,10 @@ interface  CollectionCardType {
 export default function CollectionCard({className, data_url, image, name, value, totalMintCount, currentMintedCount }: CollectionCardType) {
     const [collectionData, setCollectionData] = useState<any | null>(null);
     useEffect(() => {
-        if (data_url && typeof data_url === 'string') {
-            async function fetchData() {
-                const data = await fetch(data_url || '').then(res => res.json());
+        if (data_url) {
+            fetchData(data_url).then((data) => {
                 setCollectionData(data);
-            }
-            fetchData();
+            });
         }
     }, [data_url])
     

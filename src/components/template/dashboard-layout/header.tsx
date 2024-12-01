@@ -75,7 +75,9 @@ export default function Header() {
         }
         toggleMenu();
         const address = typeof wallet === 'string' ? wallet : wallet.account.address;
-        navigate(`/owner/${address}`);
+        const rawAddress = new TonWeb.utils.Address(address);
+        const userFriendlyAddress = rawAddress.toString(true, true, true);
+        navigate(`/owner/${userFriendlyAddress}`);
     };
 
     return (

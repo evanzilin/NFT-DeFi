@@ -66,6 +66,7 @@ export default function ThirdStep() {
                 address?: string;
                 transaction?: any;
             }
+            console.log(dataToSend);
             const result = await masterContract.mintCollection(dataToSend) as MintResult;
             setCollectionAddress(result.address || null);
             

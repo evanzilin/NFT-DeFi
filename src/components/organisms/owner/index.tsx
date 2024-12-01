@@ -14,7 +14,7 @@ export default function Owner ({ ownerData }: { ownerData: OwnerData | null }) {
         collectionData = {ownerData?.collections || []}
       />
       <OwnerNft 
-        collectionData = {ownerData?.collections || []}
+        itemsData = {ownerData?.items || []}
       />
     </>
   )
