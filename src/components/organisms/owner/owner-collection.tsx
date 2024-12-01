@@ -45,6 +45,7 @@ export default function OwnerCollection({ collectionData }: OwnerCollectionProps
                         />
                     ))}
                 </div>
+                {collectionData.length > displayCount && (
                 <div 
                     className={`pt-[17px] flex justify-center flex-col items-center cursor-pointer ${
                         isLoading ? 'animate-bounce' : 'hover:scale-105'
@@ -64,6 +65,7 @@ export default function OwnerCollection({ collectionData }: OwnerCollectionProps
                         {isLoading ? 'LOADING...' : displayCount >= collectionData.length ? 'SHOW LESS' : 'LOAD MORE'}
                     </span>
                 </div>
+                )}
             </div>
 
        </div>

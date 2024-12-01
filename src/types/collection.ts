@@ -18,21 +18,26 @@ export interface CollectionDataCache {
 }
 
 export interface OwnerData {
-  collections: {
-    address: string;
-    next_item_index: number;
-    data_url: string;
-    item_data_url: string;
-    mint_limit: number;
-    price: number;
-  }[],
-  items: {
-    address: string; 
-    minter: string;
-    data_url: string;
-    collection: string;
-    index_in_collection: string;
-  }[]
+  collections: OwnerCollectionData[],
+  items:OwnerNftData[]
+}
+
+export interface OwnerCollectionData {
+  address: string;
+  data_url: string;
+  id :Number;
+  item_data_url: string;
+  mint_limit: number;
+  next_item_index: number;
+  owner_id: number;
+  price: number;
+  saved_at: string;
+}
+export interface OwnerNftData {
+  collection: string;
+  data_url: string;
+  index_in_collection: string;
+   minter: string;
 }
 
 export interface ItemFileData {
@@ -78,4 +83,15 @@ export interface MasterStandardData {
   master: string;
   collection_creation_price: number;
   next_collection_index: number;
+}
+
+export async function fetchData(dataUrl: string): Promise<any | null> {
+  try {
+      const response = await fetch(dataUrl);
+      const data = await response.json();
+      return data;
+  } catch (error) {
+      console.error('Error fetching data:', error);
+      return null;
+  }
 }
