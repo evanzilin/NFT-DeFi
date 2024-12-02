@@ -34,10 +34,16 @@ export interface OwnerCollectionData {
   saved_at: string;
 }
 export interface OwnerNftData {
+  address: string;
   collection: string;
   data_url: string;
   index_in_collection: string;
    minter: string;
+}
+
+export interface Attribute {
+  trait_type: string;
+  value: string;
 }
 
 export interface ItemFileData {
@@ -45,6 +51,7 @@ export interface ItemFileData {
   description?: string;
   marketplace?: string;
   image: string;
+  attributes: Attribute[];
 }
 
 export interface CollectionMintEntry {
