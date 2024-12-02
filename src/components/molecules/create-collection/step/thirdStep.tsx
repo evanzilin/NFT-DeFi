@@ -20,6 +20,7 @@ import { helpDescription } from "@/data/help";
 import MotionModal from "@/components/atomics/motion-modal";
 import { backend } from "@/services/backend";
 import { useSnackbar } from "notistack";
+import { Attribute } from "@/types";
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -69,6 +70,7 @@ export default function ThirdStep() {
             console.log(dataToSend);
             const result = await masterContract.mintCollection(dataToSend) as MintResult;
             setCollectionAddress(result.address || null);
+            console.log(result, 'result');
             
             if (result.success && result.address) {
                 // Check deployment status every 5 seconds for 2 minutes
@@ -126,7 +128,13 @@ export default function ThirdStep() {
                 social_links: [],
               },
               item: {
+                name: formData.nftName || formData.collectionName,
+                description: formData.nftDescription || formData.description,
                 image: ipfsUrls.nft || "",
+                attributes: formData.metadata.map(({ key, value }) => ({
+                  trait_type: key,
+                  value: value
+                })) as Attribute[],
               },
             };
             const response = await fetch(`${BACKEND_URL}files/loadcollection`, {

@@ -40,11 +40,17 @@ export interface OwnerNftData {
    minter: string;
 }
 
+export interface Attribute {
+  trait_type: string;
+  value: string;
+}
+
 export interface ItemFileData {
   name?: string;
   description?: string;
   marketplace?: string;
   image: string;
+  attributes: Attribute[];
 }
 
 export interface CollectionMintEntry {

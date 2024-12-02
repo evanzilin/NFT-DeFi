@@ -117,6 +117,7 @@ const CollectionCreateForm = () => {
       },
       item: {
         image: itemPhotoUrl || "",
+        attributes: [],
       },
     };
     const response = await fetch(`${BACKEND_URL}files/loadcollection`, {
