@@ -1,16 +1,16 @@
 export const uploadButtonData = [
     {
-        maxResolution:{width: 2880, height: 640},
+        maxResolution:{width: 4080, height: 4080},
         maxFileSize:5,
         text:"COVER"
     },
     {
-        maxResolution:{width: 1024, height: 1024},
-        maxFileSize:1,
+        maxResolution:{width: 4080, height: 4080},
+        maxFileSize:2,
         text:"ICON"
     },
     {
-        maxResolution:{width: 1024, height: 1024},
+        maxResolution:{width: 4080, height: 4080},
         maxFileSize:5,
         text:"NFT"
     }
