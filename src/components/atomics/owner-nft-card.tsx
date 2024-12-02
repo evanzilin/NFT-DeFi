@@ -18,37 +18,13 @@ interface OwnerNFTCardProps {
 
 const OwnerNFTCard = ({ className, item }: OwnerNFTCardProps) => {
     const [metadata, setMetadata] = useState<NFTMetadata | null>(null);
-    const [collection, setCollection] = useState<any | null>(null);
-    const [price, setPrice] = useState<number | null>(null);
     const [isLoading, setIsLoading] = useState<boolean>(true);
 
     useEffect(() => {
-    
-        const getCollectionDataWithRetry = async (collection: string, retries = 3) => {
-            for (let i = 0; i < retries; i++) {
-                try {
-                    const data = await backend.getCollectionData(collection);
-                    return data;
-                } catch (error) {
-                    if (i === retries - 1) throw error;
-                    // Wait for 1 second before retrying
-                    await new Promise(resolve => setTimeout(resolve, 1000));
-                }
-            }
-        };
-
         const fetchNFTData = async () => {
             setIsLoading(true);
             try {
-                const collectionData = await getCollectionDataWithRetry(item.collection);
-                const metadataData = await fetchData(item.data_url);
-
-                if (collectionData) {
-                    const collectionMetadata = await fetchData(collectionData.data_url);
-                    setCollection(collectionMetadata);
-                    setPrice(collectionData.price);
-                }
-                
+                const metadataData = await fetchData(item.data_url);    
                 setMetadata(metadataData);
             } catch (error) {
                 console.error('Error fetching NFT data:', error);
@@ -73,20 +49,16 @@ const OwnerNFTCard = ({ className, item }: OwnerNFTCardProps) => {
                     <img src={metadata?.image || ''} className="w-full aspect-square" />
                     <div className="flex flex-col w-full">
                         <div className="flex justify-between">
-                            {collection?.name && collection.name.length > 7 ? (
+                            {metadata?.name && metadata.name.length > 7 ? (
                                 <>
-                                    <p className="text-[12px] w-[calc(100%-10px)] truncate">{collection.name.slice(0, -3)}</p>
-                                    <p className="text-[12px]">{collection.name.slice(-3)}</p>
+                                    <p className="text-[12px] w-[calc(100%-10px)] truncate">{metadata.name.slice(0, -3)}</p>
+                                    <p className="text-[12px]">{metadata.name.slice(-3)}</p>
                                 </>
                             ) : (
-                                <p className="text-[12px]">{collection?.name}</p>
+                                <p className="text-[12px]">{metadata?.name}</p>
                             )}
                         </div>
                         <p className="text-[12px]">#{item.index_in_collection}</p>
-                        <p className="text-[10px]">MINTED FOR:</p>
-                        <div className="flex justify-between font-spline-sans-mono text-[#0099FE] text-[10px] ">
-                            {price ? (price / 1000000000) + ' TON' : '0 TON'}
-                        </div>
                     </div>
                 </>
             )}
