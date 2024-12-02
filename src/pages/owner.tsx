@@ -12,6 +12,7 @@ export default function OwnerPage() {
     console.log(address, 'address');
     const [ownerData, setOwnerData] = useState<OwnerData | null>(null);
     useEffect(() => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
         const fetchOwnerData = async () => {
             if (!address) return;
             const ownerData = await backend.getOwnerData(address);

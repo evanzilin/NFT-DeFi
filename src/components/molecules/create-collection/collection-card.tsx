@@ -2,6 +2,7 @@ import * as React from "react";
 import { useEffect, useState } from "react";
 import { fetchData } from "@/types";
 interface  CollectionCardType {
+    onClick?: () => void;
     className: string,
     data_url?: string,
     image?: string
@@ -11,7 +12,7 @@ interface  CollectionCardType {
     currentMintedCount?: number
 }
 
-export default function CollectionCard({className, data_url, image, name, value, totalMintCount, currentMintedCount }: CollectionCardType) {
+export default function CollectionCard({className, data_url, image, name, value, totalMintCount, currentMintedCount, onClick }: CollectionCardType) {
     const [collectionData, setCollectionData] = useState<any | null>(null);
     useEffect(() => {
         if (data_url) {
@@ -29,7 +30,7 @@ export default function CollectionCard({className, data_url, image, name, value,
 
 
     return (
-        <div className={className}>
+        <div className={className} onClick={onClick}>
             <div className="w-full aspect-square">
                 <img src={collectionData?.image || image} alt={name || ''} />
             </div>
