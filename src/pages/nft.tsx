@@ -17,7 +17,7 @@ export default function NftPage() {
 
     useEffect(() => {
         let isMounted = true;
-
+        window.scrollTo({ top: 0, behavior: 'smooth' });
         const fetchData = async () => {
             if (!id) return;
             

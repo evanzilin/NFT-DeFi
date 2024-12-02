@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { fetchData, CollectionDataCache } from "@/types/collection";
 import { backend } from "@/services/backend";
 interface NFTMetadata {
+    onClick?: () => void;
     name: string;
     description: string;
     image: string;
@@ -12,11 +13,11 @@ interface NFTMetadata {
 interface OwnerNFTCardProps {
     className?: string;
     item: OwnerNftData;
-    delay?: number;
+    onClick?: () => void;
 }
 
 
-const OwnerNFTCard = ({ className, item }: OwnerNFTCardProps) => {
+const OwnerNFTCard = ({ className, item, onClick }: OwnerNFTCardProps) => {
     const [metadata, setMetadata] = useState<NFTMetadata | null>(null);
     const [isLoading, setIsLoading] = useState<boolean>(true);
 
@@ -39,7 +40,7 @@ const OwnerNFTCard = ({ className, item }: OwnerNFTCardProps) => {
 
 
     return (
-        <div className={`${className} flex flex-col items-center justify-center`}>
+        <div className={`${className} flex flex-col items-center justify-center`} onClick={onClick}>
             {isLoading ? (
                 <div className="w-full aspect-square flex items-center justify-center">
                     <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-[#0099FE]"></div>

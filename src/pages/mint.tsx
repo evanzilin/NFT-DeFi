@@ -20,6 +20,7 @@ export default function NFTMintPage() {
 
   useEffect(() => {
     const fetchCollectionData = async () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       if (!collection) {
         setError(new Error("Collection ID is required"));
         setIsLoading(false);

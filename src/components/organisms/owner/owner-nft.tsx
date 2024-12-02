@@ -38,8 +38,8 @@ export default function OwnerNft({ itemsData }: OwnerNftType) {
                         className={`w-full flex-shrink-0 transition-all duration-300 ease-in-out ${
                             isLoading ? 'animate-pulse opacity-60' : 'opacity-100'
                         }`}
-                        item={item}
-                        delay={index * 200}                   
+                        onClick={() => navigate(`/nft/${item.minter}`)}
+                        item={item}                
                     />
                 ))}
             </div>
