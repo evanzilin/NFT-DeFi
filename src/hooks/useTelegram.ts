@@ -29,7 +29,7 @@ export function useTelegram() {
 
         window.Telegram.Login.auth(
             {
-                bot_id: process.env.NEXT_PUBLIC_TELEGRAM_BOT_ID,
+                bot_id: process.env.REACT_APP_TELEGRAM_BOT_TOKEN,
                 request_access: true,
                 embed: false
             },
