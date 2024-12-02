@@ -27,15 +27,15 @@ export default function Nft({ nftData, itemInfo, nftContent, collectionData }: N
     }, [collectionData]);
 
     const renderMetadata = () => {
-        if (!nftData.metaData?.length) return null;
+        if (!nftContent?.attributes?.length) return null;
         
-        return nftData.metaData.map((item, index) => (
+        return nftContent.attributes.map((item, index) => (
             <div 
                 key={`metadata-${index}`} 
                 className="border-b-2 border-[#757575] border-solid flex justify-between pt-[5px]"
             >
                 <p className="w-[50%] text-[13px] text-[#757575] font-spline-sans-mono">
-                    {item.key}
+                    {item.trait_type}
                 </p>
                 <p className="w-[50%] text-[13px] text-[#757575] font-spline-sans-mono">
                     {item.value}
@@ -92,7 +92,7 @@ export default function Nft({ nftData, itemInfo, nftContent, collectionData }: N
                     
                     <div className="pt-[20px]">
                         <p className="text-[24px]">METADATA:</p>
-                        {/* {renderMetadata()} */}
+                        {renderMetadata()}
                     </div>
                 </section>
                 
