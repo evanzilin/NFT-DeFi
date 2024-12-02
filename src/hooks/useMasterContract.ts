@@ -93,8 +93,6 @@ export function useMasterContract() {
             mintCollectionDataObject
           );
 
-          console.log(result, 'result');
-
           if (address) {
             addCollection(address.toString());
             resolve({ success: true, address: address.toString(), transaction: result });
@@ -118,7 +116,7 @@ export function useMasterContract() {
           ?.send(
             sender,
             {
-              value: toNano("0.3"),
+              value: toNano("0.25"),
             },
             {
               $$type: "Withdraw",

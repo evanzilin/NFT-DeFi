@@ -57,8 +57,7 @@ export function useCollectionContract() {
             const contract = SimpleNftCollection.fromAddress(Address.parse(address));
             const opened = client?.open(contract) as OpenedContract<SimpleNftCollection>;
             const masterData = await getCollectionMasterData(address);
-            console.log("Owner address: ", wallet, Address.parse(wallet));
-            console.log("Master data: ", masterData);
+
 
             const collectionData = await backend.getCollectionData(address);
             const nextNftAddress = collectionData
