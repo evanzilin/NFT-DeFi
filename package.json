@@ -20,6 +20,7 @@
     "@ton/ton": "^15.0.0",
     "@tonconnect/sdk": "^3.0.5",
     "@tonconnect/ui-react": "^2.0.9",
+    "@twa-dev/sdk": "^8.0.1",
     "@types/react": "^18.3.3",
     "autoprefixer": "^10.4.20",
     "buffer": "^6.0.3",

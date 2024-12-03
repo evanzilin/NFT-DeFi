@@ -14,18 +14,7 @@ import { useWallet } from '@/context/WalletContext';
 import { useTonConnect } from "@/hooks/useTonConnect";
 import { useNavigate } from "react-router-dom";
 import { enqueueSnackbar } from 'notistack';
-// Add type for wallet
-interface Wallet {
-    account: {
-        address: string;
-    };
-    disconnect: () => Promise<void>;
-}
-
-// Add type for TelegramUser
-interface TelegramUser {
-    name?: string;
-}
+import WebApp from '@twa-dev/sdk';
 
 export default function Header() {
 
@@ -33,14 +22,7 @@ export default function Header() {
     const tonButtonRef = React.useRef<HTMLDivElement>(null);
     const { wallet, disconnect } = useWallet();
 
-    // const {wallet} = useTonConnect() as { wallet: Wallet | null };
-
-    const { isAuthenticated, login: telegramLogin, logout: telegramLogout, user } = useTelegram() as {
-        isAuthenticated: boolean;
-        login: () => void;
-        logout: () => void;
-        user: TelegramUser | null;
-    };
+    const { isAuthenticated, login: telegramLogin, logout: telegramLogout, user } = useTelegram();
 
     const truncateAddress = (address: string): string => {
         if (!address) return '';
@@ -181,29 +163,27 @@ export default function Header() {
                                 </div>
                                 <div className='font-silkscreen text-[25px] sl:text-[30px] flex justify-between items-center gap-[15px]'>
                                     {isAuthenticated ? (
-                                        <>
-                                            <div className="flex items-center gap-[15px]">
-                                                <FaTelegramPlane 
-                                                    className='text-[#0099FE] w-[25px] h-[25px]' 
+                                        <div className="flex items-center gap-[15px]">
+                                            <FaTelegramPlane className='text-[#0099FE] w-[30px] h-[30px]' />
+                                            <span className="text-[#0099FE] text-[25px] font-spline-sans-mono">
+                                                { user?.username || 'Connected'}
+                                            </span>
+                                            {/* <div onClick={telegramLogout} className="hover:cursor-pointer">
+                                                <img 
+                                                    src="/assets/red-cancel.svg" 
+                                                    className="w-[25px] h-[25px]"
                                                 />
-                                                <span className="text-[#0099FE] text-[20px] font-spline-sans-mono">
-                                                    {user?.name || 'Connected'}
-                                                </span>
-                                            </div>
-                                            <div className="hover:cursor-pointer">
-                                                <FaTelegramPlane 
-                                                    className='text-white w-[25px] h-[25px]' 
-                                                />
-                                            </div>
-                                        </>
-                                    ) : (
-                                        <div className="w-full flex items-center justify-between">
-                                            <p>VERIFY TELEGRAM</p>
+                                            </div> */}
+                                        </div>
+                                    ) : !WebApp.initData ? (
+                                        <div className="w-full flex items-center justify-between text-[25px] sl:text-[30px] ">
+                                            <span>VERIFY TELEGRAM</span>
                                             <FaTelegramPlane 
-                                                className='text-white w-[25px] h-[25px]' 
+                                                className='text-white w-[25px] h-[25px] hover:cursor-pointer' 
+                                                onClick={telegramLogin}
                                             />
                                         </div>
-                                    )}
+                                    ) : null}
                                 </div>
                                 <div className='hover:cursor-pointer font-silkscreen text-[25px] sl:text-[30px]'>
                                     <span>DOMAINS</span>
