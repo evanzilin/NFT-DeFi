@@ -12,22 +12,25 @@ import ImageUploadButton from "@/components/atomics/image-upload-button";
 import EditView from "@/components/atomics/edit-view";
 import { useState, useMemo } from "react";
 import { OwnerData } from "@/types";
+import { useWallet } from "@/context/WalletContext";
+import TonWeb from "tonweb";
+import { useTelegram } from "@/hooks/useTelegram";
 
 interface OwnerProps  {
   className?: string;
   ownerDatas: OwnerData | null;
 }
 
+
 export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
   const navigate = useNavigate();
+  const { wallet, disconnect } = useWallet();
   const [isOwnerView, setIsOwnerView] = React.useState(true);
   const [isEditView, setIsEditView] = React.useState(false);
   const [ownerData, setOwnerData] = useState(exampleOwnerData);
   const [socialValues, setSocialValues] = useState(exampleOwnerData.socials.map(s => s.url));
+  const { isAuthenticated, user } = useTelegram();
 
-  // const handleViewToggle = React.useCallback(() => {
-  //   setIsOwnerView(prev => !prev);
-  // }, []);
   const stats = useMemo(() => ({
     created_collections: ownerDatas?.collections?.length || 0,
     minted_nfts: ownerDatas?.collections?.reduce((sum, collection) => sum + collection.next_item_index , 0) || 0,
@@ -104,6 +107,35 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
     }));
   };
 
+  const truncateAddress = (address: string): string => {
+    if (!address) return '';
+    try {
+        // Convert raw address to user-friendly format
+        const rawAddress = new TonWeb.utils.Address(address);
+        const userFriendlyAddress = rawAddress.toString(true, true, true);
+        return userFriendlyAddress;
+    } catch (e) {
+        return address;
+    }
+};
+
+  // Update initial owner data with Telegram info if authenticated
+  React.useEffect(() => {
+    if (isAuthenticated && user) {
+      setOwnerData(prev => ({
+        ...prev,
+        name: user.username || prev.name,
+        avatar: user.photo_url || prev.avatar
+      }));
+    }
+  }, [isAuthenticated, user]);
+
+  
+  const handleShare = () => {
+    const currentUrl = window.location.href;
+   
+  };
+
   return (
     <div className={`w-full relative`}>
       {!isEditView && (
@@ -136,14 +168,16 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
             <img src="/assets/edit.svg"/>
           </div>
         )}
-        <div className={`${isEditView ? 'opacity-40' : ''} absolute bottom-[-49px] right-[28px] z-[1] hover:cursor-pointer`}>
+        <div 
+        className={`${isEditView ? 'opacity-40' : ''} absolute bottom-[-49px] right-[28px] z-[1] hover:cursor-pointer`} 
+          onClick={handleShare}>
             <img src="/assets/share.svg"/>
         </div>
         <div className="w-full absolute left-[50%] translate-x-[-50%] translate-y-[-80px] flex flex-col items-center justify-center">
           <div className="relative">
             <OwnerAvatar 
                 className={`${isEditView ? 'opacity-40' : ''} w-[143px] rounded-full`}
-                image={ownerData.avatar} 
+                image={user?.photo_url || ''} 
             />
             {isEditView && (
                 <ImageUploadButton 
@@ -158,13 +192,13 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
             </div>  
           
           <div className={`${isEditView ? 'opacity-40' : ''} text-[32px]`}>
-            <span>{ownerData.name}</span>
+            <span>{user?.username || ''}</span>
           </div>
           <ContractCard 
             className={`${isEditView ? 'opacity-40' : ''} pt-[10px] pb-[10px]`}  
             length={7}
             text="WALLET" 
-            address="OGDREe1UU#78vR34m2gl232323IL3l" />
+            address={truncateAddress(wallet ? (typeof wallet === 'string' ? wallet : wallet.account.address) : '')} />
         </div>
       </div>
 
