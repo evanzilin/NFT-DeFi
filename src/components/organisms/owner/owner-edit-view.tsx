@@ -30,6 +30,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
   const [ownerData, setOwnerData] = useState(exampleOwnerData);
   const [socialValues, setSocialValues] = useState(exampleOwnerData.socials.map(s => s.url));
   const { isAuthenticated, user } = useTelegram();
+  const tg = window.Telegram?.WebApp;
 
   const stats = useMemo(() => ({
     created_collections: ownerDatas?.collections?.length || 0,
@@ -130,10 +131,16 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
     }
   }, [isAuthenticated, user]);
 
-  
   const handleShare = () => {
     const currentUrl = window.location.href;
-   
+    
+    if (tg && tg.WebApp) {
+      console.log(tg.WebApp, 'tg.WebApp')
+      tg.WebApp.switchInlineQuery(currentUrl, ['users', 'groups']);
+    } else {
+      const telegramShareUrl = `https://t.me/share/url?url=${encodeURIComponent(currentUrl)}`;
+      window.open(telegramShareUrl, '_blank');
+    }
   };
 
   return (

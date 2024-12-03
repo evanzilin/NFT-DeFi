@@ -14,6 +14,7 @@ declare global {
                     callback: (data: any) => void
                 ) => void;
             };
+            WebApp?: any;
         };
     }
 }
@@ -29,7 +30,7 @@ interface TelegramUser {
 export function useTelegram() {
     const [isAuthenticated, setIsAuthenticated] = useState(false);
     const [user, setUser] = useState<TelegramUser | null>(null);
-
+    const tg = window.Telegram?.WebApp;
     // Initialize from WebApp data
     useEffect(() => {
         try {
