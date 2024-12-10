@@ -24,7 +24,7 @@ import { getUrlFromMiniAppParam } from "./utils/telegram";
 const App = () => {
   useEffect(() => {
     alert(`Current Version: 1.11.19`);
-    const startParam = WebApp.initDataUnsafe.start_param;
+    const startParam = WebApp.initDataUnsafe?.start_param;
     if (startParam) {
       const path = `/${getUrlFromMiniAppParam(startParam)}`;
       const currentPath = `${document.location.pathname}${document.location.search}`;
