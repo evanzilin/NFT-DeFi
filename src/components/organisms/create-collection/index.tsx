@@ -75,7 +75,7 @@ export default function CreateCollection() {
                 className="w-[163px]" 
                 onClick={()=>handleCreateCollection()}/>
             </div>
-            <div className="pl-[12px] pt-[116px]">
+            {/* <div className="pl-[12px] pt-[116px]">
                 <div className="pl-[20px] pb-[23px]">
                     <span className="text-[32px]">DAILY NEWS</span>
                 </div>
@@ -99,8 +99,8 @@ export default function CreateCollection() {
                         <img src="/assets/direction.svg" />
                     </div>
                 </div>
-            </div>
-            <div className="w-full bg-white pr-[10px] pl-[10px]  pt-[20px] pb-[20px]">
+            </div> */}
+            <div className="w-full bg-white pr-[10px] pl-[10px]  pt-[110px] pb-[20px]">
                 <div className="pl-[20px] pb-[23px]">
                     <span className="text-[30px] text-black">NEW COLLECTIONS</span>
                 </div>
