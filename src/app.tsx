@@ -28,6 +28,7 @@ const App = () => {
   useEffect(() => {
     alert(`Current Version: ${version}`);
     const startParam = WebApp.initDataUnsafe?.start_param;
+    console.log(startParam, 'startParam')
     if (startParam) {
       const path = `/${getUrlFromMiniAppParam(startParam)}`;
       const currentPath = `${document.location.pathname}${document.location.search}`;

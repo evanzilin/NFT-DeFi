@@ -133,13 +133,20 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
   }, [isAuthenticated, user]);
 
   const handleShare = () => {
-   const currentUrl = window.location.href;
-   const param = generateMiniAppParam(currentUrl);
-   window.alert(param)
+    const currentUrl = window.location.href;
+    const param = currentUrl;
     
     if (tg && tg.WebApp) {
-      window.alert(tg.WebApp)
-      tg.WebApp.switchInlineQuery(param, ['users', 'groups']);
+      try {
+        tg.switchInlineQuery(param, ['users', 'groups'], {
+          allow_switching_chats: true,
+          autosend: false
+        });
+      } catch (error) {
+        console.error('Error sharing:', error);
+        const telegramShareUrl = `https://t.me/simplenft_bot?startapp=${param}`;
+        window.open(telegramShareUrl, '_blank');
+      }
     } else {
       const telegramShareUrl = `https://t.me/simplenft_bot?startapp=${param}`;
       window.open(telegramShareUrl, '_blank');
