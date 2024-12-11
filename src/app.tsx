@@ -22,9 +22,11 @@ import WebApp from "@twa-dev/sdk";
 import Version from "./components/atomics/version";
 import { getUrlFromMiniAppParam } from "./utils/telegram";
 
+const version = "1.11.20";
+
 const App = () => {
   useEffect(() => {
-    alert(`Current Version: 1.11.19`);
+    alert(`Current Version: ${version}`);
     const startParam = WebApp.initDataUnsafe?.start_param;
     if (startParam) {
       const path = `/${getUrlFromMiniAppParam(startParam)}`;
@@ -63,7 +65,7 @@ const App = () => {
               <Route path="/item/:item" element={<SingleItemPage />} />
               <Route path="/" element={<CreateCollectionPage />} />
             </Routes>
-            <Version version="1.11.19" />
+            <Version version={version} />
           </CollectionProvider>
         </WalletProvider>
       </SnackbarProvider>

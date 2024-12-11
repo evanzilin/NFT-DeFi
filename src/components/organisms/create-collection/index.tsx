@@ -13,7 +13,7 @@ export default function CreateCollection() {
     const { enqueueSnackbar } = useSnackbar();
     const { wallet, isConnected, toggleMenu } = useWallet(); 
     const scrollContainerRef = React.useRef<HTMLDivElement>(null);
-    const [displayCount, setDisplayCount] = React.useState(4);
+    const [displayCount, setDisplayCount] = React.useState(6);
     const [isLoading, setIsLoading] = React.useState(false);
 
     const handleCreateCollection = () => {

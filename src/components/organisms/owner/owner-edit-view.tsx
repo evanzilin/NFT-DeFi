@@ -15,6 +15,7 @@ import { OwnerData } from "@/types";
 import { useWallet } from "@/context/WalletContext";
 import TonWeb from "tonweb";
 import { useTelegram } from "@/hooks/useTelegram";
+import { generateMiniAppParam } from "@/utils/telegram";
 
 interface OwnerProps  {
   className?: string;
@@ -133,12 +134,14 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
 
   const handleShare = () => {
     const currentUrl = window.location.href;
+    const param = generateMiniAppParam(currentUrl);
+    console.log(param, 'param')
     
     if (tg && tg.WebApp) {
       console.log(tg.WebApp, 'tg.WebApp')
-      tg.WebApp.switchInlineQuery(currentUrl, ['users', 'groups']);
+      tg.WebApp.switchInlineQuery(param, ['users', 'groups']);
     } else {
-      const telegramShareUrl = `https://t.me/share/url?url=${encodeURIComponent(currentUrl)}`;
+      const telegramShareUrl = `https://t.me/simplenft_bot?startapp=${param}`;
       window.open(telegramShareUrl, '_blank');
     }
   };
