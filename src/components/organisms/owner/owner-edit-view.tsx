@@ -133,12 +133,12 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
   }, [isAuthenticated, user]);
 
   const handleShare = () => {
-    const currentUrl = window.location.href;
-    const param = generateMiniAppParam(currentUrl);
-    console.log(param, 'param')
+   const currentUrl = window.location.href;
+   const param = generateMiniAppParam(currentUrl);
+   window.alert(param)
     
     if (tg && tg.WebApp) {
-      console.log(tg.WebApp, 'tg.WebApp')
+      window.alert(tg.WebApp)
       tg.WebApp.switchInlineQuery(param, ['users', 'groups']);
     } else {
       const telegramShareUrl = `https://t.me/simplenft_bot?startapp=${param}`;
