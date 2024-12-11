@@ -9,7 +9,7 @@ import MainPage from "./pages/mainPage";
 import AccountPage from "./pages/account";
 import SingleItemPage from "./pages/item";
 import ConfirmWalletPage from "./pages/confirmWallet";
-import { masterTonContract } from "./config";
+import { app_version, masterTonContract } from "./config";
 import CreateCollectionPage from "./pages/create-collection";
 import CreateCollectionStepPage from "./pages/create-collection-step";
 import NFTSMintPage from "./pages/mint";
@@ -23,7 +23,7 @@ import { getUrlFromMiniAppParam } from "./utils/telegram";
 
 const App = () => {
   useEffect(() => {
-    alert(`Current Version: 1.11.19`);
+    alert(`Current Version:${app_version}`);
     const startParam = WebApp.initDataUnsafe?.start_param;
     if (startParam) {
       const path = `/${getUrlFromMiniAppParam(startParam)}`;
