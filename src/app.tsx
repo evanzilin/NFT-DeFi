@@ -9,7 +9,7 @@ import MainPage from "./pages/mainPage";
 import AccountPage from "./pages/account";
 import SingleItemPage from "./pages/item";
 import ConfirmWalletPage from "./pages/confirmWallet";
-import { masterTonContract } from "./config";
+import { app_version, masterTonContract } from "./config";
 import CreateCollectionPage from "./pages/create-collection";
 import CreateCollectionStepPage from "./pages/create-collection-step";
 import NFTSMintPage from "./pages/mint";
@@ -26,7 +26,7 @@ const version = "1.11.20";
 
 const App = () => {
   useEffect(() => {
-    alert(`Current Version: ${version}`);
+    alert(`Current Version:${app_version}`);
     const startParam = WebApp.initDataUnsafe?.start_param;
     console.log(startParam, 'startParam')
     if (startParam) {

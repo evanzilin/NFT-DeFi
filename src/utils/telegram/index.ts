@@ -1,6 +1,7 @@
 import { Address } from "@ton/core";
 
 export const miniappUrlParamSeparator = "___"
+export const root_url = `https://t.me/${process.env.TELEGRAM_BOT_NAME}/${process.env.TELEGRAM_APP_NAME}?startapp=`
 
 // Call to generate link
 export function generateMiniAppParam (path: string, ref?: string) {
@@ -20,7 +21,14 @@ export function generateMiniAppParam (path: string, ref?: string) {
     return url_param;
 }
 
+export function generateMiniAppCustomUrl (path: string, ref?: string) {
+    return `${root_url}${generateMiniAppParam(path, ref)}`;
+}
+
 // Call to use link
+
+// https://t.me/Tgstarmaptester_bot/TestStarGame?startapp=hello
+
 export function getUrlFromMiniAppParam (param: string) {
     if (!param) return "";
     const paramStr = param.split(miniappUrlParamSeparator);  // Split by separator
