@@ -19,6 +19,7 @@ import { ToastContainer } from "react-toastify";
 import { SnackbarProvider, enqueueSnackbar } from "notistack";
 import { WalletProvider } from "@/context/WalletContext";
 import WebApp from "@twa-dev/sdk";
+import Version from "./components/atomics/version";
 import { getUrlFromMiniAppParam } from "./utils/telegram";
 
 const App = () => {
@@ -62,6 +63,7 @@ const App = () => {
               <Route path="/item/:item" element={<SingleItemPage />} />
               <Route path="/" element={<CreateCollectionPage />} />
             </Routes>
+            <Version version="1.11.19" />
           </CollectionProvider>
         </WalletProvider>
       </SnackbarProvider>
