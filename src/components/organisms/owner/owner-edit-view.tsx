@@ -2,7 +2,7 @@ import * as React from "react";
 import ContractCard from "@/components/atomics/contract-card";
 import Direction from "@/components/atomics/direction";
 import OwnerView from "@/components/atomics/owner-view";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import OwnerAvatar from "@/components/molecules/owner/owner-avatar";
 import StatCard from "@/components/atomics/stat-card";
 import { exampleOwnerData } from "@/data/owner";
@@ -25,6 +25,7 @@ interface OwnerProps  {
 
 export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
   const navigate = useNavigate();
+  const { address } = useParams();
   const { wallet, disconnect } = useWallet();
   const [isOwnerView, setIsOwnerView] = React.useState(true);
   const [isEditView, setIsEditView] = React.useState(false);
@@ -200,7 +201,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
             className={`${isEditView ? 'opacity-40' : ''} pt-[10px] pb-[10px]`}  
             length={7}
             text="WALLET" 
-            address={formatTonAddress(wallet ? (typeof wallet === 'string' ? wallet : wallet.account.address) : '')} />
+            address={address || ''} />
         </div>
       </div>
 
