@@ -98,7 +98,7 @@ export default function Mint({collection, collectionInfo }: MintProps) {
     }), [metadata, itemMetadata, collectionInfo]);
 
     const handleShare = () => {
-        const param = generateMiniAppCustomUrl("collection", id);
+        const param = generateMiniAppCustomUrl(`collection/${id}`);
          
          if (tg && tg.WebApp) {
            try {

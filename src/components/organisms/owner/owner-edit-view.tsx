@@ -122,8 +122,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
   }, [isAuthenticated, user]);
 
   const handleShare = () => {
-   const param = generateMiniAppCustomUrl("owner", address);
-    
+   const param = generateMiniAppCustomUrl(`owner/${address}`);
     if (tg && tg.WebApp) {
       try {
         tg.switchInlineQuery(param, ['users', 'groups'], {
