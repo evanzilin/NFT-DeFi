@@ -44,6 +44,7 @@ export default function Mint({collection, collectionInfo }: MintProps) {
     const [itemMetadata, setItemMetadata] = React.useState<ItemFileData | null>(null);
     const [isMinting, setIsMinting] = React.useState(false);
     const { wallet, disconnect } = useWallet();
+    const { id } = useParams();
     const { mint } = useCollectionContract();
     const tg = window.Telegram?.WebApp;
 
@@ -97,7 +98,7 @@ export default function Mint({collection, collectionInfo }: MintProps) {
     }), [metadata, itemMetadata, collectionInfo]);
 
     const handleShare = () => {
-        const param = generateMiniAppCustomUrl("collection", formatTonAddress(wallet ? (typeof wallet === 'string' ? wallet : wallet.account.address) : ''));
+        const param = generateMiniAppCustomUrl("collection", id);
          
          if (tg && tg.WebApp) {
            try {

@@ -141,7 +141,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
 
   return (
     <div className={`w-full relative`}>
-      {!isEditView && (
+      {!isEditView && wallet?.account.address === address && (
         <OwnerView 
           isOwnerView={isOwnerView}
           handleViewToggle={handleViewToggle}

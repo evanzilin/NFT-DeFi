@@ -66,7 +66,7 @@ export default function Header() {
         <>
             <header className='sticky z-[20] top-0 w-full flex items-center justify-between pt-[20px] pl-[10px] pr-[10px] pb-[10px] sm:p-[20px] gap-[7px] sm:gap-[10px] sl:gap-[20px] bg-black'>
                 <img  
-                    src="/logo.svg"
+                    src="/logo.png"
                     alt="logo" 
                     className='hover:cursor-pointer w-[51px] h-[51px]'
                     onClick={handleLogoClick} 
