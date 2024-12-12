@@ -18,6 +18,9 @@ import NftSuccessMessage from "@/components/atomics/nft-success-message";
 import NftErrorMessage from "@/components/atomics/nft-error-message";
 import { backend } from "@/services/backend";
 import { useSnackbar } from "notistack";
+import { generateMiniAppCustomUrl } from "@/utils/telegram";
+import { formatTonAddress } from "@/utils/common";
+import { useWallet } from "@/context/WalletContext";
 interface MintProps {
     collection: string | undefined,
     collectionInfo: CollectionDataCache;
@@ -39,6 +42,26 @@ export default function Mint({collection, collectionInfo }: MintProps) {
     const [metadata, setMetadata] = React.useState<any | null>(null);
     const [itemMetadata, setItemMetadata] = React.useState<ItemFileData | null>(null);
     const [isMinting, setIsMinting] = React.useState(false);
+    const { wallet, disconnect } = useWallet();
+    const tg = window.Telegram?.WebApp;
+
+    const handleShare = () => {
+        const param = generateMiniAppCustomUrl("collection", formatTonAddress(wallet ? (typeof wallet === 'string' ? wallet : wallet.account.address) : ''));
+         
+         if (tg && tg.WebApp) {
+           try {
+             tg.switchInlineQuery(param, ['users', 'groups'], {
+               allow_switching_chats: true,
+               autosend: false
+             });
+           } catch (error) {
+             console.error('Error sharing:', error)
+             window.open(param, '_blank');
+           }
+         } else {
+           window.open(param, '_blank');
+         }
+       };
 
     const fetchMetadata = async (collectionUrl: string, itemUrl: string) => {
         try {
@@ -189,6 +212,7 @@ export default function Mint({collection, collectionInfo }: MintProps) {
                     isOwnerView={state.isOwnerView}
                    handleViewToggle={handleViewToggle}
                 />
+
              <div className="relative w-full h-[180px]">
                 <img src={stats.background} alt="background" />
                 <div className="w-full absolute left-[50%] translate-x-[-50%] translate-y-[-80px] flex flex-col items-center justify-center">
@@ -199,6 +223,12 @@ export default function Mint({collection, collectionInfo }: MintProps) {
                     <div className="text-[24px] text-[#6D6D6D]">
                         <span>ROYALTY: 45%</span>
                     </div>
+                </div>
+
+                <div 
+                    className={`absolute bottom-[-49px] right-[28px] z-[1] hover:cursor-pointer`} 
+                    onClick={handleShare}>
+                    <img src="/assets/share.svg"/>
                 </div>
              </div>
              <div className="relative">

@@ -16,7 +16,7 @@ import { useWallet } from "@/context/WalletContext";
 import TonWeb from "tonweb";
 import { useTelegram } from "@/hooks/useTelegram";
 import { generateMiniAppCustomUrl } from "@/utils/telegram";
-
+import { formatTonAddress } from "@/utils/common";
 interface OwnerProps  {
   className?: string;
   ownerDatas: OwnerData | null;
@@ -109,18 +109,6 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
     }));
   };
 
-  const truncateAddress = (address: string): string => {
-    if (!address) return '';
-    try {
-        // Convert raw address to user-friendly format
-        const rawAddress = new TonWeb.utils.Address(address);
-        const userFriendlyAddress = rawAddress.toString(true, true, true);
-        return userFriendlyAddress;
-    } catch (e) {
-        return address;
-    }
-};
-
   // Update initial owner data with Telegram info if authenticated
   React.useEffect(() => {
     if (isAuthenticated && user) {
@@ -133,7 +121,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
   }, [isAuthenticated, user]);
 
   const handleShare = () => {
-   const param = generateMiniAppCustomUrl("owner", truncateAddress(wallet ? (typeof wallet === 'string' ? wallet : wallet.account.address) : ''));
+   const param = generateMiniAppCustomUrl("owner", formatTonAddress(wallet ? (typeof wallet === 'string' ? wallet : wallet.account.address) : ''));
     
     if (tg && tg.WebApp) {
       try {
@@ -212,7 +200,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
             className={`${isEditView ? 'opacity-40' : ''} pt-[10px] pb-[10px]`}  
             length={7}
             text="WALLET" 
-            address={truncateAddress(wallet ? (typeof wallet === 'string' ? wallet : wallet.account.address) : '')} />
+            address={formatTonAddress(wallet ? (typeof wallet === 'string' ? wallet : wallet.account.address) : '')} />
         </div>
       </div>
 
