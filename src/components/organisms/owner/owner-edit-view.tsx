@@ -122,7 +122,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
   }, [isAuthenticated, user]);
 
   const handleShare = () => {
-   const param = generateMiniAppCustomUrl("owner", formatTonAddress(wallet ? (typeof wallet === 'string' ? wallet : wallet.account.address) : ''));
+   const param = generateMiniAppCustomUrl("owner", address);
     
     if (tg && tg.WebApp) {
       try {
@@ -138,10 +138,11 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
       window.open(param, '_blank');
     }
   };
+  console.log(wallet, 'ownerData');
 
   return (
     <div className={`w-full relative`}>
-      {!isEditView && wallet?.account.address === address && (
+      {!isEditView && (
         <OwnerView 
           isOwnerView={isOwnerView}
           handleViewToggle={handleViewToggle}
