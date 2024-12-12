@@ -77,6 +77,7 @@ export default function Mint({collection, collectionInfo }: MintProps) {
         isOwnerView: false
     });
 
+  
     const stats = useMemo(() => ({
         name: metadata?.name || '',
         description: metadata?.description || '',
@@ -212,10 +213,12 @@ export default function Mint({collection, collectionInfo }: MintProps) {
 
     return (
         <div className="w-full">
-             <OwnerView 
+            {wallet?.account?.address === stats.owner_address && (
+                <OwnerView 
                     isOwnerView={state.isOwnerView}
-                   handleViewToggle={handleViewToggle}
+                    handleViewToggle={handleViewToggle}
                 />
+            )}
 
              <div className="relative w-full h-[180px]">
                 <img src={stats.background} alt="background" />
