@@ -15,7 +15,7 @@ import { OwnerData } from "@/types";
 import { useWallet } from "@/context/WalletContext";
 import TonWeb from "tonweb";
 import { useTelegram } from "@/hooks/useTelegram";
-import { generateMiniAppParam } from "@/utils/telegram";
+import { generateMiniAppCustomUrl } from "@/utils/telegram";
 
 interface OwnerProps  {
   className?: string;
@@ -133,8 +133,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
   }, [isAuthenticated, user]);
 
   const handleShare = () => {
-    const currentUrl = window.location.href;
-    const param = currentUrl;
+   const param = generateMiniAppCustomUrl("owner", truncateAddress(wallet ? (typeof wallet === 'string' ? wallet : wallet.account.address) : ''));
     
     if (tg && tg.WebApp) {
       try {
@@ -143,13 +142,11 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
           autosend: false
         });
       } catch (error) {
-        console.error('Error sharing:', error);
-        const telegramShareUrl = `https://t.me/simplenft_bot?startapp=${param}`;
-        window.open(telegramShareUrl, '_blank');
+        console.error('Error sharing:', error)
+        window.open(param, '_blank');
       }
     } else {
-      const telegramShareUrl = `https://t.me/simplenft_bot?startapp=${param}`;
-      window.open(telegramShareUrl, '_blank');
+      window.open(param, '_blank');
     }
   };
 

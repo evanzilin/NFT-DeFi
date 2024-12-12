@@ -22,8 +22,6 @@ import WebApp from "@twa-dev/sdk";
 import Version from "./components/atomics/version";
 import { getUrlFromMiniAppParam } from "./utils/telegram";
 
-const version = "1.11.20";
-
 const App = () => {
   useEffect(() => {
     alert(`Current Version:${app_version}`);
@@ -66,7 +64,7 @@ const App = () => {
               <Route path="/item/:item" element={<SingleItemPage />} />
               <Route path="/" element={<CreateCollectionPage />} />
             </Routes>
-            <Version version={version} />
+            <Version version={app_version} />
           </CollectionProvider>
         </WalletProvider>
       </SnackbarProvider>
