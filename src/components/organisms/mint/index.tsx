@@ -40,10 +40,60 @@ export default function Mint({collection, collectionInfo }: MintProps) {
     const [showErrorMessage, setShowErrorMessage] = React.useState(false);
     const [errorMessage, setErrorMessage] = React.useState('');
     const [metadata, setMetadata] = React.useState<any | null>(null);
+    const [tonPrice, setTonPrice] = React.useState<any | null>(null);   
     const [itemMetadata, setItemMetadata] = React.useState<ItemFileData | null>(null);
     const [isMinting, setIsMinting] = React.useState(false);
     const { wallet, disconnect } = useWallet();
+    const { mint } = useCollectionContract();
     const tg = window.Telegram?.WebApp;
+
+    useEffect(() => {
+        if (collectionInfo?.data_url && collectionInfo?.item_data_url) {
+            fetchMetadata(collectionInfo.data_url, collectionInfo.item_data_url);
+        }
+    }, [collectionInfo?.data_url, collectionInfo?.item_data_url]);
+
+    useEffect(() => {
+        const fetchConversionRates = async () => {
+            try {
+                const response = await fetch(
+                    "https://api.coingecko.com/api/v3/simple/price?ids=the-open-network&vs_currencies=usd"
+                );
+                const data = await response.json();
+                if (data['the-open-network']) {
+                  setTonPrice(data['the-open-network'].usd);
+                }
+            } catch (error) {
+                console.error("Error fetching conversion rates:", error);
+            }
+        };
+        fetchConversionRates();
+
+    }, []);
+
+    const [state, setState] = React.useState({
+        displayCount: INITIAL_DISPLAY_COUNT,
+        isLoading: false,
+        isOwnerView: false
+    });
+
+    const stats = useMemo(() => ({
+        name: metadata?.name || '',
+        description: metadata?.description || '',
+        background: metadata?.cover_image || '',
+        image: metadata?.image || '',
+        nft_image: itemMetadata?.image || '',
+        minted_nfts: collectionInfo?.next_item_index || 0,
+        contract_address: collectionInfo?.address || '',
+        owner_address: collectionInfo?.owner || '',
+        nextItemAddress: collectionInfo?.next_item_address || '',
+        total: collectionInfo?.mint_limit || 0,
+        price: (collectionInfo?.price || 0) / 1000000000,
+        earned: (collectionInfo?.next_item_index || 0) * ((collectionInfo?.price || 0) / 1000000000),
+        available: collectionInfo?.mint_limit > 0 
+            ? (collectionInfo?.mint_limit || 0) - (collectionInfo?.next_item_index || 0)
+            : 0
+    }), [metadata, itemMetadata, collectionInfo]);
 
     const handleShare = () => {
         const param = generateMiniAppCustomUrl("collection", formatTonAddress(wallet ? (typeof wallet === 'string' ? wallet : wallet.account.address) : ''));
@@ -76,16 +126,7 @@ export default function Mint({collection, collectionInfo }: MintProps) {
             console.error('Error fetching metadata:', error);
         }
     };
-
-    // Add useEffect to fetch metadata when component mounts
-    useEffect(() => {
-        if (collectionInfo?.data_url && collectionInfo?.item_data_url) {
-            fetchMetadata(collectionInfo.data_url, collectionInfo.item_data_url);
-        }
-    }, [collectionInfo?.data_url, collectionInfo?.item_data_url]);
-    
-    const { mint } = useCollectionContract();
-    
+  
     const mintNft = async () => {
         if (!collection) {
             console.error('Collection is undefined');
@@ -136,40 +177,6 @@ export default function Mint({collection, collectionInfo }: MintProps) {
         }
     }
 
-    const [state, setState] = React.useState({
-        displayCount: INITIAL_DISPLAY_COUNT,
-        isLoading: false,
-        isOwnerView: false
-    });
-
-    // Memoize stats calculation
-    const stats = useMemo(() => ({
-        name: metadata?.name || '',
-        description: metadata?.description || '',
-        background: metadata?.cover_image || '',
-        image: metadata?.image || '',
-        nft_image: itemMetadata?.image || '',
-        minted_nfts: collectionInfo?.next_item_index || 0,
-        contract_address: collectionInfo?.address || '',
-        owner_address: collectionInfo?.owner || '',
-        nextItemAddress: collectionInfo?.next_item_address || '',
-        total: collectionInfo?.mint_limit || 0,
-        price: (collectionInfo?.price || 0) / 1000000000,
-        earned: (collectionInfo?.next_item_index || 0) * ((collectionInfo?.price || 0) / 1000000000),
-        available: collectionInfo?.mint_limit > 0 
-            ? (collectionInfo?.mint_limit || 0) - (collectionInfo?.next_item_index || 0)
-            : 0
-    }), [metadata, itemMetadata, collectionInfo]);
-
-    // Extract view components for better organization
-    const StatDisplay = ({ label, value, unit }: { label: string; value: number; unit: string }) => (
-        <div className="flex flex-col items-center justify-center">
-            <span className="text-[24px] text-[#0099FE]">{label}</span>
-            <span className="text-[32px]">{value}</span>
-            <span className="text-[20px] text-[#0099FE]">{unit}</span>
-        </div>
-    );
-
     const handleLoadMore = React.useCallback(() => {
         setState(prev => ({ ...prev, isLoading: true }));
         
@@ -188,7 +195,6 @@ export default function Mint({collection, collectionInfo }: MintProps) {
         setState(prev => ({ ...prev, isOwnerView: !prev.isOwnerView }));
     }, []);
 
-    // Add this helper function near the top of the component
     const generateMintedNFTs = (count: number) => {
         return Array.from({ length: count }, (_, index) => ({
             id: `#${index + 1}`,
@@ -198,13 +204,11 @@ export default function Mint({collection, collectionInfo }: MintProps) {
         }));
     };
 
-    // Replace the displayedNFTs memo with this
     const displayedNFTs = useMemo(() => {
         const mintedNFTs = generateMintedNFTs(stats.minted_nfts);
         return mintedNFTs.slice(0, state.displayCount);
     }, [state.displayCount, stats.minted_nfts, itemMetadata, metadata]);
   
-    // console.log(stats.nextItemAddress,collectionInfo, 'stats.nextItemAddress');
 
     return (
         <div className="w-full">
@@ -266,6 +270,7 @@ export default function Mint({collection, collectionInfo }: MintProps) {
                         </div>
                         <MintButton 
                             className="w-[60%]" 
+                            tonPrice={tonPrice}
                             price={stats.price} 
                             onClick={mintNft}
                             isLoading={isMinting} 
@@ -280,9 +285,33 @@ export default function Mint({collection, collectionInfo }: MintProps) {
                 )}
                
                 <div className="flex justify-center gap-[10px] pt-[30px]">
-                    <StatDisplay label="TOTAL" value={stats.total} unit="NFT" />
-                    <StatDisplay label="MINTED" value={stats.minted_nfts} unit="NFT" />
-                    <StatDisplay label="AVAILABLE" value={stats.available} unit="NFT" />
+                    <div className="flex flex-col items-center justify-center">
+                        <span className="text-[24px] text-[#0099FE]">TOTAL</span>
+                        {stats.total === 0 ? (
+                            <div className="flex items-center justify-center pt-[14px] pb-[10px]">
+                                <img src="/assets/infinity.svg" alt="infinity" className="h-[24px]" />
+                            </div>
+                        ) : (
+                            <span className="text-[32px]">{stats.total}</span>
+                        )}
+                        <span className="text-[20px] text-[#0099FE]">NFT</span>
+                    </div>
+                    <div className="flex flex-col items-center justify-center">
+                        <span className="text-[24px] text-[#0099FE]">MINTED</span>
+                        <span className="text-[32px]">{stats.minted_nfts}</span>
+                        <span className="text-[20px] text-[#0099FE]">NFT</span>
+                    </div>
+                    <div className="flex flex-col items-center justify-center">
+                        <span className="text-[24px] text-[#0099FE]">AVAILABLE</span>
+                        {stats.available === 0 ? (
+                            <div className="flex items-center justify-center pt-[14px] pb-[10px]">
+                                <img src="/assets/infinity.svg" alt="infinity" className="h-[24px]" />
+                            </div>
+                        ) : (
+                            <span className="text-[32px]">{stats.available}</span>
+                        )}
+                        <span className="text-[20px] text-[#0099FE]">NFT</span>
+                    </div>
                 </div>
 
                 <div className="pt-[30px]">
