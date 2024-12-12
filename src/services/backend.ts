@@ -162,6 +162,32 @@ public async getOwnerData(
         });
     });
   }
+
+  public async registerReferral (address: string, referral: string): Promise<boolean> {
+    return new Promise((resolve) => {
+      this.get(`ireferralsave/${address}/${referral}`)
+        .then((result) => {
+          resolve(result.success || false);
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve(false);
+        });
+    });
+  }
+
+  public async getReferral (address: string, referral: string): Promise<string | null> {
+    return new Promise((resolve) => {
+      this.get(`ireferralsave/${address}/${referral}`)
+        .then((result) => {
+          resolve(result.referral);
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve(null);
+        });
+    });
+  }
 }
 
 export const backend = BackendService.getInstance();
