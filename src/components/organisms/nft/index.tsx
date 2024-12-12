@@ -33,7 +33,7 @@ export default function Nft({ nftData, itemInfo, nftContent, collectionData }: N
     }, [collectionData]);
 
     const handleShare = () => {
-        const param = generateMiniAppCustomUrl("nft", id);
+        const param = generateMiniAppCustomUrl(`nft/${id}`);
          
          if (tg && tg.WebApp) {
            try {

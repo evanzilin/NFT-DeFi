@@ -122,7 +122,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
   }, [isAuthenticated, user]);
 
   const handleShare = () => {
-   const param = generateMiniAppCustomUrl("owner", formatTonAddress(wallet ? (typeof wallet === 'string' ? wallet : wallet.account.address) : ''));
+   const param = generateMiniAppCustomUrl(`owner/${formatTonAddress(wallet ? (typeof wallet === 'string' ? wallet : wallet.account.address) : '')}`);
     
     if (tg && tg.WebApp) {
       try {
