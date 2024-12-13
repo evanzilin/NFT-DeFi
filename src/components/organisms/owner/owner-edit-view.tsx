@@ -20,6 +20,7 @@ import { formatTonAddress } from "@/utils/common";
 import ShareButton from "@/components/atomics/share-button";
 import EditButton from "@/components/atomics/edit-button";
 import InviteFriendButton from "@/components/atomics/invite-friend-button";
+
 interface OwnerProps  {
   className?: string;
   ownerDatas: OwnerData | null;
@@ -35,6 +36,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
   const [ownerData, setOwnerData] = useState(exampleOwnerData);
   const [socialValues, setSocialValues] = useState(exampleOwnerData.socials.map(s => s.url));
   const { isAuthenticated, user } = useTelegram();
+  const [showOwnerView, setShowOwnerView] = useState(false);
   const tg = window.Telegram?.WebApp;
 
   const stats = useMemo(() => ({
@@ -43,6 +45,17 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
     earned: Number((ownerDatas?.collections?.reduce((sum, collection) => 
       sum + (collection.next_item_index * collection.price/1000000000), 0) || 0).toFixed(2)),
   }), [ownerDatas]);
+
+  React.useEffect(() => {
+    if (wallet) {
+      console.log(wallet, 'ownerData');
+      const address = typeof wallet === 'string' ? wallet : wallet.account.address;
+       const walletAddress = formatTonAddress(address);
+       if(walletAddress !== address) {
+         setShowOwnerView(true);
+       }
+    }
+  }, [wallet]);
 
   const handleViewToggle = () => {
     setIsOwnerView(!isOwnerView);
@@ -140,11 +153,11 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
       window.open(param, '_blank');
     }
   };
-  console.log(wallet, 'ownerData');
+
 
   return (
     <div className={`w-full relative`}>
-      {!isEditView && (
+      {!isEditView && showOwnerView && (
         <OwnerView 
           isOwnerView={isOwnerView}
           handleViewToggle={handleViewToggle}

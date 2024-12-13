@@ -59,7 +59,7 @@ export default function Referal() {
                 <CopyToClipboard 
                     className={`pt-[10px] pb-[10px]`}  
                     length={7}
-                    text={address || ''} 
+                    text={`https://app.simplenft.io/?ref=${address}` || ''}  
                 />
             </div>
             <div className="pb-[20px]">
@@ -70,7 +70,7 @@ export default function Referal() {
                 <CopyToClipboard 
                     className={`pt-[10px] pb-[10px]`}  
                     length={7}
-                    text={address || ''} 
+                    text={`https://app.simplenft.io/?ref=${address}` || ''} 
                 />
             </div>
             <div className="pr-[20px] pl-[20px] flex items-center">

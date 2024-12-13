@@ -13,7 +13,7 @@ function CopyToClipboard({ text, className, length }: CopyToClipboardProps) {
 
     const formatAddress = (addr: string) => {
         if (addr.length > 14) {
-            return `${addr.slice(0, length)}.........}`;
+            return `${addr.slice(0, 21)}.........`;
         }
         return addr;
     };
@@ -27,7 +27,7 @@ function CopyToClipboard({ text, className, length }: CopyToClipboardProps) {
     return (
         <div className={`${className} flex justify-between gap-[20px] relative`}>
             <div className={`flex justify-start font-spline-sans-mono text-[16px] --light ${copied ? 'text-[#0099FE]' : 'text-white'} truncate max-w-[calc(100vw-97px)]`}>
-               {text}   
+               {formatAddress(text)}
             </div>
             <div className="flex items-center font-spline-sans-mono">
                 {copied && (
