@@ -17,6 +17,9 @@ import TonWeb from "tonweb";
 import { useTelegram } from "@/hooks/useTelegram";
 import { generateMiniAppCustomUrl } from "@/utils/telegram";
 import { formatTonAddress } from "@/utils/common";
+import ShareButton from "@/components/atomics/share-button";
+import EditButton from "@/components/atomics/edit-button";
+import InviteFriendButton from "@/components/atomics/invite-friend-button";
 interface OwnerProps  {
   className?: string;
   ownerDatas: OwnerData | null;
@@ -167,15 +170,26 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
             />
         )}
         {isOwnerView && (
-          <div className={`${isEditView ? 'opacity-40' : ''} absolute bottom-[-49px] left-[28px] z-[1] hover:cursor-pointer`} onClick={showEdit}>
-            <img src="/assets/edit.svg"/>
-          </div>
+          <>
+            <EditButton 
+              className={`${isEditView ? 'opacity-40' : ''} absolute bottom-[-52px] left-[40px] z-[1] hover:cursor-pointer`} 
+              color={`${isEditView ? 'white' : '#0099FE'}`}
+              onClick={() => showEdit()}
+            />
+            <InviteFriendButton 
+              className={`${isEditView ? 'opacity-40' : ''} absolute bottom-[-52px] right-[80px] z-[1] hover:cursor-pointer`} 
+              color={`${isEditView ? 'white' : '#0099FE'}`}
+              onClick={() => navigate(`/referal/${address}`)}
+            />
+          </>
         )}
-        <div 
-        className={`${isEditView ? 'opacity-40' : ''} absolute bottom-[-49px] right-[28px] z-[1] hover:cursor-pointer`} 
-          onClick={handleShare}>
-            <img src="/assets/share.svg"/>
-        </div>
+  
+        <ShareButton 
+            className={`${isEditView ? 'opacity-40 pointer-events-none' : ''} absolute bottom-[-49px] right-[28px] z-[1] hover:cursor-pointer`} 
+            color={`${isEditView ? 'white' : '#0099FE'}`}
+            onClick={handleShare}
+        />
+
         <div className="w-full absolute left-[50%] translate-x-[-50%] translate-y-[-80px] flex flex-col items-center justify-center">
           <div className="relative">
             <OwnerAvatar 
@@ -185,11 +199,11 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
             {isEditView && (
                 <ImageUploadButton 
                     className="absolute z-[10] top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%]"
-                maxResolution={{width: 1024, height: 1024}}
-                maxFileSize={2}
-                onFileSelect={(file) => {
-                    updateAvatar(file);
-                }}
+                    maxResolution={{width: 1024, height: 1024}}
+                    maxFileSize={2}
+                    onFileSelect={(file) => {
+                        updateAvatar(file);
+                    }}
                 />
             )}
             </div>  

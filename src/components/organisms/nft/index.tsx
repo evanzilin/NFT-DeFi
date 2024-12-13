@@ -9,6 +9,7 @@ import { generateMiniAppCustomUrl } from "@/utils/telegram";
 import { formatTonAddress } from "@/utils/common";
 import { useTelegram } from "@/hooks/useTelegram";
 import { useParams } from "react-router-dom";
+import ShareButton from "@/components/atomics/share-button";
 
 interface NftProps {
     nftData: NFT;
@@ -76,11 +77,11 @@ export default function Nft({ nftData, itemInfo, nftContent, collectionData }: N
                     alt={nftContent?.name || 'NFT Image'} 
                     className="w-full h-full object-cover"
                 />
-                <div 
-                className={`absolute bottom-[-49px] right-[28px] z-[1] hover:cursor-pointer`} 
-                onClick={handleShare}>
-                    <img src="/assets/share.svg"/>
-                </div>
+                <ShareButton 
+                    className={`absolute bottom-[-49px] right-[28px] z-[1] hover:cursor-pointer`} 
+                    color="#0099FE"
+                    onClick={handleShare}
+                />
             </div>
             <div className="px-[30px] pt-[20px]">
                 <h4 className="text-[32px] max-w-[70%] truncate">

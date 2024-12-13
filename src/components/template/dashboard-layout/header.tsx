@@ -92,7 +92,7 @@ export default function Header() {
                     >
                         <div className="absolute top-[20px] left-[10px] sm:left-[20px]">
                             <img  
-                                src="/logo.svg"
+                                src="/logo.png"
                                 alt="logo" 
                                 className='w-[51px] h-[51px]'
                             />

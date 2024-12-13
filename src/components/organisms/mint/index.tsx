@@ -21,6 +21,7 @@ import { useSnackbar } from "notistack";
 import { generateMiniAppCustomUrl } from "@/utils/telegram";
 import { formatTonAddress } from "@/utils/common";
 import { useWallet } from "@/context/WalletContext";
+import ShareButton from "@/components/atomics/share-button";
 interface MintProps {
     collection: string | undefined,
     collectionInfo: CollectionDataCache;
@@ -232,12 +233,11 @@ export default function Mint({collection, collectionInfo }: MintProps) {
                         <span>ROYALTY: 45%</span>
                     </div>
                 </div>
-
-                <div 
+                <ShareButton 
                     className={`absolute bottom-[-49px] right-[28px] z-[1] hover:cursor-pointer`} 
-                    onClick={handleShare}>
-                    <img src="/assets/share.svg"/>
-                </div>
+                    color="#0099FE"
+                    onClick={handleShare}
+                />
              </div>
              <div className="relative">
                 <MotionModal isOpen={showSuccessMessage}>
