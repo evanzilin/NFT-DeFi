@@ -5,6 +5,11 @@ import Button from "@/components/atomics/button";
 import { CollectionDataCache, CollectionFileData, ItemDataType, ItemFileData } from "@/types";
 import { useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
+import { generateMiniAppCustomUrl } from "@/utils/telegram";
+import { formatTonAddress } from "@/utils/common";
+import { useTelegram } from "@/hooks/useTelegram";
+import { useParams } from "react-router-dom";
+import ShareButton from "@/components/atomics/share-button";
 
 interface NftProps {
     nftData: NFT;
@@ -16,6 +21,8 @@ interface NftProps {
 export default function Nft({ nftData, itemInfo, nftContent, collectionData }: NftProps) {
     const navigate = useNavigate();
     const [collectionInfo, setCollectionInfo] = useState<CollectionFileData | null>(null);
+    const tg = window.Telegram?.WebApp;
+    const { id } = useParams();
 
     useEffect(() => {
        const fetchData = async () => {
@@ -25,6 +32,24 @@ export default function Nft({ nftData, itemInfo, nftContent, collectionData }: N
        }
        fetchData();
     }, [collectionData]);
+
+    const handleShare = () => {
+        const param = generateMiniAppCustomUrl(`nft/${id}`);
+         
+         if (tg && tg.WebApp) {
+           try {
+             tg.switchInlineQuery(param, ['users', 'groups'], {
+               allow_switching_chats: true,
+               autosend: false
+             });
+           } catch (error) {
+             console.error('Error sharing:', error)
+             window.open(param, '_blank');
+           }
+         } else {
+           window.open(param, '_blank');
+         }
+       };
 
     const renderMetadata = () => {
         if (!nftContent?.attributes?.length) return null;
@@ -46,11 +71,16 @@ export default function Nft({ nftData, itemInfo, nftContent, collectionData }: N
 
     return (
         <article className="nft-container">
-            <div className="w-full aspect-square">
+            <div className="w-full aspect-square relative">
                 <img 
                     src={nftContent?.image} 
                     alt={nftContent?.name || 'NFT Image'} 
                     className="w-full h-full object-cover"
+                />
+                <ShareButton 
+                    className={`absolute bottom-[-49px] right-[28px] z-[1] hover:cursor-pointer`} 
+                    color="#0099FE"
+                    onClick={handleShare}
                 />
             </div>
             <div className="px-[30px] pt-[20px]">

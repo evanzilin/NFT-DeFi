@@ -34,7 +34,7 @@ export default function ImageUploadButton({ className, maxResolution, maxFileSiz
 
     return (
         <div 
-            className={`${className} hover:cursor-pointer`} 
+            className={`${className} hover:cursor-pointer flex flex-col items-center justify-center`} 
             onClick={() => fileInputRef.current?.click()}
         >
             <input

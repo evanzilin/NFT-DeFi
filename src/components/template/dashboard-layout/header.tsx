@@ -66,7 +66,7 @@ export default function Header() {
         <>
             <header className='sticky z-[20] top-0 w-full flex items-center justify-between pt-[20px] pl-[10px] pr-[10px] pb-[10px] sm:p-[20px] gap-[7px] sm:gap-[10px] sl:gap-[20px] bg-black'>
                 <img  
-                    src="/logo.svg"
+                    src="/logo.png"
                     alt="logo" 
                     className='hover:cursor-pointer w-[51px] h-[51px]'
                     onClick={handleLogoClick} 
@@ -88,11 +88,11 @@ export default function Header() {
             
                 {isMenuOpen && (
                     <div
-                        className="fixed top-0 right-0 h-screen w-full bg-black shadow-lg z-10"
+                        className="fixed top-0 right-[50%] max-w-[430px] h-screen w-full bg-black shadow-lg z-10 translate-x-[50%]"
                     >
                         <div className="absolute top-[20px] left-[10px] sm:left-[20px]">
                             <img  
-                                src="/logo.svg"
+                                src="/logo.png"
                                 alt="logo" 
                                 className='w-[51px] h-[51px]'
                             />
