@@ -88,7 +88,7 @@ export default function Header() {
             
                 {isMenuOpen && (
                     <div
-                        className="fixed top-0 right-0 h-screen w-full bg-black shadow-lg z-10"
+                        className="fixed top-0 right-[50%] max-w-[430px] h-screen w-full bg-black shadow-lg z-10 translate-x-[50%]"
                     >
                         <div className="absolute top-[20px] left-[10px] sm:left-[20px]">
                             <img  

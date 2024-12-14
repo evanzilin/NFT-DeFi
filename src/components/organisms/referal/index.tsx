@@ -46,7 +46,7 @@ export default function Referal() {
             <span>{user?.username || ''}</span>
           </div>
           <ContractCard 
-            className={`pt-[10px] pb-[10px] w-[calc(100vw-61px)] max-w-[100%]`}  
+            className={`pt-[10px] pb-[10px] w-[calc(100vw-61px)] max-w-[374px]`}  
             length={12}
             text="WALLET" 
             address={address || ''} />
@@ -68,7 +68,7 @@ export default function Referal() {
                     <span className="text-[#0099FE] text-[28px] hover:cursor-pointer">?</span>
                 </div>
                 <CopyToClipboard 
-                    className={`pt-[10px] pb-[10px]`}  
+                    className={`pt-[10px] pb-[10px] pointer-events-none opacity-40`}  
                     length={7}
                     text={`https://app.simplenft.io/?ref=${address}` || ''} 
                 />

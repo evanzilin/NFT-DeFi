@@ -100,7 +100,8 @@ export default function CreateCollection() {
                     </div>
                 </div>
             </div> */}
-            <div className="w-full bg-white pr-[10px] pl-[10px]  pt-[110px] pb-[20px]">
+            <div className="bg-black h-[130px]"></div>
+            <div className="w-full bg-white pr-[10px] pl-[10px]  pt-[40px] pb-[20px]">
                 <div className="pl-[20px] pb-[23px]">
                     <span className="text-[30px] text-black">NEW COLLECTIONS</span>
                 </div>
