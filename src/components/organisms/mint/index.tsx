@@ -102,7 +102,7 @@ export default function Mint({collection, collectionInfo }: MintProps) {
         if(!walletAddress) return;
         const param = generateMiniAppCustomUrl(`collection/${id}`, walletAddress!);
          
-         if (tg && tg.WebApp) {
+         if (tg) {
            try {
              tg.switchInlineQuery(param, ['users', 'groups'], {
                allow_switching_chats: true,
