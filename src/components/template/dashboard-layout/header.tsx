@@ -20,17 +20,14 @@ export default function Header() {
 
     const { isMenuOpen, toggleMenu } = useWallet();
     const tonButtonRef = React.useRef<HTMLDivElement>(null);
-    const { wallet, disconnect } = useWallet();
+    const { walletAddress, disconnect } = useWallet();
 
     const { isAuthenticated, login: telegramLogin, logout: telegramLogout, user } = useTelegram();
 
     const truncateAddress = (address: string): string => {
         if (!address) return '';
-        try {
-            // Convert raw address to user-friendly format
-            const rawAddress = new TonWeb.utils.Address(address);
-            const userFriendlyAddress = rawAddress.toString(true, true, true);
-            return `${userFriendlyAddress.slice(0, 8)}...${userFriendlyAddress.slice(-4)}`;
+        try {    
+            return `${address.slice(0, 6)}...${address.slice(-4)}`;
         } catch (e) {
             return `${address.slice(0, 6)}...${address.slice(-4)}`;
         }
@@ -51,15 +48,12 @@ export default function Header() {
     const navigate = useNavigate();
 
     const handleMyCollections = () => {
-        if (!wallet) {
+        if (!walletAddress) {
             enqueueSnackbar('Please connect your wallet first', { variant: 'warning' });
             return;
         }
         toggleMenu();
-        const address = typeof wallet === 'string' ? wallet : wallet.account.address;
-        const rawAddress = new TonWeb.utils.Address(address);
-        const userFriendlyAddress = rawAddress.toString(true, true, true);
-        navigate(`/owner/${userFriendlyAddress}`);
+        navigate(`/owner/${walletAddress}`);
     };
 
     return (
@@ -108,7 +102,7 @@ export default function Header() {
                                     <span>HOME</span>
                                 </div>
                                 <div >
-                                    {wallet ? (
+                                    {walletAddress ? (
                                         <div className='font-silkscreen text-[25px] sl:text-[30px] flex justify-between items-center gap-[15px]'
                                              onClick={handleDisconnect}>
                                             <div className="flex items-center gap-[15px]">
@@ -116,7 +110,7 @@ export default function Header() {
                                                     src="/assets/connected-wallet.svg" 
                                                     className="w-[33px] h-[30px]"
                                                 />
-                                                <span className="text-[#0099FE] text-[20px] font-spline-sans-mono">{typeof wallet === 'string' ? truncateAddress(wallet) : truncateAddress(wallet.account.address)}</span>
+                                                <span className="text-[#0099FE] text-[20px] font-spline-sans-mono">{truncateAddress(walletAddress)}</span>
                                             </div>
                                             <div
                                               
