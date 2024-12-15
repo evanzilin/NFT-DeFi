@@ -8,6 +8,17 @@ import {
 } from "../types";
 import { BACKEND_URL } from "../config";
 
+interface ReferralStats {
+  referrals: number;
+  collections: number;
+  total_earned: number;
+}
+
+interface ReferralCustomParams {
+  referral_percent: number;
+  custom_name?: number;
+}
+
 class BackendService {
   private headers: Record<string, string> = {};
 
@@ -165,7 +176,7 @@ public async getOwnerData(
 
   public async registerReferral (address: string, referral: string): Promise<boolean> {
     return new Promise((resolve) => {
-      this.get(`ireferralsave/${address}/${referral}`)
+      this.get(`referralsave/${address}/${referral}`)
         .then((result) => {
           resolve(result.success || false);
         })
@@ -176,9 +187,49 @@ public async getOwnerData(
     });
   }
 
-  public async getReferral (address: string, referral: string): Promise<string | null> {
+  public async getReferralCustomParams (address: string): Promise<ReferralCustomParams> {
+    return new Promise((resolve, reject) => {
+      this.get(`referralcustom/${address}`)
+        .then((result) => {
+          resolve(result);
+        })
+        .catch((e) => {
+          console.log(e);
+          reject("Failed to get data");
+        });
+    });
+  }
+
+  public async getReferralStats (address: string): Promise<ReferralStats> {
+    return new Promise((resolve, reject) => {
+      this.get(`referralstats/${address}`)
+        .then((result) => {
+          resolve(result);
+        })
+        .catch((e) => {
+          console.log(e);
+          reject("Failed to get data");
+        });
+    });
+  }
+
+  public async getAddressByDomain (domain: string): Promise<string> {
+    return new Promise((resolve, reject) => {
+      this.get(`domainwallet/${domain}`)
+        .then((result) => {
+          resolve(result.address);
+        })
+        .catch((e) => {
+          console.log(e);
+          reject("Failed to get data");
+        });
+    });
+  }
+
+
+  public async getReferral (address: string): Promise<string | null> {
     return new Promise((resolve) => {
-      this.get(`ireferralsave/${address}/${referral}`)
+      this.get(`referralget/${address}`)
         .then((result) => {
           resolve(result.referral);
         })

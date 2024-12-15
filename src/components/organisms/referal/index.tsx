@@ -3,7 +3,7 @@ import ContractCard from "@/components/atomics/contract-card";
 import { useParams } from "react-router-dom";
 import OwnerAvatar from "@/components/molecules/owner/owner-avatar";
 import { exampleOwnerData } from "@/data/owner";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useTelegram } from "@/hooks/useTelegram";
 import CopyToClipboard from "@/components/atomics/copytoClipboard";
 import ApplyButton from "@/components/atomics/apply-button";
@@ -14,11 +14,31 @@ import EditButton from "@/components/atomics/edit-button";
 import ShareButton from "@/components/atomics/share-button";
 import InviteFriendButton from "@/components/atomics/invite-friend-button";
 import { useNavigate } from "react-router-dom";
+import { backend } from "@/services/backend";
+import { useWallet } from "@/context/WalletContext";
+
+interface ReferralStats {
+  referrals: number;
+  collections: number;
+  total_earned: number;
+}
+
 export default function Referal() {
   const { address } = useParams();
   const [ownerData, setOwnerData] = useState(exampleOwnerData);
   const { isAuthenticated, user } = useTelegram();
+  const { walletAddress } = useWallet();
   const navigate = useNavigate();
+  const [referralStats, setReferralStats] = useState<ReferralStats | null>(null);
+
+  useEffect(() => {
+    const fetchReferralStats = async () => {
+      const stats = await backend.getReferralStats(walletAddress!);
+      setReferralStats(stats);
+    };
+    fetchReferralStats();
+  }, [walletAddress]);
+
   return (
     <div className={`w-full relative`}>
       <div className="relative w-full h-[180px]">
@@ -83,8 +103,8 @@ export default function Referal() {
 
             <Statistics 
                 className={`pt-[20px]`}
-                referralCount={100}
-                collectionsCreated={100}
+                referralCount={referralStats?.referrals || 0}
+                collectionsCreated={referralStats?.collections || 0}
                 nftMinted={100}
                 referralsCashback={100}
                 tonsCollected={100}
@@ -94,7 +114,7 @@ export default function Referal() {
                     <Button 
                         className={`w-full text-[24px] text-[#0A0A0A]`}  
                         image="/assets/disabled-button.svg"
-                        text="CLAIM 389 TON" 
+                        text={`CLAIM ${referralStats?.total_earned} TON`} 
                     />
                 </div>
                 <span className="absolute right-[-10px] text-[#0099FE] text-[28px] hover:cursor-pointer">?</span>

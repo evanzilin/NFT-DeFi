@@ -1,7 +1,10 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
 import { useTonConnectUI } from '@tonconnect/ui-react';
 import { useSnackbar } from 'notistack';
 import { useTonConnect } from "@/hooks/useTonConnect";
+import { formatTonAddress } from "@/utils/common";
+import { backend } from "@/services/backend";
+
 interface Wallet {
     account: {
         address: string;
@@ -15,6 +18,7 @@ interface WalletContextType {
     disconnect: () => Promise<void>;
     isMenuOpen: boolean;
     toggleMenu: () => void;
+    walletAddress: string | null;
 }
 
 const WalletContext = createContext<WalletContextType | undefined>(undefined);
@@ -25,16 +29,53 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     const [tonConnectUI] = useTonConnectUI();
     const { enqueueSnackbar } = useSnackbar();
 
+    const walletAddress = useMemo(() => {
+        if (!wallet) return null;
+        const address = typeof wallet === 'string' ? wallet : wallet.account.address;
+        return formatTonAddress(address);
+    }, [wallet]);
+
     const toggleMenu = () => {
         setIsMenuOpen(prev => !prev);
     };
 
     useEffect(() => {
-      
+        const checkReferral = async () => {
             if (wallet) {
-                enqueueSnackbar("Wallet connected successfully!", { variant: "success", autoHideDuration: 1000 });
-        }
-    }, [wallet]);
+                try {
+                    const url = window.location.href;    
+                    if (url.includes('___ref__')) {
+                        const refAddress = url.split('___ref__')[1];
+                        if(refAddress && refAddress !== walletAddress) {
+                        
+                        await backend.registerReferral(
+                            walletAddress!, 
+                            refAddress  
+                        );
+                        
+                        enqueueSnackbar("Referral registered successfully!", { 
+                            variant: "success", 
+                            autoHideDuration: 2000 
+                        });
+                    }
+                    }
+                    
+                    enqueueSnackbar("Wallet connected successfully!", { 
+                        variant: "success", 
+                        autoHideDuration: 1000 
+                    });
+                } catch (error) {
+                    console.error("Failed to process referral:", error);
+                    enqueueSnackbar("Failed to process referral", { 
+                        variant: "error", 
+                        autoHideDuration: 2000 
+                    });
+                }
+            }
+        };
+
+        checkReferral();
+    }, [wallet, walletAddress]);
 
     const disconnect = async () => {
         try {
@@ -54,7 +95,8 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
             isConnected: !!wallet,
             disconnect,
             isMenuOpen,
-            toggleMenu
+            toggleMenu,
+            walletAddress
         }}>
             {children}
         </WalletContext.Provider>

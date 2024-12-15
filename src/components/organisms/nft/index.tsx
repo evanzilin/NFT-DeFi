@@ -10,6 +10,7 @@ import { formatTonAddress } from "@/utils/common";
 import { useTelegram } from "@/hooks/useTelegram";
 import { useParams } from "react-router-dom";
 import ShareButton from "@/components/atomics/share-button";
+import { useWallet } from "@/context/WalletContext";
 
 interface NftProps {
     nftData: NFT;
@@ -23,6 +24,7 @@ export default function Nft({ nftData, itemInfo, nftContent, collectionData }: N
     const [collectionInfo, setCollectionInfo] = useState<CollectionFileData | null>(null);
     const tg = window.Telegram?.WebApp;
     const { id } = useParams();
+    const { walletAddress } = useWallet();
 
     useEffect(() => {
        const fetchData = async () => {
@@ -34,7 +36,8 @@ export default function Nft({ nftData, itemInfo, nftContent, collectionData }: N
     }, [collectionData]);
 
     const handleShare = () => {
-        const param = generateMiniAppCustomUrl(`nft/${id}`);
+        if(!walletAddress) return;
+        const param = generateMiniAppCustomUrl(`nft/${id}`, walletAddress!);
          
          if (tg && tg.WebApp) {
            try {
