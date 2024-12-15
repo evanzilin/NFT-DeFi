@@ -39,7 +39,7 @@ export default function Nft({ nftData, itemInfo, nftContent, collectionData }: N
         if(!walletAddress) return;
         const param = generateMiniAppCustomUrl(`nft/${id}`, walletAddress!);
          
-         if (tg && tg.WebApp) {
+         if (tg) {
            try {
              tg.switchInlineQuery(param, ['users', 'groups'], {
                allow_switching_chats: true,
