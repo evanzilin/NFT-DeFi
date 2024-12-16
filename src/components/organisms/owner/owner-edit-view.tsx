@@ -47,7 +47,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
 
   React.useEffect(() => {
     if (walletAddress) {
-       if(walletAddress !== address) {
+       if(walletAddress === address) {
          setShowOwnerView(true);
        }
     }
@@ -162,7 +162,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
           handleViewToggle={handleViewToggle}
         />
       )}
-      {isEditView && (
+      {isEditView && showOwnerView && (
         <EditView 
           className="fixed top-[90px] left-[50%] translate-x-[-50%] z-[1] bg-black"
           handleEdit={handleEdit}
