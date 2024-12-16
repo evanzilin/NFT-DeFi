@@ -13,7 +13,6 @@ import EditView from "@/components/atomics/edit-view";
 import { useState, useMemo } from "react";
 import { OwnerData } from "@/types";
 import { useWallet } from "@/context/WalletContext";
-import TonWeb from "tonweb";
 import { useTelegram } from "@/hooks/useTelegram";
 import { generateMiniAppCustomUrl } from "@/utils/telegram";
 import { formatTonAddress } from "@/utils/common";
@@ -30,7 +29,7 @@ interface OwnerProps  {
 export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
   const navigate = useNavigate();
   const { address } = useParams();
-  const { wallet, disconnect } = useWallet();
+  const { walletAddress } = useWallet();
   const [isOwnerView, setIsOwnerView] = React.useState(true);
   const [isEditView, setIsEditView] = React.useState(false);
   const [ownerData, setOwnerData] = useState(exampleOwnerData);
@@ -47,15 +46,12 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
   }), [ownerDatas]);
 
   React.useEffect(() => {
-    if (wallet) {
-      console.log(wallet, 'ownerData');
-      const address = typeof wallet === 'string' ? wallet : wallet.account.address;
-       const walletAddress = formatTonAddress(address);
-       if(walletAddress !== address) {
+    if (walletAddress) {
+       if(walletAddress === address) {
          setShowOwnerView(true);
        }
     }
-  }, [wallet]);
+  }, [walletAddress]);
 
   const handleViewToggle = () => {
     setIsOwnerView(!isOwnerView);
@@ -138,9 +134,12 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
   }, [isAuthenticated, user]);
 
   const handleShare = () => {
-   const param = generateMiniAppCustomUrl(`owner/${address}`);
-    if (tg && tg.WebApp) {
+    if(!walletAddress) return;
+    const param = generateMiniAppCustomUrl(`owner/${address}`, walletAddress!);
+    alert(`link: ${param}`);
+    if (tg) {
       try {
+       
         tg.switchInlineQuery(param, ['users', 'groups'], {
           allow_switching_chats: true,
           autosend: false
@@ -163,7 +162,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
           handleViewToggle={handleViewToggle}
         />
       )}
-      {isEditView && (
+      {isEditView && showOwnerView && (
         <EditView 
           className="fixed top-[90px] left-[50%] translate-x-[-50%] z-[1] bg-black"
           handleEdit={handleEdit}

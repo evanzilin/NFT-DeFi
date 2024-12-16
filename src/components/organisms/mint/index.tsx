@@ -44,7 +44,7 @@ export default function Mint({collection, collectionInfo }: MintProps) {
     const [tonPrice, setTonPrice] = React.useState<any | null>(null);   
     const [itemMetadata, setItemMetadata] = React.useState<ItemFileData | null>(null);
     const [isMinting, setIsMinting] = React.useState(false);
-    const { wallet, disconnect } = useWallet();
+    const { walletAddress } = useWallet();
     const { id } = useParams();
     const { mint } = useCollectionContract();
     const tg = window.Telegram?.WebApp;
@@ -99,9 +99,10 @@ export default function Mint({collection, collectionInfo }: MintProps) {
     }), [metadata, itemMetadata, collectionInfo]);
 
     const handleShare = () => {
-        const param = generateMiniAppCustomUrl(`collection/${id}`);
+        if(!walletAddress) return;
+        const param = generateMiniAppCustomUrl(`collection/${id}`, walletAddress!);
          
-         if (tg && tg.WebApp) {
+         if (tg) {
            try {
              tg.switchInlineQuery(param, ['users', 'groups'], {
                allow_switching_chats: true,
@@ -215,7 +216,7 @@ export default function Mint({collection, collectionInfo }: MintProps) {
 
     return (
         <div className="w-full">
-            {wallet?.account?.address === stats.owner_address && (
+            {walletAddress === stats.owner_address && (
                 <OwnerView 
                     isOwnerView={state.isOwnerView}
                     handleViewToggle={handleViewToggle}
