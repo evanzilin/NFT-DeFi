@@ -22,7 +22,6 @@ interface NftProps {
 export default function Nft({ nftData, itemInfo, nftContent, collectionData }: NftProps) {
     const navigate = useNavigate();
     const [collectionInfo, setCollectionInfo] = useState<CollectionFileData | null>(null);
-    const tg = window.Telegram?.WebApp;
     const { id } = useParams();
     const { walletAddress } = useWallet();
 
@@ -38,20 +37,12 @@ export default function Nft({ nftData, itemInfo, nftContent, collectionData }: N
     const handleShare = () => {
         if(!walletAddress) return;
         const param = generateMiniAppCustomUrl(`nft/${id}`, walletAddress!);
-         
-         if (tg) {
-           try {
-             tg.switchInlineQuery(param, ['users', 'groups'], {
-               allow_switching_chats: true,
-               autosend: false
-             });
-           } catch (error) {
-             console.error('Error sharing:', error)
-             window.open(param, '_blank');
-           }
-         } else {
-           window.open(param, '_blank');
-         }
+        if (window.Telegram?.WebApp) {
+            window.Telegram.WebApp.switchInlineQuery(param, ['users', 'groups']);
+          } else {
+            const telegramShareUrl = `https://t.me/share/url?url=${encodeURIComponent(param)}`;
+            window.open(telegramShareUrl, '_blank');
+          }
        };
 
     const renderMetadata = () => {
