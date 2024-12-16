@@ -47,7 +47,6 @@ export default function Mint({collection, collectionInfo }: MintProps) {
     const { walletAddress } = useWallet();
     const { id } = useParams();
     const { mint } = useCollectionContract();
-    const tg = window.Telegram?.WebApp;
 
     useEffect(() => {
         if (collectionInfo?.data_url && collectionInfo?.item_data_url) {
@@ -101,20 +100,12 @@ export default function Mint({collection, collectionInfo }: MintProps) {
     const handleShare = () => {
         if(!walletAddress) return;
         const param = generateMiniAppCustomUrl(`collection/${id}`, walletAddress!);
-         
-         if (tg) {
-           try {
-             tg.switchInlineQuery(param, ['users', 'groups'], {
-               allow_switching_chats: true,
-               autosend: false
-             });
-           } catch (error) {
-             console.error('Error sharing:', error)
-             window.open(param, '_blank');
-           }
-         } else {
-           window.open(param, '_blank');
-         }
+        if (window.Telegram?.WebApp) {
+            window.Telegram.WebApp.switchInlineQuery(param, ['users', 'groups']);
+          } else {
+            const telegramShareUrl = `https://t.me/share/url?url=${encodeURIComponent(param)}`;
+            window.open(telegramShareUrl, '_blank');
+          }
        };
 
     const fetchMetadata = async (collectionUrl: string, itemUrl: string) => {

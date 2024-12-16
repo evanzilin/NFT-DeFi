@@ -36,7 +36,6 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
   const [socialValues, setSocialValues] = useState(exampleOwnerData.socials.map(s => s.url));
   const { isAuthenticated, user } = useTelegram();
   const [showOwnerView, setShowOwnerView] = useState(false);
-  const tg = window.Telegram?.WebApp;
 
   const stats = useMemo(() => ({
     created_collections: ownerDatas?.collections?.length || 0,
@@ -47,7 +46,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
 
   React.useEffect(() => {
     if (walletAddress) {
-       if(walletAddress !== address) {
+       if(walletAddress === address) {
          setShowOwnerView(true);
        }
     }
@@ -136,18 +135,11 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
   const handleShare = () => {
     if(!walletAddress) return;
     const param = generateMiniAppCustomUrl(`owner/${address}`, walletAddress!);
-    if (tg) {
-      try {
-        tg.switchInlineQuery(param, ['users', 'groups'], {
-          allow_switching_chats: true,
-          autosend: false
-        });
-      } catch (error) {
-        console.error('Error sharing:', error)
-        window.open(param, '_blank');
-      }
+    if (window.Telegram?.WebApp) {
+      window.Telegram.WebApp.switchInlineQuery(param, ['users', 'groups']);
     } else {
-      window.open(param, '_blank');
+      const telegramShareUrl = `https://t.me/share/url?url=${encodeURIComponent(param)}`;
+      window.open(telegramShareUrl, '_blank');
     }
   };
 
@@ -160,7 +152,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
           handleViewToggle={handleViewToggle}
         />
       )}
-      {isEditView && (
+      {isEditView && showOwnerView && (
         <EditView 
           className="fixed top-[90px] left-[50%] translate-x-[-50%] z-[1] bg-black"
           handleEdit={handleEdit}
