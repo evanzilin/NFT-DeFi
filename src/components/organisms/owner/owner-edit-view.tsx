@@ -160,7 +160,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
                 }}
             />
         )}
-        {isOwnerView && (
+        {isOwnerView && showOwnerView && (
           <>
             <EditButton 
               className={`${isEditView ? 'opacity-40' : ''} absolute bottom-[-52px] left-[40px] z-[1] hover:cursor-pointer`} 
