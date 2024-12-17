@@ -1,7 +1,7 @@
 import { telegramBotName, telegramWebAppName } from "@/config";
 import { Address } from "@ton/core";
 
-export const miniappUrlParamSeparator = "___"
+export const miniappUrlParamSeparator = "_____"
 export const root_url = `https://t.me/${telegramBotName}/${telegramWebAppName}?startapp=`
 
 // Call to generate link
@@ -13,10 +13,10 @@ export function generateMiniAppParam (path: string, ref?: string) {
             return "";  // Return empty if ref is invalid
         }
     
-    let url_param = path.replace("/", "_");  // Replace '/' with '_'
+    let url_param = path.replace("/", "__");  // Replace '/' with '_'
 
     if (ref) {
-        url_param = url_param + `${miniappUrlParamSeparator}___ref__${ref}`;  // Append ref if present
+        url_param = url_param + `${miniappUrlParamSeparator}ref__${ref}`;  // Append ref if present
     }
 
     return url_param;
@@ -34,10 +34,10 @@ export function getUrlFromMiniAppParam (param: string) {
     if (!param) return "";
     const paramStr = param.split(miniappUrlParamSeparator);  // Split by separator
 
-    let url = paramStr[0].replace("_", "/");  // Replace '_' back to '/'
+    let url = paramStr[0].replace("__", "/");  // Replace '_' back to '/'
     
     if (paramStr.length > 1) {
-        url = url + paramStr[1].replace("ref__", "?ref=");  // Append ref query if present
+        url = url + paramStr[1].replace("ref___", "?ref=");  // Append ref query if present
     }
 
     return url;
