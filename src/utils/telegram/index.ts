@@ -16,7 +16,7 @@ export function generateMiniAppParam (path: string, ref?: string) {
     let url_param = path.replace("/", "__");  // Replace '/' with '_'
 
     if (ref) {
-        url_param = url_param + `${miniappUrlParamSeparator}ref__${ref}`;  // Append ref if present
+        url_param = url_param + `${miniappUrlParamSeparator}ref___${ref}`;  // Append ref if present
     }
 
     return url_param;
