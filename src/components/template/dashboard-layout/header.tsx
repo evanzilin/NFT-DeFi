@@ -49,7 +49,7 @@ export default function Header() {
 
     const handleMyCollections = () => {
         if (!walletAddress) {
-            enqueueSnackbar('Please connect your wallet first', { variant: 'warning' });
+            enqueueSnackbar('Please connect your wallet first', { variant: 'warning', autoHideDuration: 1000 });
             return;
         }
         toggleMenu();

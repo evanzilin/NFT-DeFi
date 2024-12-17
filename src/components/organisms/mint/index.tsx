@@ -21,7 +21,8 @@ import { useSnackbar } from "notistack";
 import { generateMiniAppCustomUrl } from "@/utils/telegram";
 import { formatTonAddress } from "@/utils/common";
 import { useWallet } from "@/context/WalletContext";
-import ShareButton from "@/components/atomics/share-button";
+import ShareUrl from "@/components/atomics/share-url";
+
 interface MintProps {
     collection: string | undefined,
     collectionInfo: CollectionDataCache;
@@ -45,8 +46,8 @@ export default function Mint({collection, collectionInfo }: MintProps) {
     const [itemMetadata, setItemMetadata] = React.useState<ItemFileData | null>(null);
     const [isMinting, setIsMinting] = React.useState(false);
     const { walletAddress } = useWallet();
-    const { id } = useParams();
     const { mint } = useCollectionContract();
+
 
     useEffect(() => {
         if (collectionInfo?.data_url && collectionInfo?.item_data_url) {
@@ -97,16 +98,6 @@ export default function Mint({collection, collectionInfo }: MintProps) {
             : 0
     }), [metadata, itemMetadata, collectionInfo]);
 
-    const handleShare = () => {
-        if(!walletAddress) return;
-        const param = generateMiniAppCustomUrl(`collection/${id}`, walletAddress!);
-        if (window.Telegram?.WebApp) {
-            window.Telegram.WebApp.switchInlineQuery(param, ['users', 'groups']);
-          } else {
-            const telegramShareUrl = `https://t.me/share/url?url=${encodeURIComponent(param)}`;
-            window.open(telegramShareUrl, '_blank');
-          }
-       };
 
     const fetchMetadata = async (collectionUrl: string, itemUrl: string) => {
         try {
@@ -125,6 +116,10 @@ export default function Mint({collection, collectionInfo }: MintProps) {
     const mintNft = async () => {
         if (!collection) {
             console.error('Collection is undefined');
+            return;
+        }
+        if(!walletAddress) {
+            snackbar.enqueueSnackbar("Please connect your wallet first", { variant: "error", autoHideDuration: 1000 });
             return;
         }
         try {
@@ -225,10 +220,11 @@ export default function Mint({collection, collectionInfo }: MintProps) {
                         <span>ROYALTY: 45%</span>
                     </div>
                 </div>
-                <ShareButton 
+                <ShareUrl 
                     className={`absolute bottom-[-49px] right-[28px] z-[1] hover:cursor-pointer`} 
-                    color="#0099FE"
-                    onClick={handleShare}
+                    buttonColor="#0099FE"
+                    path={`collection/${collection}`}
+                    walletAddress={walletAddress}
                 />
              </div>
              <div className="relative">

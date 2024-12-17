@@ -19,7 +19,7 @@ import { formatTonAddress } from "@/utils/common";
 import ShareButton from "@/components/atomics/share-button";
 import EditButton from "@/components/atomics/edit-button";
 import InviteFriendButton from "@/components/atomics/invite-friend-button";
-
+import ShareUrl from "@/components/atomics/share-url";
 interface OwnerProps  {
   className?: string;
   ownerDatas: OwnerData | null;
@@ -132,18 +132,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
     }
   }, [isAuthenticated, user]);
 
-  const handleShare = () => {
-    if(!walletAddress) return;
-    const param = generateMiniAppCustomUrl(`owner/${address}`, walletAddress!);
-    if (window.Telegram?.WebApp) {
-      window.Telegram.WebApp.switchInlineQuery(param, ['users', 'groups']);
-    } else {
-      const telegramShareUrl = `https://t.me/share/url?url=${encodeURIComponent(param)}`;
-      window.open(telegramShareUrl, '_blank');
-    }
-  };
-
-
+ 
   return (
     <div className={`w-full relative`}>
       {!isEditView && showOwnerView && (
@@ -186,10 +175,11 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
           </>
         )}
   
-        <ShareButton 
+        <ShareUrl 
             className={`${isEditView ? 'opacity-40 pointer-events-none' : ''} absolute bottom-[-49px] right-[28px] z-[1] hover:cursor-pointer`} 
-            color={`${isEditView ? 'white' : '#0099FE'}`}
-            onClick={handleShare}
+            buttonColor={`${isEditView ? 'white' : '#0099FE'}`}
+            path={`owner/${address}`}
+            walletAddress={walletAddress}
         />
 
         <div className="w-full absolute left-[50%] translate-x-[-50%] translate-y-[-80px] flex flex-col items-center justify-center">

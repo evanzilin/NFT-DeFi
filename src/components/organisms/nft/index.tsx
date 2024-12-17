@@ -9,8 +9,8 @@ import { generateMiniAppCustomUrl } from "@/utils/telegram";
 import { formatTonAddress } from "@/utils/common";
 import { useTelegram } from "@/hooks/useTelegram";
 import { useParams } from "react-router-dom";
-import ShareButton from "@/components/atomics/share-button";
 import { useWallet } from "@/context/WalletContext";
+import ShareUrl from "@/components/atomics/share-url";
 
 interface NftProps {
     nftData: NFT;
@@ -33,17 +33,6 @@ export default function Nft({ nftData, itemInfo, nftContent, collectionData }: N
        }
        fetchData();
     }, [collectionData]);
-
-    const handleShare = () => {
-        if(!walletAddress) return;
-        const param = generateMiniAppCustomUrl(`nft/${id}`, walletAddress!);
-        if (window.Telegram?.WebApp) {
-            window.Telegram.WebApp.switchInlineQuery(param, ['users', 'groups']);
-          } else {
-            const telegramShareUrl = `https://t.me/share/url?url=${encodeURIComponent(param)}`;
-            window.open(telegramShareUrl, '_blank');
-          }
-       };
 
     const renderMetadata = () => {
         if (!nftContent?.attributes?.length) return null;
@@ -71,10 +60,11 @@ export default function Nft({ nftData, itemInfo, nftContent, collectionData }: N
                     alt={nftContent?.name || 'NFT Image'} 
                     className="w-full h-full object-cover"
                 />
-                <ShareButton 
+                <ShareUrl 
                     className={`absolute bottom-[-49px] right-[28px] z-[1] hover:cursor-pointer`} 
-                    color="#0099FE"
-                    onClick={handleShare}
+                    buttonColor="#0099FE"
+                    path={`nft/${id}`}
+                    walletAddress={walletAddress}
                 />
             </div>
             <div className="px-[30px] pt-[20px]">
