@@ -43,7 +43,7 @@ export default function Referal() {
     <div className={`w-full relative`}>
       <div className="relative w-full h-[180px]">
         <img src={ownerData.background} alt="background" />    
-        <div className={`absolute bottom-[-52px] left-[20px] z-[1] hover:cursor-pointer`} onClick={() => navigate(-1)}>
+        <div className={`absolute bottom-[-52px] left-[10px] z-[1] hover:cursor-pointer`} onClick={() => navigate(-1)}>
             <div className="flex gap-[10px] items-center">
                 <Direction className="w-[24px] h-[24px] rotate-180" color="#0099FE" />
                 <span className="text-[27px] text-[#0099FE]">BACK</span>
