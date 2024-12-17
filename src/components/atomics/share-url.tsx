@@ -29,7 +29,7 @@ export default function ShareUrl({
 
     if (window.Telegram?.WebApp) {
       if (isIOS) {
-        window.Telegram.WebApp.switchInlineQuery(param, ['users', 'groups']);
+        window.Telegram.WebApp.switchInlineQuery(param, ['users', 'groups', 'channels']);
       } else {
         navigator.clipboard.writeText(param)
           .then(() => {
