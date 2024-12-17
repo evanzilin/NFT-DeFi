@@ -22,6 +22,7 @@ import { generateMiniAppCustomUrl } from "@/utils/telegram";
 import { formatTonAddress } from "@/utils/common";
 import { useWallet } from "@/context/WalletContext";
 import ShareButton from "@/components/atomics/share-button";
+
 interface MintProps {
     collection: string | undefined,
     collectionInfo: CollectionDataCache;
@@ -47,6 +48,7 @@ export default function Mint({collection, collectionInfo }: MintProps) {
     const { walletAddress } = useWallet();
     const { id } = useParams();
     const { mint } = useCollectionContract();
+
 
     useEffect(() => {
         if (collectionInfo?.data_url && collectionInfo?.item_data_url) {
@@ -125,6 +127,10 @@ export default function Mint({collection, collectionInfo }: MintProps) {
     const mintNft = async () => {
         if (!collection) {
             console.error('Collection is undefined');
+            return;
+        }
+        if(!walletAddress) {
+            snackbar.enqueueSnackbar("Please connect your wallet first", { variant: "error", autoHideDuration: 1000 });
             return;
         }
         try {

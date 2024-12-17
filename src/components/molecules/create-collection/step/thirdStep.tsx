@@ -22,6 +22,7 @@ import { backend } from "@/services/backend";
 import { useSnackbar } from "notistack";
 import { Attribute } from "@/types";
 
+
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 export default function ThirdStep() {
@@ -43,7 +44,8 @@ export default function ThirdStep() {
         console.log(collectionData);
         try {
             if (!wallet) {
-                throw new Error("Please connect your wallet first");
+                snackbar.enqueueSnackbar("Please connect your wallet first", { variant: "error", autoHideDuration: 1000 });
+                return;
             }
             
             const royaltyPercent = Number(secondStepFormData['ROLALITY %']) || 0;
