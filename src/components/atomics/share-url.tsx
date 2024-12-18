@@ -2,7 +2,6 @@ import React from 'react';
 import { useState } from 'react';
 import { generateMiniAppCustomUrl } from "@/utils/telegram";
 import ShareButton from "@/components/atomics/share-button";
-
 interface ShareUrlProps {
   className?: string;
   walletAddress?: string | null;
@@ -24,24 +23,12 @@ export default function ShareUrl({
     if (!walletAddress) return;
     
     const param = generateMiniAppCustomUrl(path, walletAddress);
-    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
     console.log(param);
 
     if (window.Telegram?.WebApp) {
-      if (isIOS) {
-        window.Telegram.WebApp.switchInlineQuery(param, ['users', 'groups', 'channels']);
-      } else {
-        navigator.clipboard.writeText(param)
-          .then(() => {
-            setShowCopied(true);
-            setTimeout(() => {
-              setShowCopied(false);
-            }, 1000);
-          })
-          .catch(err => {
-            console.error('Failed to copy:', err);
-          });
-      }
+        window.Telegram.WebApp.openTelegramLink(
+            `https://t.me/share/url?url=${encodeURIComponent(param)}`
+        );
     } else {
       const telegramShareUrl = `https://t.me/share/url?url=${encodeURIComponent(param)}`;
       window.open(telegramShareUrl, '_blank');
