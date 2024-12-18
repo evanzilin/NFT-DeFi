@@ -30,14 +30,17 @@ export function generateMiniAppCustomUrl (path: string, ref?: string) {
 
 // https://t.me/Tgstarmaptester_bot/TestStarGame?startapp=hello
 
-export function getUrlFromMiniAppParam (param: string) {
+export function getUrlFromMiniAppParam(param: string): string {
     if (!param) return "";
-    const paramStr = param.split(miniappUrlParamSeparator);  // Split by separator
 
-    let url = paramStr[0].replace("__", "/");  // Replace '_' back to '/'
-    
+    const paramStr = param.split(miniappUrlParamSeparator); // Разделяем по "_____"
+
+    // Заменяем все "__" на "/"
+    let url = paramStr[0].replace(/__/g, "/");
+
+    // Добавляем параметр ?ref=, если он есть
     if (paramStr.length > 1) {
-        url = url + paramStr[1].replace("ref___", "?ref=");  // Append ref query if present
+        url += paramStr[1].replace("ref___", "?ref=");
     }
 
     return url;
