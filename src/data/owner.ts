@@ -9,7 +9,7 @@ export const exampleOwnerData = {
         { title: 'MINTED', value: 3579, subtitle: 'TON', isVisible: true },
         { title: 'EARNED', value: 3579, subtitle: 'TON', isVisible: true },
      ],
-     info: "Pixel art game background with button level up. Game design concept in retro style. Vector illustration. Game screen pixelPixel art game background with button level up. Game design concept in retro style. Vector illustration. Game screen pixelPixel art game background with button level up. Game design concept in retro style. Vector illustration. Game screen pixelPixe  l art game background",
+     info: "",
      socials: [
         { type: 'telegram', url: "https://t.me/punk_monsters" },
         { type: 'rocket', url: "https://t.me/punk_monsters" },
