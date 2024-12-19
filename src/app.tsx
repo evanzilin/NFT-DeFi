@@ -18,12 +18,15 @@ import NftPage from "./pages/nft";
 import ReferalPage from "./pages/referal";
 import { ToastContainer } from "react-toastify";
 import { SnackbarProvider, enqueueSnackbar } from "notistack";
-import { WalletProvider } from "@/context/WalletContext";
+import { useWallet, WalletProvider } from "@/context/WalletContext";
 import WebApp from "@twa-dev/sdk";
 import Version from "./components/atomics/version";
 import { getUrlFromMiniAppParam } from "./utils/telegram";
+import { backend } from "./services/backend";
 
 const App = () => {
+  const { wallet, walletAddress } = useWallet();
+
   useEffect(() => {
     // alert(`Current Version:${app_version}`);
     const startParam = WebApp.initDataUnsafe?.start_param;
@@ -37,6 +40,13 @@ const App = () => {
       }
     }
   }, []);
+
+  useEffect(() => {
+     const initData = WebApp.initData;
+     if (initData && walletAddress) {
+        backend.saveTelegram(initData, walletAddress)
+     }
+  }, [walletAddress, WebApp.initData])
 
   return (
     <BrowserRouter>
