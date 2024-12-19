@@ -37,7 +37,7 @@ export default function TextArea({
                 )}
             </div>
             <textarea  
-                className={`${className} w-full h-[200px] p-[10px] ${notEditable ? 'bg-black' : 'bg-[#232323]'} ${isLoading ? 'text-[#484848] cursor-not-allowed' : ''} outline-none text-[13px] font-spline-sans-mono placeholder-[#606060]`}
+                className={`${className} w-full h-[200px] p-[10px] ${notEditable ? 'bg-[#232323]' : 'bg-[#232323]'} ${isLoading ? 'text-[#484848] cursor-not-allowed' : ''} outline-none text-[13px] font-spline-sans-mono placeholder-[#606060]`}
                 placeholder={placeholder} 
                 value={value} 
                 onChange={onChange}
