@@ -45,10 +45,15 @@
     font-family: "Silkscreen", sans-serif;
     font-weight: 400;
     font-style: normal;
+    min-height: 100vh; 
+    overflow-x: hidden;
+    width: 100%;
   }
 
   body > div:first-child {
     max-width: 430px;
+    width: 100%;
+    overflow-x: hidden;
   }
 
   img {
