@@ -41,13 +41,6 @@ const App = () => {
     }
   }, []);
 
-  useEffect(() => {
-     const initData = WebApp.initData;
-     if (initData && walletAddress) {
-        backend.saveTelegram(initData, walletAddress)
-     }
-  }, [walletAddress, WebApp.initData])
-
   return (
     <BrowserRouter>
       <SnackbarProvider anchorOrigin={{ vertical: "top", horizontal: "right" }}>
