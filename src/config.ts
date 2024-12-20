@@ -1,10 +1,10 @@
-export const app_version = "1.11.32";
+export const app_version = "1.11.34";
 export const OFFCHAIN_CONTENT_PREFIX = 0x01;
 export const BACKEND_URL = process.env.BACKEND_URL;
 export const defaultEndpoint = `https://${
   process.env.NETWORK === "testnet" ? "testnet." : ""
 }toncenter.com/api/v2/jsonRPC`;
-export const creationTonPrice = "0.3";
+export const creationTonPrice = "0.25";
 export const telegramBotName = process.env.TELEGRAM_BOT_NAME;
 export const telegramWebAppName = process.env.TELEGRAM_APP_NAME;
 export const tonMainfestUrl = process.env.MANIFEST_URL;
