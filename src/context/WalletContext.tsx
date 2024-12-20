@@ -21,6 +21,10 @@ interface WalletContextType {
     walletAddress: string | null;
 }
 
+const isInTelegram = () => {
+    return window.Telegram && window.Telegram.WebApp;
+};
+
 const WalletContext = createContext<WalletContextType | undefined>(undefined);
 
 export function WalletProvider({ children }: { children: React.ReactNode }) {
@@ -43,9 +47,13 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
         const checkReferral = async () => {
             if (wallet) {
                 try {
-                    const url = window.location.href;    
-                    if (url.includes('___ref__')) {
-                        const refAddress = url.split('___ref__')[1];
+                    if(isInTelegram() && window.Telegram?.WebApp?.initData) {
+                        const result = await backend.saveTelegram(window.Telegram.WebApp.initData, walletAddress!);
+                        console.log(result);
+                    }
+                        const url = window.location.href;    
+                        if (url.includes('___ref__')) {
+                            const refAddress = url.split('___ref__')[1];
                         if(refAddress && refAddress !== walletAddress) {
                         
                         await backend.registerReferral(

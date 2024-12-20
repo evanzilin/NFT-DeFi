@@ -7,6 +7,7 @@ import {
   OwnerData,
 } from "../types";
 import { BACKEND_URL } from "../config";
+import { TelegramInitData } from "@/types/telegram";
 
 interface ReferralStats {
   referrals: number;
@@ -239,6 +240,21 @@ public async getOwnerData(
         });
     });
   }
+
+  public async saveTelegram (telegramInitData: string, wallet: string): Promise<boolean> {
+    return new Promise((resolve) => {
+      this.post("/user/telegramattach", {
+        telegramInitData, wallet
+      })
+        .then((result) => {
+          resolve(result.success);
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve(false);
+        });
+    });
+  }  
 }
 
 export const backend = BackendService.getInstance();
