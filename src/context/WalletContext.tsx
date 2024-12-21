@@ -51,11 +51,10 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
                         const result = await backend.saveTelegram(window.Telegram.WebApp.initData, walletAddress!);
                         console.log(result);
                     }
-                        const url = window.location.href;    
-                        if (url.includes('___ref__')) {
-                            const refAddress = url.split('___ref__')[1];
-                        if(refAddress && refAddress !== walletAddress) {
-                        
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const refAddress = urlParams.get('ref');
+                    
+                    if(refAddress && refAddress !== walletAddress) {
                         await backend.registerReferral(
                             walletAddress!, 
                             refAddress  
@@ -65,7 +64,6 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
                             variant: "success", 
                             autoHideDuration: 2000 
                         });
-                    }
                     }
                     
                     enqueueSnackbar("Wallet connected successfully!", { 
