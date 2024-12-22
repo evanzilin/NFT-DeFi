@@ -46,6 +46,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     useEffect(() => {
         const checkReferral = async () => {
             if (wallet) {
+                console.log("Init data:", window.Telegram?.WebApp?.initData)
                 try {
                     if(isInTelegram() && window.Telegram?.WebApp?.initData) {
                         const result = await backend.saveTelegram(window.Telegram.WebApp.initData, walletAddress!);

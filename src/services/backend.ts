@@ -9,6 +9,14 @@ import {
 import { BACKEND_URL } from "../config";
 import { TelegramInitData } from "@/types/telegram";
 
+type PhotoCategories = "avatar" | "cover";
+
+interface OwnerFileItem {
+  id: string;
+  url: string;
+  category: PhotoCategories;
+}
+
 interface ReferralStats {
   referrals: number;
   collections: number;
@@ -50,7 +58,7 @@ class BackendService {
         const endpoint = `${BACKEND_URL}${path}`;
 
         const res = await fetch(endpoint, {
-          method: "GET"
+          method: "GET",
         });
         const json: any = await res.json();
         resolve(json);
@@ -119,9 +127,7 @@ class BackendService {
     });
   }
 
-public async getOwnerData(
-    address: string
-  ): Promise<OwnerData| null> {
+  public async getOwnerData(address: string): Promise<OwnerData | null> {
     return new Promise((resolve) => {
       this.get(`owner/${address}`)
         .then((result) => {
@@ -175,7 +181,10 @@ public async getOwnerData(
     });
   }
 
-  public async registerReferral (address: string, referral: string): Promise<boolean> {
+  public async registerReferral(
+    address: string,
+    referral: string
+  ): Promise<boolean> {
     return new Promise((resolve) => {
       this.get(`referralsave/${address}/${referral}`)
         .then((result) => {
@@ -188,7 +197,9 @@ public async getOwnerData(
     });
   }
 
-  public async getReferralCustomParams (address: string): Promise<ReferralCustomParams> {
+  public async getReferralCustomParams(
+    address: string
+  ): Promise<ReferralCustomParams> {
     return new Promise((resolve, reject) => {
       this.get(`referralcustom/${address}`)
         .then((result) => {
@@ -201,7 +212,7 @@ public async getOwnerData(
     });
   }
 
-  public async getReferralStats (address: string): Promise<ReferralStats> {
+  public async getReferralStats(address: string): Promise<ReferralStats> {
     return new Promise((resolve, reject) => {
       this.get(`referralstats/${address}`)
         .then((result) => {
@@ -214,7 +225,7 @@ public async getOwnerData(
     });
   }
 
-  public async getAddressByDomain (domain: string): Promise<string> {
+  public async getAddressByDomain(domain: string): Promise<string> {
     return new Promise((resolve, reject) => {
       this.get(`domainwallet/${domain}`)
         .then((result) => {
@@ -227,8 +238,7 @@ public async getOwnerData(
     });
   }
 
-
-  public async getReferral (address: string): Promise<string | null> {
+  public async getReferral(address: string): Promise<string | null> {
     return new Promise((resolve) => {
       this.get(`referralget/${address}`)
         .then((result) => {
@@ -241,10 +251,14 @@ public async getOwnerData(
     });
   }
 
-  public async saveTelegram (telegramInitData: string, wallet: string): Promise<boolean> {
+  public async saveTelegram(
+    telegramInitData: string,
+    wallet: string
+  ): Promise<boolean> {
     return new Promise((resolve) => {
       this.post("/user/telegramattach", {
-        telegramInitData, wallet
+        telegramInitData,
+        wallet,
       })
         .then((result) => {
           resolve(result.success);
@@ -254,7 +268,58 @@ public async getOwnerData(
           resolve(false);
         });
     });
-  }  
+  }
+
+  public async getAllLastCollections(): Promise<CollectionDataCache[]> {
+    return new Promise((resolve) => {
+      this.get("/home/lastcollections")
+        .then((result) => {
+          resolve(result.collections);
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve([]);
+        });
+    });
+  }
+
+  public async getOwnerPhotos(address: string): Promise<OwnerFileItem[]> {
+    return new Promise((resolve) => {
+      this.get(`/user/ownerphotos/${address}`)
+        .then((result) => {
+          resolve(result.files);
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve([]);
+        });
+    });
+  }
+
+  public async uploadOwnerPhoto(
+    file: File,
+    telegramInitData: string,
+    address: string,
+    category: PhotoCategories
+  ): Promise<boolean> {
+    return new Promise((resolve, reject) => {
+      // telegramInitData, address, category
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("telegramInitData", telegramInitData);
+      formData.append("address", address);
+      formData.append("category", category);
+
+      this.post("/files/loaduserphoto", formData, "POST")
+        .then((res) => {
+          resolve(!!res.success);
+        })
+        .catch((e) => {
+          console.log(e);
+          reject(e.error || e);
+        });
+    });
+  }
 }
 
 export const backend = BackendService.getInstance();
