@@ -72,7 +72,7 @@ class BackendService {
   private async post<T>(
     path: string,
     body: T,
-    method?: "POST" | "PUT" | "PATCH"
+    method: "POST" | "PUT" | "PATCH" 
   ) {
     try {
       const endpoint = `${BACKEND_URL}${path}`;
@@ -259,7 +259,7 @@ class BackendService {
       this.post("/user/telegramattach", {
         telegramInitData,
         wallet,
-      })
+      }, "POST")
         .then((result) => {
           resolve(result.success);
         })
