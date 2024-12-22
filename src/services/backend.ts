@@ -256,7 +256,7 @@ class BackendService {
     wallet: string
   ): Promise<boolean> {
     return new Promise((resolve) => {
-      this.post("/user/telegramattach", {
+      this.post("user/telegramattach", {
         telegramInitData,
         wallet,
       }, "POST")
@@ -272,7 +272,7 @@ class BackendService {
 
   public async getAllLastCollections(): Promise<CollectionDataCache[]> {
     return new Promise((resolve) => {
-      this.get("/home/lastcollections")
+      this.get("home/lastcollections")
         .then((result) => {
           resolve(result.collections);
         })
@@ -285,7 +285,7 @@ class BackendService {
 
   public async getOwnerPhotos(address: string): Promise<OwnerFileItem[]> {
     return new Promise((resolve) => {
-      this.get(`/user/ownerphotos/${address}`)
+      this.get(`user/ownerphotos/${address}`)
         .then((result) => {
           resolve(result.files);
         })
@@ -310,7 +310,7 @@ class BackendService {
       formData.append("address", address);
       formData.append("category", category);
 
-      this.post("/files/loaduserphoto", formData, "POST")
+      this.post("files/loaduserphoto", formData, "POST")
         .then((res) => {
           resolve(!!res.success);
         })
