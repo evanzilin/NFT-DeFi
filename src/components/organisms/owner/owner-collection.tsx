@@ -9,7 +9,6 @@ interface OwnerCollectionProps {
 
 export default function OwnerCollection({ collectionData }: OwnerCollectionProps) {
     const navigate = useNavigate();
-    console.log(collectionData, 'collectionData');
     const [displayCount, setDisplayCount] = React.useState(4);
     const [isLoading, setIsLoading] = React.useState(false);
 
