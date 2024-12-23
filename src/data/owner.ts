@@ -2,7 +2,7 @@
 export const exampleOwnerData = {
      background: "/assets/owner-bg.jpg",
      avatar: "/assets/owner-avatar.jpg",
-     name: "@punk_monsters",
+     name: "@unknown",
      address: "OGDREe1UU#78vR34m2gl232323IL3l",
      stats: [
         { title: 'CREATED', value: 0, subtitle: 'COLLECTIONS', isVisible: true },

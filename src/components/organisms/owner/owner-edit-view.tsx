@@ -62,6 +62,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
         }
       } catch (error) {
         console.error('Error fetching owner data:', error);
+        alert(error);
       }
     };
 
@@ -107,12 +108,13 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
             );
         }
         
-        setIsEditView(false);
-        setAvatarFile(null);
-        setBackgroundFile(null);
     } catch (error) {
         console.error('Error uploading photos:', error);
+        alert(error);
     }
+    setIsEditView(false);
+    setAvatarFile(null);
+    setBackgroundFile(null);
   };
 
   const handleCancel = () => {
@@ -175,15 +177,15 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
   };
 
   // Update initial owner data with Telegram info if authenticated
-  React.useEffect(() => {
-    if (isAuthenticated && user) {
-      setOwnerData(prev => ({
-        ...prev,
-        name: user.username || prev.name,
-        avatar: user.photo_url || prev.avatar
-      }));
-    }
-  }, [isAuthenticated, user]);
+  // React.useEffect(() => {
+  //   if (isAuthenticated && user) {
+  //     setOwnerData(prev => ({
+  //       ...prev,
+  //       name: user.username || prev.name,
+  //       avatar: user.photo_url || prev.avatar
+  //     }));
+  //   }
+  // }, [isAuthenticated, user]);
 
  
   return (
