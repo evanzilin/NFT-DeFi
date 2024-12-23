@@ -70,7 +70,10 @@ export default function Referal() {
             length={12}
             text="WALLET" 
             address={address || ''} />
-          <div className="w-full px-[28px]">
+        </div>
+       
+      </div>
+      <div className="w-full px-[28px] pt-[150px]">
             <div>
                 <div className={`text-[32px] flex  gap-[10px] pb-[5px]`}>
                     <span className="text-[32px]">MY REF. LINK</span>
@@ -84,7 +87,7 @@ export default function Referal() {
             </div>
             <div className="pb-[20px]">
                 <div className={`text-[32px] flex  gap-[10px] pb-[5px]`}>
-                    <span className="text-[32px]">PRRTNER LINK</span>
+                    <span className="text-[32px]">PARTNER LINK</span>
                     <span className="text-[#0099FE] text-[28px] hover:cursor-pointer">?</span>
                 </div>
                 <CopyToClipboard 
@@ -120,8 +123,6 @@ export default function Referal() {
                 <span className="absolute right-[-10px] text-[#0099FE] text-[28px] hover:cursor-pointer">?</span>
             </div>
           </div>
-        </div>
-      </div>
     </div>
   );
 } 
