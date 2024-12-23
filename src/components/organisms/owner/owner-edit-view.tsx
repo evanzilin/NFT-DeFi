@@ -39,6 +39,8 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
   const { isAuthenticated, user } = useTelegram();
   const [showOwnerView, setShowOwnerView] = useState(false);
   const [ownerFile, setOwnerFile] = useState<OwnerFileItem[]>([]);
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [backgroundFile, setBackgroundFile] = useState<File | null>(null);
 
   const stats = useMemo(() => ({
     created_collections: ownerDatas?.collections?.length || 0,
@@ -82,18 +84,46 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
     setIsEditView(true);
   }
 
-  const handleEdit = () => {
-    setIsEditView(false);
+  const handleEdit = async () => {
+    if (!isAuthenticated) {
+      return;
+    }
+    try {
+        if (avatarFile) {
+            await backend.uploadOwnerPhoto(
+                avatarFile,
+                window.Telegram?.WebApp?.initData,
+                address!,
+                'avatar',
+            );
+        }
+        
+        if (backgroundFile) {
+            await backend.uploadOwnerPhoto(
+                backgroundFile,
+                window.Telegram?.WebApp?.initData,
+                address!,
+                'cover'
+            );
+        }
+        
+        setIsEditView(false);
+        setAvatarFile(null);
+        setBackgroundFile(null);
+    } catch (error) {
+        console.error('Error uploading photos:', error);
+    }
   };
 
   const handleCancel = () => {
-    setOwnerData(exampleOwnerData);
+    setOwnerData(exampleOwnerData)
     setSocialValues(exampleOwnerData.socials.map(s => s.url));
     setIsEditView(false);
   };
 
     const updateBackground = (file) => {
         if (file) {
+            setBackgroundFile(file);
             setOwnerData(prev => ({
                 ...prev,
                 background: URL.createObjectURL(file)
@@ -103,6 +133,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
 
     const updateAvatar = (file) => {
         if (file) {
+            setAvatarFile(file);
             setOwnerData(prev => ({
                 ...prev,
                 avatar: URL.createObjectURL(file)
@@ -208,7 +239,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
           <div className="relative">
             <OwnerAvatar 
                 className={`${isEditView ? 'opacity-40' : ''} w-[143px] rounded-full`}
-                image={user?.photo_url || ''} 
+                image={ownerData.avatar} 
             />
             {isEditView && (
                 <ImageUploadButton 
@@ -223,7 +254,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
             </div>  
           
           <div className={`${isEditView ? 'opacity-40' : ''} text-[32px]`}>
-            <span>{user?.username || ''}</span>
+            <span>{ownerData.name}</span>
           </div>
           <ContractCard 
             className={`pt-[10px] pb-[10px] w-[calc(100vw-61px)] max-w-[374px]`}  

@@ -9,7 +9,7 @@ import {
 import { BACKEND_URL } from "../config";
 import { TelegramInitData } from "@/types/telegram";
 
-type PhotoCategories = "avatar" | "cover";
+export type PhotoCategories = "avatar" | "cover";
 
 export interface OwnerFileItem {
   id: string;
