@@ -11,7 +11,7 @@ import { TelegramInitData } from "@/types/telegram";
 
 type PhotoCategories = "avatar" | "cover";
 
-interface OwnerFileItem {
+export interface OwnerFileItem {
   id: string;
   url: string;
   category: PhotoCategories;

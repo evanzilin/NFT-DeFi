@@ -20,6 +20,8 @@ import ShareButton from "@/components/atomics/share-button";
 import EditButton from "@/components/atomics/edit-button";
 import InviteFriendButton from "@/components/atomics/invite-friend-button";
 import ShareUrl from "@/components/atomics/share-url";
+import {backend} from "@/services/backend";
+import { OwnerFileItem } from "@/services/backend";
 interface OwnerProps  {
   className?: string;
   ownerDatas: OwnerData | null;
@@ -36,6 +38,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
   const [socialValues, setSocialValues] = useState(exampleOwnerData.socials.map(s => s.url));
   const { isAuthenticated, user } = useTelegram();
   const [showOwnerView, setShowOwnerView] = useState(false);
+  const [ownerFile, setOwnerFile] = useState<OwnerFileItem[]>([]);
 
   const stats = useMemo(() => ({
     created_collections: ownerDatas?.collections?.length || 0,
@@ -43,6 +46,22 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
     earned: Number((ownerDatas?.collections?.reduce((sum, collection) => 
       sum + (collection.next_item_index * collection.price/1000000000), 0) || 0).toFixed(2)),
   }), [ownerDatas]);
+
+  React.useEffect(() => {
+    const fetchOwnerData = async () => {
+      try {
+        const ownerData = await backend.getOwnerPhotos(address!);
+        console.log(ownerData, "ownerData");
+        if(ownerData) {
+          setOwnerFile(ownerData);
+        }
+      } catch (error) {
+        console.error('Error fetching owner data:', error);
+      }
+    };
+
+    fetchOwnerData();
+  }, [address]);
 
   React.useEffect(() => {
     if (walletAddress) {
