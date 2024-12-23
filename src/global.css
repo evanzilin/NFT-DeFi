@@ -47,6 +47,7 @@
     min-height: 100vh; 
     overflow-x: hidden;
     width: 100%;
+    padding-top: 91px;
   }
 
   body > div:first-child {
