@@ -54,10 +54,10 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
       try {
         const ownerData = await backend.getOwnerPhotos(address!);
         console.log(ownerData, "ownerData");
-        alert (ownerData[0].url);
-        alert (ownerData[0].category);
-        alert (ownerData[0].id);
         if(ownerData) {
+          alert (ownerData[0].url);
+          alert (ownerData[0].category);
+          alert (ownerData[0].id);
           setOwnerFile(ownerData);
         }
       } catch (error) {
