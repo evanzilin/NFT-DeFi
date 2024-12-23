@@ -6,6 +6,8 @@ import CollectionCard from "../../../components/molecules/create-collection/coll
 import { useNavigate } from "react-router-dom";
 import { useWallet } from "@/context/WalletContext";
 import { useSnackbar } from "notistack";
+import {backend} from "@/services/backend";
+import { CollectionDataCache } from "@/types/collection";
 
 
 export default function CreateCollection() {
@@ -15,6 +17,15 @@ export default function CreateCollection() {
     const scrollContainerRef = React.useRef<HTMLDivElement>(null);
     const [displayCount, setDisplayCount] = React.useState(6);
     const [isLoading, setIsLoading] = React.useState(false);
+    const [lastCollections, setLastCollections] = React.useState<CollectionDataCache[]>([]);
+
+    React.useEffect(() => {
+        backend.getAllLastCollections().then((collections) => {
+            setLastCollections(collections);
+        });
+    }, []);
+
+    console.log(lastCollections, "lastCollections");
 
     const handleCreateCollection = () => {
         if (!isConnected) {
