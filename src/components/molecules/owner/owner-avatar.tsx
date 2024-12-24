@@ -24,7 +24,7 @@ export default function OwnerAvatar({ className, image, onImageChange, maxResolu
 
     return (
         <div className={`${className} relative aspect-square cursor-pointer`} onClick={handleClick}>
-            <img className="rounded-full" src={image || "/assets/avatar.png"} alt="avatar" />
+            <img className="rounded-full" src={image} alt="avatar" />
             <div className="absolute w-[calc(100%+14px)] aspect-square z-[2] top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%]">
                 <img src="/assets/circle-bg.png" alt="avatar" />
             </div>

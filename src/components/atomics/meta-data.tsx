@@ -22,10 +22,10 @@ export default function MetaData({
     onHelpClick
 }: MetaDataType) {
     return (
-        <div className={`${isLoading ? 'text-[#484848]' : ''} relative text-[24px] text-center pb-[10px]`}>
+        <div className={`${isLoading ? 'text-[#2B2B2B]' : ''} relative text-[24px] text-center pb-[10px]`}>
             {label}
             <div className="absolute right-0 top-0">
-                <span className={`${isLoading ? 'text-[#484848]' : 'text-[#0099FE]'}`} onClick={onHelpClick}>?</span>
+                <span className={`${isLoading ? 'text-[#2B2B2B]' : 'text-[#0099FE]'}`} onClick={onHelpClick}>?</span>
             </div>
 
             {pairs.map((pair, index) => (

@@ -9,9 +9,9 @@ import {
 import { BACKEND_URL } from "../config";
 import { TelegramInitData } from "@/types/telegram";
 
-type PhotoCategories = "avatar" | "cover";
+export type PhotoCategories = "avatar" | "cover";
 
-interface OwnerFileItem {
+export interface OwnerFileItem {
   id: string;
   url: string;
   category: PhotoCategories;
@@ -71,21 +71,26 @@ class BackendService {
 
   private async post<T>(
     path: string,
-    body: T,
+    body: T | FormData,
     method: "POST" | "PUT" | "PATCH" 
   ) {
     try {
       const endpoint = `${BACKEND_URL}${path}`;
+      const headers: HeadersInit = {
+        Accept: "application/json",
+      };
+
+      // Only add Content-Type for JSON bodies, not FormData
+      if (!(body instanceof FormData)) {
+        headers["Content-Type"] = "application/json";
+      }
 
       const response = await fetch(endpoint, {
-        method,
+        method: method,
         mode: "cors",
-        credentials: "include",
-        body: JSON.stringify(body),
-        headers: new Headers({
-          Accept: "application/json",
-          "Content-Type": "application/json",
-        }),
+        // credentials: "include",
+        body: body instanceof FormData ? body : JSON.stringify(body),
+        headers: new Headers(headers),
       });
 
       if (!response.ok) {

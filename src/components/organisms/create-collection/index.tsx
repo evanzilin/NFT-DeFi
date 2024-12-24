@@ -6,6 +6,8 @@ import CollectionCard from "../../../components/molecules/create-collection/coll
 import { useNavigate } from "react-router-dom";
 import { useWallet } from "@/context/WalletContext";
 import { useSnackbar } from "notistack";
+import {backend} from "@/services/backend";
+import { CollectionDataCache } from "@/types/collection";
 
 
 export default function CreateCollection() {
@@ -15,6 +17,13 @@ export default function CreateCollection() {
     const scrollContainerRef = React.useRef<HTMLDivElement>(null);
     const [displayCount, setDisplayCount] = React.useState(6);
     const [isLoading, setIsLoading] = React.useState(false);
+    const [lastCollections, setLastCollections] = React.useState<CollectionDataCache[]>([]);
+
+    React.useEffect(() => {
+        backend.getAllLastCollections().then((collections) => {
+            setLastCollections(collections);
+        });
+    }, []);
 
     const handleCreateCollection = () => {
         if (!isConnected) {
@@ -106,17 +115,18 @@ export default function CreateCollection() {
                     <span className="text-[30px] text-black">NEW COLLECTIONS</span>
                 </div>
                 <div className="grid grid-cols-2 gap-[10px] transition-all duration-500 ease-in-out">
-                    {collectionData.slice(0, displayCount).map((item, index) => (
+                    {lastCollections.slice(0, displayCount).map((item, index) => (
                         <CollectionCard 
                             key={index}
                             className={`w-full flex-shrink-0 transition-all duration-300 ease-in-out ${
                                 isLoading ? 'animate-pulse opacity-60' : 'opacity-100'
                             }`}
-                            image={item.image}
-                            name={item.name}
-                            value={item.value}
-                            totalMintCount={item.totalMintCount}
-                            currentMintedCount={item.currentMintedCount}
+                            onClick={() => navigate(`/collection/${item.address}`)}
+                            data_url={item.data_url}
+                            value={item.price/1000000000}
+                            totalMintCount={item.mint_limit}
+                            currentMintedCount={item?.next_item_index?item.next_item_index:0}
+                            
                         />
                     ))}
                 </div>

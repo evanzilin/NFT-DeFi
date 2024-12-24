@@ -58,7 +58,7 @@ export default function Header() {
 
     return (
         <>
-            <header className='sticky z-[20] top-0 w-full flex items-center justify-between pt-[20px] pl-[10px] pr-[10px] pb-[10px] sm:p-[20px] gap-[7px] sm:gap-[10px] sl:gap-[20px] bg-black'>
+            <header className='fixed z-[20] top-0 left-[50%] translate-x-[-50%] max-w-[430px] w-full flex items-center justify-between pt-[20px] pl-[10px] pr-[10px] pb-[10px] sm:p-[20px] gap-[7px] sm:gap-[10px] sl:gap-[20px] bg-black'>
                 <img  
                     src="/logo.png"
                     alt="logo" 

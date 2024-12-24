@@ -9,14 +9,12 @@ import { OwnerData } from "@/types";
 
 export default function OwnerPage() {
     const { address } = useParams();
-    console.log(address, 'address');
     const [ownerData, setOwnerData] = useState<OwnerData | null>(null);
     useEffect(() => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
         const fetchOwnerData = async () => {
             if (!address) return;
             const ownerData = await backend.getOwnerData(address);
-            console.log(ownerData, 'ownerData');
             setOwnerData(ownerData);
         };
         fetchOwnerData();

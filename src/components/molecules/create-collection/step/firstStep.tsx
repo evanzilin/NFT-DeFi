@@ -143,10 +143,10 @@ export default function CreateCollectionFirstStep() {
                 
             <div className="flex flex-col justify-center mb-[14px] space-y-4">
                 {['cover', 'icon', 'nft'].map((type) => (
-                    <div key={type} className={`flex flex-col justify-center items-center text-center ${isUploaded ? 'text-white' : 'text-[#484848]'}`}>
+                    <div key={type} className={`flex flex-col justify-center items-center text-center ${isUploaded ? 'text-white' : 'text-[#0A0A0A]'}`}>
                         <div className="w-full relative text-[24px] uppercase">
                             {type} url
-                            {ipfsUrl[type] && <IoCheckmarkSharp className="absolute top-[50%] left-[32px] translate-y-[-50%] text-green-500 text-[24px]" />}
+                            {ipfsUrl[type] && <img src="/assets/check-icon.svg" alt="Check Icon" className="absolute top-[4px] left-[15px] w-[24px] h-[24px]"/>}
                         </div>
                         <div className={`text-[16px] font-spline-sans-mono transition-all duration-300`}>
                             {ipfsUrl[type] ? ipfsUrl[type].slice(0, 28) + '...' : 'N/A'}
@@ -159,7 +159,7 @@ export default function CreateCollectionFirstStep() {
                 className="w-full relative flex justify-center items-center mt-[14px]"
             >
                <span 
-                 className={`text-[${Object.values(ipfsUrls).some(url => url !== null) ? '#0099FE' : '#484848'}]  text-[32px]`}
+                 className={`text-[${Object.values(ipfsUrls).some(url => url !== null) ? '#0099FE' : '#2B2B2B'}]  text-[32px]`}
                  onClick={() => Object.values(ipfsUrls).some(url => url !== null) && navigate('/collection/create/2')}
                 > 
                     NEXT 
@@ -170,7 +170,7 @@ export default function CreateCollectionFirstStep() {
                >
                     <Direction 
                         className="w-full h-full"
-                        color={Object.values(ipfsUrls).some(url => url !== null) ? "#0099FE" : "#484848"} />
+                        color={Object.values(ipfsUrls).some(url => url !== null) ? "#0099FE" : "#2B2B2B"} />
                 </div>
             </div>
         </div>

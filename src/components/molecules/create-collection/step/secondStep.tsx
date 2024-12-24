@@ -119,7 +119,7 @@ export default function CreateCollectionSecondStep() {
             <StepLoad currentIndex={1} totalIndex={3} />
             <div className="w-full relative flex justify-center mt-[14px]">
                 <span 
-                    className={`text-[32px] ${isPriceValid() ? 'text-[#0099FE]' : 'text-[#484848]'}`}
+                    className={`text-[32px] ${isPriceValid() ? 'text-[#0099FE]' : 'text-[#2B2B2B]'}`}
                     onClick={() => {isPriceValid() && navigate('/collection/create/3')}}
                     > NEXT </span>
                 <div 
@@ -128,7 +128,7 @@ export default function CreateCollectionSecondStep() {
                 >
                     <Direction 
                         className="w-full h-full"
-                        color={isPriceValid() ? "#0099FE" : "#484848"} />
+                        color={isPriceValid() ? "#0099FE" : "#2B2B2B"} />
                 </div>
                 <div 
                     className="absolute top-[50%] left-[60px] translate-y-[-50%] rotate-[180deg] w-[17px] h-[29px] text-[#0099FE] hover:cursor-pointer"

@@ -27,12 +27,12 @@ export default function TextArea({
   }: TextAreaType) {
     return (
         <div className={`relative`}>
-            <div className={`${isLoading ? 'text-[#484848]' : ''} relative text-[24px] text-center pb-[10px]`}>
-                {essential && <span className={`${isLoading ? 'text-[#484848]' : 'text-[#FF0000]'} `}>*</span>}
+            <div className={`${isLoading ? 'text-[#2B2B2B]' : ''} relative text-[24px] text-center pb-[10px]`}>
+                {essential && <span className={`${isLoading ? 'text-[#2B2B2B]' : 'text-[#FF0000]'} `}>*</span>}
                 {label}
                 {label && (
                     <div className="absolute right-0 top-0">
-                        <span className={`${isLoading ? 'text-[#484848]' : 'text-[#0099FE]'}`} onClick={onHelpClick}>?</span>
+                        <span className={`${isLoading ? 'text-[#2B2B2B]' : 'text-[#0099FE]'}`} onClick={onHelpClick}>?</span>
                     </div>
                 )}
             </div>

@@ -21,7 +21,7 @@ import MotionModal from "@/components/atomics/motion-modal";
 import { backend } from "@/services/backend";
 import { useSnackbar } from "notistack";
 import { Attribute } from "@/types";
-
+import Agreement from "@/components/atomics/agreement";
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -163,6 +163,7 @@ export default function ThirdStep() {
         nftName: '',
         nftDescription: '',
         metadata: [{ key: '', value: '' }],
+        isAgreed: false,
     });
 
     const handleChange = (field: string, value: string) => {
@@ -211,7 +212,7 @@ export default function ThirdStep() {
     };
 
     const isFormValid = () => {
-        return formData.collectionName.trim() !== '' && formData.description.trim() !== '';
+        return formData.collectionName.trim() !== '' && formData.description.trim() !== '' && formData.isAgreed;
     };
 
     return (
@@ -251,12 +252,12 @@ export default function ThirdStep() {
             </MotionModal>
             <header className="flex flex-col justify-center text-[32px] text-center">
                 <div className="relative">
-                    <span className={`${isLoading ? 'text-[#484848]' : 'text-white'}`}>STEP_3</span>
-                    <div onClick={() => {setShowHelp(true); setHelpTitle('STEP 3')}} className={`${isLoading ? 'text-[#484848]' : 'text-[#0099FE]'} absolute top-[50%] left-[calc(50%+85px)] translate-x-[-50%] translate-y-[-50%] hover:cursor-pointer `}>
+                    <span className={`${isLoading ? 'text-[#2B2B2B]' : 'text-white'}`}>STEP_3</span>
+                    <div onClick={() => {setShowHelp(true); setHelpTitle('STEP 3')}} className={`${isLoading ? 'text-[#2B2B2B]' : 'text-[#0099FE]'} absolute top-[50%] left-[calc(50%+85px)] translate-x-[-50%] translate-y-[-50%] hover:cursor-pointer `}>
                         <span>?</span>
                     </div>
                 </div>
-                <span className={`${isLoading ? 'text-[#484848]' : 'text-white'}`}>CUSTOMIZE</span>          
+                <span className={`${isLoading ? 'text-[#2B2B2B]' : 'text-white'}`}>CUSTOMIZE</span>          
             </header>
             <div className="w-full flex flex-col gap-[20px] pt-[30px] pb-[22px] pl-[30px] pr-[30px]">
                 <Input 
@@ -306,18 +307,26 @@ export default function ThirdStep() {
                     onUpdatePair={handleUpdatePair}
                     onHelpClick={() => {setShowHelp(true); setHelpTitle('METADATA')}}
                 />
+                <Agreement 
+                    className="flex flex-col justify-center items-center w-full pb-[40px]"
+                    onClick={() => { setFormData(prev => ({ ...prev, isAgreed: !prev.isAgreed })) }}
+                    isLoading={isLoading}
+                    isAgreed={formData.isAgreed}
+                /> 
+
             </div> 
  
             <div className="w-full relative flex flex-col justify-center items-center mt-[14px]">
+                {!isLoading && <StepLoad currentIndex={2} totalIndex={3} />}
                 <span 
-                    className={`text-[32px] ${isFormValid() || isLoading ? 'text-[#0099FE] hover:cursor-pointer' : 'text-[#484848]'}`}
+                    className={`text-[32px] pt-[10px] ${isFormValid() || isLoading ? 'text-[#0099FE] hover:cursor-pointer' : 'text-[#2B2B2B] '}`}
                     onClick={() => isFormValid() && saveCollectionEntry()}
                 > 
                     {isLoading ? 'CREATING' : 'CREATE'}
                 </span>
                 
                 {!isLoading && (
-                    <div className="absolute left-[60px] rotate-[180deg] text-[#0099FE] w-[17px] h-[29px]"
+                    <div className="absolute top-[30px] left-[60px] rotate-[180deg] text-[#0099FE] w-[17px] h-[29px]"
                     onClick={() => {navigate('/collection/create/2')}}>
                     <Direction 
                         className="w-full h-full"

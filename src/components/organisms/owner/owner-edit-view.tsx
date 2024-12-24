@@ -20,6 +20,8 @@ import ShareButton from "@/components/atomics/share-button";
 import EditButton from "@/components/atomics/edit-button";
 import InviteFriendButton from "@/components/atomics/invite-friend-button";
 import ShareUrl from "@/components/atomics/share-url";
+import {backend} from "@/services/backend";
+import { OwnerFileItem } from "@/services/backend";
 interface OwnerProps  {
   className?: string;
   ownerDatas: OwnerData | null;
@@ -36,6 +38,9 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
   const [socialValues, setSocialValues] = useState(exampleOwnerData.socials.map(s => s.url));
   const { isAuthenticated, user } = useTelegram();
   const [showOwnerView, setShowOwnerView] = useState(false);
+  const [ownerFile, setOwnerFile] = useState<OwnerFileItem[]>([]);
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [backgroundFile, setBackgroundFile] = useState<File | null>(null);
 
   const stats = useMemo(() => ({
     created_collections: ownerDatas?.collections?.length || 0,
@@ -43,6 +48,26 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
     earned: Number((ownerDatas?.collections?.reduce((sum, collection) => 
       sum + (collection.next_item_index * collection.price/1000000000), 0) || 0).toFixed(2)),
   }), [ownerDatas]);
+
+  React.useEffect(() => {
+    const fetchOwnerData = async () => {
+      try {
+        const ownerData = await backend.getOwnerPhotos(address!);
+        console.log(ownerData, "ownerData");
+        if(ownerData) {
+          alert (ownerData[0].url);
+          alert (ownerData[0].category);
+          alert (ownerData[0].id);
+          setOwnerFile(ownerData);
+        }
+      } catch (error) {
+        console.error('Error fetching owner data:', error);
+        alert(error);
+      }
+    };
+
+    fetchOwnerData();
+  }, [address]);
 
   React.useEffect(() => {
     if (walletAddress) {
@@ -60,18 +85,54 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
     setIsEditView(true);
   }
 
-  const handleEdit = () => {
+  const handleEdit = async () => {
+    if (!isAuthenticated) {
+      return;
+    }
+    try {
+        // Get initData - handle both WebApp and non-WebApp scenarios
+        const initData = window.Telegram?.WebApp?.initData || '';
+        
+        if (avatarFile) {
+            const avatarResponse = await backend.uploadOwnerPhoto(
+                avatarFile,
+                initData,
+                address!,
+                'avatar',
+            );
+            console.log('Avatar upload response:', avatarResponse);
+            alert(`Avatar upload successful: ${JSON.stringify(avatarResponse)}`);
+         }
+        
+        if (backgroundFile) {
+            const backgroundResponse = await backend.uploadOwnerPhoto(
+                backgroundFile,
+                initData,
+                address!,
+                'cover'
+            );
+            console.log('Background upload response:', backgroundResponse);
+            alert(`Background upload successful: ${JSON.stringify(backgroundResponse)}`);
+        }
+        
+    } catch (error) {
+        console.error('Error uploading photos:', error);
+        alert(error);
+    }
     setIsEditView(false);
+    setAvatarFile(null);
+    setBackgroundFile(null);
   };
 
   const handleCancel = () => {
-    setOwnerData(exampleOwnerData);
+    setOwnerData(exampleOwnerData)
     setSocialValues(exampleOwnerData.socials.map(s => s.url));
     setIsEditView(false);
   };
 
     const updateBackground = (file) => {
         if (file) {
+            setBackgroundFile(file);
             setOwnerData(prev => ({
                 ...prev,
                 background: URL.createObjectURL(file)
@@ -81,6 +142,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
 
     const updateAvatar = (file) => {
         if (file) {
+            setAvatarFile(file);
             setOwnerData(prev => ({
                 ...prev,
                 avatar: URL.createObjectURL(file)
@@ -122,15 +184,15 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
   };
 
   // Update initial owner data with Telegram info if authenticated
-  React.useEffect(() => {
-    if (isAuthenticated && user) {
-      setOwnerData(prev => ({
-        ...prev,
-        name: user.username || prev.name,
-        avatar: user.photo_url || prev.avatar
-      }));
-    }
-  }, [isAuthenticated, user]);
+  // React.useEffect(() => {
+  //   if (isAuthenticated && user) {
+  //     setOwnerData(prev => ({
+  //       ...prev,
+  //       name: user.username || prev.name,
+  //       avatar: user.photo_url || prev.avatar
+  //     }));
+  //   }
+  // }, [isAuthenticated, user]);
 
  
   return (
@@ -186,7 +248,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
           <div className="relative">
             <OwnerAvatar 
                 className={`${isEditView ? 'opacity-40' : ''} w-[143px] rounded-full`}
-                image={user?.photo_url || ''} 
+                image={ownerData.avatar} 
             />
             {isEditView && (
                 <ImageUploadButton 
@@ -201,7 +263,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
             </div>  
           
           <div className={`${isEditView ? 'opacity-40' : ''} text-[32px]`}>
-            <span>{user?.username || ''}</span>
+            <span>{ownerData.name}</span>
           </div>
           <ContractCard 
             className={`pt-[10px] pb-[10px] w-[calc(100vw-61px)] max-w-[374px]`}  
