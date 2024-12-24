@@ -288,6 +288,33 @@ class BackendService {
     });
   }
 
+  public async getWalletDescription(address: string): Promise<string> {
+    return new Promise((resolve) => {
+      this.get(`/description/${address}`)
+        .then((result) => {
+          resolve(result.description);
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve("");
+        });
+    });
+  }
+
+  public async updateWalletDescription(
+    data: {address: string, text: string, telegramInitData: string}): Promise<boolean> {
+    return new Promise((resolve) => {
+      this.post("/updatedescription", data, "POST")
+        .then((result) => {
+          resolve(result.success);
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve(false);
+        });
+    });
+  }
+
   public async getOwnerPhotos(address: string): Promise<OwnerFileItem[]> {
     return new Promise((resolve) => {
       this.get(`user/ownerphotos/${address}`)
