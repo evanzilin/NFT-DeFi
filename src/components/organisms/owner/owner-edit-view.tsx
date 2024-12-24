@@ -90,22 +90,29 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
       return;
     }
     try {
+        // Get initData - handle both WebApp and non-WebApp scenarios
+        const initData = window.Telegram?.WebApp?.initData || '';
+        
         if (avatarFile) {
-            await backend.uploadOwnerPhoto(
+            const avatarResponse = await backend.uploadOwnerPhoto(
                 avatarFile,
-                window.Telegram?.WebApp?.initData,
+                initData,
                 address!,
                 'avatar',
             );
-        }
+            console.log('Avatar upload response:', avatarResponse);
+            alert(`Avatar upload successful: ${JSON.stringify(avatarResponse)}`);
+         }
         
         if (backgroundFile) {
-            await backend.uploadOwnerPhoto(
+            const backgroundResponse = await backend.uploadOwnerPhoto(
                 backgroundFile,
-                window.Telegram?.WebApp?.initData,
+                initData,
                 address!,
                 'cover'
             );
+            console.log('Background upload response:', backgroundResponse);
+            alert(`Background upload successful: ${JSON.stringify(backgroundResponse)}`);
         }
         
     } catch (error) {
