@@ -92,6 +92,7 @@ export interface MasterStandardData {
   next_collection_index: number;
 }
 
+
 export async function fetchData(dataUrl: string): Promise<any | null> {
   try {
       const response = await fetch(dataUrl);

@@ -25,6 +25,8 @@ export default function CreateCollection() {
         });
     }, []);
 
+    console.log(lastCollections, "lastCollections");
+
     const handleCreateCollection = () => {
         if (!isConnected) {
             enqueueSnackbar("Wallet is not connected!", {

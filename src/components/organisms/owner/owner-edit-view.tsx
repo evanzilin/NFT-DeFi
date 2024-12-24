@@ -1,27 +1,25 @@
 import * as React from "react";
 import ContractCard from "@/components/atomics/contract-card";
-import Direction from "@/components/atomics/direction";
 import OwnerView from "@/components/atomics/owner-view";
 import { useNavigate, useParams } from "react-router-dom";
 import OwnerAvatar from "@/components/molecules/owner/owner-avatar";
 import StatCard from "@/components/atomics/stat-card";
-import { exampleOwnerData } from "@/data/owner";
+import { exampleOwnerData , exampleResponse} from "@/data/owner";
 import TextArea from "@/components/atomics/text-area";
 import Social from "@/components/molecules/owner/social";
 import ImageUploadButton from "@/components/atomics/image-upload-button";
 import EditView from "@/components/atomics/edit-view";
 import { useState, useMemo } from "react";
-import { OwnerData } from "@/types";
+import { OwnerData} from "@/types";
 import { useWallet } from "@/context/WalletContext";
 import { useTelegram } from "@/hooks/useTelegram";
-import { generateMiniAppCustomUrl } from "@/utils/telegram";
-import { formatTonAddress } from "@/utils/common";
-import ShareButton from "@/components/atomics/share-button";
 import EditButton from "@/components/atomics/edit-button";
 import InviteFriendButton from "@/components/atomics/invite-friend-button";
 import ShareUrl from "@/components/atomics/share-url";
 import {backend} from "@/services/backend";
 import { OwnerFileItem } from "@/services/backend";
+import { enqueueSnackbar } from "notistack";
+import { PhotoCategories } from "@/services/backend";
 interface OwnerProps  {
   className?: string;
   ownerDatas: OwnerData | null;
@@ -38,9 +36,11 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
   const [socialValues, setSocialValues] = useState(exampleOwnerData.socials.map(s => s.url));
   const { isAuthenticated, user } = useTelegram();
   const [showOwnerView, setShowOwnerView] = useState(false);
-  const [ownerFile, setOwnerFile] = useState<OwnerFileItem[]>([]);
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [backgroundFile, setBackgroundFile] = useState<File | null>(null);
+  const [originalAvatarUrl, setOriginalAvatarUrl] = useState<string | null>(null);
+  const [originalBackgroundUrl, setOriginalBackgroundUrl] = useState<string | null>(null);
+  
 
   const stats = useMemo(() => ({
     created_collections: ownerDatas?.collections?.length || 0,
@@ -52,14 +52,31 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
   React.useEffect(() => {
     const fetchOwnerData = async () => {
       try {
-        const ownerData = await backend.getOwnerPhotos(address!);
-        console.log(ownerData, "ownerData");
-        if(ownerData) {
-          alert (ownerData[0].url);
-          alert (ownerData[0].category);
-          alert (ownerData[0].id);
-          setOwnerFile(ownerData);
-        }
+        // const response = await backend.getOwnerPhotos(address!);
+        const response: OwnerFileItem[] = await backend.getOwnerPhotos(address!);
+        console.log(response, "response")
+         
+        if (response && response.length > 0) {
+        
+        // Add safety checks for empty arrays
+        const avatarItems = response.filter(item => item.category === "avatar") ;
+        const coverItems = response.filter(item => item.category === "cover") ;
+
+        const latestAvatar = avatarItems.length > 0 
+          ? avatarItems.reduce((prev, current) => (prev.id > current.id ? prev : current))
+          : null;
+        
+        const latestCover = coverItems.length > 0
+          ? coverItems.reduce((prev, current) => (prev.id > current.id ? prev : current))
+          : null;
+
+        setOwnerData(prev => ({
+          ...prev,
+          avatar: latestAvatar?.url || prev.avatar,
+          background: latestCover?.url || prev.background
+        }));
+      }
+  
       } catch (error) {
         console.error('Error fetching owner data:', error);
         alert(error);
@@ -67,7 +84,8 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
     };
 
     fetchOwnerData();
-  }, [address]);
+  }, []);
+
 
   React.useEffect(() => {
     if (walletAddress) {
@@ -82,6 +100,8 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
   }
 
   const showEdit = () => {
+    setOriginalAvatarUrl(ownerData.avatar);
+    setOriginalBackgroundUrl(ownerData.background);
     setIsEditView(true);
   }
 
@@ -101,7 +121,12 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
                 'avatar',
             );
             console.log('Avatar upload response:', avatarResponse);
-            alert(`Avatar upload successful: ${JSON.stringify(avatarResponse)}`);
+            if (avatarResponse) {
+                enqueueSnackbar('Avatar upload successful', { variant: 'success' , autoHideDuration: 1000});
+            } else {
+                enqueueSnackbar('Avatar upload failed', { variant: 'error' , autoHideDuration: 1000});
+            }
+           
          }
         
         if (backgroundFile) {
@@ -111,13 +136,16 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
                 address!,
                 'cover'
             );
-            console.log('Background upload response:', backgroundResponse);
-            alert(`Background upload successful: ${JSON.stringify(backgroundResponse)}`);
+           if (backgroundResponse) {
+            enqueueSnackbar('Background upload successful', { variant: 'success' , autoHideDuration: 1000});
+           } else {
+            enqueueSnackbar('Background upload failed', { variant: 'error' , autoHideDuration: 1000});
+           }
         }
         
     } catch (error) {
         console.error('Error uploading photos:', error);
-        alert(error);
+        enqueueSnackbar('Error uploading photos', { variant: 'error' , autoHideDuration: 1000});
     }
     setIsEditView(false);
     setAvatarFile(null);
@@ -125,9 +153,15 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
   };
 
   const handleCancel = () => {
-    setOwnerData(exampleOwnerData)
+    setOwnerData(prev => ({
+      ...exampleOwnerData,
+      avatar: originalAvatarUrl || exampleOwnerData.avatar,
+      background: originalBackgroundUrl || exampleOwnerData.background
+    }));
     setSocialValues(exampleOwnerData.socials.map(s => s.url));
     setIsEditView(false);
+    setAvatarFile(null);
+    setBackgroundFile(null);
   };
 
     const updateBackground = (file) => {
@@ -194,7 +228,8 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
   //   }
   // }, [isAuthenticated, user]);
 
- 
+  
+
   return (
     <div className={`w-full relative`}>
       {!isEditView && showOwnerView && (
@@ -211,7 +246,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
         />
       )}
       <div className="relative w-full h-[180px]">
-        <img src={ownerData.background} className={`${isEditView ? 'opacity-40' : ''}`} alt="background" />
+        <img src={ownerData.background || '/assets/owner-bg.jpg'} className={`${isEditView ? 'opacity-40' : ''}`} alt="background" />
         {isEditView && (
             <ImageUploadButton 
                 className="absolute top-[24px] right-[24px]"
@@ -248,7 +283,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
           <div className="relative">
             <OwnerAvatar 
                 className={`${isEditView ? 'opacity-40' : ''} w-[143px] rounded-full`}
-                image={ownerData.avatar} 
+                image={ownerData.avatar || '/assets/owner-avatar.jpg'} 
             />
             {isEditView && (
                 <ImageUploadButton 
