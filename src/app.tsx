@@ -16,15 +16,25 @@ import NFTSMintPage from "./pages/mint";
 import OwnerPage from "./pages/owner";
 import NftPage from "./pages/nft";
 import ReferalPage from "./pages/referal";
-import { ToastContainer } from "react-toastify";
 import { SnackbarProvider, enqueueSnackbar } from "notistack";
-import { WalletProvider } from "@/context/WalletContext";
+import { useWallet, WalletProvider } from "@/context/WalletContext";
 import WebApp from "@twa-dev/sdk";
 import Version from "./components/atomics/version";
 import { getUrlFromMiniAppParam } from "./utils/telegram";
-import { backend } from "./services/backend";
 
 const App = () => {
+
+  useEffect(() => {
+    const startParam = WebApp.initDataUnsafe?.start_param;
+    console.log(startParam, 'startParam')
+    if (startParam) {
+      const path = `/${getUrlFromMiniAppParam(startParam)}`;
+      const currentPath = `${document.location.pathname}${document.location.search}`;
+      if (path !== currentPath) {
+        document.location.pathname = `${path}`;
+      }
+    }
+  }, []);
 
   return (
     <BrowserRouter>
