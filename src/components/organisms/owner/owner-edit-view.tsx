@@ -71,7 +71,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
               : null;
             
             const walletDescription = await backend.getWalletDescription(address!);
-
+            console.log(walletDescription, "walletDescription")
             setOwnerData(prev => ({
               ...prev,
               avatar: latestAvatar?.url || prev.avatar,
@@ -151,7 +151,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
               {address: address!, 
               text: ownerData.info, 
               telegramInitData: initData});
-              
+          console.log(descriptionResponse, "descriptionResponse")
           if (descriptionResponse) {
             enqueueSnackbar('Description updated', { variant: 'success' , autoHideDuration: 1000});
           } else {
