@@ -40,7 +40,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
   const [backgroundFile, setBackgroundFile] = useState<File | null>(null);
   const [originalAvatarUrl, setOriginalAvatarUrl] = useState<string | null>(null);
   const [originalBackgroundUrl, setOriginalBackgroundUrl] = useState<string | null>(null);
-  
+  const [originalDescription, setOriginalDescription] = useState("");
 
   const stats = useMemo(() => ({
     created_collections: ownerDatas?.collections?.length || 0,
@@ -59,23 +59,26 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
         if (response && response.length > 0) {
         
         // Add safety checks for empty arrays
-        const avatarItems = response.filter(item => item.category === "avatar") ;
-        const coverItems = response.filter(item => item.category === "cover") ;
+            const avatarItems = response.filter(item => item.category === "avatar") ;
+            const coverItems = response.filter(item => item.category === "cover") ;
 
-        const latestAvatar = avatarItems.length > 0 
-          ? avatarItems.reduce((prev, current) => (prev.id > current.id ? prev : current))
-          : null;
-        
-        const latestCover = coverItems.length > 0
-          ? coverItems.reduce((prev, current) => (prev.id > current.id ? prev : current))
-          : null;
+            const latestAvatar = avatarItems.length > 0 
+              ? avatarItems.reduce((prev, current) => (prev.id > current.id ? prev : current))
+              : null;
+            
+            const latestCover = coverItems.length > 0
+              ? coverItems.reduce((prev, current) => (prev.id > current.id ? prev : current))
+              : null;
+            
+            const walletDescription = await backend.getWalletDescription(address!);
 
-        setOwnerData(prev => ({
-          ...prev,
-          avatar: latestAvatar?.url || prev.avatar,
-          background: latestCover?.url || prev.background
-        }));
-      }
+            setOwnerData(prev => ({
+              ...prev,
+              avatar: latestAvatar?.url || prev.avatar,
+              background: latestCover?.url || prev.background,
+              info: walletDescription || prev.info
+            }));
+          }
   
       } catch (error) {
         console.error('Error fetching owner data:', error);
@@ -142,6 +145,19 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
             enqueueSnackbar('Background upload failed', { variant: 'error' , autoHideDuration: 1000});
            }
         }
+
+        if (originalDescription !== ownerData.info) {
+          const descriptionResponse = await backend.updateWalletDescription(
+              {address: address!, 
+              text: ownerData.info, 
+              telegramInitData: initData});
+              
+          if (descriptionResponse) {
+            enqueueSnackbar('Description updated', { variant: 'success' , autoHideDuration: 1000});
+          } else {
+            enqueueSnackbar('Description update failed', { variant: 'error' , autoHideDuration: 1000});
+          }
+        }
         
     } catch (error) {
         console.error('Error uploading photos:', error);
@@ -156,12 +172,14 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
     setOwnerData(prev => ({
       ...exampleOwnerData,
       avatar: originalAvatarUrl || exampleOwnerData.avatar,
-      background: originalBackgroundUrl || exampleOwnerData.background
+      background: originalBackgroundUrl || exampleOwnerData.background,
+      info: originalDescription || exampleOwnerData.info
     }));
     setSocialValues(exampleOwnerData.socials.map(s => s.url));
     setIsEditView(false);
     setAvatarFile(null);
     setBackgroundFile(null);
+
   };
 
     const updateBackground = (file) => {
@@ -185,6 +203,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
     }
 
     const updateInfo = (e) => {
+        setOriginalDescription(ownerData.info);
         setOwnerData(prev => ({
             ...prev,
             info: e.target.value
