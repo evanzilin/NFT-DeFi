@@ -317,7 +317,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
             </div>  
           
           <div className={`${isEditView ? 'opacity-40' : ''} text-[32px]`}>
-            <span>{ownerData.name}</span>
+            <span>{showOwnerView ? user?.username || '' : 'unknown'}</span>
           </div>
           <ContractCard 
             className={`pt-[10px] pb-[10px] w-[calc(100vw-61px)] max-w-[374px]`}  
