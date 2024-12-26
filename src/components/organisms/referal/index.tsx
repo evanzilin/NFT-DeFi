@@ -96,7 +96,7 @@ export default function Referal() {
           <div className="relative">
             <OwnerAvatar 
                 className={`w-[143px] rounded-full`}
-                image={ownerData.avatar || '/assets/owner-avatar.jpg'} 
+                image={ownerData.avatar || '/assets/owner-avatar.png'} 
             /> 
            </div>  
           

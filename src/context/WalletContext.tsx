@@ -52,6 +52,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
                         const result = await backend.saveTelegram(window.Telegram.WebApp.initData, walletAddress!);
                         console.log(result);
                     }
+                    
                     const urlParams = new URLSearchParams(window.location.search);
                     const refAddress = urlParams.get('ref');
                     
@@ -80,7 +81,6 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
                 }
             }
         };
-
         checkReferral();
     }, [wallet, walletAddress]);
 

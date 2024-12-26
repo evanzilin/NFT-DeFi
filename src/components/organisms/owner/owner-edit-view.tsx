@@ -20,6 +20,7 @@ import {backend} from "@/services/backend";
 import { OwnerFileItem } from "@/services/backend";
 import { enqueueSnackbar } from "notistack";
 import { PhotoCategories } from "@/services/backend";
+import CancelButton from "@/components/atomics/cancel-button";
 interface OwnerProps  {
   className?: string;
   ownerDatas: OwnerData | null;
@@ -113,7 +114,6 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
       return;
     }
     try {
-        // Get initData - handle both WebApp and non-WebApp scenarios
         const initData = window.Telegram?.WebApp?.initData || '';
         
         if (avatarFile) {
@@ -179,7 +179,6 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
     setIsEditView(false);
     setAvatarFile(null);
     setBackgroundFile(null);
-
   };
 
     const updateBackground = (file) => {
@@ -201,6 +200,27 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
             }));
         }
     }
+
+    const removeAvatar = async () => {
+      try {
+        const response = await fetch('/assets/owner-avatar.png');
+        const blob = await response.blob();
+        const defaultAvatarFile = new File([blob], 'owner-avatar.png', { type: 'image/png' });
+        
+        setOwnerData(prev => ({
+          ...prev,
+          avatar: '/assets/owner-avatar.png'
+        }));
+        setAvatarFile(defaultAvatarFile);
+      } catch (error) {
+        console.error('Error setting default avatar:', error);
+        setOwnerData(prev => ({
+          ...prev,
+          avatar: '/assets/owner-avatar.png'
+        }));
+        setAvatarFile(null);
+      }
+    };
 
     const updateInfo = (e) => {
         setOriginalDescription(ownerData.info);
@@ -302,9 +322,10 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
           <div className="relative">
             <OwnerAvatar 
                 className={`${isEditView ? 'opacity-40' : ''} w-[143px] rounded-full`}
-                image={ownerData.avatar || '/assets/owner-avatar.jpg'} 
+                image={ownerData.avatar || '/assets/owner-avatar.png'} 
             />
             {isEditView && (
+              <>
                 <ImageUploadButton 
                     className="absolute z-[10] top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%]"
                     maxResolution={{width: 1024, height: 1024}}
@@ -313,8 +334,14 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
                         updateAvatar(file);
                     }}
                 />
+                <CancelButton 
+                    className="absolute z-[11] top-[0%] right-[0%] w-[31px] h-[31px]" 
+                    color="red"
+                    onClick={() => {removeAvatar()}} />
+              </>
+               
             )}
-            </div>  
+          </div>  
           
           <div className={`${isEditView ? 'opacity-40' : ''} text-[32px]`}>
             <span>{showOwnerView ? user?.username || '' : 'unknown'}</span>
