@@ -16,6 +16,7 @@ import InviteFriendButton from "@/components/atomics/invite-friend-button";
 import { useNavigate } from "react-router-dom";
 import { backend } from "@/services/backend";
 import { useWallet } from "@/context/WalletContext";
+import { OwnerFileItem } from "@/services/backend";
 
 interface ReferralStats {
   referrals: number;
@@ -39,10 +40,47 @@ export default function Referal() {
     fetchReferralStats();
   }, [walletAddress]);
 
+  React.useEffect(() => {
+    const fetchOwnerData = async () => {
+      try {
+        // const response = await backend.getOwnerPhotos(address!);
+        const response: OwnerFileItem[] = await backend.getOwnerPhotos(address!);
+        console.log(response, "response")
+         
+        if (response && response.length > 0) {
+        
+        // Add safety checks for empty arrays
+            const avatarItems = response.filter(item => item.category === "avatar") ;
+            const coverItems = response.filter(item => item.category === "cover") ;
+
+            const latestAvatar = avatarItems.length > 0 
+              ? avatarItems.reduce((prev, current) => (prev.id > current.id ? prev : current))
+              : null;
+            
+            const latestCover = coverItems.length > 0
+              ? coverItems.reduce((prev, current) => (prev.id > current.id ? prev : current))
+              : null;
+            
+            setOwnerData(prev => ({
+              ...prev,
+              avatar: latestAvatar?.url || prev.avatar,
+              background: latestCover?.url || prev.background,
+            }));
+          }
+  
+      } catch (error) {
+        console.error('Error fetching owner data:', error);
+        alert(error);
+      }
+    };
+
+    fetchOwnerData();
+  }, []);
+
   return (
     <div className={`w-full relative`}>
       <div className="relative w-full h-[180px]">
-        <img src={ownerData.background} alt="background" />    
+        <img src={ownerData.background || '/assets/owner-bg.jpg'} alt="background" />    
         <div className={`absolute bottom-[-52px] left-[10px] z-[1] hover:cursor-pointer`} onClick={() => navigate(-1)}>
             <div className="flex gap-[10px] items-center">
                 <Direction className="w-[24px] h-[24px] rotate-180" color="#0099FE" />
@@ -58,8 +96,8 @@ export default function Referal() {
           <div className="relative">
             <OwnerAvatar 
                 className={`w-[143px] rounded-full`}
-                image={user?.photo_url || ''} 
-            />
+                image={ownerData.avatar || '/assets/owner-avatar.jpg'} 
+            /> 
            </div>  
           
           <div className={`text-[32px]`}>
