@@ -6,7 +6,7 @@ import { exampleOwnerData } from "@/data/owner";
 import { OwnerData } from "@/types";
 
 export default function Owner ({ ownerData }: { ownerData: OwnerData | null }) {
-
+ console.log(ownerData);
   return (
     <div className="flex flex-col min-h-screen bg-black w-full overflow-x-hidden">
       <OwnerEditView ownerDatas={ownerData} />

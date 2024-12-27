@@ -19,7 +19,6 @@ export default function OwnerPage() {
         };
         fetchOwnerData();
     }, [address]);
-
     return (
         <div className="min-h-screen w-full bg-black flex flex-col overflow-x-hidden">
             <Header />
