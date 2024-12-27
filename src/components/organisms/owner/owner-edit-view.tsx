@@ -93,6 +93,13 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
       sum + (collection.next_item_index * collection.price/1000000000), 0) || 0).toFixed(2)),
   }), [ownerDatas]);
 
+  const username = useMemo(() => {
+    if (!address) return 'unknown';
+    const prefix = address.slice(0, 4);
+    const suffix = address.slice(-4);
+    return `USER#${prefix}...${suffix}`;
+  }, [address]);
+
   useEffect(() => {
     const fetchOwnerData = async () => {
       try {
@@ -444,7 +451,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
           </div>  
           
           <div className={`${viewState.isEditView ? 'opacity-40' : ''} text-[32px]`}>
-            <span>{viewState.showOwnerView ? user?.username || '' : 'unknown'}</span>
+            <span>{username}</span>
           </div>
           <ContractCard 
             className={`${viewState.isEditView ? 'opacity-40 pointer-events-none' : ''} pt-[10px] pb-[10px] w-[calc(100vw-61px)] max-w-[374px]`}  
