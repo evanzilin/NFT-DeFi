@@ -57,6 +57,17 @@ const DEFAULT_STATE: OwnerState = {
   ]
 };
 
+const isValidSocialUrl = (url: string, name: string): boolean => {
+  if (!url) return true; // Allow empty/null values
+  try {
+    new URL(url);
+    return true;
+  } catch {
+    enqueueSnackbar(`${name} is invalid`, { variant: 'error', autoHideDuration: 1000 });
+    return false;
+  }
+};
+
 export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
   const navigate = useNavigate();
   const { address } = useParams();
@@ -166,11 +177,25 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
 
   const handleSave = async () => {
     if (!isAuthenticated) {
+      setViewState(prev => ({
+        ...prev,
+        isEditView: false
+      }));
+      enqueueSnackbar('Please login to edit', { variant: 'error', autoHideDuration: 1000 });
       return;
     }
+
+    // Validate social links before proceeding
+    const invalidSocials = ownerData.socials.filter(social => !isValidSocialUrl(social.link, social.name));
+    if (invalidSocials.length > 0) 
+      return;
+    
+
     try {
       const initData = window.Telegram?.WebApp?.initData || '';
       let hasError = false;
+
+      
 
       if (files.avatar) {
         const avatarResponse = await backend.uploadOwnerPhoto(

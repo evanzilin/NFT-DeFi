@@ -4,6 +4,16 @@ import { FaXTwitter } from "react-icons/fa6";
 import { IoIosRocket } from "react-icons/io";
 import { MdOutlineSpa } from "react-icons/md";
 
+// Add URL validation helper
+const isValidUrl = (url: string): boolean => {
+  try {
+    new URL(url);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
 export default function Social({ 
   telegram, 
   twitter, 
@@ -30,9 +40,6 @@ export default function Social({
         { icon: MdOutlineSpa, link: spa, name: 'spa' },
     ];
 
-    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        onChange(e.target.value);
-    };
 
     return (
         <div className="flex justify-between items-center gap-[20px]">
@@ -58,7 +65,10 @@ export default function Social({
                 <input  
                     className="w-full h-[31px] p-[5px] bg-[#232323] outline-none text-[16px] font-spline-sans-mono placeholder-[#606060]" 
                     value={value}
-                    onChange={handleInputChange}
+                    onChange={(e) => onChange(e.target.value)}
+                    placeholder={`Enter ${name} URL`}
+                    type="url"
+                    pattern="https?://.*"
                 />
             )}
         </div>
