@@ -11,6 +11,11 @@ import { TelegramInitData } from "@/types/telegram";
 
 export type PhotoCategories = "avatar" | "cover";
 
+export interface SocialItem {
+  name: string;
+  link: string;
+}
+
 export interface OwnerFileItem {
   id: number;
   url: string;
@@ -349,6 +354,36 @@ class BackendService {
         .catch((e) => {
           console.log(e);
           reject(e.error || e);
+        });
+    });
+  }
+
+  public async setUserSocials (data: {
+    telegramInitData: string,
+    address: string,
+    socials: SocialItem[]
+  }) {
+    return new Promise((resolve, reject) => {
+    this.post("user/updatesocials", data, "POST")
+        .then((res) => {
+          resolve(!!res.success);
+        })
+        .catch((e) => {
+          console.log(e);
+          reject(e.error || e);
+        })
+      })
+  }
+
+  public async getUserSocials (address: string): Promise<SocialItem[]>  {
+    return new Promise((resolve) => {
+      this.get(`user/socials/${address}`)
+        .then((result) => {
+          resolve(result.socials);
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve([]);
         });
     });
   }
