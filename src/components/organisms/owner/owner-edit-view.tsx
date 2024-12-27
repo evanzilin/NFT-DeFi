@@ -9,7 +9,7 @@ import TextArea from "@/components/atomics/text-area";
 import Social from "@/components/molecules/owner/social";
 import ImageUploadButton from "@/components/atomics/image-upload-button";
 import EditView from "@/components/atomics/edit-view";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { OwnerData} from "@/types";
 import { useWallet } from "@/context/WalletContext";
 import { useTelegram } from "@/hooks/useTelegram";
@@ -26,22 +26,54 @@ interface OwnerProps  {
   ownerDatas: OwnerData | null;
 }
 
+interface OwnerState {
+  avatar: string;
+  background: string;
+  info: string;
+  stats: Array<{ title: string; subtitle: string; value: number; isVisible: boolean }>;
+  socials: Array<{ name: string; link: string }>;
+}
+
+interface ViewState {
+  isOwnerView: boolean;
+  isEditView: boolean;
+  showOwnerView: boolean;
+}
+
+const DEFAULT_STATE: OwnerState = {
+  avatar: '/assets/owner-avatar.png',
+  background: '/assets/owner-bg.jpg',
+  info: '',
+  stats: [
+    { title: 'Created', subtitle: 'COLLECTIONS', value: 0, isVisible: true },
+    { title: 'Minted', subtitle: 'NFTs', value: 0, isVisible: true },
+    { title: 'Earned', subtitle: 'TON', value: 0, isVisible: true }
+  ],
+  socials: [
+    { name: 'telegram', link: '' },
+    { name: 'twitter', link: '' },
+    { name: 'rocket', link: '' },
+    { name: 'spa', link: '' }
+  ]
+};
 
 export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
   const navigate = useNavigate();
   const { address } = useParams();
   const { walletAddress } = useWallet();
-  const [isOwnerView, setIsOwnerView] = React.useState(true);
-  const [isEditView, setIsEditView] = React.useState(false);
-  const [ownerData, setOwnerData] = useState(exampleOwnerData);
-  const [socialValues, setSocialValues] = useState(exampleOwnerData.socials.map(s => s.url));
   const { isAuthenticated, user } = useTelegram();
-  const [showOwnerView, setShowOwnerView] = useState(false);
-  const [avatarFile, setAvatarFile] = useState<File | null>(null);
-  const [backgroundFile, setBackgroundFile] = useState<File | null>(null);
-  const [originalAvatarUrl, setOriginalAvatarUrl] = useState<string | null>(null);
-  const [originalBackgroundUrl, setOriginalBackgroundUrl] = useState<string | null>(null);
-  const [originalDescription, setOriginalDescription] = useState("");
+
+  const [viewState, setViewState] = useState<ViewState>({
+    isOwnerView: true,
+    isEditView: false,
+    showOwnerView: false
+  });
+  const [ownerData, setOwnerData] = useState<OwnerState>(DEFAULT_STATE);
+  const [originalOwnerData, setOriginalOwnerData] = useState<OwnerState>(DEFAULT_STATE);
+  const [files, setFiles] = useState<{ avatar: File | null; background: File | null }>({
+    avatar: null,
+    background: null
+  });
 
   const stats = useMemo(() => ({
     created_collections: ownerDatas?.collections?.length || 0,
@@ -50,36 +82,52 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
       sum + (collection.next_item_index * collection.price/1000000000), 0) || 0).toFixed(2)),
   }), [ownerDatas]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     const fetchOwnerData = async () => {
       try {
-        // const response = await backend.getOwnerPhotos(address!);
-        const response: OwnerFileItem[] = await backend.getOwnerPhotos(address!);
-        console.log(response, "response")
-         
-        if (response && response.length > 0) {
-        
-        // Add safety checks for empty arrays
-            const avatarItems = response.filter(item => item.category === "avatar") ;
-            const coverItems = response.filter(item => item.category === "cover") ;
+        if (!address) {
+          return;
+        }
+        const [photos, description, socials] = await Promise.all([
+          backend.getOwnerPhotos(address),
+          backend.getWalletDescription(address),
+          backend.getUserSocials(address)
+        ]);
 
-            const latestAvatar = avatarItems.length > 0 
-              ? avatarItems.reduce((prev, current) => (prev.id > current.id ? prev : current))
-              : null;
-            
-            const latestCover = coverItems.length > 0
-              ? coverItems.reduce((prev, current) => (prev.id > current.id ? prev : current))
-              : null;
-            
-            const walletDescription = await backend.getWalletDescription(address!);
-            console.log(walletDescription, "walletDescription")
-            setOwnerData(prev => ({
-              ...prev,
-              avatar: latestAvatar?.url || prev.avatar,
-              background: latestCover?.url || prev.background,
-              info: walletDescription || prev.info
-            }));
-          }
+        const latestAvatar = photos
+          .filter(p => p.category === 'avatar')
+          .reduce((prev, curr) => prev.id > curr.id ? prev : curr, { id: -1, url: ownerData.avatar });
+
+        const latestBackground = photos
+          .filter(p => p.category === 'cover')
+          .reduce((prev, curr) => prev.id > curr.id ? prev : curr, { id: -1, url: ownerData.background });
+
+
+        const socialLinksMap = socials.reduce((acc, social) => {
+          acc[social.name] = social.link;
+          return acc;
+        }, {});
+
+        const updatedSocials = DEFAULT_STATE.socials.map(social => ({
+          ...social,
+          link: socialLinksMap[social.name] || ''
+        }));
+        console.log(updatedSocials, "updatedSocials")
+
+        setOwnerData(prev => ({
+          ...prev,
+          avatar: latestAvatar.url,
+          background: latestBackground.url,
+          info: description,
+          socials: updatedSocials
+        }));
+        setOriginalOwnerData(prev => ({
+          ...prev,
+          avatar: latestAvatar.url,
+          background: latestBackground.url,
+          info: description,
+          socials: updatedSocials
+        }));
   
       } catch (error) {
         console.error('Error fetching owner data:', error);
@@ -91,99 +139,139 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
   }, []);
 
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (walletAddress) {
        if(walletAddress === address) {
-         setShowOwnerView(true);
+         setViewState(prev => ({
+          ...prev,
+          showOwnerView: true
+         }));
        }
     }
   }, [walletAddress]);
 
   const handleViewToggle = () => {
-    setIsOwnerView(!isOwnerView);
+    setViewState(prev => ({
+      ...prev,
+      isOwnerView: !prev.isOwnerView
+    }));
   }
 
   const showEdit = () => {
-    setOriginalAvatarUrl(ownerData.avatar);
-    setOriginalBackgroundUrl(ownerData.background);
-    setIsEditView(true);
+    setViewState(prev => ({
+      ...prev,
+      isEditView: true
+    }));
   }
 
-  const handleEdit = async () => {
+  const handleSave = async () => {
     if (!isAuthenticated) {
       return;
     }
     try {
-        const initData = window.Telegram?.WebApp?.initData || '';
-        
-        if (avatarFile) {
-            const avatarResponse = await backend.uploadOwnerPhoto(
-                avatarFile,
-                initData,
-                address!,
-                'avatar',
-            );
-            console.log('Avatar upload response:', avatarResponse);
-            if (avatarResponse) {
-                enqueueSnackbar('Avatar upload successful', { variant: 'success' , autoHideDuration: 1000});
-            } else {
-                enqueueSnackbar('Avatar upload failed', { variant: 'error' , autoHideDuration: 1000});
-            }
-           
-         }
-        
-        if (backgroundFile) {
-            const backgroundResponse = await backend.uploadOwnerPhoto(
-                backgroundFile,
-                initData,
-                address!,
-                'cover'
-            );
-           if (backgroundResponse) {
-            enqueueSnackbar('Background upload successful', { variant: 'success' , autoHideDuration: 1000});
-           } else {
-            enqueueSnackbar('Background upload failed', { variant: 'error' , autoHideDuration: 1000});
-           }
-        }
+      const initData = window.Telegram?.WebApp?.initData || '';
+      let hasError = false;
 
-        if (originalDescription !== ownerData.info) {
-          const descriptionResponse = await backend.updateWalletDescription(
-              {address: address!, 
-              text: ownerData.info, 
-              telegramInitData: initData});
-          console.log(descriptionResponse, "descriptionResponse")
-          if (descriptionResponse) {
-            enqueueSnackbar('Description updated', { variant: 'success' , autoHideDuration: 1000});
-          } else {
-            enqueueSnackbar('Description update failed', { variant: 'error' , autoHideDuration: 1000});
-          }
+      if (files.avatar) {
+        const avatarResponse = await backend.uploadOwnerPhoto(
+          files.avatar,
+          initData,
+          address!,
+          'avatar',
+        );
+        if (avatarResponse) {
+          enqueueSnackbar('Avatar upload successful', { variant: 'success', autoHideDuration: 1000 });
+        } else {
+          hasError = true;
+          enqueueSnackbar('Avatar upload failed', { variant: 'error', autoHideDuration: 1000 });
         }
-        
+      }
+
+      if (files.background) {
+        const backgroundResponse = await backend.uploadOwnerPhoto(
+          files.background,
+          initData,
+          address!,
+          'cover'
+        );
+        if (backgroundResponse) {
+          enqueueSnackbar('Background upload successful', { variant: 'success', autoHideDuration: 1000 });
+        } else {
+          hasError = true;
+          enqueueSnackbar('Background upload failed', { variant: 'error', autoHideDuration: 1000 });
+        }
+      }
+
+      if (originalOwnerData.info !== ownerData.info) {
+        const descriptionResponse = await backend.updateWalletDescription({
+          address: address!,
+          text: ownerData.info,
+          telegramInitData: initData
+        });
+        if (descriptionResponse) {
+          enqueueSnackbar('Description updated', { variant: 'success', autoHideDuration: 1000 });
+        } else {
+          hasError = true;
+          enqueueSnackbar('Description update failed', { variant: 'error', autoHideDuration: 1000 });
+        }
+      }
+
+      if (originalOwnerData.socials !== ownerData.socials) {
+        const socialsResponse = await backend.setUserSocials({
+          address: address!,
+          socials: ownerData.socials,
+          telegramInitData: initData
+        });
+        if (socialsResponse) {
+          enqueueSnackbar('Socials updated', { variant: 'success', autoHideDuration: 1000 });
+        } else {
+          hasError = true;
+          enqueueSnackbar('Socials update failed', { variant: 'error', autoHideDuration: 1000 });
+        }
+      }
+
+      if (hasError) {
+         setOwnerData(originalOwnerData);
+      } else {
+        setOriginalOwnerData(ownerData);
+      }
+
     } catch (error) {
-        console.error('Error uploading photos:', error);
-        enqueueSnackbar('Error uploading photos', { variant: 'error' , autoHideDuration: 1000});
+      console.error('Error uploading photos:', error);
+      enqueueSnackbar('Error uploading photos', { variant: 'error', autoHideDuration: 1000 });
+      setOwnerData(originalOwnerData); 
     }
-    setIsEditView(false);
-    setAvatarFile(null);
-    setBackgroundFile(null);
+
+    setViewState(prev => ({
+      ...prev,
+      isEditView: false
+    }));
+    setFiles({
+      avatar: null,
+      background: null
+    });
   };
 
   const handleCancel = () => {
     setOwnerData(prev => ({
-      ...exampleOwnerData,
-      avatar: originalAvatarUrl || exampleOwnerData.avatar,
-      background: originalBackgroundUrl || exampleOwnerData.background,
-      info: originalDescription || exampleOwnerData.info
+      ...originalOwnerData
     }));
-    setSocialValues(exampleOwnerData.socials.map(s => s.url));
-    setIsEditView(false);
-    setAvatarFile(null);
-    setBackgroundFile(null);
+    setViewState(prev => ({
+      ...prev,
+      isEditView: false
+    }));
+    setFiles({
+      avatar: null,
+      background: null
+    });
   };
 
     const updateBackground = (file) => {
         if (file) {
-            setBackgroundFile(file);
+            setFiles(prev => ({
+                ...prev,
+                background: file
+            }));
             setOwnerData(prev => ({
                 ...prev,
                 background: URL.createObjectURL(file)
@@ -193,7 +281,10 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
 
     const updateAvatar = (file) => {
         if (file) {
-            setAvatarFile(file);
+            setFiles(prev => ({
+                ...prev,
+                avatar: file
+            }));
             setOwnerData(prev => ({
                 ...prev,
                 avatar: URL.createObjectURL(file)
@@ -211,19 +302,24 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
           ...prev,
           avatar: '/assets/owner-avatar.png'
         }));
-        setAvatarFile(defaultAvatarFile);
+        setFiles(prev => ({
+          ...prev,
+          avatar: defaultAvatarFile
+        }));
       } catch (error) {
         console.error('Error setting default avatar:', error);
         setOwnerData(prev => ({
           ...prev,
           avatar: '/assets/owner-avatar.png'
         }));
-        setAvatarFile(null);
+        setFiles(prev => ({
+          ...prev,
+          avatar: null
+        }));
       }
     };
 
     const updateInfo = (e) => {
-        setOriginalDescription(ownerData.info);
         setOwnerData(prev => ({
             ...prev,
             info: e.target.value
@@ -240,53 +336,32 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
     }
 
   const handleSocialChange = (index: number, value: string) => {
-    // Update the socialValues state
-    setSocialValues(prev => {
-      const newValues = [...prev];
-      newValues[index] = value;
-      return newValues;
-    });
-
-    // Update the ownerData state with new social URL
     setOwnerData(prev => ({
       ...prev,
       socials: prev.socials.map((social, i) => 
-        i === index ? { ...social, url: value } : social
+        i === index ? { ...social, link: value } : social
       )
     }));
   };
 
-  // Update initial owner data with Telegram info if authenticated
-  // React.useEffect(() => {
-  //   if (isAuthenticated && user) {
-  //     setOwnerData(prev => ({
-  //       ...prev,
-  //       name: user.username || prev.name,
-  //       avatar: user.photo_url || prev.avatar
-  //     }));
-  //   }
-  // }, [isAuthenticated, user]);
-
-  
-
   return (
     <div className={`w-full relative`}>
-      {!isEditView && showOwnerView && (
+      {!viewState.isEditView && viewState.showOwnerView && (
         <OwnerView 
-          isOwnerView={isOwnerView}
+          isOwnerView={viewState.isOwnerView}
           handleViewToggle={handleViewToggle}
         />
       )}
-      {isEditView && showOwnerView && (
+      {viewState.isEditView && viewState.showOwnerView && (
         <EditView 
           className="fixed top-[90px] left-[50%] translate-x-[-50%] z-[1] bg-black"
-          handleEdit={handleEdit}
+          handleEdit={handleSave}
           handleCancel={handleCancel}
         />
       )}
       <div className="relative w-full h-[180px]">
-        <img src={ownerData.background || '/assets/owner-bg.jpg'} className={`${isEditView ? 'opacity-40' : ''}`} alt="background" />
-        {isEditView && (
+        <img src={ownerData.background || '/assets/owner-bg.jpg'} className={`${viewState.isEditView ? 'opacity-40' : ''}`} alt="background" />
+        {viewState.isEditView && (
             <ImageUploadButton 
                 className="absolute top-[24px] right-[24px]"
                 maxResolution={{width: 2880,height: 640}}
@@ -296,24 +371,24 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
                 }}
             />
         )}
-        {isOwnerView && showOwnerView && (
+        {viewState.isOwnerView && viewState.showOwnerView && (
           <>
             <EditButton 
-              className={`${isEditView ? 'opacity-40' : ''} absolute bottom-[-52px] left-[40px] z-[1] hover:cursor-pointer`} 
-              color={`${isEditView ? 'white' : '#0099FE'}`}
+              className={`${viewState.isEditView ? 'opacity-40' : ''} absolute bottom-[-52px] left-[40px] z-[1] hover:cursor-pointer`} 
+              color={`${viewState.isEditView ? 'white' : '#0099FE'}`}
               onClick={() => showEdit()}
             />
             <InviteFriendButton 
-              className={`${isEditView ? 'opacity-40' : ''} absolute bottom-[-52px] right-[80px] z-[1] hover:cursor-pointer`} 
-              color={`${isEditView ? 'white' : '#0099FE'}`}
+              className={`${viewState.isEditView ? 'opacity-40' : ''} absolute bottom-[-52px] right-[80px] z-[1] hover:cursor-pointer`} 
+              color={`${viewState.isEditView ? 'white' : '#0099FE'}`}
               onClick={() => navigate(`/referal/${address}`)}
             />
           </>
         )}
   
         <ShareUrl 
-            className={`${isEditView ? 'opacity-40 pointer-events-none' : ''} absolute bottom-[-49px] right-[28px] z-[1] hover:cursor-pointer`} 
-            buttonColor={`${isEditView ? 'white' : '#0099FE'}`}
+            className={`${viewState.isEditView ? 'opacity-40 pointer-events-none' : ''} absolute bottom-[-49px] right-[28px] z-[1] hover:cursor-pointer`} 
+            buttonColor={`${viewState.isEditView ? 'white' : '#0099FE'}`}
             path={`owner/${address}`}
             walletAddress={walletAddress}
         />
@@ -321,10 +396,10 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
         <div className="w-full absolute left-[50%] translate-x-[-50%] translate-y-[-80px] flex flex-col items-center justify-center">
           <div className="relative">
             <OwnerAvatar 
-                className={`${isEditView ? 'opacity-40' : ''} w-[143px] rounded-full`}
+                className={`${viewState.isEditView ? 'opacity-40' : ''} w-[143px] rounded-full`}
                 image={ownerData.avatar || '/assets/owner-avatar.png'} 
             />
-            {isEditView && (
+            {viewState.isEditView && (
               <>
                 <ImageUploadButton 
                     className="absolute z-[10] top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%]"
@@ -343,11 +418,11 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
             )}
           </div>  
           
-          <div className={`${isEditView ? 'opacity-40' : ''} text-[32px]`}>
-            <span>{showOwnerView ? user?.username || '' : 'unknown'}</span>
+          <div className={`${viewState.isEditView ? 'opacity-40' : ''} text-[32px]`}>
+            <span>{viewState.showOwnerView ? user?.username || '' : 'unknown'}</span>
           </div>
           <ContractCard 
-            className={`pt-[10px] pb-[10px] w-[calc(100vw-61px)] max-w-[374px]`}  
+            className={`${viewState.isEditView ? 'opacity-40 pointer-events-none' : ''} pt-[10px] pb-[10px] w-[calc(100vw-61px)] max-w-[374px]`}  
             length={12}
             text="WALLET" 
             address={address || ''} />
@@ -362,8 +437,8 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
             subtitle="COLLECTIONS"
             value={stats.created_collections}
             isVisible={ownerData.stats[0].isVisible}
-            isOwnerView={isOwnerView}
-            isEditView={isEditView}
+            isOwnerView={viewState.isOwnerView}
+            isEditView={viewState.isEditView}
             onChange={() => updateState(0)}
           />
           <StatCard 
@@ -372,8 +447,8 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
             subtitle="NFTs"
             value={stats.minted_nfts}
             isVisible={ownerData.stats[1].isVisible}
-            isOwnerView={isOwnerView}
-            isEditView={isEditView}
+            isOwnerView={viewState.isOwnerView}
+            isEditView={viewState.isEditView}
             onChange={() => updateState(1)}
           />
           <StatCard 
@@ -382,8 +457,8 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
             subtitle="TON"
             value={stats.earned}
             isVisible={ownerData.stats[2].isVisible}
-            isOwnerView={isOwnerView}
-            isEditView={isEditView}
+            isOwnerView={viewState.isOwnerView}
+            isEditView={viewState.isEditView}
             onChange={() => updateState(2)}
           />
         </div>
@@ -394,7 +469,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
             className="h-[173px]"
             value={ownerData.info}
             totalTextCount={100}
-            notEditable={!isEditView}
+            notEditable={!viewState.isEditView}
             onChange={(e) => {
                 updateInfo(e)
             }}
@@ -406,14 +481,15 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
             <Direction color="#0099FE" className="w-[11px] h-[19px] rotate-[90deg]"/>
           </div>
         </div> */}
-        <div className={`flex ${isEditView ? 'flex-col gap-[10px]' : 'flex-row gap-[20px]'} py-[30px]`}>
+        <div className={`flex ${viewState.isEditView ? 'flex-col gap-[10px]' : 'flex-row gap-[20px]'} py-[30px]`}>
            {ownerData.socials.map((social, index) => (
             <Social 
               key={index} 
-              {...{ [social.type]: social.url }}
-              value={social.url}
+              {...{ [social.name]: social.link }}
+              name={social.name}
+              value={social.link}
               onChange={(value) => handleSocialChange(index, value)}
-              isEditView={isEditView}
+              isEditView={viewState.isEditView}
             />
            ))}
         </div>

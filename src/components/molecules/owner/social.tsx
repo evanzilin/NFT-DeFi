@@ -9,6 +9,7 @@ export default function Social({
   twitter, 
   rocket, 
   spa,
+  name,
   value,
   onChange,
   isEditView
@@ -17,15 +18,16 @@ export default function Social({
   twitter?: string;
   rocket?: string;
   spa?: string;
+  name: string;
   value: string;
   onChange: (value: string) => void;
   isEditView: boolean;
 }) {
     const socialLinks = [
-        { icon: FaTelegramPlane, link: telegram, label: 'Telegram' },
-        { icon: FaXTwitter, link: twitter, label: 'Twitter' },
-        { icon: IoIosRocket, link: rocket, label: 'Rocket' },
-        { icon: MdOutlineSpa, link: spa, label: 'Spa' },
+        { icon: FaTelegramPlane, link: telegram, name: 'telegram' },
+        { icon: FaXTwitter, link: twitter, name: 'twitter' },
+        { icon: IoIosRocket, link: rocket, name: 'rocket' },
+        { icon: MdOutlineSpa, link: spa, name: 'spa' },
     ];
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -33,22 +35,24 @@ export default function Social({
     };
 
     return (
-        <div className=" flex justify-between items-center gap-[10px]">
+        <div className="flex justify-between items-center gap-[20px]">
             {socialLinks
-                .filter(({ link }) => link)
-                .map(({ icon: Icon, link, label }) => (
+                .filter(({ name: linkName }) => linkName === name)
+                .map(({ icon: Icon, link, name: linkName }) => (
                     isEditView ? (
-                        <Icon key={label} className="w-[29px] h-[24px] text-white" aria-label={label} />
+                        <Icon key={linkName} className="w-[29px] h-[24px] text-white" aria-label={linkName} />
                     ) : (
-                        <a 
-                            key={label} 
-                            href={link} 
-                            target="_blank" 
-                            rel="noopener noreferrer"
+                        value && (
+                            <a 
+                                key={linkName} 
+                                href={link} 
+                                target="_blank" 
+                                rel="noopener noreferrer"
                         >
-                            <Icon className="w-[29px] h-[24px] text-white hover:text-[#0099FE] transition-colors" aria-label={label} />
+                            <Icon className="w-[29px] h-[24px] text-white hover:text-[#0099FE] transition-colors" aria-label={linkName} />
                         </a>
-                    )
+                    ) 
+                )
                 ))}
             {isEditView && (
                 <input  
