@@ -61,10 +61,10 @@ export default function CreateCollection() {
     const handleLoadMore = () => {
         setIsLoading(true);
         setTimeout(() => {
-            if (displayCount >= collectionData.length) {
+            if (displayCount >= lastCollections.length) {
                 setDisplayCount(4);
             } else {
-                setDisplayCount(prev => Math.min(prev + 4, collectionData.length));
+                setDisplayCount(prev => Math.min(prev + 4, lastCollections.length));
             }
             setIsLoading(false);
         }, 300);
@@ -143,12 +143,12 @@ export default function CreateCollection() {
                             src="/assets/direction.svg" 
                             className={`transition-all duration-300 ${
                                 isLoading ? 'animate-spin rotate-90' : 
-                                displayCount >= collectionData.length ? 'rotate-[270deg]' : 'rotate-90'
+                                displayCount >= lastCollections.length ? 'rotate-[270deg]' : 'rotate-90'
                             }`} 
                         />
                     </div>
                     <span className="text-[#0099FE] text-[24px]">
-                        {isLoading ? 'LOADING...' : displayCount >= collectionData.length ? 'SHOW LESS' : 'LOAD MORE'}
+                        {isLoading ? 'LOADING...' : displayCount >= lastCollections.length ? 'SHOW LESS' : 'LOAD MORE'}
                     </span>
                 </div>
             </div>
