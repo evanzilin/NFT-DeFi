@@ -26,7 +26,12 @@ const App = () => {
 
   useEffect(() => {
     const startParam = WebApp.initDataUnsafe?.start_param;
-    console.log(startParam, 'startParam')
+    // console.log(startParam, 'startParam');
+    WebApp.BackButton.show();
+    WebApp.BackButton.onClick(() => {
+      // console.log("Clicked")
+      window.history.back()
+    });
     if (startParam) {
       const path = `/${getUrlFromMiniAppParam(startParam)}`;
       const currentPath = `${document.location.pathname}${document.location.search}`;
