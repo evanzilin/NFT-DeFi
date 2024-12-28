@@ -428,7 +428,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
         <div className="w-full absolute left-[50%] translate-x-[-50%] translate-y-[-80px] flex flex-col items-center justify-center">
           <div className="relative">
             <OwnerAvatar 
-                className={`${viewState.isEditView ? 'opacity-40' : ''} w-[143px] rounded-full`}
+                className={`${viewState.isEditView ? 'opacity-40' : ''} w-[143px] `}
                 image={ownerData.avatar || '/assets/owner-avatar.png'} 
             />
             {viewState.isEditView && (

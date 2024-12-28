@@ -188,9 +188,15 @@ export default function Header() {
                                 </div>
                             </div>
                             <div className='absolute bottom-[120px] w-full flex items-center justify-center gap-[26px]'>
-                                <FaTelegramPlane className='text-white w-[33px] h-[28px]' />
-                                <FaXTwitter className='text-white w-[28px] h-[27px]' />
-                                <FaDiscord className='text-white w-[39px] h-[28px]' />
+                                <a href="https://t.me/SimpleNFT4all" aria-label="Telegram">
+                                    <FaTelegramPlane className='text-white w-[33px] h-[28px]' />
+                                </a>
+                                <a href="https://x.com/SimpleNFT4all" aria-label="Twitter">
+                                    <FaXTwitter className='text-white w-[28px] h-[27px]' />
+                                </a>            
+                                <a href="https://discord.gg/kaWNH86FgY" aria-label="Discord">
+                                        <FaDiscord className='text-white w-[39px] h-[28px]' />
+                                </a>
                             </div>
                         </div>
                     </div>

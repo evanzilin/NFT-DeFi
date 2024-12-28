@@ -6,13 +6,13 @@ export default function Footer()  {
     return (
         <footer className='pl-[42px] pr-[42px] pt-[50px] pb-[50px] flex flex-col'>
             <div className='flex items-center justify-center gap-[26px]'>
-                <a href="https://t.me/yourlink" aria-label="Telegram">
+                <a href="https://t.me/SimpleNFT4all" aria-label="Telegram">
                     <FaTelegramPlane className='text-white w-[33px] h-[28px] hover:opacity-80' />
                 </a>
-                <a href="https://twitter.com/yourlink" aria-label="Twitter">
+                <a href="https://x.com/SimpleNFT4all" aria-label="Twitter">
                     <FaXTwitter className='text-white w-[28px] h-[27px] hover:opacity-80' />
                 </a>
-                <a href="https://discord.gg/yourlink" aria-label="Discord">
+                <a href="https://discord.gg/kaWNH86FgY" aria-label="Discord">
                     <FaDiscord className='text-white w-[39px] h-[28px] hover:opacity-80' />
                 </a>
             </div>
@@ -31,8 +31,8 @@ export default function Footer()  {
                 </div>
                 <div className="flex flex-col">
                     <h2 className='text-white font-silkscreen text-[32px] pt-[10px]'>CONTACT</h2>
-                    <a href="https://t.me/yourlink" className="font-spline-sans-mono text-[32px] underline text-white hover:opacity-80">Telegram</a>
-                    <a href="https://twitter.com/yourlink" className="font-spline-sans-mono text-[32px] underline text-white hover:opacity-80">Twitter</a>
+                    <a href="https://t.me/SimpleNFT4all" className="font-spline-sans-mono text-[32px] underline text-white hover:opacity-80">Telegram</a>
+                    <a href="https://x.com/SimpleNFT4all" className="font-spline-sans-mono text-[32px] underline text-white hover:opacity-80">Twitter</a>
                     <a href="mailto:your@email.com" className="font-spline-sans-mono text-[32px] underline text-white hover:opacity-80">Email</a>  
                 </div>        
             </div>
