@@ -28,6 +28,7 @@ const App = () => {
     const startParam = WebApp.initDataUnsafe?.start_param;
     // console.log(startParam, 'startParam');
     WebApp.BackButton.show();
+    WebApp.disableVerticalSwipes();
     WebApp.BackButton.onClick(() => {
       // console.log("Clicked")
       window.history.back()
