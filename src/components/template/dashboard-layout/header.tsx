@@ -38,6 +38,7 @@ export default function Header() {
     };
 
     const handleLogoClick = () => {
+        navigate('/');
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 

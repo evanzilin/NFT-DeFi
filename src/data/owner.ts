@@ -2,7 +2,7 @@ export const exampleOwnerData = {
      background: "",
      avatar: "",
      name: "@unknown",
-     address: "OGDREe1UU#78vR34m2gl232323IL3l",
+     address: "",
      stats: [
         { title: 'CREATED', value: 0, subtitle: 'COLLECTIONS', isVisible: true },
         { title: 'MINTED', value: 0, subtitle: 'TON', isVisible: true },
@@ -10,10 +10,10 @@ export const exampleOwnerData = {
      ],
      info: "",
      socials: [
-        { type: 'telegram', url: "https://t.me/punk_monsters" },
-        { type: 'rocket', url: "https://t.me/punk_monsters" },
-        { type: 'twitter', url: "https://twitter.com/punk_monsters" },
-        { type: 'spa', url: "https://punkmonsters.io" }
+        { name: 'telegram', link: "sds" },
+        { name: 'rocket', link: "sdsd" },
+        { name: 'twitter', link: "sds" },
+        { name: 'spa', link: "sfds" }
      ],
      collections: [
      ],
