@@ -192,17 +192,13 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
       return;
     }
 
-    // Validate social links before proceeding
     const invalidSocials = ownerData.socials.filter(social => !isValidSocialUrl(social.link, social.name));
     if (invalidSocials.length > 0) 
       return;
     
-
     try {
       const initData = window.Telegram?.WebApp?.initData || '';
       let hasError = false;
-
-      
 
       if (files.avatar) {
         const avatarResponse = await backend.uploadOwnerPhoto(

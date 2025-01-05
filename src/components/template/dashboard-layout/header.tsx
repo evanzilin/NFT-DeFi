@@ -145,7 +145,7 @@ export default function Header() {
                                     className='hover:cursor-pointer font-silkscreen text-[25px] sl:text-[30px]'
                                     onClick={handleMyCollections}
                                 >
-                                    <span>MY COLLECTIONS</span>
+                                    <span>MY PROFILE</span>
                                 </div>
                                 <div 
                                     onClick={() => {
@@ -184,7 +184,16 @@ export default function Header() {
                                     <span>DOMAINS</span>
                                 </div>
                                 <div className='hover:cursor-pointer font-silkscreen text-[25px] sl:text-[30px]'>
+                                    <span>LEADERBOARD</span>
+                                </div>
+                                <div className='hover:cursor-pointer font-silkscreen text-[25px] sl:text-[30px]'>
+                                    <span>COLLECTIONS</span>
+                                </div>
+                                <div className='hover:cursor-pointer font-silkscreen text-[25px] sl:text-[30px]'>
                                     <span>SETTINGS</span>
+                                </div>
+                                <div className='hover:cursor-pointer font-silkscreen text-[25px] sl:text-[30px]'>
+                                    <span>HARVEST</span>
                                 </div>
                             </div>
                             <div className='absolute bottom-[120px] w-full flex items-center justify-center gap-[26px]'>
