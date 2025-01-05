@@ -4,7 +4,6 @@ import OwnerView from "@/components/atomics/owner-view";
 import { useNavigate, useParams } from "react-router-dom";
 import OwnerAvatar from "@/components/molecules/owner/owner-avatar";
 import StatCard from "@/components/atomics/stat-card";
-import { exampleOwnerData , exampleResponse} from "@/data/owner";
 import TextArea from "@/components/atomics/text-area";
 import Social from "@/components/molecules/owner/social";
 import ImageUploadButton from "@/components/atomics/image-upload-button";
@@ -17,16 +16,17 @@ import EditButton from "@/components/atomics/edit-button";
 import InviteFriendButton from "@/components/atomics/invite-friend-button";
 import ShareUrl from "@/components/atomics/share-url";
 import {backend} from "@/services/backend";
-import { OwnerFileItem } from "@/services/backend";
 import { enqueueSnackbar } from "notistack";
-import { PhotoCategories } from "@/services/backend";
 import CancelButton from "@/components/atomics/cancel-button";
+import CollapsibleCard from "@/components/atomics/collapsible-card";
+import { useOwner } from "@/context/OwnerContext";
+
 interface OwnerProps  {
   className?: string;
   ownerDatas: OwnerData | null;
 }
 
-interface OwnerState {
+export interface OwnerState {
   avatar: string;
   background: string;
   info: string;
@@ -38,9 +38,13 @@ interface ViewState {
   isOwnerView: boolean;
   isEditView: boolean;
   showOwnerView: boolean;
+  openCards: {
+    info: boolean;
+    social: boolean;
+  };
 }
 
-const DEFAULT_STATE: OwnerState = {
+export const DEFAULT_STATE: OwnerState = {
   avatar: '/assets/owner-avatar.png',
   background: '/assets/owner-bg.jpg',
   info: '',
@@ -73,12 +77,25 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
   const { address } = useParams();
   const { walletAddress } = useWallet();
   const { isAuthenticated, user } = useTelegram();
+  const { isEditView, setIsEditView } = useOwner();
 
   const [viewState, setViewState] = useState<ViewState>({
     isOwnerView: true,
-    isEditView: false,
-    showOwnerView: false
+    isEditView: isEditView,
+    showOwnerView: false,
+    openCards: {
+      info: false,
+      social: false,
+    }
   });
+
+  useEffect(() => {
+    setViewState(prev => ({
+      ...prev,
+      isEditView: isEditView
+    }));
+  }, [isEditView]);
+
   const [ownerData, setOwnerData] = useState<OwnerState>(DEFAULT_STATE);
   const [originalOwnerData, setOriginalOwnerData] = useState<OwnerState>(DEFAULT_STATE);
   const [files, setFiles] = useState<{ avatar: File | null; background: File | null }>({
@@ -176,18 +193,12 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
   }
 
   const showEdit = () => {
-    setViewState(prev => ({
-      ...prev,
-      isEditView: true
-    }));
+    setIsEditView(true);
   }
 
   const handleSave = async () => {
     if (!isAuthenticated) {
-      setViewState(prev => ({
-        ...prev,
-        isEditView: false
-      }));
+      setIsEditView(false);
       enqueueSnackbar('Please login to edit', { variant: 'error', autoHideDuration: 1000 });
       return;
     }
@@ -270,10 +281,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
       setOwnerData(originalOwnerData); 
     }
 
-    setViewState(prev => ({
-      ...prev,
-      isEditView: false
-    }));
+    setIsEditView(false);
     setFiles({
       avatar: null,
       background: null
@@ -284,10 +292,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
     setOwnerData(prev => ({
       ...originalOwnerData
     }));
-    setViewState(prev => ({
-      ...prev,
-      isEditView: false
-    }));
+    setIsEditView(false);
     setFiles({
       avatar: null,
       background: null
@@ -491,36 +496,44 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
           />
         </div>
 
-        <div className="flex flex-col">
-          <span className="text-[24px]">INFO:</span>
+        <CollapsibleCard 
+          editTitle="MY INFO" 
+          viewTitle="info:" 
+          className="text-[30px]"
+          viewClassName="text-[23px]"
+          isEditView={viewState.isEditView}
+        >
           <TextArea 
-            className="h-[173px]"
-            value={ownerData.info}
-            totalTextCount={100}
-            notEditable={!viewState.isEditView}
-            onChange={(e) => {
-                updateInfo(e)
-            }}
-          />
-        </div>
-        {/* <div className="pt-[20px] pb-[23px] flex pr-[1px] items-end justify-end">
-          <div className="right-[10px] flex items-center justify-center gap-[10px]">
-            <span className="text-[#0099FE] text-[24px]">MORE</span>
-            <Direction color="#0099FE" className="w-[11px] h-[19px] rotate-[90deg]"/>
-          </div>
-        </div> */}
-        <div className={`flex ${viewState.isEditView ? 'flex-col gap-[10px]' : 'flex-row gap-[20px]'} py-[30px]`}>
-           {ownerData.socials.map((social, index) => (
-            <Social 
-              key={index} 
-              {...{ [social.name]: social.link }}
-              name={social.name}
-              value={social.link}
-              onChange={(value) => handleSocialChange(index, value)}
-              isEditView={viewState.isEditView}
+              className="h-[173px]"
+              value={ownerData.info}
+              totalTextCount={100}
+              notEditable={!viewState.isEditView}
+              onChange={(e) => {
+                  updateInfo(e)
+              }}
             />
-           ))}
-        </div>
+        </CollapsibleCard>
+
+        <CollapsibleCard 
+          editTitle="My LINKS" 
+          viewTitle="" 
+          className="text-[30px]"
+          viewClassName="text-[23px]"
+          isEditView={viewState.isEditView}
+        >
+          <div className={`flex ${viewState.isEditView ? 'flex-col gap-[10px]' : 'flex-row gap-[20px]'} py-[30px]`}>
+            {ownerData.socials.map((social, index) => (
+              <Social 
+                key={index} 
+                {...{ [social.name]: social.link }}
+                name={social.name}
+                value={social.link}
+                onChange={(value) => handleSocialChange(index, value)}
+                isEditView={viewState.isEditView}
+              />
+            ))}
+          </div>
+        </CollapsibleCard>
       </div>
     </div>
   );

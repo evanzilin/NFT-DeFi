@@ -8,7 +8,7 @@ import { useWallet } from "@/context/WalletContext";
 import { useSnackbar } from "notistack";
 import {backend} from "@/services/backend";
 import { CollectionDataCache } from "@/types/collection";
-
+import LoadMoreButton from "@/components/atomics/load-more-button";
 
 export default function CreateCollection() {
     const navigate = useNavigate();
@@ -132,25 +132,13 @@ export default function CreateCollection() {
                         />
                     ))}
                 </div>
-                <div 
-                    className={`pt-[17px] flex justify-center flex-col items-center cursor-pointer ${
-                        isLoading ? 'animate-bounce' : 'hover:scale-105'
-                    } transition-all duration-300`}
-                    onClick={handleLoadMore}
-                >
-                    <div className="w-[19px] h-[19px]">
-                        <img 
-                            src="/assets/direction.svg" 
-                            className={`transition-all duration-300 ${
-                                isLoading ? 'animate-spin rotate-90' : 
-                                displayCount >= lastCollections.length ? 'rotate-[270deg]' : 'rotate-90'
-                            }`} 
-                        />
-                    </div>
-                    <span className="text-[#0099FE] text-[24px]">
-                        {isLoading ? 'LOADING...' : displayCount >= lastCollections.length ? 'SHOW LESS' : 'LOAD MORE'}
-                    </span>
-                </div>
+                {lastCollections.length > 4 && (
+                    <LoadMoreButton 
+                        isLoading={isLoading}
+                        hasMore={displayCount < lastCollections.length}
+                        onLoadMore={handleLoadMore}
+                    />
+                )}
             </div>
 
        </div>
