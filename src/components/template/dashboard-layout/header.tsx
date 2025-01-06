@@ -183,7 +183,12 @@ export default function Header() {
                                 <div className='hover:cursor-pointer font-silkscreen text-[25px] sl:text-[30px]'>
                                     <span>DOMAINS</span>
                                 </div>
-                                <div className='hover:cursor-pointer font-silkscreen text-[25px] sl:text-[30px]'>
+                                <div className='hover:cursor-pointer font-silkscreen text-[25px] sl:text-[30px]' 
+                                    onClick={() => {
+                                        toggleMenu();
+                                        navigate('/leaderboard')
+                                    }}
+                                >
                                     <span>LEADERBOARD</span>
                                 </div>
                                 <div className='hover:cursor-pointer font-silkscreen text-[25px] sl:text-[30px]'>
