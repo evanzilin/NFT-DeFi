@@ -5,9 +5,6 @@ import Button from "@/components/atomics/button";
 import { CollectionDataCache, CollectionFileData, ItemDataType, ItemFileData } from "@/types";
 import { useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
-import { generateMiniAppCustomUrl } from "@/utils/telegram";
-import { formatTonAddress } from "@/utils/common";
-import { useTelegram } from "@/hooks/useTelegram";
 import { useParams } from "react-router-dom";
 import { useWallet } from "@/context/WalletContext";
 import ShareUrl from "@/components/atomics/share-url";
@@ -26,12 +23,19 @@ export default function Nft({ nftData, itemInfo, nftContent, collectionData }: N
     const { walletAddress } = useWallet();
 
     useEffect(() => {
-       const fetchData = async () => {
-        const response = await fetch(collectionData?.data_url || '');
-        const data = await response.json();
-        setCollectionInfo(data);
-       }
-       fetchData();
+        const fetchData = async () => {
+            if (!collectionData?.data_url) return;
+            
+            try {
+                const response = await fetch(collectionData.data_url);
+                const data = await response.json();
+                setCollectionInfo(data);
+            } catch (error) {
+                console.error('Failed to fetch collection info:', error);
+                setCollectionInfo(null);
+            }
+        }
+        fetchData();
     }, [collectionData]);
 
     const renderMetadata = () => {
@@ -75,12 +79,15 @@ export default function Nft({ nftData, itemInfo, nftContent, collectionData }: N
                     #{itemInfo?.index}
                 </h5>
                 <div>
-                    <a className="text-[16px] underline cursor-pointer">
+                    <a 
+                        className="text-[16px] underline cursor-pointer"
+                        onClick={() => itemInfo?.collection_address && navigate(`/collection/${itemInfo.collection_address}`)}
+                    >
                         COLLECTION:
+                        <span className="text-[16px] font-spline-sans-mono ml-2">
+                            {collectionInfo?.name || 'Loading...'}
+                        </span>
                     </a>
-                    <span className="text-[16px] font-spline-sans-mono ml-2">
-                        {collectionInfo?.name}
-                    </span>
                 </div>
                 
                 <ContractCard 
@@ -115,7 +122,7 @@ export default function Nft({ nftData, itemInfo, nftContent, collectionData }: N
                         className="w-[calc(100%-40px)] text-[24px] mt-[34px]"
                         image="/assets/button.svg"
                         text="GO TO COLLECTION" 
-                        onClick={() => navigate(`/collection/${itemInfo?.collection_address}`)}
+                        onClick={() => itemInfo?.collection_address && navigate(`/collection/${itemInfo.collection_address}`)}
                     />
                 </div>
             </div>

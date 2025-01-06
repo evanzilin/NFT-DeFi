@@ -48,19 +48,10 @@ const App = () => {
         <WalletProvider>
           <CollectionProvider>
             <Routes>
-              <Route
-                path="/collection/create"
-                element={<CreateCollectionPage />}
-              />
+              <Route path="/collection/create" element={<CreateCollectionPage />} />
               <Route path="/owner/:address" element={<OwnerPage />} />
-              <Route
-                path="/collection/create/:step"
-                element={<CreateCollectionStepPage />}
-              />
-              <Route
-                path="/collection/:collection"
-                element={<NFTSMintPage />}
-              />
+              <Route path="/collection/create/:step" element={<CreateCollectionStepPage />} />
+              <Route path="/collection/:collection" element={<NFTSMintPage />} />
               <Route path="/nft/:id" element={<NftPage />} />
               <Route path="/walletconfirm" element={<ConfirmWalletPage />} />
               <Route path="/referal/:address" element={<ReferalPage />} />

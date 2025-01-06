@@ -1,5 +1,5 @@
 import * as React from "react";
-
+import { useRef, useEffect } from "react";
 interface TextAreaType {
     className?: string;
     placeholder?: string;
@@ -25,6 +25,26 @@ export default function TextArea({
     isLoading,
     onHelpClick
   }: TextAreaType) {
+    const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+    const adjustHeight = () => {
+      const textarea = textareaRef.current;
+      if (textarea) {
+        if (notEditable) {
+          const contentLength = value?.length || 0;
+          const calculatedHeight = Math.max(0, Math.min(400, contentLength * 0.5));
+          textarea.style.height = `${calculatedHeight}px`;
+        } else {
+          textarea.style.height = 'auto';
+          textarea.style.height = `${Math.max(150, textarea.scrollHeight)}px`;
+        }
+      }
+    };
+
+    useEffect(() => {
+      adjustHeight();
+    }, [value, notEditable]);
+
     return (
         <div className={`relative`}>
             <div className={`${isLoading ? 'text-[#2B2B2B]' : ''} relative text-[24px] text-center pb-[10px]`}>
@@ -37,7 +57,8 @@ export default function TextArea({
                 )}
             </div>
             <textarea  
-                className={`${className} w-full h-[200px] p-[10px] ${notEditable ? 'bg-black' : 'bg-[#232323]'} ${isLoading ? 'text-[#484848] cursor-not-allowed' : ''} outline-none text-[13px] font-spline-sans-mono placeholder-[#606060] resize-none`}
+                ref={textareaRef}
+                className={`${className} w-full ${notEditable && (value?.length ?? 0) > 0 ? 'p-[10px]' : 'p-[0px]'} ${notEditable ? 'bg-black' : 'bg-[#232323]'} ${isLoading ? 'text-[#484848] cursor-not-allowed' : ''} outline-none text-[13px] font-spline-sans-mono placeholder-[#606060] resize-none`}
                 placeholder={placeholder} 
                 value={value} 
                 onChange={onChange}

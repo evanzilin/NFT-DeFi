@@ -8,14 +8,14 @@ import { useWallet } from "@/context/WalletContext";
 import { useSnackbar } from "notistack";
 import {backend} from "@/services/backend";
 import { CollectionDataCache } from "@/types/collection";
-
+import LoadMoreButton from "@/components/atomics/load-more-button";
 
 export default function CreateCollection() {
     const navigate = useNavigate();
     const { enqueueSnackbar } = useSnackbar();
     const { wallet, isConnected, toggleMenu } = useWallet(); 
     const scrollContainerRef = React.useRef<HTMLDivElement>(null);
-    const [displayCount, setDisplayCount] = React.useState(6);
+    const [displayCount, setDisplayCount] = React.useState(4);
     const [isLoading, setIsLoading] = React.useState(false);
     const [lastCollections, setLastCollections] = React.useState<CollectionDataCache[]>([]);
 
@@ -61,10 +61,10 @@ export default function CreateCollection() {
     const handleLoadMore = () => {
         setIsLoading(true);
         setTimeout(() => {
-            if (displayCount >= collectionData.length) {
+            if (displayCount >= lastCollections.length) {
                 setDisplayCount(4);
             } else {
-                setDisplayCount(prev => Math.min(prev + 4, collectionData.length));
+                setDisplayCount(prev => Math.min(prev + 4, lastCollections.length));
             }
             setIsLoading(false);
         }, 300);
@@ -132,25 +132,13 @@ export default function CreateCollection() {
                         />
                     ))}
                 </div>
-                <div 
-                    className={`pt-[17px] flex justify-center flex-col items-center cursor-pointer ${
-                        isLoading ? 'animate-bounce' : 'hover:scale-105'
-                    } transition-all duration-300`}
-                    onClick={handleLoadMore}
-                >
-                    <div className="w-[19px] h-[19px]">
-                        <img 
-                            src="/assets/direction.svg" 
-                            className={`transition-all duration-300 ${
-                                isLoading ? 'animate-spin rotate-90' : 
-                                displayCount >= collectionData.length ? 'rotate-[270deg]' : 'rotate-90'
-                            }`} 
-                        />
-                    </div>
-                    <span className="text-[#0099FE] text-[24px]">
-                        {isLoading ? 'LOADING...' : displayCount >= collectionData.length ? 'SHOW LESS' : 'LOAD MORE'}
-                    </span>
-                </div>
+                {lastCollections.length > 4 && (
+                    <LoadMoreButton 
+                        isLoading={isLoading}
+                        hasMore={displayCount < lastCollections.length}
+                        onLoadMore={handleLoadMore}
+                    />
+                )}
             </div>
 
        </div>

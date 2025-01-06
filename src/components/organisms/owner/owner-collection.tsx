@@ -1,8 +1,9 @@
 import * as React from "react";
 import CollectionCard from "@/components/molecules/create-collection/collection-card";
 import { useNavigate } from "react-router-dom";
-import { CollectionType } from "@/types/collectionType";
-import { useEffect, useState } from "react";
+import { useOwner } from "@/context/OwnerContext";
+import CollapsibleCard from "@/components/atomics/collapsible-card";
+import LoadMoreButton from "@/components/atomics/load-more-button";
 interface OwnerCollectionProps {
     collectionData: any[];
 }
@@ -11,6 +12,7 @@ export default function OwnerCollection({ collectionData }: OwnerCollectionProps
     const navigate = useNavigate();
     const [displayCount, setDisplayCount] = React.useState(4);
     const [isLoading, setIsLoading] = React.useState(false);
+    const { isEditView } = useOwner();
 
     const handleLoadMore = () => {
         setIsLoading(true);
@@ -25,11 +27,17 @@ export default function OwnerCollection({ collectionData }: OwnerCollectionProps
     };
 
     return (
-        <div className="w-full ">
-            <div className="w-full bg-white px-[30px]  pt-[20px] pb-[20px]">
-                <div className="pl-[20px] pb-[23px]">
-                    <span className="text-[30px] text-black">MY COLLECTIONS</span>
-                </div>
+       
+        <CollapsibleCard
+            isEditView={isEditView} 
+            editTitle="MY COLLECTIONS" 
+            viewTitle="MY COLLECTIONS"
+            className="w-full px-[30px] text-[30px]"
+            viewClassName="w-full px-[30px] py-[15px] text-[30px]"
+        >   
+            <div className={`w-full bg-white px-[30px] ${
+                collectionData.length > 0 ? 'pt-[20px] pb-[20px]' : ''
+            }`}>
                 <div className="grid grid-cols-2 gap-[10px] transition-all duration-500 ease-in-out">
                     {collectionData.slice(0, displayCount).map((item, index) => (
                         <CollectionCard 
@@ -45,29 +53,15 @@ export default function OwnerCollection({ collectionData }: OwnerCollectionProps
                         />
                     ))}
                 </div>
-                {collectionData.length > displayCount && (
-                <div 
-                    className={`pt-[17px] flex justify-center flex-col items-center cursor-pointer ${
-                        isLoading ? 'animate-bounce' : 'hover:scale-105'
-                    } transition-all duration-300`}
-                    onClick={handleLoadMore}
-                >
-                    <div className="w-[19px] h-[19px]">
-                        <img 
-                            src="/assets/direction.svg" 
-                            className={`transition-all duration-300 ${
-                                isLoading ? 'animate-spin rotate-90' : 
-                                displayCount >= collectionData.length ? 'rotate-[270deg]' : 'rotate-90'
-                            }`} 
-                        />
-                    </div>
-                    <span className="text-[#0099FE] text-[24px]">
-                        {isLoading ? 'LOADING...' : displayCount >= collectionData.length ? 'SHOW LESS' : 'LOAD MORE'}
-                    </span>
-                </div>
+                {collectionData.length > 4 && (
+                    <LoadMoreButton 
+                        isLoading={isLoading}
+                        hasMore={displayCount < collectionData.length}
+                        onLoadMore={handleLoadMore}
+                    />
                 )}
             </div>
-
-       </div>
+        </CollapsibleCard>
+        
     )
 }
