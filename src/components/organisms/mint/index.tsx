@@ -11,17 +11,15 @@ import { CollectionDataCache, CollectionFileData, ItemFileData } from "@/types";
 import { useCollectionContract } from "@/hooks/useCollectionContract";
 import { useMemo } from "react";
 import clsx from "clsx";
-import { useEffect } from "react";
-import { useParams } from "react-router-dom";
+import { useState, useEffect } from "react";
 import MotionModal from "@/components/atomics/motion-modal";
 import NftSuccessMessage from "@/components/atomics/nft-success-message";   
 import NftErrorMessage from "@/components/atomics/nft-error-message";
 import { backend } from "@/services/backend";
 import { useSnackbar } from "notistack";
-import { generateMiniAppCustomUrl } from "@/utils/telegram";
-import { formatTonAddress } from "@/utils/common";
 import { useWallet } from "@/context/WalletContext";
 import ShareUrl from "@/components/atomics/share-url";
+import LoadMoreButton from "@/components/atomics/load-more-button";
 
 interface MintProps {
     collection: string | undefined,
@@ -29,7 +27,6 @@ interface MintProps {
     // collectionMasterInfo: CollectionMasterStandardData;
   }
 
-// Constants for better maintainability
 const INITIAL_DISPLAY_COUNT = 8;
 const LOAD_MORE_INCREMENT = 4;
 const LOADING_DELAY = 300;
@@ -38,13 +35,13 @@ const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 export default function Mint({collection, collectionInfo }: MintProps) {
     const navigate = useNavigate();
     const snackbar = useSnackbar();
-    const [showSuccessMessage, setShowSuccessMessage] = React.useState(false);
-    const [showErrorMessage, setShowErrorMessage] = React.useState(false);
-    const [errorMessage, setErrorMessage] = React.useState('');
-    const [metadata, setMetadata] = React.useState<any | null>(null);
-    const [tonPrice, setTonPrice] = React.useState<any | null>(null);   
-    const [itemMetadata, setItemMetadata] = React.useState<ItemFileData | null>(null);
-    const [isMinting, setIsMinting] = React.useState(false);
+    const [showSuccessMessage, setShowSuccessMessage] = useState(false);
+    const [showErrorMessage, setShowErrorMessage] = useState(false);
+    const [errorMessage, setErrorMessage] = useState('');
+    const [metadata, setMetadata] = useState<any | null>(null);
+    const [tonPrice, setTonPrice] = useState<any | null>(null);   
+    const [itemMetadata, setItemMetadata] = useState<ItemFileData | null>(null);
+    const [isMinting, setIsMinting] = useState(false);
     const { walletAddress } = useWallet();
     const { mint } = useCollectionContract();
 
@@ -127,8 +124,7 @@ export default function Mint({collection, collectionInfo }: MintProps) {
             const result = await mint(collection);
             console.log(result);
             if(result) {
-                // Check deployment status every 5 seconds for up to 2 minutes
-                const MAX_ATTEMPTS = 24; // 2 minutes = 120 seconds / 5 seconds = 24 attempts
+                const MAX_ATTEMPTS = 24; 
                 let attempts = 0;
                 if(collectionInfo?.next_item_address) { 
                     while (attempts < MAX_ATTEMPTS) {
@@ -138,12 +134,11 @@ export default function Mint({collection, collectionInfo }: MintProps) {
                         setShowSuccessMessage(true);
                         return;
                     }
-                    await sleep(5000); // Wait 5 seconds before next check
+                    await sleep(5000); 
                     attempts++;
                 }
                 }
                 
-                // If we get here, deployment didn't complete within 2 minutes
                 setIsMinting(false);
                 setShowErrorMessage(true);
                 setErrorMessage("Deployment timeout after 2 minutes!");
@@ -155,7 +150,6 @@ export default function Mint({collection, collectionInfo }: MintProps) {
             if (error.message.includes('Reject request')) {
                 console.warn('Transaction was cancelled by the user.');
                 snackbar.enqueueSnackbar('Transaction was cancelled by the user.', {variant: "error", autoHideDuration: 1000});
-                // Optionally, you can set a specific error message for user cancellation
                 setErrorMessage('Transaction was cancelled.');
             } else {
                 console.error('Minting failed:', error);
@@ -355,26 +349,11 @@ export default function Mint({collection, collectionInfo }: MintProps) {
                     ))}
                 </div>
                 {stats.minted_nfts > INITIAL_DISPLAY_COUNT && (
-                    <div 
-                        className={`pt-[17px] flex justify-center flex-col items-center cursor-pointer ${
-                            state.isLoading ? 'animate-bounce' : 'hover:scale-105'
-                        } transition-all duration-300`}
-                        onClick={handleLoadMore}
-                    >
-                        <div className="w-[19px] h-[19px]">
-                            <img 
-                                src="/assets/direction.svg" 
-                                className={`transition-all duration-300 ${
-                                    state.isLoading ? 'animate-spin rotate-90' : 
-                                    state.displayCount >= stats.minted_nfts ? 'rotate-[270deg]' : 'rotate-90'
-                                }`} 
-                            />
-                        </div>
-                        <span className="text-[#0099FE] text-[24px]">
-                            {state.isLoading ? 'LOADING...' : 
-                             state.displayCount >= stats.minted_nfts ? 'SHOW LESS' : 'LOAD MORE'}
-                        </span>
-                    </div>
+                    <LoadMoreButton 
+                        isLoading={state.isLoading}
+                        hasMore={state.displayCount < stats.minted_nfts}
+                        onLoadMore={handleLoadMore}
+                    />
                 )}
              </div>
 

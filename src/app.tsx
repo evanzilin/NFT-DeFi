@@ -16,6 +16,7 @@ import NFTSMintPage from "./pages/mint";
 import OwnerPage from "./pages/owner";
 import NftPage from "./pages/nft";
 import ReferalPage from "./pages/referal";
+import LeaderBoardPage from "./pages/leaderBoard";
 import { SnackbarProvider, enqueueSnackbar } from "notistack";
 import { useWallet, WalletProvider } from "@/context/WalletContext";
 import WebApp from "@twa-dev/sdk";
@@ -55,6 +56,7 @@ const App = () => {
               <Route path="/nft/:id" element={<NftPage />} />
               <Route path="/walletconfirm" element={<ConfirmWalletPage />} />
               <Route path="/referal/:address" element={<ReferalPage />} />
+              <Route path="/leaderboard" element={<LeaderBoardPage />} />
               {/* <Route path="/owner/:address" element={<AccountPage />}/> */}
               {/* <Route path="/collection/create" element={<CollectionCreatePage />}/> */}
               {/* <Route path="/collection/:collection" element={<SingleCollectionPage />} /> */}

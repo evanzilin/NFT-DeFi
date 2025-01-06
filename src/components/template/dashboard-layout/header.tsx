@@ -72,7 +72,7 @@ export default function Header() {
                 />
                 <button 
                     onClick={toggleMenu}
-                    className="z-20"
+                    className=""
                 >
                     {isMenuOpen ? (
                         <HiXMark className='text-[#4E4E4E] w-[51px] h-[31px] hover:cursor-pointer transition-all duration-300' />
@@ -83,7 +83,7 @@ export default function Header() {
             
                 {isMenuOpen && (
                     <div
-                        className="fixed top-0 right-[50%] max-w-[430px] h-screen w-full bg-black shadow-lg z-10 translate-x-[50%]"
+                        className="fixed top-0 right-[50%] max-w-[430px] h-screen w-full bg-black shadow-lg z-10 translate-x-[50%] overflow-y-auto"
                     >
                         <div className="absolute top-[20px] left-[10px] sm:left-[20px]">
                             <img  
@@ -92,8 +92,11 @@ export default function Header() {
                                 className='w-[51px] h-[51px]'
                             />
                         </div>
-                        <div className='relative h-full'>
-                            <div className="mt-[76px] border-[#1E1E1E] border-t-[1px] pt-[16px] pl-[20px] pr-[30px] sl:pl-[20px] flex flex-col gap-[20px]">
+                        <div className="absolute top-[28px] right-[10px] sm:right-[20px]" onClick={toggleMenu}>
+                            <HiXMark className='text-[#4E4E4E] w-[51px] h-[31px] hover:cursor-pointer transition-all duration-300' />
+                        </div>
+                        <div className='relative min-h-full'>
+                            <div className="mt-[76px] border-[#1E1E1E] border-t-[1px] pt-[16px] pl-[20px] pr-[30px] sl:pl-[20px] flex flex-col gap-[20px] pb-[20px]">
                                 <div className='hover:cursor-pointer font-silkscreen text-[25px] sl:text-[30px]     '
                                     onClick={() => {
                                         toggleMenu();
@@ -183,7 +186,12 @@ export default function Header() {
                                 <div className='hover:cursor-pointer font-silkscreen text-[25px] sl:text-[30px]'>
                                     <span>DOMAINS</span>
                                 </div>
-                                <div className='hover:cursor-pointer font-silkscreen text-[25px] sl:text-[30px]'>
+                                <div className='hover:cursor-pointer font-silkscreen text-[25px] sl:text-[30px]' 
+                                    onClick={() => {
+                                        toggleMenu();
+                                        navigate('/leaderboard')
+                                    }}
+                                >
                                     <span>LEADERBOARD</span>
                                 </div>
                                 <div className='hover:cursor-pointer font-silkscreen text-[25px] sl:text-[30px]'>
@@ -195,17 +203,17 @@ export default function Header() {
                                 <div className='hover:cursor-pointer font-silkscreen text-[25px] sl:text-[30px]'>
                                     <span>HARVEST</span>
                                 </div>
-                            </div>
-                            <div className='absolute bottom-[120px] w-full flex items-center justify-center gap-[26px]'>
-                                <a href="https://t.me/SimpleNFT4all" aria-label="Telegram">
-                                    <FaTelegramPlane className='text-white w-[33px] h-[28px]' />
-                                </a>
-                                <a href="https://x.com/SimpleNFT4all" aria-label="Twitter">
-                                    <FaXTwitter className='text-white w-[28px] h-[27px]' />
-                                </a>            
-                                <a href="https://discord.gg/kaWNH86FgY" aria-label="Discord">
-                                        <FaDiscord className='text-white w-[39px] h-[28px]' />
-                                </a>
+                                <div className='pt-[50px] pb-[20px] w-full flex items-center justify-center gap-[26px]'>
+                                    <a href="https://t.me/SimpleNFT4all" aria-label="Telegram">
+                                        <FaTelegramPlane className='text-white w-[33px] h-[28px]' />
+                                    </a>
+                                    <a href="https://x.com/SimpleNFT4all" aria-label="Twitter">
+                                        <FaXTwitter className='text-white w-[28px] h-[27px]' />
+                                    </a>            
+                                    <a href="https://discord.gg/kaWNH86FgY" aria-label="Discord">
+                                            <FaDiscord className='text-white w-[39px] h-[28px]' />
+                                    </a>
+                                </div>
                             </div>
                         </div>
                     </div>
