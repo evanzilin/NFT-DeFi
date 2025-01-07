@@ -18,6 +18,23 @@ import WebApp from '@twa-dev/sdk';
 
 export default function Header() {
 
+    const path = document.location.pathname;
+
+    React.useEffect(() => {
+        if (path !== "/") {
+            WebApp.BackButton.show();
+            WebApp.BackButton.onClick(() => {
+              if (window.history.length === 0) {
+                document.location.pathname ="/";
+              } else {
+                window.history.back();
+              }
+            });
+          } else {
+            WebApp.BackButton.hide();     
+          }
+    }, [path])
+
     const { isMenuOpen, toggleMenu } = useWallet();
     const tonButtonRef = React.useRef<HTMLDivElement>(null);
     const { walletAddress, disconnect } = useWallet();

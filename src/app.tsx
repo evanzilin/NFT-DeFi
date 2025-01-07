@@ -27,13 +27,8 @@ const App = () => {
 
   useEffect(() => {
     const startParam = WebApp.initDataUnsafe?.start_param;
-    // console.log(startParam, 'startParam');
-    WebApp.BackButton.show();
     WebApp.disableVerticalSwipes();
-    WebApp.BackButton.onClick(() => {
-      // console.log("Clicked")
-      window.history.back()
-    });
+
     if (startParam) {
       const path = `/${getUrlFromMiniAppParam(startParam)}`;
       const currentPath = `${document.location.pathname}${document.location.search}`;
@@ -41,7 +36,7 @@ const App = () => {
         document.location.pathname = `${path}`;
       }
     }
-  }, []);
+  }, [document.location.pathname]);
 
   return (
     <BrowserRouter>
