@@ -66,6 +66,9 @@ export function useMasterContract() {
           return;
         }
         try {
+          if (data.item_price < 0.2) {
+            throw new Error("Min price for item in collection is 0.2 TON")
+          }
           const collectionContentCell = makeCellForLink(data.collectionDataUrl);
           const itemContentCell = makeCellForLink(data.itemDataUrl);
           const wrappedRoyaltyParams = getWrappedRoyaltyParams(data.royaltyParams)
