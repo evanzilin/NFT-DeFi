@@ -77,7 +77,7 @@ class BackendService {
   private async post<T>(
     path: string,
     body: T | FormData,
-    method: "POST" | "PUT" | "PATCH" 
+    method: "POST" | "PUT" | "PATCH"
   ) {
     try {
       const endpoint = `${BACKEND_URL}${path}`;
@@ -207,7 +207,7 @@ class BackendService {
     });
   }
 
-  public async creactCustomReferralLink (address: string): Promise<string | null> {
+  public async createCustomReferralLink(address: string): Promise<string | null> {
     return new Promise((resolve) => {
       this.get(`referrallink/${address}`)
         .then((result) => {
@@ -217,7 +217,7 @@ class BackendService {
           console.log(e);
           resolve(null);
         });
-    });  
+    });
   }
 
   public async getReferralCustomParams(
@@ -320,7 +320,7 @@ class BackendService {
   }
 
   public async updateWalletDescription(
-    data: {address: string, text: string, telegramInitData: string}): Promise<boolean> {
+    data: { address: string, text: string, telegramInitData: string }): Promise<boolean> {
     return new Promise((resolve) => {
       this.post("updatedescription", data, "POST")
         .then((result) => {
@@ -371,13 +371,13 @@ class BackendService {
     });
   }
 
-  public async setUserSocials (data: {
+  public async setUserSocials(data: {
     telegramInitData: string,
     address: string,
     socials: SocialItem[]
   }) {
     return new Promise((resolve, reject) => {
-    this.post("user/updatesocials", data, "POST")
+      this.post("user/updatesocials", data, "POST")
         .then((res) => {
           resolve(!!res.success);
         })
@@ -385,10 +385,10 @@ class BackendService {
           console.log(e);
           reject(e.error || e);
         })
-      })
+    })
   }
 
-  public async getUserSocials (address: string): Promise<SocialItem[]>  {
+  public async getUserSocials(address: string): Promise<SocialItem[]> {
     return new Promise((resolve) => {
       this.get(`user/socials/${address}`)
         .then((result) => {
