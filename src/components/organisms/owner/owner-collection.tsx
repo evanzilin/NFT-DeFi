@@ -12,7 +12,7 @@ export default function OwnerCollection({ collectionData }: OwnerCollectionProps
     const navigate = useNavigate();
     const [displayCount, setDisplayCount] = React.useState(4);
     const [isLoading, setIsLoading] = React.useState(false);
-    const { isEditView } = useOwner();
+    const { isEditView, isOwnerView } = useOwner();
 
     const handleLoadMore = () => {
         setIsLoading(true);
@@ -27,34 +27,32 @@ export default function OwnerCollection({ collectionData }: OwnerCollectionProps
     };
 
     return (
-       
+
         <CollapsibleCard
-            isEditView={isEditView} 
-            editTitle="MY COLLECTIONS" 
-            viewTitle="MY COLLECTIONS"
+            isEditView={isEditView}
+            editTitle={isOwnerView ? "MY COLLECTIONS" : "WALLET COLLECT."}
+            viewTitle={isOwnerView ? "MY COLLECTIONS" : "WALLET COLLECT."}
             className="w-full px-[30px] text-[30px]"
             viewClassName="w-full px-[30px] py-[15px] text-[30px]"
-        >   
-            <div className={`w-full bg-white px-[30px] ${
-                collectionData.length > 0 ? 'pt-[20px] pb-[20px]' : ''
-            }`}>
+        >
+            <div className={`w-full bg-white px-[30px] ${collectionData.length > 0 ? 'pt-[20px] pb-[20px]' : ''
+                }`}>
                 <div className="grid grid-cols-2 gap-[10px] transition-all duration-500 ease-in-out">
                     {collectionData.slice(0, displayCount).map((item, index) => (
-                        <CollectionCard 
+                        <CollectionCard
                             key={index}
-                            className={`w-full flex-shrink-0 transition-all duration-300 ease-in-out ${
-                                isLoading ? 'animate-pulse opacity-60' : 'opacity-100'
-                            }`}
+                            className={`w-full flex-shrink-0 transition-all duration-300 ease-in-out ${isLoading ? 'animate-pulse opacity-60' : 'opacity-100'
+                                }`}
                             onClick={() => navigate(`/collection/${item.address}`)}
                             data_url={item.data_url}
-                            value={item.price*item.next_item_index/1000000000}
+                            value={item.price * item.next_item_index / 1000000000}
                             totalMintCount={item.mint_limit}
                             currentMintedCount={item.next_item_index}
                         />
                     ))}
                 </div>
                 {collectionData.length > 4 && (
-                    <LoadMoreButton 
+                    <LoadMoreButton
                         isLoading={isLoading}
                         hasMore={displayCount < collectionData.length}
                         onLoadMore={handleLoadMore}
@@ -62,6 +60,6 @@ export default function OwnerCollection({ collectionData }: OwnerCollectionProps
                 )}
             </div>
         </CollapsibleCard>
-        
+
     )
 }
