@@ -207,6 +207,19 @@ class BackendService {
     });
   }
 
+  public async creactCustomReferralLink (address: string): Promise<string | null> {
+    return new Promise((resolve) => {
+      this.get(`referrallink/${address}`)
+        .then((result) => {
+          resolve(result.link || null);
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve(null);
+        });
+    });  
+  }
+
   public async getReferralCustomParams(
     address: string
   ): Promise<ReferralCustomParams> {
