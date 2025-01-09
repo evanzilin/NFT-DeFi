@@ -24,15 +24,15 @@ export default function Header() {
         if (path !== "/") {
             WebApp.BackButton.show();
             WebApp.BackButton.onClick(() => {
-              if (window.history.length === 0) {
-                document.location.pathname ="/";
-              } else {
-                window.history.back();
-              }
+                if (window.history.length === 0) {
+                    document.location.pathname = "/";
+                } else {
+                    window.history.back();
+                }
             });
-          } else {
-            WebApp.BackButton.hide();     
-          }
+        } else {
+            WebApp.BackButton.hide();
+        }
     }, [path])
 
     const { isMenuOpen, toggleMenu } = useWallet();
@@ -43,7 +43,7 @@ export default function Header() {
 
     const truncateAddress = (address: string): string => {
         if (!address) return '';
-        try {    
+        try {
             return `${address.slice(0, 8)}...${address.slice(-4)}`;
         } catch (e) {
             return `${address.slice(0, 6)}...${address.slice(-4)}`;
@@ -77,17 +77,17 @@ export default function Header() {
     return (
         <>
             <header className='fixed z-[20] top-0 left-[50%] translate-x-[-50%] max-w-[430px] w-full flex items-center justify-between pt-[20px] pl-[10px] pr-[10px] pb-[10px] sm:p-[20px] gap-[7px] sm:gap-[10px] sl:gap-[20px] bg-black'>
-                <img  
+                <img
                     src="/logo.png"
-                    alt="logo" 
+                    alt="logo"
                     className='hover:cursor-pointer w-[51px] h-[51px]'
-                    onClick={handleLogoClick} 
+                    onClick={handleLogoClick}
                 />
-                <SearchInput 
+                <SearchInput
                     className='w-full'
-                    placeholder='Search' 
+                    placeholder='Search'
                 />
-                <button 
+                <button
                     onClick={toggleMenu}
                     className=""
                 >
@@ -97,15 +97,15 @@ export default function Header() {
                         <HiOutlineBars2 className='text-[#4E4E4E] w-[51px] h-[31px] hover:cursor-pointer transition-all duration-300' />
                     )}
                 </button>
-            
+
                 {isMenuOpen && (
                     <div
-                        className="fixed top-0 right-[50%] max-w-[430px] h-screen w-full bg-black shadow-lg z-10 translate-x-[50%] overflow-y-auto"
+                        className="fixed top-0 right-[50%] max-w-[430px] h-screen w-full bg-black shadow-lg z-10 translate-x-[50%] overflow-y-auto overflow-x-hidden"
                     >
                         <div className="absolute top-[20px] left-[10px] sm:left-[20px]">
-                            <img  
+                            <img
                                 src="/logo.png"
-                                alt="logo" 
+                                alt="logo"
                                 className='w-[51px] h-[51px]'
                             />
                         </div>
@@ -125,34 +125,34 @@ export default function Header() {
                                 <div >
                                     {walletAddress ? (
                                         <div className='font-silkscreen text-[25px] sl:text-[30px] flex justify-between items-center gap-[15px]'
-                                             onClick={handleDisconnect}>
+                                            onClick={handleDisconnect}>
                                             <div className="flex items-center gap-[15px]">
-                                                <img 
-                                                    src="/assets/connected-wallet.svg" 
+                                                <img
+                                                    src="/assets/connected-wallet.svg"
                                                     className="w-[33px] h-[30px]"
                                                 />
                                                 <span className="text-[#0099FE] text-[20px] font-spline-sans-mono">{truncateAddress(walletAddress)}</span>
                                             </div>
                                             <div
-                                              
+
                                                 className="hover:cursor-pointer"
                                             >
-                                                <img 
-                                                    src="/assets/red-cancel.svg" 
+                                                <img
+                                                    src="/assets/red-cancel.svg"
                                                     className="w-[25px] h-[25px]"
                                                 />
                                             </div>
                                         </div>
                                     ) : (
                                         <div className='font-silkscreen text-[25px] sl:text-[30px] flex justify-between items-center gap-[15px]'
-                                             onClick={handleConnectWallet}
+                                            onClick={handleConnectWallet}
                                         >
                                             <p>CONNECT WALLET</p>
                                             <div>
-                                                <img 
-                                                    src="/assets/connect-wallet.svg" 
+                                                <img
+                                                    src="/assets/connect-wallet.svg"
                                                     className="w-[33px] h-[30px]"
-                                                   
+
                                                 />
                                                 <div ref={tonButtonRef} className="absolute opacity-0 pointer-events-none">
                                                     <TonConnectButton />
@@ -161,13 +161,13 @@ export default function Header() {
                                         </div>
                                     )}
                                 </div>
-                                <div 
+                                <div
                                     className='hover:cursor-pointer font-silkscreen text-[25px] sl:text-[30px]'
                                     onClick={handleMyCollections}
                                 >
                                     <span>MY PROFILE</span>
                                 </div>
-                                <div 
+                                <div
                                     onClick={() => {
                                         toggleMenu();
                                         navigate('/collection/create')
@@ -181,7 +181,7 @@ export default function Header() {
                                         <div className="flex items-center gap-[15px]">
                                             <FaTelegramPlane className='text-[#0099FE] w-[30px] h-[30px]' />
                                             <span className="text-[#0099FE] text-[25px] font-spline-sans-mono">
-                                                { user?.username || 'Connected'}
+                                                {user?.username || 'Connected'}
                                             </span>
                                             {/* <div onClick={telegramLogout} className="hover:cursor-pointer">
                                                 <img 
@@ -193,8 +193,8 @@ export default function Header() {
                                     ) : !WebApp.initData ? (
                                         <div className="w-full flex items-center justify-between text-[25px] sl:text-[30px] ">
                                             <span>VERIFY TELEGRAM</span>
-                                            <FaTelegramPlane 
-                                                className='text-white w-[25px] h-[25px] hover:cursor-pointer' 
+                                            <FaTelegramPlane
+                                                className='text-white w-[25px] h-[25px] hover:cursor-pointer'
                                                 onClick={telegramLogin}
                                             />
                                         </div>
@@ -203,7 +203,7 @@ export default function Header() {
                                 <div className='hover:cursor-pointer font-silkscreen text-[25px] sl:text-[30px]'>
                                     <span>DOMAINS</span>
                                 </div>
-                                <div className='hover:cursor-pointer font-silkscreen text-[25px] sl:text-[30px]' 
+                                <div className='hover:cursor-pointer font-silkscreen text-[25px] sl:text-[30px]'
                                     onClick={() => {
                                         toggleMenu();
                                         navigate('/leaderboard')
@@ -226,16 +226,16 @@ export default function Header() {
                                     </a>
                                     <a href="https://x.com/SimpleNFT4all" aria-label="Twitter">
                                         <FaXTwitter className='text-white w-[28px] h-[27px]' />
-                                    </a>            
+                                    </a>
                                     <a href="https://discord.gg/kaWNH86FgY" aria-label="Discord">
-                                            <FaDiscord className='text-white w-[39px] h-[28px]' />
+                                        <FaDiscord className='text-white w-[39px] h-[28px]' />
                                     </a>
                                 </div>
                             </div>
                         </div>
                     </div>
                 )}
-            </header>    
+            </header>
         </>
     )
 }
