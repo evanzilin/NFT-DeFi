@@ -139,9 +139,40 @@ class BackendService {
     });
   }
 
+  public async setUserDisplayName (username: string): Promise<boolean> {
+    return new Promise((resolve) => {
+      const token = LSService.getTonAuthToken();
+      if (!token) resolve(false);
+      this.post("usernameset", {
+        token,
+        username
+      }, "POST")
+        .then((result) => {
+          resolve(!!result.success);
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve(false);
+        });
+    });
+  }
+
+  public async getUserDisplayName (address: string): Promise<string | null> {
+    return new Promise((resolve) => {
+      this.get(`usernameget/${address}`)
+          .then((result) => {
+            resolve(result.username);
+          })
+          .catch((e) => {
+            console.log(e);
+            resolve(null);
+          });
+    })
+  }
+
   public async checkWalletRights(proof: TonProofItemReplySuccess['proof'], account: Account): Promise<string | null> {
     return new Promise((resolve) => {
-      this.post("/proofwallet", {
+      this.post("proofwallet", {
         address: account.address,
         proof: {
           address: account.address,
@@ -167,7 +198,7 @@ class BackendService {
     const authToken = token || LSService.getTonAuthToken();
     if (!authToken) return false;
     return new Promise((resolve) => {
-      this.post("/validatetoken", {
+      this.post("validatetoken", {
         token: authToken
       }, "POST")
         .then((result) => {
