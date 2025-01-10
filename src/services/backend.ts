@@ -9,6 +9,7 @@ import {
 import { BACKEND_URL } from "../config";
 import { TelegramInitData } from "@/types/telegram";
 import { Account, ConnectAdditionalRequest, TonProofItemReplySuccess } from "@tonconnect/sdk";
+import { LSService } from "./storage";
 
 export type PhotoCategories = "avatar" | "cover";
 
@@ -138,10 +139,10 @@ class BackendService {
     });
   }
 
-  public async checkWalletRights(address: string, proof: TonProofItemReplySuccess['proof'], account: Account) {
+  public async checkWalletRights(proof: TonProofItemReplySuccess['proof'], account: Account): Promise<string | null> {
     return new Promise((resolve) => {
       this.post("/proofwallet", {
-        address,
+        address: account.address,
         proof: {
           address: account.address,
           network: account.chain,
@@ -153,7 +154,24 @@ class BackendService {
         },
       }, "POST")
         .then((result) => {
-          resolve(result.success);
+          resolve(result.success ? result.token : null);
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve(null);
+        });
+    });
+  }
+
+  public async checkToken (token?: string) {
+    const authToken = token || LSService.getTonAuthToken();
+    if (!authToken) return false;
+    return new Promise((resolve) => {
+      this.post("/validatetoken", {
+        token: authToken
+      }, "POST")
+        .then((result) => {
+          resolve(!!result.address);
         })
         .catch((e) => {
           console.log(e);
