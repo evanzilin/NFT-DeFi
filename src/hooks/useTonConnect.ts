@@ -64,6 +64,8 @@ export function useTonConnect(): {
 
         if (!w.connectItems) {
           console.error("Connect items are still undefined after retries.");
+		  tonConnectUI.disconnect();
+		  LSService.deleteTonAuthToken();
           return;
         }
 
