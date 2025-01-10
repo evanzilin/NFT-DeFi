@@ -12,7 +12,7 @@ interface OwnerNftType {
 
 export default function OwnerNft({ itemsData }: OwnerNftType) {
     const navigate = useNavigate();
-    const { isEditView } = useOwner();
+    const { isEditView, isOwnerView } = useOwner();
     const [displayCount, setDisplayCount] = React.useState(8);
     const [isLoading, setIsLoading] = React.useState(false);
 
@@ -30,32 +30,31 @@ export default function OwnerNft({ itemsData }: OwnerNftType) {
 
     return (
         <CollapsibleCard
-            isEditView={isEditView} 
-            editTitle="MY NFT" 
-            viewTitle="MY NFT"
+            isEditView={isEditView}
+            editTitle={isOwnerView ? "MY NFT" : "WALLET NFT"}
+            viewTitle={isOwnerView ? "MY NFT" : "WALLET NFT"}
             className="w-full px-[30px] text-[30px]"
             viewClassName="w-full px-[30px] py-[15px] text-[30px]"
         >
             <div className="flex flex-col px-[30px]">
                 <div className="w-full grid grid-cols-4 gap-[18px] transition-all duration-500 ease-in-out">
                     {itemsData.slice(0, displayCount).map((item, index) => (
-                        <OwnerNFTCard 
+                        <OwnerNFTCard
                             key={index}
-                            className={`w-full flex-shrink-0 transition-all duration-300 ease-in-out ${
-                                isLoading ? 'animate-pulse opacity-60' : 'opacity-100'
-                            }`}
+                            className={`w-full flex-shrink-0 transition-all duration-300 ease-in-out ${isLoading ? 'animate-pulse opacity-60' : 'opacity-100'
+                                }`}
                             onClick={() => navigate(`/nft/${item.address}`)}
-                            item={item}                
+                            item={item}
                         />
                     ))}
                 </div>
                 {itemsData.length > 8 && (
-                    <LoadMoreButton 
+                    <LoadMoreButton
                         isLoading={isLoading}
                         hasMore={displayCount < itemsData.length}
                         onLoadMore={handleLoadMore}
                     />
-                )}  
+                )}
             </div>
         </CollapsibleCard>
     )
