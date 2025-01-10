@@ -1,6 +1,9 @@
 import { CHAIN } from "@tonconnect/sdk";
 import { useTonConnectUI, useTonWallet } from "@tonconnect/ui-react";
 import { Address, Sender, SenderArguments } from "@ton/core";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { backend } from "@/services/backend";
+import useInterval from "./useInterval";
 
 
 export function useTonConnect(): {
@@ -11,6 +14,54 @@ export function useTonConnect(): {
 } {
     const [ tonConnectUI ] = useTonConnectUI();
     const wallet = useTonWallet();
+	const firstProofLoading = useRef<boolean>(true);
+	const [authorized, setAuthorized] = useState(false);
+    
+    const recreateProofPayload = useCallback(async () => {
+		if (firstProofLoading.current) {
+			tonConnectUI.setConnectRequestParameters({ state: 'loading' });
+			firstProofLoading.current = false;
+		}
+
+		const payload = await backend.generatePayload()
+
+		if (payload) {
+            console.log("Found payload:", payload);
+			tonConnectUI.setConnectRequestParameters({ state: 'ready', value: payload });
+		} else {
+			tonConnectUI.setConnectRequestParameters(null);
+		}
+	}, [tonConnectUI, firstProofLoading])
+
+	if (firstProofLoading.current) {
+		recreateProofPayload();
+	}
+
+	useInterval(recreateProofPayload, 120000);
+
+
+    useEffect(() =>
+		tonConnectUI.onStatusChange(async w => {
+			if (!w) {
+				setAuthorized(false);
+				return;
+			}
+            const payload = await backend.generatePayload()
+            console.log("Items:", w.connectItems);
+
+			if (w.connectItems?.tonProof && 'proof' in w.connectItems.tonProof) {
+				// await TonProofDemoApi.checkProof(w.connectItems.tonProof.proof, w.account);
+			}
+
+			/* if (!TonProofDemoApi.accessToken) {
+				tonConnectUI.disconnect();
+				setAuthorized(false);
+				return;
+			} */
+
+			// setAuthorized(true);
+		}), [tonConnectUI]);
+
 
     return {
         sender: {

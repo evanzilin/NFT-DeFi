@@ -8,6 +8,7 @@ import {
 } from "../types";
 import { BACKEND_URL } from "../config";
 import { TelegramInitData } from "@/types/telegram";
+import { Account, ConnectAdditionalRequest, TonProofItemReplySuccess } from "@tonconnect/sdk";
 
 export type PhotoCategories = "avatar" | "cover";
 
@@ -136,6 +137,42 @@ class BackendService {
         });
     });
   }
+
+  public async checkWalletRights(address: string, proof: TonProofItemReplySuccess['proof'], account: Account) {
+    return new Promise((resolve) => {
+      this.post("/proofwallet", {
+        address,
+        proof: {
+          address: account.address,
+          network: account.chain,
+          public_key: account.publicKey,
+          proof: {
+            ...proof,
+            state_init: account.walletStateInit,
+          },
+        },
+      }, "POST")
+        .then((result) => {
+          resolve(result.success);
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve(false);
+        });
+    });
+  }
+
+  public async generatePayload(): Promise<ConnectAdditionalRequest | null> {
+    return new Promise((resolve) => {
+    this.get(`payloadtoken`)
+        .then((result) => {
+          resolve({tonProof: result.payload as string});
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve(null);
+        });
+  })}
 
   public async getOwnerData(address: string): Promise<OwnerData | null> {
     return new Promise((resolve) => {

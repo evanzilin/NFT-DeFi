@@ -22,12 +22,32 @@ import { useWallet, WalletProvider } from "@/context/WalletContext";
 import WebApp from "@twa-dev/sdk";
 import Version from "./components/atomics/version";
 import { getUrlFromMiniAppParam } from "./utils/telegram";
+import { useTonConnectUI } from "@tonconnect/ui-react";
+import { backend } from "./services/backend";
+import { connector } from "./functions";
 
 const App = () => {
+
+  const [tonConnectUI] = useTonConnectUI();
 
   useEffect(() => {
     const startParam = WebApp.initDataUnsafe?.start_param;
     WebApp.disableVerticalSwipes();
+
+    /* tonConnectUI.onStatusChange((wallet) => {
+      console.log("On change:", wallet)
+      if (!wallet) return;
+      console.log("Proof:", wallet.connectItems?.tonProof, wallet.account);
+      if (wallet.connectItems?.tonProof && 'proof' in wallet.connectItems.tonProof) {
+				backend.checkWalletRights (wallet.account.address, wallet.connectItems.tonProof.proof, wallet.account).then((res) => {
+          console.log("Res:", res)
+        })
+			}
+    }) */
+
+    connector.onStatusChange((wallet) => {
+      console.log("Connector status changed", wallet?.account, wallet?.connectItems?.tonProof)
+    })
 
     if (startParam) {
       const path = `/${getUrlFromMiniAppParam(startParam)}`;

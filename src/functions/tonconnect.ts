@@ -1,15 +1,12 @@
 import {TonConnect, isWalletInfoCurrentlyInjected } from "@tonconnect/sdk";
 
-const connector = new TonConnect({
+export const connector = new TonConnect({
     manifestUrl: process.env.MANIFEST_URL || "/tonmanifest.json",
 });
 
 export async function tonPreconnect() {
     connector.getWallets().then(async (list) => {
-        connector.onStatusChange((wallet) => {
-            console.log(wallet)
-        })
-        console.log("Wallet list: ", list);
+
         const usingItem = list.find((item) => {
             return isWalletInfoCurrentlyInjected(item)
         })
@@ -45,6 +42,7 @@ export async function theOpenNetworkAuth (onStatusChangeCallback?: (wallet: any)
                 return;
             }
             connector.onStatusChange((wallet) => {
+                console.log("Status changed")
                 if (!wallet || !wallet.account) {
                     console.log("No access to wallet");
                     resolve(null)
