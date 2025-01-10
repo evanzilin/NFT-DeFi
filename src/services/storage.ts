@@ -12,6 +12,6 @@ export class LSService {
     }
 
     public static deleteTonAuthToken () {
-        localStorage.deleteItem(this.tonAuthTokenKey);
+        localStorage.removeItem(this.tonAuthTokenKey);
     }
  }
