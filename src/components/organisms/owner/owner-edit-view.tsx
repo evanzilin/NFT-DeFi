@@ -20,6 +20,7 @@ import { enqueueSnackbar } from "notistack";
 import CancelButton from "@/components/atomics/cancel-button";
 import CollapsibleCard from "@/components/atomics/collapsible-card";
 import { useOwner } from "@/context/OwnerContext";
+import Input from "@/components/atomics/Input";
 
 interface OwnerProps {
   className?: string;
@@ -27,6 +28,7 @@ interface OwnerProps {
 }
 
 export interface OwnerState {
+  username: string;
   avatar: string;
   background: string;
   info: string;
@@ -45,6 +47,7 @@ interface ViewState {
 }
 
 export const DEFAULT_STATE: OwnerState = {
+  username: '',
   avatar: '/assets/owner-avatar.png',
   background: '/assets/owner-bg.jpg',
   info: '',
@@ -110,12 +113,22 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
       sum + (collection.next_item_index * collection.price / 1000000000), 0) || 0).toFixed(2)),
   }), [ownerDatas]);
 
-  const username = useMemo(() => {
-    if (!address) return 'unknown';
+  useEffect(() => {
+    if (ownerData.username !== '') return;
+    if (!address) {
+      setOwnerData(prev => ({
+        ...prev,
+        username: 'unknown'
+      }));
+      return;
+    }
     const prefix = address.slice(0, 4);
     const suffix = address.slice(-4);
-    return `USER#${prefix}...${suffix}`;
-  }, [address]);
+    setOwnerData(prev => ({
+      ...prev,
+      username: `USER#${prefix}...${suffix}`
+    }));
+  }, [address, ownerData.username]);
 
   useEffect(() => {
     const fetchOwnerData = async () => {
@@ -123,10 +136,11 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
         if (!address) {
           return;
         }
-        const [photos, description, socials] = await Promise.all([
+        const [photos, description, socials, username] = await Promise.all([
           backend.getOwnerPhotos(address),
           backend.getWalletDescription(address),
-          backend.getUserSocials(address)
+          backend.getUserSocials(address),
+          backend.getUserDisplayName(address)
         ]);
 
         const latestAvatar = photos
@@ -151,6 +165,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
 
         setOwnerData(prev => ({
           ...prev,
+          username: username || '',
           avatar: latestAvatar.url,
           background: latestBackground.url,
           info: description,
@@ -239,6 +254,16 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
         } else {
           hasError = true;
           enqueueSnackbar('Background upload failed', { variant: 'error', autoHideDuration: 1000 });
+        }
+      }
+
+      if (originalOwnerData.username !== ownerData.username) {
+        const usernameResponse = await backend.setUserDisplayName(ownerData.username);
+        if (usernameResponse) {
+          enqueueSnackbar('Username updated', { variant: 'success', autoHideDuration: 1000 });
+        } else {
+          hasError = true;
+          enqueueSnackbar('Username update failed', { variant: 'error', autoHideDuration: 1000 });
         }
       }
 
@@ -452,8 +477,15 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
             )}
           </div>
 
-          <div className={`${viewState.isEditView ? 'opacity-40' : ''} text-[32px]`}>
-            <span>{username}</span>
+          <div className={`${viewState.isEditView ? 'opacity-100' : ''} text-[32px]`}>
+            {!viewState.isEditView ? (
+              <span>{ownerData.username}</span>
+            ) : (
+              <Input
+                className="w-[calc(100vw-60px)] h-[32px] text-[32px] -mt-[15px] mb-[20px]"
+                onChange={(e) => setOwnerData(prev => ({ ...prev, username: e.target.value }))}
+              />
+            )}
           </div>
           <ContractCard
             className={`${viewState.isEditView ? 'opacity-40 pointer-events-none' : ''} pt-[10px] pb-[10px] w-[calc(100vw-61px)] max-w-[374px]`}
