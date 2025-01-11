@@ -213,6 +213,17 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
   }
 
   const handleSave = async () => {
+    // Update for you
+    if (originalOwnerData.username !== ownerData.username) {
+      const usernameResponse = await backend.setUserDisplayName(ownerData.username);
+      if (usernameResponse) {
+        enqueueSnackbar('Username updated', { variant: 'success', autoHideDuration: 1000 });
+      } else {
+        // hasError = true;
+        enqueueSnackbar('Username update failed', { variant: 'error', autoHideDuration: 1000 });
+      }
+    }
+
     if (!isAuthenticated) {
       setIsEditView(false);
       enqueueSnackbar('Please login to edit', { variant: 'error', autoHideDuration: 1000 });
@@ -254,16 +265,6 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
         } else {
           hasError = true;
           enqueueSnackbar('Background upload failed', { variant: 'error', autoHideDuration: 1000 });
-        }
-      }
-
-      if (originalOwnerData.username !== ownerData.username) {
-        const usernameResponse = await backend.setUserDisplayName(ownerData.username);
-        if (usernameResponse) {
-          enqueueSnackbar('Username updated', { variant: 'success', autoHideDuration: 1000 });
-        } else {
-          hasError = true;
-          enqueueSnackbar('Username update failed', { variant: 'error', autoHideDuration: 1000 });
         }
       }
 
