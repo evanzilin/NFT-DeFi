@@ -2,10 +2,10 @@ import * as React from "react";
 import CollectionCard from "@/components/molecules/create-collection/collection-card";
 import { useNavigate, useParams } from "react-router-dom";
 import { useOwner } from "@/context/OwnerContext";
-import CollapsibleCard from "@/components/atomics/collapsible-card";
 import LoadMoreButton from "@/components/atomics/load-more-button";
 import { useWallet } from "@/context/WalletContext";
 import { useEffect } from "react";
+import CollapsibleGroup from "@/components/atomics/collapsible-group";
 interface OwnerCollectionProps {
     collectionData: any[];
 }
@@ -42,12 +42,13 @@ export default function OwnerCollection({ collectionData }: OwnerCollectionProps
     }, [walletAddress, address]);
 
     return (
-        <CollapsibleCard
+        <CollapsibleGroup
             isEditView={isEditView}
             editTitle={isOwnerView && showOwnerView ? "MY COLLECTIONS" : "WALLET COLLECT."}
             viewTitle={isOwnerView && showOwnerView ? "MY COLLECTIONS" : "WALLET COLLECT."}
             className="w-full px-[30px] text-[30px]"
-            viewClassName="w-full px-[30px] py-[15px] text-[30px]"
+            extendedViewClassName="w-full px-[30px] py-[15px] text-[30px] bg-white text-black"
+            collapsedViewClassName="w-full px-[30px] py-[15px] text-[30px] bg-black text-white"
         >
             <div className={`w-full bg-white px-[30px] ${collectionData.length > 0 ? 'pt-[20px] pb-[20px]' : ''
                 }`}>
@@ -73,7 +74,7 @@ export default function OwnerCollection({ collectionData }: OwnerCollectionProps
                     />
                 )}
             </div>
-        </CollapsibleCard>
+        </CollapsibleGroup>
 
     )
 }

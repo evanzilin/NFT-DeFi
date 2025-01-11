@@ -11,7 +11,7 @@ interface CollapsibleCardProps {
     children: React.ReactNode;
 }
 
-export default function CollapsibleCard({ editTitle, viewTitle, children, className , isEditView, viewClassName}: CollapsibleCardProps) {
+export default function CollapsibleCard({ editTitle, viewTitle, children, className, isEditView, viewClassName }: CollapsibleCardProps) {
     const [isOpen, setIsOpen] = React.useState(false);
     return (
         <div>
@@ -19,11 +19,11 @@ export default function CollapsibleCard({ editTitle, viewTitle, children, classN
                 <div className="flex flex-col pb-[22px]">
                     <div className={`flex justify-between items-center ${className}`}>
                         <span>{editTitle}</span>
-                        {isOpen ? 
-                            <MinusButton 
+                        {isOpen ?
+                            <MinusButton
                                 className="w-[23px] h-[23px] flex items-center justify-center"
-                                onClick={() => setIsOpen(false)} /> : 
-                            <PlusButton 
+                                onClick={() => setIsOpen(false)} /> :
+                            <PlusButton
                                 className="w-[23px] h-[23px] flex items-center justify-center"
                                 onClick={() => setIsOpen(true)} />}
                     </div>
@@ -34,7 +34,7 @@ export default function CollapsibleCard({ editTitle, viewTitle, children, classN
                         {children}
                     </div>
                 </div>
-            ):(
+            ) : (
                 <>
                     <div className={`flex justify-between items-center ${viewClassName}`}>
                         <span>{viewTitle}</span>

@@ -4,10 +4,10 @@ import OwnerNFTCard from "@/components/atomics/owner-nft-card";
 import { useNavigate, useParams } from "react-router-dom";
 import { OwnerNftData } from "@/types";
 import { useOwner } from "@/context/OwnerContext";
-import CollapsibleCard from "@/components/atomics/collapsible-card";
 import LoadMoreButton from "@/components/atomics/load-more-button";
 import { useEffect } from "react";
 import { useWallet } from "@/context/WalletContext";
+import CollapsibleGroup from "@/components/atomics/collapsible-group";
 interface OwnerNftType {
     itemsData: OwnerNftData[];
 }
@@ -44,12 +44,13 @@ export default function OwnerNft({ itemsData }: OwnerNftType) {
     }, [walletAddress, address]);
 
     return (
-        <CollapsibleCard
+        <CollapsibleGroup
             isEditView={isEditView}
             editTitle={isOwnerView && showOwnerView ? "MY NFT" : "WALLET NFT"}
             viewTitle={isOwnerView && showOwnerView ? "MY NFT" : "WALLET NFT"}
             className="w-full px-[30px] text-[30px]"
-            viewClassName="w-full px-[30px] py-[15px] text-[30px]"
+            extendedViewClassName="w-full px-[30px] py-[15px] text-[30px] bg-black text-white"
+            collapsedViewClassName="w-full px-[30px] py-[15px] text-[30px] bg-black text-white"
         >
             <div className="flex flex-col px-[30px]">
                 <div className="w-full grid grid-cols-4 gap-[18px] transition-all duration-500 ease-in-out">
@@ -71,6 +72,6 @@ export default function OwnerNft({ itemsData }: OwnerNftType) {
                     />
                 )}
             </div>
-        </CollapsibleCard>
+        </CollapsibleGroup>
     )
 }
