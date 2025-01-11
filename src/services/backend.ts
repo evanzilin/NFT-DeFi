@@ -8,7 +8,11 @@ import {
 } from "../types";
 import { BACKEND_URL } from "../config";
 import { TelegramInitData } from "@/types/telegram";
-import { Account, ConnectAdditionalRequest, TonProofItemReplySuccess } from "@tonconnect/sdk";
+import {
+  Account,
+  ConnectAdditionalRequest,
+  TonProofItemReplySuccess,
+} from "@tonconnect/sdk";
 import { LSService } from "./storage";
 
 export type PhotoCategories = "avatar" | "cover";
@@ -91,12 +95,23 @@ class BackendService {
       if (!(body instanceof FormData)) {
         headers["Content-Type"] = "application/json";
       }
+      const token = LSService.getTonAuthToken();
 
+      const bodyToSend =
+        body instanceof FormData
+          ? (() => {
+              body.append("token", String(token));
+              return body;
+            })()
+          : { ...body, token };
       const response = await fetch(endpoint, {
         method: method,
         mode: "cors",
         // credentials: "include",
-        body: body instanceof FormData ? body : JSON.stringify(body),
+        body:
+          bodyToSend instanceof FormData
+            ? bodyToSend
+            : JSON.stringify({ ...body, token }),
         headers: new Headers(headers),
       });
 
@@ -139,14 +154,15 @@ class BackendService {
     });
   }
 
-  public async setUserDisplayName (username: string): Promise<boolean> {
+  public async setUserDisplayName(username: string): Promise<boolean> {
     return new Promise((resolve) => {
-      const token = LSService.getTonAuthToken();
-      if (!token) resolve(false);
-      this.post("usernameset", {
-        token,
-        username
-      }, "POST")
+      this.post(
+        "usernameset",
+        {
+          username,
+        },
+        "POST"
+      )
         .then((result) => {
           resolve(!!result.success);
         })
@@ -157,33 +173,40 @@ class BackendService {
     });
   }
 
-  public async getUserDisplayName (address: string): Promise<string | null> {
+  public async getUserDisplayName(address: string): Promise<string | null> {
     return new Promise((resolve) => {
       this.get(`usernameget/${address}`)
-          .then((result) => {
-            resolve(result.username);
-          })
-          .catch((e) => {
-            console.log(e);
-            resolve(null);
-          });
-    })
+        .then((result) => {
+          resolve(result.username);
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve(null);
+        });
+    });
   }
 
-  public async checkWalletRights(proof: TonProofItemReplySuccess['proof'], account: Account): Promise<string | null> {
+  public async checkWalletRights(
+    proof: TonProofItemReplySuccess["proof"],
+    account: Account
+  ): Promise<string | null> {
     return new Promise((resolve) => {
-      this.post("proofwallet", {
-        address: account.address,
-        proof: {
+      this.post(
+        "proofwallet",
+        {
           address: account.address,
-          network: account.chain,
-          public_key: account.publicKey,
           proof: {
-            ...proof,
-            state_init: account.walletStateInit,
+            address: account.address,
+            network: account.chain,
+            public_key: account.publicKey,
+            proof: {
+              ...proof,
+              state_init: account.walletStateInit,
+            },
           },
         },
-      }, "POST")
+        "POST"
+      )
         .then((result) => {
           resolve(result.success ? result.token : null);
         })
@@ -194,13 +217,17 @@ class BackendService {
     });
   }
 
-  public async checkToken (token?: string) {
+  public async checkToken(token?: string) {
     const authToken = token || LSService.getTonAuthToken();
     if (!authToken) return false;
     return new Promise((resolve) => {
-      this.post("validatetoken", {
-        token: authToken
-      }, "POST")
+      this.post(
+        "validatetoken",
+        {
+          token: authToken,
+        },
+        "POST"
+      )
         .then((result) => {
           resolve(!!result.address);
         })
@@ -213,15 +240,16 @@ class BackendService {
 
   public async generatePayload(): Promise<ConnectAdditionalRequest | null> {
     return new Promise((resolve) => {
-    this.get(`payloadtoken`)
+      this.get(`payloadtoken`)
         .then((result) => {
-          resolve({tonProof: result.payload as string});
+          resolve({ tonProof: result.payload as string });
         })
         .catch((e) => {
           console.log(e);
           resolve(null);
         });
-  })}
+    });
+  }
 
   public async getOwnerData(address: string): Promise<OwnerData | null> {
     return new Promise((resolve) => {
@@ -293,7 +321,9 @@ class BackendService {
     });
   }
 
-  public async createCustomReferralLink(address: string): Promise<string | null> {
+  public async createCustomReferralLink(
+    address: string
+  ): Promise<string | null> {
     return new Promise((resolve) => {
       this.get(`referrallink/${address}`)
         .then((result) => {
@@ -365,10 +395,14 @@ class BackendService {
     wallet: string
   ): Promise<boolean> {
     return new Promise((resolve) => {
-      this.post("user/telegramattach", {
-        telegramInitData,
-        wallet,
-      }, "POST")
+      this.post(
+        "user/telegramattach",
+        {
+          telegramInitData,
+          wallet,
+        },
+        "POST"
+      )
         .then((result) => {
           resolve(result.success);
         })
@@ -405,8 +439,10 @@ class BackendService {
     });
   }
 
-  public async updateWalletDescription(
-    data: { address: string, text: string, telegramInitData: string }): Promise<boolean> {
+  public async updateWalletDescription(data: {
+    address: string;
+    text: string;
+  }): Promise<boolean> {
     return new Promise((resolve) => {
       this.post("updatedescription", data, "POST")
         .then((result) => {
@@ -434,7 +470,6 @@ class BackendService {
 
   public async uploadOwnerPhoto(
     file: File,
-    telegramInitData: string,
     address: string,
     category: PhotoCategories
   ): Promise<boolean> {
@@ -442,7 +477,6 @@ class BackendService {
       // telegramInitData, address, category
       const formData = new FormData();
       formData.append("file", file);
-      formData.append("telegramInitData", telegramInitData);
       formData.append("address", address);
       formData.append("category", category);
 
@@ -458,9 +492,8 @@ class BackendService {
   }
 
   public async setUserSocials(data: {
-    telegramInitData: string,
-    address: string,
-    socials: SocialItem[]
+    address: string;
+    socials: SocialItem[];
   }) {
     return new Promise((resolve, reject) => {
       this.post("user/updatesocials", data, "POST")
@@ -470,8 +503,8 @@ class BackendService {
         .catch((e) => {
           console.log(e);
           reject(e.error || e);
-        })
-    })
+        });
+    });
   }
 
   public async getUserSocials(address: string): Promise<SocialItem[]> {

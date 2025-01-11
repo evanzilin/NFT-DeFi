@@ -224,11 +224,11 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
       }
     }
 
-    if (!isAuthenticated) {
+    /* if (!isAuthenticated) {
       setIsEditView(false);
       enqueueSnackbar('Please login to edit', { variant: 'error', autoHideDuration: 1000 });
       return;
-    }
+    } */
 
     const invalidSocials = ownerData.socials.filter(social => !isValidSocialUrl(social.link, social.name));
     if (invalidSocials.length > 0)
@@ -241,7 +241,6 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
       if (files.avatar) {
         const avatarResponse = await backend.uploadOwnerPhoto(
           files.avatar,
-          initData,
           address!,
           'avatar',
         );
@@ -256,7 +255,6 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
       if (files.background) {
         const backgroundResponse = await backend.uploadOwnerPhoto(
           files.background,
-          initData,
           address!,
           'cover'
         );
@@ -271,8 +269,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
       if (originalOwnerData.info !== ownerData.info) {
         const descriptionResponse = await backend.updateWalletDescription({
           address: address!,
-          text: ownerData.info,
-          telegramInitData: initData
+          text: ownerData.info
         });
         if (descriptionResponse) {
           enqueueSnackbar('Description updated', { variant: 'success', autoHideDuration: 1000 });
@@ -285,8 +282,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
       if (originalOwnerData.socials !== ownerData.socials) {
         const socialsResponse = await backend.setUserSocials({
           address: address!,
-          socials: ownerData.socials,
-          telegramInitData: initData
+          socials: ownerData.socials
         });
         if (socialsResponse) {
           enqueueSnackbar('Socials updated', { variant: 'success', autoHideDuration: 1000 });
