@@ -1,9 +1,11 @@
 import * as React from "react";
 import CollectionCard from "@/components/molecules/create-collection/collection-card";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useOwner } from "@/context/OwnerContext";
 import CollapsibleCard from "@/components/atomics/collapsible-card";
 import LoadMoreButton from "@/components/atomics/load-more-button";
+import { useWallet } from "@/context/WalletContext";
+import { useEffect } from "react";
 interface OwnerCollectionProps {
     collectionData: any[];
 }
@@ -12,7 +14,10 @@ export default function OwnerCollection({ collectionData }: OwnerCollectionProps
     const navigate = useNavigate();
     const [displayCount, setDisplayCount] = React.useState(4);
     const [isLoading, setIsLoading] = React.useState(false);
+    const [showOwnerView, setShowOwnerView] = React.useState(false);
     const { isEditView, isOwnerView } = useOwner();
+    const { walletAddress } = useWallet();
+    const { address } = useParams();
 
     const handleLoadMore = () => {
         setIsLoading(true);
@@ -26,12 +31,21 @@ export default function OwnerCollection({ collectionData }: OwnerCollectionProps
         }, 300);
     };
 
-    return (
+    useEffect(() => {
+        if (walletAddress) {
+            if (walletAddress === address) {
+                setShowOwnerView(true);
+            } else {
+                setShowOwnerView(false);
+            }
+        }
+    }, [walletAddress, address]);
 
+    return (
         <CollapsibleCard
             isEditView={isEditView}
-            editTitle={isOwnerView ? "MY COLLECTIONS" : "WALLET COLLECT."}
-            viewTitle={isOwnerView ? "MY COLLECTIONS" : "WALLET COLLECT."}
+            editTitle={isOwnerView && showOwnerView ? "MY COLLECTIONS" : "WALLET COLLECT."}
+            viewTitle={isOwnerView && showOwnerView ? "MY COLLECTIONS" : "WALLET COLLECT."}
             className="w-full px-[30px] text-[30px]"
             viewClassName="w-full px-[30px] py-[15px] text-[30px]"
         >

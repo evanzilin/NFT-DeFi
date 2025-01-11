@@ -186,7 +186,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
     };
 
     fetchOwnerData();
-  }, []);
+  }, [ownerDatas]);
 
 
   useEffect(() => {
@@ -196,9 +196,14 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
           ...prev,
           showOwnerView: true
         }));
+      } else {
+        setViewState(prev => ({
+          ...prev,
+          showOwnerView: false
+        }));
       }
     }
-  }, [walletAddress]);
+  }, [walletAddress, address]);
 
   const handleViewToggle = () => {
     setViewState(prev => ({
