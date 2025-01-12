@@ -32,6 +32,7 @@ const App = () => {
 
   useEffect(() => {
     const startParam = WebApp.initDataUnsafe?.start_param;
+    WebApp.expand();
     WebApp.disableVerticalSwipes();
 
     /* tonConnectUI.onStatusChange((wallet) => {
