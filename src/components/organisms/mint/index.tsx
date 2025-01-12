@@ -211,10 +211,6 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
         }));
     }, [items, itemMetadata, metadata]);
 
-    console.log(displayedNFTs, '------displayedNFTs-------');
-    console.log(items, '-------------items-------');
-
-
     return (
         <div className="w-full">
             {walletAddress === stats.owner_address && (
