@@ -21,6 +21,7 @@ import CancelButton from "@/components/atomics/cancel-button";
 import CollapsibleCard from "@/components/atomics/collapsible-card";
 import { useOwner } from "@/context/OwnerContext";
 import Input from "@/components/atomics/Input";
+import ReportButton from "@/components/atomics/report-button";
 
 interface OwnerProps {
   className?: string;
@@ -147,8 +148,6 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
           ? backgroundPhotos.reduce((prev, curr) => prev.id > curr.id ? prev : curr)
           : { id: -1, url: '' };
 
-        console.log(latestAvatar, latestBackground, "latestAvatar, latestBackground")
-
         const socialLinksMap = socials.reduce((acc, social) => {
           acc[social.name] = social.link;
           return acc;
@@ -158,7 +157,6 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
           ...social,
           link: socialLinksMap[social.name] || ''
         }));
-        console.log(updatedSocials, "updatedSocials")
 
         setOwnerData(prev => ({
           ...prev,
@@ -458,6 +456,11 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
           </>
         )}
 
+        <ReportButton
+          className={`${viewState.isEditView || viewState.showOwnerView ? 'hidden' : ''} absolute bottom-[-49px] left-[28px] z-[1] hover:cursor-pointer`}
+          walletAddress={walletAddress}
+        />
+
         <ShareUrl
           className={`${viewState.isEditView ? 'opacity-40 pointer-events-none' : ''} absolute bottom-[-49px] right-[28px] z-[1] hover:cursor-pointer`}
           buttonColor={`${viewState.isEditView ? 'white' : '#0099FE'}`}
@@ -555,7 +558,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
           <TextArea
             className="h-[173px]"
             value={ownerData.info}
-            totalTextCount={100}
+            totalTextCount={700}
             notEditable={!viewState.isEditView}
             onChange={(e) => {
               updateInfo(e)
