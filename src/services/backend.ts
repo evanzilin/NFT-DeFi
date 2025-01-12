@@ -191,6 +191,25 @@ class BackendService {
     });
   }
 
+  public async deleteOwnerPhoto (photoIds: number[]): Promise<boolean> {
+    return new Promise((resolve) => {
+      this.post(
+        "/files/delete",
+        {
+          deletions: photoIds
+        },
+        "POST"
+      )
+        .then((result) => {
+          resolve(!!result?.success);
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve(false);
+        });
+    });
+  }
+
   public async checkWalletRights(
     proof: TonProofItemReplySuccess["proof"],
     account: Account
