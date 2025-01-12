@@ -13,7 +13,7 @@ import { useMemo } from "react";
 import clsx from "clsx";
 import { useState, useEffect } from "react";
 import MotionModal from "@/components/atomics/motion-modal";
-import NftSuccessMessage from "@/components/atomics/nft-success-message";   
+import NftSuccessMessage from "@/components/atomics/nft-success-message";
 import NftErrorMessage from "@/components/atomics/nft-error-message";
 import { backend } from "@/services/backend";
 import { useSnackbar } from "notistack";
@@ -25,26 +25,33 @@ interface MintProps {
     collection: string | undefined,
     collectionInfo: CollectionDataCache;
     // collectionMasterInfo: CollectionMasterStandardData;
-  }
+}
+
+interface ItemInCollection {
+    address: string;
+    index: number;
+}
 
 const INITIAL_DISPLAY_COUNT = 8;
 const LOAD_MORE_INCREMENT = 4;
 const LOADING_DELAY = 300;
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
-export default function Mint({collection, collectionInfo }: MintProps) {
+export default function Mint({ collection, collectionInfo }: MintProps) {
     const navigate = useNavigate();
     const snackbar = useSnackbar();
     const [showSuccessMessage, setShowSuccessMessage] = useState(false);
     const [showErrorMessage, setShowErrorMessage] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
     const [metadata, setMetadata] = useState<any | null>(null);
-    const [tonPrice, setTonPrice] = useState<any | null>(null);   
+    const [tonPrice, setTonPrice] = useState<any | null>(null);
     const [itemMetadata, setItemMetadata] = useState<ItemFileData | null>(null);
     const [isMinting, setIsMinting] = useState(false);
     const { walletAddress } = useWallet();
     const { mint } = useCollectionContract();
-
+    const [items, setItems] = useState<ItemInCollection[]>([]);
+    const [currentPage, setCurrentPage] = useState(0);
+    const [isLoadingItems, setIsLoadingItems] = useState(false);
 
     useEffect(() => {
         if (collectionInfo?.data_url && collectionInfo?.item_data_url) {
@@ -60,7 +67,7 @@ export default function Mint({collection, collectionInfo }: MintProps) {
                 );
                 const data = await response.json();
                 if (data['the-open-network']) {
-                  setTonPrice(data['the-open-network'].usd);
+                    setTonPrice(data['the-open-network'].usd);
                 }
             } catch (error) {
                 console.error("Error fetching conversion rates:", error);
@@ -70,13 +77,39 @@ export default function Mint({collection, collectionInfo }: MintProps) {
 
     }, []);
 
+    useEffect(() => {
+        if (collection) {
+            loadItems();
+        }
+    }, [collection]);
+
+    const loadItems = async () => {
+        if (!collection) return;
+
+        setIsLoadingItems(true);
+        try {
+            const newItems = await backend.getItemsInCollection({
+                collectionAddress: collection,
+                page: currentPage,
+                perPage: INITIAL_DISPLAY_COUNT
+            });
+
+            setItems(newItems);
+            setCurrentPage(prev => prev + 1);
+        } catch (error) {
+            console.error('Error loading items:', error);
+        } finally {
+            setIsLoadingItems(false);
+        }
+    };
+
     const [state, setState] = React.useState({
         displayCount: INITIAL_DISPLAY_COUNT,
         isLoading: false,
         isOwnerView: false
     });
 
-  
+
     const stats = useMemo(() => ({
         name: metadata?.name || '',
         description: metadata?.description || '',
@@ -90,7 +123,7 @@ export default function Mint({collection, collectionInfo }: MintProps) {
         total: collectionInfo?.mint_limit || 0,
         price: (collectionInfo?.price || 0) / 1000000000,
         earned: (collectionInfo?.next_item_index || 0) * ((collectionInfo?.price || 0) / 1000000000),
-        available: collectionInfo?.mint_limit > 0 
+        available: collectionInfo?.mint_limit > 0
             ? (collectionInfo?.mint_limit || 0) - (collectionInfo?.next_item_index || 0)
             : 0
     }), [metadata, itemMetadata, collectionInfo]);
@@ -109,13 +142,13 @@ export default function Mint({collection, collectionInfo }: MintProps) {
             console.error('Error fetching metadata:', error);
         }
     };
-  
+
     const mintNft = async () => {
         if (!collection) {
             console.error('Collection is undefined');
             return;
         }
-        if(!walletAddress) {
+        if (!walletAddress) {
             snackbar.enqueueSnackbar("Please connect your wallet first", { variant: "error", autoHideDuration: 1000 });
             return;
         }
@@ -123,22 +156,22 @@ export default function Mint({collection, collectionInfo }: MintProps) {
             setIsMinting(true);
             const result = await mint(collection);
             console.log(result);
-            if(result) {
-                const MAX_ATTEMPTS = 24; 
+            if (result) {
+                const MAX_ATTEMPTS = 24;
                 let attempts = 0;
-                if(collectionInfo?.next_item_address) { 
+                if (collectionInfo?.next_item_address) {
                     while (attempts < MAX_ATTEMPTS) {
                         const isDeployed = await backend.getDeployStatus(collectionInfo?.next_item_address);
-                    if (isDeployed) {
-                        setIsMinting(false);
-                        setShowSuccessMessage(true);
-                        return;
+                        if (isDeployed) {
+                            setIsMinting(false);
+                            setShowSuccessMessage(true);
+                            return;
+                        }
+                        await sleep(5000);
+                        attempts++;
                     }
-                    await sleep(5000); 
-                    attempts++;
                 }
-                }
-                
+
                 setIsMinting(false);
                 setShowErrorMessage(true);
                 setErrorMessage("Deployment timeout after 2 minutes!");
@@ -149,7 +182,7 @@ export default function Mint({collection, collectionInfo }: MintProps) {
         } catch (error) {
             if (error.message.includes('Reject request')) {
                 console.warn('Transaction was cancelled by the user.');
-                snackbar.enqueueSnackbar('Transaction was cancelled by the user.', {variant: "error", autoHideDuration: 1000});
+                snackbar.enqueueSnackbar('Transaction was cancelled by the user.', { variant: "error", autoHideDuration: 1000 });
                 setErrorMessage('Transaction was cancelled.');
             } else {
                 console.error('Minting failed:', error);
@@ -162,48 +195,36 @@ export default function Mint({collection, collectionInfo }: MintProps) {
     }
 
     const handleLoadMore = React.useCallback(() => {
-        setState(prev => ({ ...prev, isLoading: true }));
-        
-        setTimeout(() => {
-            setState(prev => ({
-                ...prev,
-                isLoading: false,
-                displayCount: prev.displayCount >= nftData.length 
-                    ? INITIAL_DISPLAY_COUNT 
-                    : Math.min(prev.displayCount + LOAD_MORE_INCREMENT, nftData.length)
-            }));
-        }, LOADING_DELAY);
-    }, []);
+        loadItems();
+    }, [collection, currentPage]);
 
     const handleViewToggle = React.useCallback(() => {
         setState(prev => ({ ...prev, isOwnerView: !prev.isOwnerView }));
     }, []);
 
-    const generateMintedNFTs = (count: number) => {
-        return Array.from({ length: count }, (_, index) => ({
-            id: `#${index + 1}`,
-            image: itemMetadata?.image || '',
-            name: `${metadata?.name || ''} `,
-            ownerAddress: collectionInfo?.owner || ''
-        }));
-    };
-
     const displayedNFTs = useMemo(() => {
-        const mintedNFTs = generateMintedNFTs(stats.minted_nfts);
-        return mintedNFTs.slice(0, state.displayCount);
-    }, [state.displayCount, stats.minted_nfts, itemMetadata, metadata]);
-  
+        return items.map((item, index) => ({
+            id: `#${item.index}`,
+            image: itemMetadata?.image || '',
+            name: `${metadata?.name || ''} #${item.index}`,
+            mintedAddress: item.address
+        }));
+    }, [items, itemMetadata, metadata]);
+
+    console.log(displayedNFTs, '------displayedNFTs-------');
+    console.log(items, '-------------items-------');
+
 
     return (
         <div className="w-full">
             {walletAddress === stats.owner_address && (
-                <OwnerView 
+                <OwnerView
                     isOwnerView={state.isOwnerView}
                     handleViewToggle={handleViewToggle}
                 />
             )}
 
-             <div className="relative w-full h-[180px]">
+            <div className="relative w-full h-[180px]">
                 <img src={stats.background} alt="background" />
                 <div className="w-full absolute left-[50%] translate-x-[-50%] translate-y-[-80px] flex flex-col items-center justify-center">
                     <PictureAvatar className="w-[160px]" image={stats.image} />
@@ -214,26 +235,26 @@ export default function Mint({collection, collectionInfo }: MintProps) {
                         <span>ROYALTY: 45%</span>
                     </div>
                 </div>
-                <ShareUrl 
-                    className={`absolute bottom-[-49px] right-[28px] z-[1] hover:cursor-pointer`} 
+                <ShareUrl
+                    className={`absolute bottom-[-49px] right-[28px] z-[1] hover:cursor-pointer`}
                     buttonColor="#0099FE"
                     path={`collection/${collection}`}
                     walletAddress={walletAddress}
                 />
-             </div>
-             <div className="relative">
+            </div>
+            <div className="relative">
                 <MotionModal isOpen={showSuccessMessage}>
-                    <NftSuccessMessage 
+                    <NftSuccessMessage
                         className="w-full bg-black"
                         avatar={stats.image}
                         index={stats.minted_nfts}
                         collectionName={stats.name}
                         onClose={() => setShowSuccessMessage(false)}
-                        onClick={() => {navigate(`/nft/${stats.nextItemAddress}`)}}
+                        onClick={() => { navigate(`/nft/${stats.nextItemAddress}`) }}
                     />
                 </MotionModal>
                 <MotionModal isOpen={showErrorMessage}>
-                    <NftErrorMessage 
+                    <NftErrorMessage
                         className="w-full bg-black"
                         avatar={stats.image}
                         index={stats.minted_nfts}
@@ -243,9 +264,9 @@ export default function Mint({collection, collectionInfo }: MintProps) {
                         onClick={() => setShowErrorMessage(false)}
                     />
                 </MotionModal>
-             </div>
+            </div>
 
-             <div className="px-[30px]">
+            <div className="px-[30px]">
                 {!state.isOwnerView ? (
                     <div className="w-full h-[310px] pt-[183px] flex justify-between opacity-100 transition-all duration-500 ease-in-out">
                         <div className="w-[36%] aspect-square relative">
@@ -254,12 +275,12 @@ export default function Mint({collection, collectionInfo }: MintProps) {
                                 <img src="/assets/avatar-bg.png" alt="mint" />
                             </div>
                         </div>
-                        <MintButton 
-                            className="w-[60%]" 
+                        <MintButton
+                            className="w-[60%]"
                             tonPrice={tonPrice}
-                            price={stats.price} 
+                            price={stats.price}
                             onClick={mintNft}
-                            isLoading={isMinting} 
+                            isLoading={isMinting}
                         />
                     </div>
                 ) : (
@@ -269,7 +290,7 @@ export default function Mint({collection, collectionInfo }: MintProps) {
                         <span className="text-[30px] text-[#0099FE]">TON</span>
                     </div>
                 )}
-               
+
                 <div className="flex justify-center gap-[10px] pt-[30px]">
                     <div className="flex flex-col items-center justify-center">
                         <span className="text-[24px] text-[#0099FE]">TOTAL</span>
@@ -301,20 +322,20 @@ export default function Mint({collection, collectionInfo }: MintProps) {
                 </div>
 
                 <div className="pt-[30px]">
-                    <ContractCard 
-                        className="w-full pt-[10px] pb-[10px]" 
-                        length={8} 
-                        text="CONTRACT" 
+                    <ContractCard
+                        className="w-full pt-[10px] pb-[10px]"
+                        length={8}
+                        text="CONTRACT"
                         address={stats.contract_address}
-                        onClick={() => {}}
+                        onClick={() => { }}
                     />
-                    <ContractCard   
-                        className="w-full py-[10px]" 
-                        length={8} 
-                        text="OWNER" 
-                        address={stats.owner_address} 
-                        onClick={() => {navigate(`/owner/${stats.owner_address}`)}}
-                        />
+                    <ContractCard
+                        className="w-full py-[10px]"
+                        length={8}
+                        text="OWNER"
+                        address={stats.owner_address}
+                        onClick={() => { navigate(`/owner/${stats.owner_address}`) }}
+                    />
                 </div>
 
                 <div className="flex flex-col">
@@ -326,36 +347,37 @@ export default function Mint({collection, collectionInfo }: MintProps) {
                 <div className="pt-[20px] pb-[23px] flex pr-[1px] items-end justify-end">
                     <div className="right-[10px] flex items-center justify-center gap-[10px]">
                         <span className="text-[#0099FE] text-[24px]">MORE</span>
-                        <Direction color="#0099FE" className="w-[11px] h-[19px] rotate-[90deg]"/>
+                        <Direction color="#0099FE" className="w-[11px] h-[19px] rotate-[90deg]" />
                     </div>
                 </div>
-             </div>
+            </div>
 
-             <div className="w-full bg-white pt-[20px] pb-[20px] px-[30px]">
+            <div className="w-full bg-white pt-[20px] pb-[20px] px-[30px]">
                 <div className="pb-[23px]">
                     <span className="text-[30px] text-black">ALREADY CREATED</span>
                 </div>
                 <div className="w-full grid grid-cols-4 gap-[10px] transition-all duration-500 ease-in-out">
                     {displayedNFTs.map((item, index) => (
-                        <NFTCard 
+                        <NFTCard
                             key={`nft-${item.id}-${index}`}
                             className={clsx(
                                 'w-full flex-shrink-0 transition-all duration-300 ease-in-out',
-                                state.isLoading && 'animate-pulse opacity-60',
-                                !state.isLoading && 'opacity-100'
+                                isLoadingItems && 'animate-pulse opacity-60',
+                                !isLoadingItems && 'opacity-100'
                             )}
+                            onClick={() => { navigate(`/nft/${item.mintedAddress}`) }}
                             {...item}
                         />
                     ))}
                 </div>
-                {stats.minted_nfts > INITIAL_DISPLAY_COUNT && (
-                    <LoadMoreButton 
-                        isLoading={state.isLoading}
-                        hasMore={state.displayCount < stats.minted_nfts}
+                {stats.minted_nfts > items.length && (
+                    <LoadMoreButton
+                        isLoading={isLoadingItems}
+                        hasMore={items.length < stats.minted_nfts}
                         onLoadMore={handleLoadMore}
                     />
                 )}
-             </div>
+            </div>
 
         </div>
     )
