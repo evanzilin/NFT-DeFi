@@ -3,6 +3,7 @@ import { LeaderboardItemType } from "@/types/leader-board";
 import { MenuType } from "@/types/leader-board";
 import LeaderBoardTop from "@/components/molecules/leader-board/leader-board-top";
 import LeaderBoardItem from "@/components/molecules/leader-board/leader-board-item";
+import { useNavigate } from "react-router-dom";
 
 interface LeaderBoardTableProps {
     data: LeaderboardItemType[];
@@ -10,6 +11,8 @@ interface LeaderBoardTableProps {
 }
 
 export default function LeaderBoardTable({ data, selectedMenu }: LeaderBoardTableProps) {
+    const navigate = useNavigate();
+
     const formatValue = (value: number): string => {
         if (selectedMenu === 'sales quantity') {
             return value.toString();
@@ -27,6 +30,7 @@ export default function LeaderBoardTable({ data, selectedMenu }: LeaderBoardTabl
                 name={data[0].name}
                 rank={data[0].rank.toString()}
                 value={formatValue(data[0].value)}
+                onClick={() => navigate(`/owner/${data[0].address}`)}
             />
             <div className="flex justify-center gap-[20px] pt-[26px]">
                 <LeaderBoardTop
@@ -37,6 +41,7 @@ export default function LeaderBoardTable({ data, selectedMenu }: LeaderBoardTabl
                     rank={data[1].rank.toString()}
                     value={formatValue(data[1].value)}
                     selectedMenu={selectedMenu}
+                    onClick={() => navigate(`/owner/${data[1].address}`)}
                 />
                 <LeaderBoardTop
                     className="w-full"
@@ -46,6 +51,7 @@ export default function LeaderBoardTable({ data, selectedMenu }: LeaderBoardTabl
                     rank={data[2].rank.toString()}
                     value={formatValue(data[2].value)}
                     selectedMenu={selectedMenu}
+                    onClick={() => navigate(`/owner/${data[2].address}`)}
                 />
             </div>
             <div className="pt-[20px]">
@@ -58,7 +64,8 @@ export default function LeaderBoardTable({ data, selectedMenu }: LeaderBoardTabl
                         address={item.address}
                         avatar={item.avatar}
                         selectedMenu={selectedMenu}
-                    />  
+                        onClick={() => navigate(`/owner/${item.address}`)}
+                    />
                 ))}
             </div>
         </div>
