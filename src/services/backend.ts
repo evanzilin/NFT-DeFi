@@ -39,6 +39,11 @@ interface ReferralCustomParams {
   custom_name?: number;
 }
 
+interface ItemInCollection {
+  address: string;
+  index: number;
+}
+
 class BackendService {
   private headers: Record<string, string> = {};
 
@@ -262,6 +267,24 @@ class BackendService {
           resolve(null);
         });
     });
+  }
+
+  public async getItemsInCollection(data: {
+    collectionAddress: string;
+    page: number;
+    perPage: number;
+  }): Promise<ItemInCollection[]> {
+    return new Promise((resolve) => {
+      const {collectionAddress, page, perPage } = data
+      this.get(`collectionitems/${collectionAddress}/${perPage}/${page}`)
+        .then((result) => {
+          resolve(result.items);
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve([]);
+        });
+    });  
   }
 
   public async getMasterData(address: string): Promise<MasterDataType | null> {
