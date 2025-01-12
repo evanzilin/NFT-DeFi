@@ -47,7 +47,7 @@ export default function OwnerCollection({ collectionData }: OwnerCollectionProps
             editTitle={isOwnerView && showOwnerView ? "MY COLLECTIONS" : "WALLET COLLECT."}
             viewTitle={isOwnerView && showOwnerView ? "MY COLLECTIONS" : "WALLET COLLECT."}
             className="w-full px-[30px] text-[30px]"
-            extendedViewClassName="w-full px-[30px] py-[15px] text-[30px] bg-white text-black"
+            extendedViewClassName={`w-full px-[30px] py-[15px] text-[30px] ${collectionData.length > 0 ? 'bg-white text-black' : 'bg-black text-white'}`}
             collapsedViewClassName="w-full px-[30px] py-[15px] text-[30px] bg-black text-white"
         >
             <div className={`w-full bg-white px-[30px] ${collectionData.length > 0 ? 'pt-[20px] pb-[20px]' : ''
@@ -75,6 +75,5 @@ export default function OwnerCollection({ collectionData }: OwnerCollectionProps
                 )}
             </div>
         </CollapsibleGroup>
-
     )
 }
