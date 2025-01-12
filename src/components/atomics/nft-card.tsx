@@ -5,11 +5,11 @@ interface NFTCardProps {
     image: string;
     id: string;
     name: string;
-    ownerAddress: string;
+    mintedAddress: string;
     onClick?: () => void;
 }
 
-const NFTCard = ({ className, image, id, name, ownerAddress, onClick }: NFTCardProps) => {
+const NFTCard = ({ className, image, id, name, mintedAddress, onClick }: NFTCardProps) => {
     return (
         <div className={`${className} flex flex-col items-center justify-center`} onClick={onClick}>
             <img src={image} alt={name} className="w-full aspect-square" />
