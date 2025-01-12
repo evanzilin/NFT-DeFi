@@ -82,6 +82,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
   const { isAuthenticated, user } = useTelegram();
   const { isEditView, setIsEditView, isOwnerView, setIsOwnerView } = useOwner();
 
+  const [isChange, setIsChange] = useState(false);
   const [viewState, setViewState] = useState<ViewState>({
     isOwnerView: isOwnerView,
     isEditView: isEditView,
@@ -169,6 +170,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
         }));
         setOriginalOwnerData(prev => ({
           ...prev,
+          username: username || '',
           avatar: latestAvatar.url,
           background: latestBackground.url,
           info: description,
@@ -200,6 +202,18 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
       }
     }
   }, [walletAddress, address]);
+
+  useEffect(() => {
+    const hasChanges =
+      ownerData.username !== originalOwnerData.username ||
+      ownerData.info !== originalOwnerData.info ||
+      ownerData.avatar !== originalOwnerData.avatar ||
+      ownerData.background !== originalOwnerData.background ||
+      JSON.stringify(ownerData.socials) !== JSON.stringify(originalOwnerData.socials) ||
+      JSON.stringify(ownerData.stats) !== JSON.stringify(originalOwnerData.stats);
+
+    setIsChange(hasChanges);
+  }, [ownerData, originalOwnerData]);
 
   const handleViewToggle = () => {
     setViewState(prev => ({
@@ -351,23 +365,23 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
 
   const removeAvatar = async () => {
     try {
-      const response = await fetch('/assets/owner-avatar.png');
+      const response = await fetch('/assets/owner-avatar.gif');
       const blob = await response.blob();
-      const defaultAvatarFile = new File([blob], 'owner-avatar.png', { type: 'image/png' });
+      const defaultAvatarFile = new File([blob], 'owner-avatar.gif', { type: 'image/gif' });
 
       setOwnerData(prev => ({
         ...prev,
-        avatar: '/assets/owner-avatar.png'
+        avatar: ''
       }));
       setFiles(prev => ({
         ...prev,
-        avatar: defaultAvatarFile
+        avatar: null
       }));
     } catch (error) {
       console.error('Error setting default avatar:', error);
       setOwnerData(prev => ({
         ...prev,
-        avatar: '/assets/owner-avatar.png'
+        avatar: ''
       }));
       setFiles(prev => ({
         ...prev,
@@ -414,10 +428,11 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
           className="fixed top-[90px] left-[50%] translate-x-[-50%] z-[1] bg-black"
           handleEdit={handleSave}
           handleCancel={handleCancel}
+          isChange={isChange}
         />
       )}
       <div className="relative w-full h-[180px]">
-        <img src={ownerData.background || '/assets/owner-bg.jpg'} className={`${viewState.isEditView ? 'opacity-40' : ''}`} alt="background" />
+        <img src={ownerData.background || '/assets/owner-bg.gif'} className={`${viewState.isEditView ? 'opacity-40' : ''}`} alt="background" />
         {viewState.isEditView && (
           <ImageUploadButton
             className="absolute top-[24px] right-[24px]"
@@ -454,7 +469,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
           <div className="relative">
             <OwnerAvatar
               className={`${viewState.isEditView ? 'opacity-40' : ''} w-[143px] `}
-              image={ownerData.avatar || '/assets/owner-avatar.png'}
+              image={ownerData.avatar || '/assets/owner-avatar.gif'}
             />
             {viewState.isEditView && (
               <>
@@ -466,10 +481,12 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
                     updateAvatar(file);
                   }}
                 />
-                <CancelButton
-                  className="absolute z-[11] top-[0%] right-[0%] w-[31px] h-[31px]"
-                  color="red"
-                  onClick={() => { removeAvatar() }} />
+                {ownerData.avatar && (
+                  <CancelButton
+                    className="absolute z-[11] top-[0%] right-[0%] w-[31px] h-[31px]"
+                    color="red"
+                    onClick={() => { removeAvatar() }} />
+                )}
               </>
 
             )}
@@ -481,6 +498,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
             ) : (
               <Input
                 className="w-[calc(100vw-60px)] h-[32px] text-[32px] -mt-[15px] mb-[20px]"
+                value={ownerData.username}
                 onChange={(e) => setOwnerData(prev => ({ ...prev, username: e.target.value }))}
               />
             )}
