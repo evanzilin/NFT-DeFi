@@ -48,8 +48,8 @@ interface ViewState {
 
 export const DEFAULT_STATE: OwnerState = {
   username: '',
-  avatar: '/assets/owner-avatar.png',
-  background: '/assets/owner-bg.jpg',
+  avatar: '',
+  background: '',
   info: '',
   stats: [
     { title: 'Created', subtitle: 'COLLECTIONS', value: 0, isVisible: true },
@@ -114,14 +114,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
   }), [ownerDatas]);
 
   useEffect(() => {
-    if (ownerData.username !== '') return;
-    if (!address) {
-      setOwnerData(prev => ({
-        ...prev,
-        username: 'unknown'
-      }));
-      return;
-    }
+    if (!address || ownerData.username) return;
     const prefix = address.slice(0, 4);
     const suffix = address.slice(-4);
     setOwnerData(prev => ({
@@ -143,14 +136,17 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
           backend.getUserDisplayName(address)
         ]);
 
-        const latestAvatar = photos
-          .filter(p => p.category === 'avatar')
-          .reduce((prev, curr) => prev.id > curr.id ? prev : curr, { id: -1, url: ownerData.avatar });
+        const avatarPhotos = photos.filter(p => p.category === 'avatar');
+        const latestAvatar = avatarPhotos.length > 0
+          ? avatarPhotos.reduce((prev, curr) => prev.id > curr.id ? prev : curr)
+          : { id: -1, url: '' };
 
-        const latestBackground = photos
-          .filter(p => p.category === 'cover')
-          .reduce((prev, curr) => prev.id > curr.id ? prev : curr, { id: -1, url: ownerData.background });
+        const backgroundPhotos = photos.filter(p => p.category === 'cover');
+        const latestBackground = backgroundPhotos.length > 0
+          ? backgroundPhotos.reduce((prev, curr) => prev.id > curr.id ? prev : curr)
+          : { id: -1, url: '' };
 
+        console.log(latestAvatar, latestBackground, "latestAvatar, latestBackground")
 
         const socialLinksMap = socials.reduce((acc, social) => {
           acc[social.name] = social.link;
@@ -186,7 +182,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
     };
 
     fetchOwnerData();
-  }, [ownerDatas]);
+  }, [address]);
 
 
   useEffect(() => {
