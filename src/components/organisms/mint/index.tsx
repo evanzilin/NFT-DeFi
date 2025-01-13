@@ -50,6 +50,7 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
     const { walletAddress } = useWallet();
     const { mint } = useCollectionContract();
     const [items, setItems] = useState<ItemInCollection[]>([]);
+    const [royaltyPercent, setRoyaltyPercent] = useState<number | null>(null);
     const [currentPage, setCurrentPage] = useState(0);
     const [isLoadingItems, setIsLoadingItems] = useState(false);
 
@@ -80,6 +81,7 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
     useEffect(() => {
         if (collection) {
             loadItems();
+            loadRoyaltyParams();
         }
     }, [collection]);
 
@@ -102,6 +104,12 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
             setIsLoadingItems(false);
         }
     };
+
+    const loadRoyaltyParams = async () => {
+        if (!collection) return;
+        const royaltyParams = await backend.getCollectionRoyaltyParams(collection);
+        setRoyaltyPercent((royaltyParams?.numerator ?? 0) / (royaltyParams?.denominator ?? 1) * 100);
+    }
 
     const [state, setState] = React.useState({
         displayCount: INITIAL_DISPLAY_COUNT,
@@ -228,7 +236,7 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
                         <span>{stats.name}</span>
                     </div>
                     <div className="text-[24px] text-[#6D6D6D]">
-                        <span>ROYALTY: 45%</span>
+                        <span>ROYALTY: {royaltyPercent}%</span>
                     </div>
                 </div>
                 <ShareUrl
