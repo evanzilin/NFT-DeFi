@@ -31,7 +31,9 @@ interface OwnerProps {
 export interface OwnerState {
   username: string;
   avatar: string;
+  avatarId: number;
   background: string;
+  backgroundId: number;
   info: string;
   stats: Array<{ title: string; subtitle: string; value: number; isVisible: boolean }>;
   socials: Array<{ name: string; link: string }>;
@@ -50,7 +52,9 @@ interface ViewState {
 export const DEFAULT_STATE: OwnerState = {
   username: '',
   avatar: '',
+  avatarId: -1,
   background: '',
+  backgroundId: -1,
   info: '',
   stats: [
     { title: 'Created', subtitle: 'COLLECTIONS', value: 0, isVisible: true },
@@ -125,12 +129,16 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
     }));
   }, [address, ownerData.username]);
 
+  const [isLoading, setIsLoading] = useState(true);
+
   useEffect(() => {
     const fetchOwnerData = async () => {
       try {
         if (!address) {
+          setIsLoading(false);
           return;
         }
+
         const [photos, description, socials, username] = await Promise.all([
           backend.getOwnerPhotos(address),
           backend.getWalletDescription(address),
@@ -158,26 +166,25 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
           link: socialLinksMap[social.name] || ''
         }));
 
-        setOwnerData(prev => ({
-          ...prev,
+        const initialState = {
           username: username || '',
-          avatar: latestAvatar.url,
-          background: latestBackground.url,
+          avatar: latestAvatar.url || '/assets/owner-avatar.gif',
+          avatarId: latestAvatar.id,
+          background: latestBackground.url || '/assets/owner-bg.gif',
+          backgroundId: latestBackground.id,
           info: description,
-          socials: updatedSocials
-        }));
-        setOriginalOwnerData(prev => ({
-          ...prev,
-          username: username || '',
-          avatar: latestAvatar.url,
-          background: latestBackground.url,
-          info: description,
-          socials: updatedSocials
-        }));
+          socials: updatedSocials,
+          stats: DEFAULT_STATE.stats
+        };
+
+        setOwnerData(initialState);
+        setOriginalOwnerData(initialState);
+        setIsLoading(false);
 
       } catch (error) {
         console.error('Error fetching owner data:', error);
         alert(error);
+        setIsLoading(false);
       }
     };
 
@@ -363,28 +370,24 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
 
   const removeAvatar = async () => {
     try {
-      const response = await fetch('/assets/owner-avatar.gif');
-      const blob = await response.blob();
-      const defaultAvatarFile = new File([blob], 'owner-avatar.gif', { type: 'image/gif' });
+      console.log("removeAvatar", ownerData.avatarId)
+      await backend.deleteOwnerPhoto([4, 6, 7]);
 
       setOwnerData(prev => ({
         ...prev,
-        avatar: ''
-      }));
-      setFiles(prev => ({
-        ...prev,
-        avatar: null
+        avatar: '',
+        avatarId: -1
       }));
     } catch (error) {
       console.error('Error setting default avatar:', error);
-      setOwnerData(prev => ({
-        ...prev,
-        avatar: ''
-      }));
-      setFiles(prev => ({
-        ...prev,
-        avatar: null
-      }));
+      // setOwnerData(prev => ({
+      //   ...prev,
+      //   avatar: ''
+      // }));
+      // setFiles(prev => ({
+      //   ...prev,
+      //   avatar: null
+      // }));
     }
   };
 
@@ -415,178 +418,182 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
 
   return (
     <div className={`w-full relative`}>
-      {!viewState.isEditView && viewState.showOwnerView && (
-        <OwnerView
-          isOwnerView={viewState.isOwnerView}
-          handleViewToggle={handleViewToggle}
-        />
-      )}
-      {viewState.isEditView && viewState.showOwnerView && (
-        <EditView
-          className="fixed top-[90px] left-[50%] translate-x-[-50%] z-[1] bg-black"
-          handleEdit={handleSave}
-          handleCancel={handleCancel}
-          isChange={isChange}
-        />
-      )}
-      <div className="relative w-full h-[180px]">
-        <img src={ownerData.background || '/assets/owner-bg.gif'} className={`${viewState.isEditView ? 'opacity-40' : ''}`} alt="background" />
-        {viewState.isEditView && (
-          <ImageUploadButton
-            className="absolute top-[24px] right-[24px]"
-            maxResolution={{ width: 2880, height: 640 }}
-            maxFileSize={5}
-            onFileSelect={(file) => {
-              updateBackground(file);
-            }}
-          />
-        )}
-        {viewState.isOwnerView && viewState.showOwnerView && (
-          <>
-            <EditButton
-              className={`${viewState.isEditView ? 'opacity-40' : ''} absolute bottom-[-52px] left-[40px] z-[1] hover:cursor-pointer`}
-              color={`${viewState.isEditView ? 'white' : '#0099FE'}`}
-              onClick={() => showEdit()}
+      {!isLoading && (
+        <>
+          {!viewState.isEditView && viewState.showOwnerView && (
+            <OwnerView
+              isOwnerView={viewState.isOwnerView}
+              handleViewToggle={handleViewToggle}
             />
-            <InviteFriendButton
-              className={`${viewState.isEditView ? 'opacity-40' : ''} absolute bottom-[-52px] right-[80px] z-[1] hover:cursor-pointer`}
-              color={`${viewState.isEditView ? 'white' : '#0099FE'}`}
-              onClick={() => navigate(`/referal/${address}`)}
+          )}
+          {viewState.isEditView && viewState.showOwnerView && (
+            <EditView
+              className="fixed top-[90px] left-[50%] translate-x-[-50%] z-[1] bg-black"
+              handleEdit={handleSave}
+              handleCancel={handleCancel}
+              isChange={isChange}
             />
-          </>
-        )}
-
-        <ReportButton
-          className={`${viewState.isEditView || viewState.showOwnerView ? 'hidden' : ''} absolute bottom-[-49px] left-[28px] z-[1] hover:cursor-pointer`}
-          walletAddress={walletAddress}
-        />
-
-        <ShareUrl
-          className={`${viewState.isEditView ? 'opacity-40 pointer-events-none' : ''} absolute bottom-[-49px] right-[28px] z-[1] hover:cursor-pointer`}
-          buttonColor={`${viewState.isEditView ? 'white' : '#0099FE'}`}
-          path={`owner/${address}`}
-          walletAddress={walletAddress}
-        />
-
-        <div className="w-full absolute left-[50%] translate-x-[-50%] translate-y-[-80px] flex flex-col items-center justify-center">
-          <div className="relative">
-            <OwnerAvatar
-              className={`${viewState.isEditView ? 'opacity-40' : ''} w-[143px] `}
-              image={ownerData.avatar || '/assets/owner-avatar.gif'}
-            />
+          )}
+          <div className="relative w-full h-[180px]">
+            <img src={ownerData.background} className={`${viewState.isEditView ? 'opacity-40' : ''}`} alt="background" />
             {viewState.isEditView && (
+              <ImageUploadButton
+                className="absolute top-[24px] right-[24px]"
+                maxResolution={{ width: 2880, height: 640 }}
+                maxFileSize={5}
+                onFileSelect={(file) => {
+                  updateBackground(file);
+                }}
+              />
+            )}
+            {viewState.isOwnerView && viewState.showOwnerView && (
               <>
-                <ImageUploadButton
-                  className="absolute z-[10] top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%]"
-                  maxResolution={{ width: 1024, height: 1024 }}
-                  maxFileSize={2}
-                  onFileSelect={(file) => {
-                    updateAvatar(file);
-                  }}
+                <EditButton
+                  className={`${viewState.isEditView ? 'opacity-40' : ''} absolute bottom-[-52px] left-[40px] z-[1] hover:cursor-pointer`}
+                  color={`${viewState.isEditView ? 'white' : '#0099FE'}`}
+                  onClick={() => showEdit()}
                 />
-                {ownerData.avatar && (
-                  <CancelButton
-                    className="absolute z-[11] top-[0%] right-[0%] w-[31px] h-[31px]"
-                    color="red"
-                    onClick={() => { removeAvatar() }} />
-                )}
+                <InviteFriendButton
+                  className={`${viewState.isEditView ? 'opacity-40' : ''} absolute bottom-[-52px] right-[80px] z-[1] hover:cursor-pointer`}
+                  color={`${viewState.isEditView ? 'white' : '#0099FE'}`}
+                  onClick={() => navigate(`/referal/${address}`)}
+                />
               </>
-
             )}
+
+            <ReportButton
+              className={`${viewState.isEditView || viewState.showOwnerView ? 'hidden' : ''} absolute bottom-[-49px] left-[28px] z-[1] hover:cursor-pointer`}
+              walletAddress={walletAddress}
+            />
+
+            <ShareUrl
+              className={`${viewState.isEditView ? 'opacity-40 pointer-events-none' : ''} absolute bottom-[-49px] right-[28px] z-[1] hover:cursor-pointer`}
+              buttonColor={`${viewState.isEditView ? 'white' : '#0099FE'}`}
+              path={`owner/${address}`}
+              walletAddress={walletAddress}
+            />
+
+            <div className="w-full absolute left-[50%] translate-x-[-50%] translate-y-[-80px] flex flex-col items-center justify-center">
+              <div className="relative">
+                <OwnerAvatar
+                  className={`${viewState.isEditView ? 'opacity-40' : ''} w-[143px] `}
+                  image={ownerData.avatar}
+                />
+                {viewState.isEditView && (
+                  <>
+                    <ImageUploadButton
+                      className="absolute z-[10] top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%]"
+                      maxResolution={{ width: 1024, height: 1024 }}
+                      maxFileSize={2}
+                      onFileSelect={(file) => {
+                        updateAvatar(file);
+                      }}
+                    />
+                    {ownerData.avatar && (
+                      <CancelButton
+                        className="absolute z-[11] top-[0%] right-[0%] w-[31px] h-[31px]"
+                        color="red"
+                        onClick={() => { removeAvatar() }} />
+                    )}
+                  </>
+
+                )}
+              </div>
+
+              <div className={`${viewState.isEditView ? 'opacity-100' : ''} text-[32px]`}>
+                {!viewState.isEditView ? (
+                  <span>{ownerData.username}</span>
+                ) : (
+                  <Input
+                    className="w-[calc(100vw-60px)] h-[32px] text-[32px] -mt-[15px] mb-[20px]"
+                    value={ownerData.username}
+                    onChange={(e) => setOwnerData(prev => ({ ...prev, username: e.target.value }))}
+                  />
+                )}
+              </div>
+              <ContractCard
+                className={`${viewState.isEditView ? 'opacity-40 pointer-events-none' : ''} pt-[10px] pb-[10px] w-[calc(100vw-61px)] max-w-[374px]`}
+                length={12}
+                text="WALLET"
+                address={address || ''} />
+            </div>
           </div>
 
-          <div className={`${viewState.isEditView ? 'opacity-100' : ''} text-[32px]`}>
-            {!viewState.isEditView ? (
-              <span>{ownerData.username}</span>
-            ) : (
-              <Input
-                className="w-[calc(100vw-60px)] h-[32px] text-[32px] -mt-[15px] mb-[20px]"
-                value={ownerData.username}
-                onChange={(e) => setOwnerData(prev => ({ ...prev, username: e.target.value }))}
-              />
-            )}
-          </div>
-          <ContractCard
-            className={`${viewState.isEditView ? 'opacity-40 pointer-events-none' : ''} pt-[10px] pb-[10px] w-[calc(100vw-61px)] max-w-[374px]`}
-            length={12}
-            text="WALLET"
-            address={address || ''} />
-        </div>
-      </div>
-
-      <div className="px-[30px] pt-[193px]">
-        <div className="flex justify-center gap-[10px] pb-[50px]">
-          <StatCard
-            key="collections"
-            title="Created"
-            subtitle="COLLECTIONS"
-            value={stats.created_collections}
-            isVisible={ownerData.stats[0].isVisible}
-            isOwnerView={viewState.isOwnerView}
-            isEditView={viewState.isEditView}
-            onChange={() => updateState(0)}
-          />
-          <StatCard
-            key="nfts"
-            title="Minted"
-            subtitle="NFTs"
-            value={stats.minted_nfts}
-            isVisible={ownerData.stats[1].isVisible}
-            isOwnerView={viewState.isOwnerView}
-            isEditView={viewState.isEditView}
-            onChange={() => updateState(1)}
-          />
-          <StatCard
-            key="earned"
-            title="Earned"
-            subtitle="TON"
-            value={stats.earned}
-            isVisible={ownerData.stats[2].isVisible}
-            isOwnerView={viewState.isOwnerView}
-            isEditView={viewState.isEditView}
-            onChange={() => updateState(2)}
-          />
-        </div>
-
-        <CollapsibleCard
-          editTitle="MY INFO"
-          viewTitle="info:"
-          className="text-[30px]"
-          viewClassName="text-[23px]"
-          isEditView={viewState.isEditView}
-        >
-          <TextArea
-            className="h-[173px]"
-            value={ownerData.info}
-            totalTextCount={700}
-            notEditable={!viewState.isEditView}
-            onChange={(e) => {
-              updateInfo(e)
-            }}
-          />
-        </CollapsibleCard>
-
-        <CollapsibleCard
-          editTitle="My LINKS"
-          viewTitle=""
-          className="text-[30px]"
-          viewClassName="text-[23px]"
-          isEditView={viewState.isEditView}
-        >
-          <div className={`flex ${viewState.isEditView ? 'flex-col gap-[10px]' : 'flex-row gap-[20px]'} py-[30px]`}>
-            {ownerData.socials.map((social, index) => (
-              <Social
-                key={index}
-                {...{ [social.name]: social.link }}
-                name={social.name}
-                value={social.link}
-                onChange={(value) => handleSocialChange(index, value)}
+          <div className="px-[30px] pt-[193px]">
+            <div className="flex justify-center gap-[10px] pb-[50px]">
+              <StatCard
+                key="collections"
+                title="Created"
+                subtitle="COLLECTIONS"
+                value={stats.created_collections}
+                isVisible={ownerData.stats[0].isVisible}
+                isOwnerView={viewState.isOwnerView}
                 isEditView={viewState.isEditView}
+                onChange={() => updateState(0)}
               />
-            ))}
+              <StatCard
+                key="nfts"
+                title="Minted"
+                subtitle="NFTs"
+                value={stats.minted_nfts}
+                isVisible={ownerData.stats[1].isVisible}
+                isOwnerView={viewState.isOwnerView}
+                isEditView={viewState.isEditView}
+                onChange={() => updateState(1)}
+              />
+              <StatCard
+                key="earned"
+                title="Earned"
+                subtitle="TON"
+                value={stats.earned}
+                isVisible={ownerData.stats[2].isVisible}
+                isOwnerView={viewState.isOwnerView}
+                isEditView={viewState.isEditView}
+                onChange={() => updateState(2)}
+              />
+            </div>
+
+            <CollapsibleCard
+              editTitle="MY INFO"
+              viewTitle="info:"
+              className="text-[30px]"
+              viewClassName="text-[23px]"
+              isEditView={viewState.isEditView}
+            >
+              <TextArea
+                className="h-[173px]"
+                value={ownerData.info}
+                totalTextCount={700}
+                notEditable={!viewState.isEditView}
+                onChange={(e) => {
+                  updateInfo(e)
+                }}
+              />
+            </CollapsibleCard>
+
+            <CollapsibleCard
+              editTitle="My LINKS"
+              viewTitle=""
+              className="text-[30px]"
+              viewClassName="text-[23px]"
+              isEditView={viewState.isEditView}
+            >
+              <div className={`flex ${viewState.isEditView ? 'flex-col gap-[10px]' : 'flex-row gap-[20px]'} py-[30px]`}>
+                {ownerData.socials.map((social, index) => (
+                  <Social
+                    key={index}
+                    {...{ [social.name]: social.link }}
+                    name={social.name}
+                    value={social.link}
+                    onChange={(value) => handleSocialChange(index, value)}
+                    isEditView={viewState.isEditView}
+                  />
+                ))}
+              </div>
+            </CollapsibleCard>
           </div>
-        </CollapsibleCard>
-      </div>
+        </>
+      )}
     </div>
   );
 } 
