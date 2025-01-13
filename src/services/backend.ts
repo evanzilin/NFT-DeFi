@@ -22,6 +22,12 @@ export interface SocialItem {
   link: string;
 }
 
+export interface RoyaltyParams {
+  numerator: number;
+  denominator: number;
+  destination: string;
+}
+
 export interface OwnerFileItem {
   id: number;
   url: string;
@@ -326,6 +332,21 @@ class BackendService {
       this.get(`collectionmaster/${address}`)
         .then((result) => {
           resolve(result.data);
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve(null);
+        });
+    });
+  }
+
+  public async getCollectionRoyaltyParams(
+    address: string
+  ): Promise<RoyaltyParams | null> {
+    return new Promise((resolve) => {
+      this.get(`collectionroyalty/${address}`)
+        .then((result) => {
+          resolve(result.royalty);
         })
         .catch((e) => {
           console.log(e);
