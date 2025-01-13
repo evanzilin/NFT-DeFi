@@ -370,12 +370,11 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
 
   const removeAvatar = async () => {
     try {
-      console.log("removeAvatar", ownerData.avatarId)
-      await backend.deleteOwnerPhoto([4, 6, 7]);
+      await backend.deleteOwnerPhoto([ownerData.avatarId]);
 
       setOwnerData(prev => ({
         ...prev,
-        avatar: '',
+        avatar: '/assets/owner-avatar.gif',
         avatarId: -1
       }));
     } catch (error) {
@@ -489,7 +488,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
                         updateAvatar(file);
                       }}
                     />
-                    {ownerData.avatar && (
+                    {ownerData.avatar !== '/assets/owner-avatar.gif' && (
                       <CancelButton
                         className="absolute z-[11] top-[0%] right-[0%] w-[31px] h-[31px]"
                         color="red"
