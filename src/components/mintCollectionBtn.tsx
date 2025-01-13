@@ -37,6 +37,10 @@ const MintCollectionBtn = (props: {data: MintCollectionData}) => {
           Pending(false);
           return;
         }
+        console.log("Percent:", props.data.royaltyPercent);
+        if (!props.data.royaltyPercent) {
+          throw Error("No royalty percent setup")
+        }
         const dataToSend: CollectionMintData = {
           collectionDataUrl: props.data.dataFile || "",
           itemDataUrl: props.data.itemFile || "",
@@ -44,7 +48,7 @@ const MintCollectionBtn = (props: {data: MintCollectionData}) => {
           mint_limit: props.data.mintLimit || 0,
           owner_address: wallet,
           royaltyParams: {
-            numenator: Math.min(props.data.royaltyPercent || 0, 100),
+            numenator: Math.min(props.data.royaltyPercent * 10, 1000),
             denumenator: 1000,
             destination: wallet
           }

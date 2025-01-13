@@ -7,7 +7,7 @@ export const inputData = [
         type: "number"
     },
     {
-        label: "ROYALTY %",
+        label: "ROYALTY_%",
         placeholder: "0",
         value: '0',
         essential: false,

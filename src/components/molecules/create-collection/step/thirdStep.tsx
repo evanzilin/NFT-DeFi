@@ -41,16 +41,16 @@ export default function ThirdStep() {
     const mintAction = async (collectionUrl: string, itemUrl: string) => {
         setIsLoading(true);
         const collectionData = await masterContract.newCollectionData();
-        console.log(collectionData);
+        console.log("To mint:", collectionData);
         try {
             if (!wallet) {
                 snackbar.enqueueSnackbar("Please connect your wallet first", { variant: "error", autoHideDuration: 1000 });
                 return;
             }
             
-            const royaltyPercent = Number(secondStepFormData['ROLALITY %']) || 0;
-            const normalizedRoyalty = Math.min(Math.max(royaltyPercent, 0), 100);
-            
+            const royaltyPercent = Number(secondStepFormData['ROYALTY_%']) || 0;
+            const normalizedRoyalty = Math.min(Math.max(royaltyPercent, 0), 1000);
+            console.log("Percent:", secondStepFormData, secondStepFormData['ROYALTY_%'], royaltyPercent);
             const dataToSend: CollectionMintData = {
                 collectionDataUrl: collectionUrl,
                 itemDataUrl: itemUrl,
