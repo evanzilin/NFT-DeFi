@@ -38,7 +38,7 @@ export default function CreateCollectionSecondStep() {
             processedValue = processedValue;
         }
         
-        if (label === 'ROYALTY %' && typeof value === 'string') {
+        if (label === 'ROYALTY_%' && typeof value === 'string') {
             // Remove any non-numeric characters
             processedValue = value.replace(/[^\d]/g, '');
             // Ensure value is between 0-100
@@ -64,7 +64,7 @@ export default function CreateCollectionSecondStep() {
 
     const isPriceValid = () => {
         const price = parseFloat(formData['PRICE IN TON']);
-        const royalty = parseInt(formData['ROYALTY %']);
+        const royalty = parseInt(formData['ROYALTY_%']);
         const mintLimit = parseInt(formData['MINT LIMIT']);
         
         return price > 0 && 
@@ -100,9 +100,9 @@ export default function CreateCollectionSecondStep() {
                         label={input.label} 
                         placeholder={input.placeholder} 
                         essential={input.essential} 
-                        type={input.label === 'MINT LIMIT' || input.label === 'ROYALTY %' ? 'number' : input.type}
-                        inputMode={input.label === 'MINT LIMIT' || input.label === 'ROYALTY %' ? 'numeric' : undefined}
-                        pattern={input.label === 'MINT LIMIT' || input.label === 'ROYALTY %' ? '[0-9]*' : undefined}
+                        type={input.label === 'MINT LIMIT' || input.label === 'ROYALTY_%' ? 'number' : input.type}
+                        inputMode={input.label === 'MINT LIMIT' || input.label === 'ROYALTY_%' ? 'numeric' : undefined}
+                        pattern={input.label === 'MINT LIMIT' || input.label === 'ROYALTY_%' ? '[0-9]*' : undefined}
                         value={formData[input.label]}
                         onChange={(e) => handleInputChange(input.label, e.target.value)}
                         onHelpClick={() => {setShowHelp(true); setHelpTitle(input.label)}}
