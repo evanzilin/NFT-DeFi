@@ -230,7 +230,7 @@ const CollectionCreateForm = () => {
             value={formData.price}
             onChange={updateFormData("price")}
           />
-          <p>Royalty %: </p>
+          <p>ROYALTY_%: </p>
           <input
             type="text"
             value={formData.royaltyPercent}
