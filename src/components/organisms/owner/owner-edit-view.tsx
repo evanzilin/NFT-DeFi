@@ -370,8 +370,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
 
   const removeAvatar = async () => {
     try {
-      console.log("removeAvatar", ownerData.avatarId)
-      await backend.deleteOwnerPhoto([4, 6, 7]);
+      await backend.deleteOwnerPhoto([ownerData.avatarId]);
 
       setOwnerData(prev => ({
         ...prev,
