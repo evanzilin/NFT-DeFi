@@ -1,5 +1,12 @@
 import * as React from "react";
 import { useRef, useEffect } from "react";
+
+// Add utility function to detect and convert links to anchor tags
+const convertLinksToAnchors = (text: string) => {
+  const urlRegex = /(https?:\/\/[^\s]+)/g;
+  return text.replace(urlRegex, (url) => `<a href="${url}" target="_blank" rel="noopener noreferrer" class="text-[#0099FE] hover:underline">${url}</a>`);
+};
+
 interface TextAreaType {
   className?: string;
   placeholder?: string;
@@ -55,15 +62,22 @@ export default function TextArea({
           </div>
         )}
       </div>
-      <textarea
-        ref={textareaRef}
-        className={`${className} w-full ${notEditable && (value?.length ?? 0) > 0 ? 'text-[#757575]' : 'p-[0px]'} ${notEditable ? 'bg-black' : 'bg-[#232323]'} ${isLoading ? 'text-[#484848] cursor-not-allowed' : ''} outline-none text-[13px] font-spline-sans-mono placeholder-[#606060] resize-none`}
-        placeholder={placeholder}
-        value={value}
-        onChange={onChange}
-        readOnly={notEditable}
-        maxLength={totalTextCount}
-      />
+      {notEditable && value ? (
+        <div
+          className={`${className} w-full text-[#757575] bg-black ${isLoading ? 'text-[#484848] cursor-not-allowed' : ''} outline-none text-[13px] font-spline-sans-mono`}
+          dangerouslySetInnerHTML={{ __html: convertLinksToAnchors(value) }}
+        />
+      ) : (
+        <textarea
+          ref={textareaRef}
+          className={`${className} w-full ${notEditable && (value?.length ?? 0) > 0 ? 'text-[#757575]' : 'p-[0px]'} ${notEditable ? 'bg-black' : 'bg-[#232323]'} ${isLoading ? 'text-[#484848] cursor-not-allowed' : ''} outline-none text-[13px] font-spline-sans-mono placeholder-[#606060] resize-none`}
+          placeholder={placeholder}
+          value={value}
+          onChange={onChange}
+          readOnly={notEditable}
+          maxLength={totalTextCount}
+        />
+      )}
       {!notEditable && (
         <div className="absolute bottom-[6px] right-[4px] text-[13px] font-spline-sans-mono">
           <span className={`${isLoading ? 'text-[#484848]' : ''}`}>{value?.length}/{totalTextCount}</span>
