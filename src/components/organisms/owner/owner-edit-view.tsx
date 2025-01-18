@@ -415,6 +415,8 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
     }));
   };
 
+  console.log(ownerData.socials, "ownerData.socials")
+
   return (
     <div className={`w-full relative`}>
       {!isLoading && (
@@ -560,7 +562,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
               isEditView={viewState.isEditView}
             >
               <TextArea
-                className="h-[173px]"
+                className=""
                 value={ownerData.info}
                 totalTextCount={700}
                 notEditable={!viewState.isEditView}
@@ -570,26 +572,28 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
               />
             </CollapsibleCard>
 
-            <CollapsibleCard
-              editTitle="My LINKS"
-              viewTitle=""
-              className="text-[30px]"
-              viewClassName="text-[23px]"
-              isEditView={viewState.isEditView}
-            >
-              <div className={`flex ${viewState.isEditView ? 'flex-col gap-[10px]' : 'flex-row gap-[20px]'} py-[30px]`}>
-                {ownerData.socials.map((social, index) => (
-                  <Social
-                    key={index}
-                    {...{ [social.name]: social.link }}
-                    name={social.name}
-                    value={social.link}
-                    onChange={(value) => handleSocialChange(index, value)}
-                    isEditView={viewState.isEditView}
-                  />
-                ))}
-              </div>
-            </CollapsibleCard>
+            {ownerData.socials.some(social => social.link) && (
+              <CollapsibleCard
+                editTitle="My LINKS"
+                viewTitle=""
+                className="text-[30px]"
+                viewClassName="text-[23px]"
+                isEditView={viewState.isEditView}
+              >
+                <div className={`flex ${viewState.isEditView ? 'flex-col gap-[10px]' : 'flex-row gap-[20px]'} py-[30px]`}>
+                  {ownerData.socials.map((social, index) => (
+                    <Social
+                      key={index}
+                      {...{ [social.name]: social.link }}
+                      name={social.name}
+                      value={social.link}
+                      onChange={(value) => handleSocialChange(index, value)}
+                      isEditView={viewState.isEditView}
+                    />
+                  ))}
+                </div>
+              </CollapsibleCard>
+            )}
           </div>
         </>
       )}
