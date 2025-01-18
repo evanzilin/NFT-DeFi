@@ -56,7 +56,7 @@ export default function Social({
                                 target="_blank"
                                 rel="noopener noreferrer"
                             >
-                                <Icon className="w-[29px] h-[24px] text-white hover:text-[#0099FE] transition-colors" aria-label={linkName} />
+                                <Icon key={linkName} className="w-[29px] h-[24px] text-white hover:text-[#0099FE] transition-colors" aria-label={linkName} />
                             </a>
                         )
                     )
