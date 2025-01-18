@@ -415,8 +415,6 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
     }));
   };
 
-  console.log(ownerData.socials, "ownerData.socials")
-
   return (
     <div className={`w-full relative`}>
       {!isLoading && (
@@ -453,11 +451,6 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
                   className={`${viewState.isEditView ? 'opacity-40' : ''} absolute bottom-[-52px] left-[40px] z-[1] hover:cursor-pointer`}
                   color={`${viewState.isEditView ? 'white' : '#0099FE'}`}
                   onClick={() => showEdit()}
-                />
-                <InviteFriendButton
-                  className={`${viewState.isEditView ? 'opacity-40' : ''} absolute bottom-[-52px] right-[80px] z-[1] hover:cursor-pointer`}
-                  color={`${viewState.isEditView ? 'white' : '#0099FE'}`}
-                  onClick={() => navigate(`/referal/${address}`)}
                 />
               </>
             )}
