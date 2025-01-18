@@ -63,9 +63,9 @@ export const DEFAULT_STATE: OwnerState = {
   ],
   socials: [
     { name: 'telegram', link: '' },
-    { name: 'twitter', link: '' },
     { name: 'rocket', link: '' },
-    { name: 'spa', link: '' }
+    { name: 'twitter', link: '' },
+    { name: 'getgems', link: '' }
   ]
 };
 
@@ -565,7 +565,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
               />
             </CollapsibleCard>
 
-            {ownerData.socials.some(social => social.link) && (
+            {(ownerData.socials.some(social => social.link) || viewState.isEditView) && (
               <CollapsibleCard
                 editTitle="My LINKS"
                 viewTitle=""
