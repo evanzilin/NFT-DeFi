@@ -5,6 +5,7 @@ import LeaderBoardTop from "@/components/molecules/leader-board/leader-board-top
 import LeaderBoardItem from "@/components/molecules/leader-board/leader-board-item";
 import { useNavigate } from "react-router-dom";
 
+
 interface LeaderBoardTableProps {
     data: LeaderboardItemType[];
     selectedMenu: MenuType;
@@ -12,6 +13,7 @@ interface LeaderBoardTableProps {
 
 export default function LeaderBoardTable({ data, selectedMenu }: LeaderBoardTableProps) {
     const navigate = useNavigate();
+    const [imgUrl, setImgUrl] = React.useState('/assets/sales_volume.png');
 
     const formatValue = (value: number): string => {
         if (selectedMenu === 'sales quantity') {
@@ -20,8 +22,25 @@ export default function LeaderBoardTable({ data, selectedMenu }: LeaderBoardTabl
         return value.toFixed(2);
     };
 
+    React.useEffect(() => {
+        if (selectedMenu === 'sales volume') {
+            setImgUrl('/assets/sales_volume.png');
+        } else if (selectedMenu === 'sales quantity') {
+            setImgUrl('/assets/sales_quantity.png');
+        } else if (selectedMenu === 'refs.volume') {
+            setImgUrl('/assets/refs_volume.gif');
+        }
+    }, [selectedMenu]);
+
     return (
-        <div className="w-full mt-[30px]">
+        <div className="w-full mt-[30px] relative">
+            <div className="w-full flex">
+                <img
+                    src={imgUrl}
+                    alt="leader-board-bg"
+                    className="mt-[30px] absolute left-0 -z-[1] object-top object-none"
+                />
+            </div>
             <LeaderBoardTop
                 className="w-full"
                 selectedMenu={selectedMenu}
