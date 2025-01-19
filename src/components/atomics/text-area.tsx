@@ -51,6 +51,25 @@ export default function TextArea({
     adjustHeight();
   }, [value, notEditable]);
 
+  // Add handleKeyDown function to handle Enter key
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      const textarea = event.currentTarget;
+      const cursorPosition = textarea.selectionStart;
+      const textBeforeCursor = textarea.value.substring(0, cursorPosition);
+      const textAfterCursor = textarea.value.substring(cursorPosition);
+
+      const newValue = textBeforeCursor + '\n' + textAfterCursor;
+      if (onChange) {
+        const syntheticEvent = {
+          target: { value: newValue }
+        } as React.ChangeEvent<HTMLTextAreaElement>;
+        onChange(syntheticEvent);
+      }
+    }
+  };
+
   return (
     <div className={`relative`}>
       <div className={`${isLoading ? 'text-[#2B2B2B]' : ''} relative text-[24px] text-center pb-[10px]`}>
@@ -64,13 +83,14 @@ export default function TextArea({
       </div>
       {notEditable && value ? (
         <div
-          className={`${className} w-full text-[#757575] bg-black ${isLoading ? 'text-[#484848] cursor-not-allowed' : ''} outline-none text-[13px] font-spline-sans-mono`}
+          className={`${className} w-full text-[#757575] bg-black ${isLoading ? 'text-[#484848] cursor-not-allowed' : ''} outline-none text-[13px] font-spline-sans-mono whitespace-pre-wrap`}
           dangerouslySetInnerHTML={{ __html: convertLinksToAnchors(value) }}
         />
       ) : (
         <textarea
           ref={textareaRef}
-          className={`${className} w-full ${notEditable && (value?.length ?? 0) > 0 ? 'text-[#757575]' : 'p-[0px]'} ${notEditable ? 'bg-black' : 'bg-[#232323]'} ${isLoading ? 'text-[#484848] cursor-not-allowed' : ''} outline-none text-[13px] font-spline-sans-mono placeholder-[#606060] resize-none`}
+          onKeyDown={handleKeyDown}
+          className={`${className} w-full ${notEditable && (value?.length ?? 0) > 0 ? 'text-[#757575]' : 'p-[0px]'} ${notEditable ? 'bg-black' : 'bg-[#232323]'} ${isLoading ? 'text-[#484848] cursor-not-allowed' : ''} outline-none text-[13px] font-spline-sans-mono placeholder-[#606060] resize-none whitespace-pre-wrap`}
           placeholder={placeholder}
           value={value}
           onChange={onChange}

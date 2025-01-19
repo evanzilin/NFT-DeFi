@@ -63,9 +63,9 @@ export const DEFAULT_STATE: OwnerState = {
   ],
   socials: [
     { name: 'telegram', link: '' },
-    { name: 'twitter', link: '' },
     { name: 'rocket', link: '' },
-    { name: 'spa', link: '' }
+    { name: 'twitter', link: '' },
+    { name: 'getgems', link: '' }
   ]
 };
 
@@ -244,6 +244,25 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
       }
     }
 
+    if (originalOwnerData.avatar !== '/assets/owner-avatar.gif' && ownerData.avatar === '/assets/owner-avatar.gif') {
+      const avatarResponse = await backend.deleteOwnerPhoto([originalOwnerData.avatarId]);
+
+      if (avatarResponse) {
+        setOwnerData(prev => ({
+          ...prev,
+          avatar: '/assets/owner-avatar.gif',
+          avatarId: -1
+        }));
+        enqueueSnackbar('Avatar deleted', { variant: 'success', autoHideDuration: 1000 });
+      } else {
+        setOwnerData(prev => ({
+          ...prev,
+          avatar: originalOwnerData.avatar,
+          avatarId: originalOwnerData.avatarId
+        }));
+        enqueueSnackbar('Avatar delete failed', { variant: 'error', autoHideDuration: 1000 });
+      }
+    }
     /* if (!isAuthenticated) {
       setIsEditView(false);
       enqueueSnackbar('Please login to edit', { variant: 'error', autoHideDuration: 1000 });
@@ -325,21 +344,15 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
     }
 
     setIsEditView(false);
-    setFiles({
-      avatar: null,
-      background: null
-    });
   };
 
   const handleCancel = () => {
-    setOwnerData(prev => ({
-      ...originalOwnerData
-    }));
+    setOwnerData(originalOwnerData);
     setIsEditView(false);
-    setFiles({
-      avatar: null,
-      background: null
-    });
+    // setFiles({
+    //   avatar: null,
+    //   background: null
+    // });
   };
 
   const updateBackground = (file) => {
@@ -370,8 +383,6 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
 
   const removeAvatar = async () => {
     try {
-      await backend.deleteOwnerPhoto([ownerData.avatarId]);
-
       setOwnerData(prev => ({
         ...prev,
         avatar: '/assets/owner-avatar.gif',
@@ -428,7 +439,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
           {viewState.isEditView && viewState.showOwnerView && (
             <EditView
               className="fixed top-[90px] left-[50%] translate-x-[-50%] z-[1] bg-black"
-              handleEdit={handleSave}
+              handleSave={handleSave}
               handleCancel={handleCancel}
               isChange={isChange}
             />
@@ -451,11 +462,6 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
                   className={`${viewState.isEditView ? 'opacity-40' : ''} absolute bottom-[-52px] left-[40px] z-[1] hover:cursor-pointer`}
                   color={`${viewState.isEditView ? 'white' : '#0099FE'}`}
                   onClick={() => showEdit()}
-                />
-                <InviteFriendButton
-                  className={`${viewState.isEditView ? 'opacity-40' : ''} absolute bottom-[-52px] right-[80px] z-[1] hover:cursor-pointer`}
-                  color={`${viewState.isEditView ? 'white' : '#0099FE'}`}
-                  onClick={() => navigate(`/referal/${address}`)}
                 />
               </>
             )}
@@ -560,7 +566,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
               isEditView={viewState.isEditView}
             >
               <TextArea
-                className="h-[173px]"
+                className=""
                 value={ownerData.info}
                 totalTextCount={700}
                 notEditable={!viewState.isEditView}
@@ -570,26 +576,28 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
               />
             </CollapsibleCard>
 
-            <CollapsibleCard
-              editTitle="My LINKS"
-              viewTitle=""
-              className="text-[30px]"
-              viewClassName="text-[23px]"
-              isEditView={viewState.isEditView}
-            >
-              <div className={`flex ${viewState.isEditView ? 'flex-col gap-[10px]' : 'flex-row gap-[20px]'} py-[30px]`}>
-                {ownerData.socials.map((social, index) => (
-                  <Social
-                    key={index}
-                    {...{ [social.name]: social.link }}
-                    name={social.name}
-                    value={social.link}
-                    onChange={(value) => handleSocialChange(index, value)}
-                    isEditView={viewState.isEditView}
-                  />
-                ))}
-              </div>
-            </CollapsibleCard>
+            {(ownerData.socials.some(social => social.link) || viewState.isEditView) && (
+              <CollapsibleCard
+                editTitle="My LINKS"
+                viewTitle=""
+                className="text-[30px]"
+                viewClassName="text-[23px]"
+                isEditView={viewState.isEditView}
+              >
+                <div className={`flex ${viewState.isEditView ? 'flex-col gap-[10px]' : 'flex-row gap-[20px]'} py-[30px]`}>
+                  {ownerData.socials.map((social, index) => (
+                    <Social
+                      key={index}
+                      {...{ [social.name]: social.link }}
+                      name={social.name}
+                      value={social.link}
+                      onChange={(value) => handleSocialChange(index, value)}
+                      isEditView={viewState.isEditView}
+                    />
+                  ))}
+                </div>
+              </CollapsibleCard>
+            )}
           </div>
         </>
       )}

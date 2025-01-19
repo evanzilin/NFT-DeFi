@@ -7,17 +7,17 @@ import { exampleOwnerData } from "@/data/owner";
 import { OwnerData } from "@/types";
 import OwnerReferral from "./owner-referral";
 
-export default function Owner ({ ownerData }: { ownerData: OwnerData | null }) {
- console.log(ownerData);
+export default function Owner({ ownerData }: { ownerData: OwnerData | null }) {
+  console.log(ownerData);
   return (
     <OwnerProvider>
       <div className="flex flex-col min-h-screen bg-black w-full overflow-x-hidden">
         <OwnerEditView ownerDatas={ownerData} />
-        <OwnerCollection 
-          collectionData = {ownerData?.collections || []}
+        <OwnerCollection
+          collectionData={ownerData?.collections || []}
         />
-        <OwnerNft 
-          itemsData = {ownerData?.items || []}
+        <OwnerNft
+          itemsData={ownerData?.items || []}
         />
         <OwnerReferral />
       </div>
