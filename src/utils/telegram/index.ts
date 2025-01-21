@@ -6,12 +6,6 @@ export const root_url = `https://t.me/${telegramBotName}/${telegramWebAppName}?s
 
 // Call to generate link
 export function generateMiniAppParam (path: string, ref?: string) {
-    if (ref)
-        try {
-            Address.parse(ref);  // Validate address if ref is provided
-        } catch (e) {
-            return "";  // Return empty if ref is invalid
-        }
     
     let url_param = path.replace("/", "__");  // Replace '/' with '_'
 
