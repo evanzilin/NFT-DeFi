@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useState } from 'react';
 import { generateMiniAppCustomUrl } from "@/utils/telegram";
 import ShareButton from "@/components/atomics/share-button";
+import { backend } from '@/services/backend';
 interface ShareUrlProps {
   className?: string;
   walletAddress?: string | null;
@@ -18,11 +19,24 @@ export default function ShareUrl({
   disabled = false
 }: ShareUrlProps) {
   const [showCopied, setShowCopied] = useState(false);
+  const [referralLink, setReferralLink] = useState<string>(walletAddress || "");
+
+  useEffect(() => {
+    if (walletAddress)
+    backend.createCustomReferralLink(walletAddress).then((res) => {
+      console.log("Received:", res)
+      if (res) {
+        setReferralLink(res)
+      } else {
+        setReferralLink(walletAddress)
+      }
+    })
+  }, [walletAddress])
 
   const handleShare = () => {
     if (!walletAddress) return;
     
-    const param = generateMiniAppCustomUrl(path, walletAddress);
+    const param = generateMiniAppCustomUrl(path, referralLink);
     console.log(param);
 
     if (window.Telegram?.WebApp) {
