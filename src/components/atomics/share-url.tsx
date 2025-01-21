@@ -24,7 +24,6 @@ export default function ShareUrl({
   useEffect(() => {
     if (walletAddress)
     backend.createCustomReferralLink(walletAddress).then((res) => {
-      console.log("Received:", res)
       if (res) {
         setReferralLink(res)
       } else {
@@ -35,9 +34,7 @@ export default function ShareUrl({
 
   const handleShare = () => {
     if (!walletAddress) return;
-    
     const param = generateMiniAppCustomUrl(path, referralLink);
-    console.log(param);
 
     if (window.Telegram?.WebApp) {
         window.Telegram.WebApp.openTelegramLink(
