@@ -26,6 +26,8 @@ import { useTonConnectUI } from "@tonconnect/ui-react";
 import { backend } from "./services/backend";
 import { connector } from "./functions";
 
+const sesionStorageVisitKey = "visited_first"
+
 const App = () => {
 
   const [tonConnectUI] = useTonConnectUI();
@@ -50,12 +52,15 @@ const App = () => {
       console.log("Connector status changed", wallet?.account, wallet?.connectItems?.tonProof)
     })
 
-    if (startParam) {
+    const isVisited = sessionStorage.getItem(sesionStorageVisitKey);
+
+    if (startParam && !isVisited) {
       const path = `/${getUrlFromMiniAppParam(startParam)}`;
       const currentPath = `${document.location.pathname}${document.location.search}`;
-      if (path !== currentPath) {
+      if (path !== currentPath && window.history.length) {
         document.location.pathname = `${path}`;
       }
+      sessionStorage.setItem(sesionStorageVisitKey, "1");
     }
   }, [document.location.pathname]);
 
