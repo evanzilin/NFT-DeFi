@@ -24,7 +24,7 @@ export default function Header() {
         if (path !== "/") {
             WebApp.BackButton.show();
             WebApp.BackButton.onClick(() => {
-                if (window.history.length === 0) {
+                if (window.history.length < 2) {
                     document.location.pathname = "/";
                 } else {
                     window.history.back();
