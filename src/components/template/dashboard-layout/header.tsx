@@ -19,6 +19,8 @@ import WebApp from '@twa-dev/sdk';
 export default function Header() {
 
     const path = document.location.pathname;
+    const { walletAddress, disconnect } = useWallet();
+    const { isMenuOpen, toggleMenu } = useWallet();
 
     React.useEffect(() => {
         if (path !== "/") {
@@ -33,11 +35,9 @@ export default function Header() {
         } else {
             WebApp.BackButton.hide();
         }
-    }, [path])
+    }, [path, walletAddress, isMenuOpen])
 
-    const { isMenuOpen, toggleMenu } = useWallet();
     const tonButtonRef = React.useRef<HTMLDivElement>(null);
-    const { walletAddress, disconnect } = useWallet();
 
     const { isAuthenticated, login: telegramLogin, logout: telegramLogout, user } = useTelegram();
 

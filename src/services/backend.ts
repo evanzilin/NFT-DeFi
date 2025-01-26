@@ -399,6 +399,22 @@ class BackendService {
     });
   }
 
+  public async getWalletCollectionBalance(
+    wallet: string,
+    collection: string
+  ): Promise<number> {
+    return new Promise((resolve) => {
+      this.get(`collectionbalance/${wallet}/${collection}`)
+        .then((result) => {
+          resolve(result.balance || 0);
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve(0);
+        });
+    });
+  }
+
   public async getReferralCustomParams(
     address: string
   ): Promise<ReferralCustomParams> {
