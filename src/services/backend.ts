@@ -598,6 +598,32 @@ class BackendService {
         });
     });
   }
+
+  public async getUserRevenue (address: string): Promise<number> {
+    return new Promise((resolve) => {
+      this.get(`turnower/${address}`)
+        .then((result) => {
+          resolve(result.value);
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve(0);
+        });
+    });   
+  }
+
+  public async getUserReferralRevenue (address: string): Promise<number> {
+    return new Promise((resolve) => {
+      this.get(`referralturnower/${address}`)
+        .then((result) => {
+          resolve(result.value);
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve(0);
+        });
+    });   
+  }
 }
 
 export const backend = BackendService.getInstance();
