@@ -10,17 +10,17 @@ interface MotionModalProps {
 export default function MotionModal({ isOpen, children, className = '' }: MotionModalProps) {
     return (
         <AnimatePresence>
-        {isOpen && (
-            <motion.div
-                initial={{ opacity: 1, y: '100%' }}
-                animate={{ opacity: 1, y: '0%' }}
-                exit={{ opacity: 1, y: '100%' }}
-                transition={{ type: "spring", damping: 25, stiffness: 200 }}
-                className={`fixed z-[10] bottom-0 left-0 w-full ${className}`}
-            >
-                {children}
-            </motion.div>
-        )}
-    </AnimatePresence>
+            {isOpen && (
+                <motion.div
+                    initial={{ opacity: 1, y: '100%' }}
+                    animate={{ opacity: 1, y: '0%' }}
+                    exit={{ opacity: 1, y: '100%' }}
+                    transition={{ type: "spring", damping: 25, stiffness: 200 }}
+                    className={`fixed z-[10] bottom-0 left-0 w-full ${className}`}
+                >
+                    {children}
+                </motion.div>
+            )}
+        </AnimatePresence>
     );
 }
