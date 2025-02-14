@@ -433,10 +433,12 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
     <>
       <MotionModal
         isOpen={showAvatarModal}
-        className="fixed left-0 right-0 mx-auto top-0 max-w-[430px] w-[100vw] h-[100vh] bg-black flex justify-center z-50 overflow-y-auto scrollbar-hide"
+        className="fixed left-0 right-0 mx-auto top-0 max-w-[430px] w-[100vw] h-[100vh] bg-black flex justify-center z-[999] overflow-y-auto scrollbar-hide"
       >
         <UploadAvatar
           title="AVATAR"
+          myNfts={ownerDatas?.items || []}
+          myCollections={ownerDatas?.collections || []}
           onAvatarChange={(file) => {
             updateAvatar(file);
             setShowAvatarModal(false);
@@ -447,10 +449,12 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
 
       <MotionModal
         isOpen={showBackgroundModal}
-        className="fixed left-0 right-0 mx-auto top-0 max-w-[430px] w-[100vw] h-[100vh] bg-black flex justify-center z-50 overflow-y-auto scrollbar-hide"
+        className="fixed left-0 right-0 mx-auto top-0 max-w-[430px] w-[100vw] h-[100vh] bg-black flex justify-center z-[999] overflow-y-auto scrollbar-hide"
       >
         <UploadAvatar
           title="BACKGROUND"
+          myNfts={ownerDatas?.items || []}
+          myCollections={ownerDatas?.collections || []}
           onAvatarChange={(file) => {
             updateBackground(file);
             setShowBackgroundModal(false);

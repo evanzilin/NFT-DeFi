@@ -1,19 +1,39 @@
 import * as React from "react";
 import ReactCrop, { type Crop } from 'react-image-crop';
+import { useNavigate } from "react-router-dom";
 import 'react-image-crop/dist/ReactCrop.css';
 import Button from "./button";
 import CancelButton from "./cancel-button";
+import { CollectionDataCache, OwnerCollectionData, OwnerNftData } from "@/types";
+import { backend } from "@/services/backend";
+import NFTSkinCard from "./nft-skin-card";
+import CollectionSkinCard from "./collection-skin-card";
+import LoadMoreButton from "./load-more-button";
 
 interface UploadAvatarProps {
     title: string,
+    myNfts: OwnerNftData[],
+    myCollections: OwnerCollectionData[],
     onAvatarChange: (file: File) => void;
     onClose?: () => void;
 }
 
-export default function UploadAvatar({ title, onAvatarChange, onClose }: UploadAvatarProps) {
+export default function UploadAvatar({ title, myNfts, myCollections, onAvatarChange, onClose }: UploadAvatarProps) {
+    const navigate = useNavigate();
     const fileInputRef = React.useRef<HTMLInputElement>(null);
     const [selectedImage, setSelectedImage] = React.useState<string | null>(null);
     const [showCropModal, setShowCropModal] = React.useState(false);
+    const [isLoading, setIsLoading] = React.useState(false);
+    const [displayCount, setDisplayCount] = React.useState(6);
+    const [lastCollections, setLastCollections] = React.useState<CollectionDataCache[]>([]);
+
+    React.useEffect(() => {
+        backend.getAllLastCollections().then((collections) => {
+            setLastCollections(collections);
+        });
+    }, []);
+    console.log(lastCollections, "________________________lastCollections____________________");
+
 
     const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -31,6 +51,18 @@ export default function UploadAvatar({ title, onAvatarChange, onClose }: UploadA
         onAvatarChange(croppedFile);
         setShowCropModal(false);
         setSelectedImage(null);
+    };
+
+    const handleLoadMore = () => {
+        setIsLoading(true);
+        setTimeout(() => {
+            if (displayCount >= lastCollections.length) {
+                setDisplayCount(4);
+            } else {
+                setDisplayCount(prev => Math.min(prev + 4, lastCollections.length));
+            }
+            setIsLoading(false);
+        }, 300);
     };
 
     return (
@@ -74,43 +106,78 @@ export default function UploadAvatar({ title, onAvatarChange, onClose }: UploadA
                         </div>
                     </div>
 
-                    <div className="flex flex-col items-center justify-center">
-                        <span className="py-4">MY SKINS</span>
-                        <div className={`grid gap-4 w-full ${title === 'BACKGROUND' ? 'grid-cols-1' : 'grid-cols-2'}`}>
-                            <div className="flex flex-col text-[16px] text-[#747474]">
-                                <img
-                                    src="/assets/owner-bg.gif"
-                                    alt="Avatar 1"
-                                    className="w-full cursor-pointer hover:scale-105 transition-transform duration-300"
-                                />
-                                <span>AVATAR1</span>
-                            </div>
-                            <div className="flex flex-col text-[16px] text-[#747474]">
-                                <img
-                                    src="/assets/owner-bg.gif"
-                                    alt="Avatar 2"
-                                    className="w-full cursor-pointer hover:scale-105 transition-transform duration-300"
-                                />
-                                <span>AVATAR2</span>
-                            </div>
-                            <div className="flex flex-col text-[16px] text-[#747474]">
-                                <img
-                                    src="/assets/owner-avatar.gif"
-                                    alt="Avatar 2"
-                                    className="w-full cursor-pointer hover:scale-105 transition-transform duration-300"
-                                />
-                                <span>AVATAR3</span>
-                            </div>
-                            <div className="flex flex-col text-[16px] text-[#747474]">
-                                <img
-                                    src="/assets/owner-avatar.gif"
-                                    alt="Avatar 2"
-                                    className="w-full cursor-pointer hover:scale-105 transition-transform duration-300"
-                                />
-                                <span>AVATAR4</span>
+                    {myNfts.length > 0 && title === 'AVATAR' && (
+                        <div className="flex flex-col items-center justify-center">
+                            <span className="py-4">MY SKINS</span>
+                            <div className="grid gap-4 w-full grid-cols-2">
+                                {myNfts.map((item) => (
+                                    <NFTSkinCard
+                                        className="text-[16px] text-[#747474]"
+                                        key={item.address}
+                                        item={item}
+                                    />
+                                ))}
                             </div>
                         </div>
-                    </div>
+                    )}
+
+                    {myCollections.length > 0 && title === 'BACKGROUND' && (
+                        <div className="flex flex-col items-center justify-center">
+                            <span className="py-4">MY SKINS</span>
+                            <div className="grid gap-4 w-full grid-cols-1">
+                                {myCollections.map((item) => (
+                                    <CollectionSkinCard
+                                        className="text-[16px] text-[#747474]"
+                                        key={item.address}
+                                        title={title}
+                                        item={item}
+                                    />
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    {lastCollections.length > 0 && title === 'AVATAR' && (
+                        <div className="flex flex-col items-center justify-center">
+                            <span className="py-4">ALL SKINS</span>
+                            <div className="grid gap-4 w-full grid-cols-2">
+                                {lastCollections.slice(0, displayCount).map((item) => (
+                                    <CollectionSkinCard
+                                        className="text-[16px] text-[#747474]"
+                                        key={item.address}
+                                        title={title}
+                                        item={item}
+                                        onClick={() => navigate(`/collection/${item.address}`)}
+                                    />
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    {lastCollections.length > 0 && title === 'BACKGROUND' && (
+                        <div className="flex flex-col items-center justify-center">
+                            <span className="py-4">ALL SKINS</span>
+                            <div className="grid gap-4 w-full grid-cols-1">
+                                {lastCollections.slice(0, displayCount).map((item) => (
+                                    <CollectionSkinCard
+                                        className="text-[16px] text-[#747474]"
+                                        key={item.address}
+                                        title={title}
+                                        item={item}
+                                        onClick={() => navigate(`/collection/${item.address}`)}
+                                    />
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    {lastCollections.length > 6 && (
+                        <LoadMoreButton
+                            isLoading={isLoading}
+                            hasMore={displayCount < lastCollections.length}
+                            onLoadMore={handleLoadMore}
+                        />
+                    )}
                 </div>
             </div>
             {showCropModal && selectedImage && (
