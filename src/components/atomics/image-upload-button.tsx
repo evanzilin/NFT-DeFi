@@ -5,13 +5,15 @@ interface ImageUploadButton {
     maxResolution?: { width: number; height: number };
     maxFileSize?: number;
     onFileSelect?: (file: File | null) => void;
+    onClick?: () => void;
 }
 
-export default function ImageUploadButton({ className, maxResolution, maxFileSize, onFileSelect }: ImageUploadButton) {
+export default function ImageUploadButton({ className, maxResolution, maxFileSize, onFileSelect, onClick }: ImageUploadButton) {
     const fileInputRef = React.useRef<HTMLInputElement>(null);
+    const [isShow, setIsShow] = React.useState(false);
     const { enqueueSnackbar } = useSnackbar();
     const validateImage = async (file: File): Promise<boolean> => {
-        if (maxFileSize && file.size > maxFileSize * 1024*1024) {
+        if (maxFileSize && file.size > maxFileSize * 1024 * 1024) {
             enqueueSnackbar(`File size must be less than ${maxFileSize}MB`, { variant: 'error', autoHideDuration: 1000 });
             return false;
         }
@@ -26,16 +28,20 @@ export default function ImageUploadButton({ className, maxResolution, maxFileSiz
         if (isValid) {
             onFileSelect?.(file);
         }
-       
+
         if (fileInputRef.current) {
             fileInputRef.current.value = '';
         }
     };
 
     return (
-        <div 
-            className={`${className} hover:cursor-pointer flex flex-col items-center justify-center`} 
-            onClick={() => fileInputRef.current?.click()}
+        <div
+            className={`${className} hover:cursor-pointer flex flex-col items-center justify-center`}
+            onClick={() => {
+                setIsShow(true);
+                // fileInputRef.current?.click();
+                onClick?.();
+            }}
         >
             <input
                 ref={fileInputRef}

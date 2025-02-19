@@ -50,6 +50,20 @@ interface ItemInCollection {
   index: number;
 }
 
+interface IncomeData {
+  turnower: number;
+  ref_turnower: number;
+  comissions: number;
+  ref_comissions: number;
+}
+
+const defaultIncomeData: IncomeData = {
+  turnower: 0,
+  ref_turnower: 0,
+  comissions: 0,
+  ref_comissions: 0,
+};
+
 class BackendService {
   private headers: Record<string, string> = {};
 
@@ -621,6 +635,45 @@ class BackendService {
         .catch((e) => {
           console.log(e);
           resolve(0);
+        });
+    });   
+  }
+
+  public async getUserMarketIncome (address: string): Promise<number> {
+    return new Promise((resolve) => {
+      this.get(`marketincome/${address}`)
+        .then((result) => {
+          resolve(result.value);
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve(0);
+        });
+    });   
+  }
+
+  public async getUserReferralMarketIncome (address: string): Promise<number> {
+    return new Promise((resolve) => {
+      this.get(`referralmarketincome/${address}`)
+        .then((result) => {
+          resolve(result.value);
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve(0);
+        });
+    });   
+  }
+
+  public async getUserAllFinanceData (address: string): Promise<IncomeData> {
+    return new Promise((resolve) => {
+      this.get(`allfinance/${address}`)
+        .then((result) => {
+          resolve(result.values);
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve(defaultIncomeData);
         });
     });   
   }
