@@ -677,6 +677,58 @@ class BackendService {
         });
     });   
   }
+
+  public async getTrackingCollcetions(): Promise<string[]> {
+    return new Promise((resolve) => {
+      this.get(`skins/all`)
+        .then((result) => {
+          resolve(result.collections);
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve([]);
+        });
+    });      
+  }
+
+  public async getAvailableTrackingCollcetions(owner: string): Promise<string[]> {
+    return new Promise((resolve) => {
+      this.get(`skins/available${owner}`)
+        .then((result) => {
+          resolve(result.collections);
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve([]);
+        });
+    });      
+  }
+
+  public async getSelectedSkinNft (owner: string): Promise<string | null> {
+    return new Promise((resolve) => {
+      this.get(`userskin/${owner}`)
+        .then((result) => {
+          resolve(result.item);
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve(null);
+        });
+    });     
+  }
+
+  public async selectUserSkin (nftAddress: string): Promise<boolean> {
+    return new Promise((resolve) => {
+      this.post("userskin/register", { item: nftAddress}, "POST")
+      .then((res) => {
+         resolve(!!res.success);
+       })
+       .catch((e) => {
+         console.log(e);
+         resolve(false);
+      });
+    })
+  }
 }
 
 export const backend = BackendService.getInstance();
