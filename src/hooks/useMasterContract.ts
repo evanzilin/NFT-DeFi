@@ -16,6 +16,7 @@ import { creationTonPrice, masterTonContract } from "../config";
 import { useTonConnect } from "./useTonConnect";
 import { getWrappedRoyaltyParams, makeCellForLink, UnwrappedRoyaltyParams } from "../utils/mint";
 import { addCollection } from "../utils/storage";
+import { backend } from "@/services/backend";
 
 const sleep = (time: number) =>
   new Promise((resolve) => setTimeout(resolve, time));
@@ -98,6 +99,11 @@ export function useMasterContract() {
 
           if (address) {
             addCollection(address.toString());
+            try {
+              backend.getCollectionData(address.toString())
+            } catch (e) {
+              console.log(e)
+            }
             resolve({ success: true, address: address.toString(), transaction: result });
           } else {
             reject(new Error("Failed to get collection address"));
