@@ -200,31 +200,39 @@ interface CropImageModalProps {
 }
 
 function CropImageModal({ image, title, onClose, onApply }: CropImageModalProps) {
-    const [crop, setCrop] = React.useState<Crop>(() => {
-        if (title === 'BACKGROUND') {
-            // For background: width 90%, height maintains 180/430 ratio, centered
-            const width = 90;
-            const height = (180 / 430) * 90; // approximately 41.86%
-            return {
-                unit: '%',
-                width,
-                height,
-                x: (100 - width) / 2,  // Centers horizontally
-                y: (100 - height) / 2  // Centers vertically
-            };
-        } else {
-            // For avatar: square crop centered
-            const size = 90;
-            return {
-                unit: '%',
-                width: size,
-                height: size,
-                x: (100 - size) / 2,  // Centers horizontally
-                y: (100 - size) / 2   // Centers vertically
-            };
-        }
+    const [crop, setCrop] = React.useState<Crop>({
+        unit: 'px',
+        width: title === 'BACKGROUND' ? 430 : 150,
+        height: title === 'BACKGROUND' ? 180 : 150,
+        x: 0,
+        y: 0
     });
+
+    React.useEffect(() => {
+        const img = new Image();
+        img.onload = () => {
+            const cropWidth = title === 'BACKGROUND' ? 430 : 150;
+            const cropHeight = title === 'BACKGROUND' ? 180 : 150;
+
+            const x = Math.max(0, Math.floor((img.width - cropWidth) / 2));
+            const y = Math.max(0, Math.floor((img.height - cropHeight) / 2));
+
+            const finalWidth = Math.min(cropWidth, img.width);
+            const finalHeight = Math.min(cropHeight, img.height);
+
+            setCrop({
+                unit: 'px',
+                width: finalWidth,
+                height: finalHeight,
+                x: x,
+                y: y
+            });
+        };
+        img.src = image;
+    }, [image, title]);
+
     const [completedCrop, setCompletedCrop] = React.useState<Crop | null>(null);
+    const [scale, setScale] = React.useState(1);
     const imgRef = React.useRef<HTMLImageElement>(null);
 
     const getCroppedImg = (image: HTMLImageElement, crop: Crop): Promise<File> => {
@@ -276,30 +284,35 @@ function CropImageModal({ image, title, onClose, onApply }: CropImageModalProps)
             <div className="bg-black w-full">
                 <div className="flex justify-between items-center px-[20px] py-[10px] bg-[#0099FE] w-full relative">
                     <span>CROP IMAGE</span>
-                    <CancelButton
-                        onClick={onClose}
-                    />
+                    <CancelButton onClick={onClose} />
                 </div>
-                <div className="overflow-auto">
+                <div className="overflow-hidden">
                     <ReactCrop
                         crop={crop}
-                        onChange={(c) => setCrop(c)}
+                        onChange={(_, percentCrop) => setCrop(percentCrop)}
                         onComplete={(c) => setCompletedCrop(c)}
-                        // aspect={1}
+                        aspect={title === 'BACKGROUND' ? 430 / 180 : 1}
+                        locked={true}
                         className="w-full h-full"
-                    // circularCrop
                     >
                         <img
                             ref={imgRef}
                             src={image}
                             alt="Crop me"
                             className="w-full h-full object-cover"
+                            style={{ transform: `scale(${scale})` }}
+                            onWheel={(e) => {
+                                e.preventDefault();
+                                const delta = e.deltaY;
+                                const newScale = scale + (delta > 0 ? -0.1 : 0.1);
+                                setScale(Math.max(0.5, Math.min(3, newScale)));
+                            }}
                         />
                     </ReactCrop>
                 </div>
                 <div className="flex justify-center items-center p-[50px]">
                     <Button
-                        className="w-full  custom-aspect-320-63 text-[24px] hover:cursor-pointer hover:scale-105 transition-transform duration-300 ease-in-out"
+                        className="w-full custom-aspect-320-63 text-[24px] hover:cursor-pointer hover:scale-105 transition-transform duration-300 ease-in-out"
                         image="/assets/button.svg"
                         text="APPLY"
                         onClick={handleApply}
