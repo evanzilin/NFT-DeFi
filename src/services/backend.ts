@@ -64,6 +64,11 @@ const defaultIncomeData: IncomeData = {
   ref_comissions: 0,
 };
 
+interface CollectionTrackData {
+  address: string; 
+  category_id: number;
+}
+
 class BackendService {
   private headers: Record<string, string> = {};
 
@@ -678,7 +683,18 @@ class BackendService {
     });   
   }
 
-  public async getTrackingCollcetions(): Promise<string[]> {
+  public categoryName (id: number) {
+   const names = [{
+      id: 1,
+      name: "background"
+   }, {
+    id: 2,
+    name: "avatar"
+   }]
+   return names.find(item => item.id === id)?.name
+  }
+
+  public async getTrackingCollcetions(): Promise<CollectionTrackData[]> {
     return new Promise((resolve) => {
       this.get(`skins/all`)
         .then((result) => {
@@ -691,7 +707,7 @@ class BackendService {
     });      
   }
 
-  public async getAvailableTrackingCollcetions(owner: string): Promise<string[]> {
+  public async getAvailableTrackingCollcetions(owner: string): Promise<CollectionTrackData[]> {
     return new Promise((resolve) => {
       this.get(`skins/available${owner}`)
         .then((result) => {
