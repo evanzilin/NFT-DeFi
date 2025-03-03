@@ -5,6 +5,7 @@ import {
   ItemDataType,
   MasterDataType,
   OwnerData,
+  ItemFileData,
 } from "../types";
 import { BACKEND_URL } from "../config";
 import { TelegramInitData } from "@/types/telegram";
@@ -719,12 +720,48 @@ class BackendService {
         });
     });      
   }
-
-  public async getSelectedSkinNft (owner: string): Promise<string | null> {
+  // returning nft address
+  public async getSelectedSkinNft (owner: string, category: "background" | "avatar" = "background"): Promise<string | null> {
     return new Promise((resolve) => {
-      this.get(`userskin/${owner}`)
+      const category_id = category === "background" ? 1 : 2;
+      this.get(`userskin/${category_id}/${owner}`)
         .then((result) => {
           resolve(result.item);
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve(null);
+        });
+    });     
+  }
+
+  public async getNftContentByDataUrl (url: string): Promise<ItemFileData | null> {
+      return new Promise((resolve) => {
+        fetch(url)
+        .then((res) => res.json())
+        .then((res: ItemFileData) => {
+          resolve(res)
+        }).catch(() => {
+          resolve(null)
+        })
+      })
+  }
+  // returning pure image
+  public async getSelectedSkinNftFile (owner: string, category: "background" | "avatar" = "background"): Promise<string | null> {
+    return new Promise((resolve) => {
+      const category_id = category === "background" ? 1 : 2;
+      this.get(`userskinfile/${category_id}/${owner}`)
+        .then(async (result) => {
+          if (!result.link) {
+            resolve(null);
+            return;
+          }
+          const nftData = await this.getNftContentByDataUrl(result.link);
+          if (!nftData) {
+            resolve(null);
+            return;
+          }
+          resolve(nftData.image)
         })
         .catch((e) => {
           console.log(e);
