@@ -72,6 +72,12 @@ export function useCollectionContract() {
                 collection: address,
                 address: nextNftAddress?.toString() || ""
             });
+            try {
+                if (nextNftAddress)
+                    backend.getItemData(nextNftAddress.toString())
+            } catch (e) {
+                console.log(e)
+            }
 
             return true;
         } catch (e) {

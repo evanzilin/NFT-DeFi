@@ -92,6 +92,11 @@ export interface MasterStandardData {
   next_collection_index: number;
 }
 
+export interface LibItem {
+  id: number;
+  name: string;
+}
+
 
 export async function fetchData(dataUrl: string): Promise<any | null> {
   try {
