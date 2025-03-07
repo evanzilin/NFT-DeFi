@@ -48,7 +48,7 @@ export function useCollectionContract() {
     // Restructuring mint to avoid hooks inside async functions
     const mint = async (address: string) => {
         console.log("Mint item called, collection:", address);
-
+        address = address.split("?")[0]
         if (!wallet) {
             return false;
         }

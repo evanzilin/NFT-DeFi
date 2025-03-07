@@ -2,7 +2,7 @@ import * as React from "react";
 import Mint from "@/components/organisms/mint";
 import Header from "@/components/template/dashboard-layout/header";
 import Footer from "@/components/template/dashboard-layout/footer";
-import { useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import { getCollectionDataFromBackend, getCollectionMasterData } from "@/functions/mintCollection";
 import { useState, useEffect } from "react";
 import { CollectionTotalData, CollectionMasterStandardData } from "@/types";
@@ -15,13 +15,15 @@ export default function NFTMintPage() {
   
   const [collectionInfo, setCollectionInfo] = useState<CollectionDataCache | null>(null);
   const [collectionMasterInfo, setCollectionMasterInfo] = useState<CollectionMasterStandardData | null>(null);
-  
   const { collection } = useParams();
+
+  // Убираем query-параметры из collection
+  const cleanCollection = collection?.split("?")[0];
 
   useEffect(() => {
     const fetchCollectionData = async () => {
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      if (!collection) {
+      if (!cleanCollection) {
         setError(new Error("Collection ID is required"));
         setIsLoading(false);
         return;
@@ -31,7 +33,7 @@ export default function NFTMintPage() {
       setError(null);
 
       try {
-        const collectionData = await backend.getCollectionData(collection);
+        const collectionData = await backend.getCollectionData(cleanCollection);
         setCollectionInfo(collectionData);
         // setCollectionMasterInfo(masterData);
       } catch (err) {

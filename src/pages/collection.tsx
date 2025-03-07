@@ -29,7 +29,9 @@ const SingleCollectionPage = () => {
   const [collectionInfo, setColllectionInfo] =
     useState<CollectionStandardData | null>(null);
 
-  if (!collection) {
+  const cleanedCollection = collection?.split("?")[0]
+
+  if (!cleanedCollection) {
     return (
       <div className="app">
         <div className="snftBody">
@@ -46,7 +48,7 @@ const SingleCollectionPage = () => {
 
   useEffect(() => {
     const fetchCollectionData = async () => {
-      getCollectionDataFromBackend(collection)
+      getCollectionDataFromBackend(cleanedCollection)
         .then((data) => {
           setColllectionInfo(data.standardData)
         })
@@ -69,7 +71,7 @@ const SingleCollectionPage = () => {
         </div>
         <div className="snftContent">
           <Section>
-            <MintItemBtn collection={collection} />
+            <MintItemBtn collection={cleanedCollection} />
           </Section>
         </div>
         <DisplayAddressList />
