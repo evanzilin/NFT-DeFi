@@ -53,6 +53,9 @@ const App = () => {
     })
 
     const isVisited = sessionStorage.getItem(sesionStorageVisitKey);
+
+    console.log("Start param:", startParam, isVisited);
+
     if (startParam && !isVisited) {
       const urlPath = getUrlFromMiniAppParam(startParam);
       console.log("Path:", urlPath);
