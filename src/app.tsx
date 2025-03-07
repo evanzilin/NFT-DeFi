@@ -31,6 +31,7 @@ const sesionStorageVisitKey = "visited_first"
 const App = () => {
 
   const [tonConnectUI] = useTonConnectUI();
+  console.log("Start param on a:", WebApp.initDataUnsafe?.start_param);
 
   useEffect(() => {
     const startParam = WebApp.initDataUnsafe?.start_param;
