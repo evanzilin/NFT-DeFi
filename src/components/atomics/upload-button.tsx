@@ -7,6 +7,7 @@ type Props = {
     maxResolution?: { width: number; height: number };
     maxFileSize?: number; 
     text?: string;
+    enableVideo?: boolean;
     onUpload?: (file: File) => void;
     onRemove?: (e?: React.MouseEvent<HTMLButtonElement>) => void;
 }
@@ -16,6 +17,7 @@ export default function UploadButton({
     maxResolution, 
     maxFileSize,
     text,
+    enableVideo,
     onUpload,
     onRemove
 }: Props) {
@@ -74,7 +76,7 @@ export default function UploadButton({
                         <input
                             ref={fileInputRef}
                             type="file"
-                            accept="image/*"
+                            accept={enableVideo ?  "video/*, image/*" : "image/*"}
                             className="hidden"
                             onChange={handleFileUpload}
                         />

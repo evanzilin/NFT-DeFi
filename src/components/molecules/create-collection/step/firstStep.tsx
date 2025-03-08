@@ -14,7 +14,8 @@ import { IoCheckmarkSharp } from "react-icons/io5";
 export default function CreateCollectionFirstStep() {
     const navigate = useNavigate();    
     const { ipfsUrls, setIpfsUrls } = useCollection();
-
+    const [imageMimeType, setImageMimeType] = React.useState<string>();
+    const [previewImage, setPreviewImage] = React.useState<string | null>(null);
     const [uploadedFiles, setUploadedFiles] = React.useState({
         cover: null,
         icon: null,
@@ -124,6 +125,7 @@ export default function CreateCollectionFirstStep() {
                         className={`w-full ${isLoading ? 'pointer-events-none' : ''}`}
                         maxResolution={{width: item.maxResolution.width, height: item.maxResolution.height}}
                         maxFileSize= {item.maxFileSize}
+                        enableVideo={item.enableVideo}
                         text={item.text}
                         onUpload={(file) => handleFileUpload(file, item.text)}
                         onRemove={() => setUploadedFiles(prev => ({
