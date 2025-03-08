@@ -71,16 +71,16 @@ export default function Nft({
     }
   }, [isIOS, videoRef]);
 
-  if (!imageMimeType) {
+  /* if (!imageMimeType) {
     return(
         <div className="min-h-[100vh] flex justify-center items-center text-[30px]">Loading...</div>
     )
-  }
+  } */
 
   return (
     <article className="nft-container">
       <div className="w-full aspect-square relative">
-        {imageMimeType.startsWith("video/") ? (
+        {imageMimeType?.startsWith("video/") ? (
           <>
             {!isVideoLoaded && previewImage && (
               <img
