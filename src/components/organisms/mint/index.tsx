@@ -20,6 +20,7 @@ import { useSnackbar } from "notistack";
 import { useWallet } from "@/context/WalletContext";
 import ShareUrl from "@/components/atomics/share-url";
 import LoadMoreButton from "@/components/atomics/load-more-button";
+import { generateBlackSquare, imageVideoPreloader } from "@/utils/storage";
 
 interface MintProps {
     collection: string | undefined,
@@ -53,6 +54,8 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
     const [royaltyPercent, setRoyaltyPercent] = useState<number | null>(null);
     const [currentPage, setCurrentPage] = useState(0);
     const [isLoadingItems, setIsLoadingItems] = useState(false);
+    const [imageMimeType, setImageMimeType] = React.useState<string>();
+    const [previewImage, setPreviewImage] = React.useState<string>(generateBlackSquare(128, 128));
 
     useEffect(() => {
         if (collectionInfo?.data_url && collectionInfo?.item_data_url) {
@@ -75,7 +78,6 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
             }
         };
         fetchConversionRates();
-
     }, []);
 
     useEffect(() => {
@@ -135,6 +137,19 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
             ? (collectionInfo?.mint_limit || 0) - (collectionInfo?.next_item_index || 0)
             : 0
     }), [metadata, itemMetadata, collectionInfo]);
+
+    useEffect(() => {
+        imageVideoPreloader(stats.nft_image)
+        .then((data) => {
+          setImageMimeType(data.mimeType);
+          if (data.mimeType.startsWith("video/")) {
+            setPreviewImage(data.frame || stats.nft_image);
+          } else {
+            setPreviewImage(stats.nft_image);        
+          }
+        })
+        .catch((e) => console.log(e));
+    }, [stats.nft_image])
 
 
     const fetchMetadata = async (collectionUrl: string, itemUrl: string) => {
@@ -274,7 +289,7 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
                 {!state.isOwnerView ? (
                     <div className="w-full h-[310px] pt-[183px] flex justify-between opacity-100 transition-all duration-500 ease-in-out">
                         <div className="w-[36%] aspect-square relative">
-                            <img src={stats.nft_image} alt="mint" />
+                            <img src={previewImage} alt="mint" />
                             <div className="absolute z-[2] top-[0px] w-full h-full">
                                 <img src="/assets/avatar-bg.png" alt="mint" />
                             </div>
@@ -371,6 +386,7 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
                             )}
                             onClick={() => { navigate(`/nft/${item.mintedAddress}`) }}
                             {...item}
+                            image={previewImage}
                         />
                     ))}
                 </div>

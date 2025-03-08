@@ -12,6 +12,7 @@ export const uploadButtonData = [
     {
         maxResolution:{width: 4080, height: 4080},
         maxFileSize:5,
+        enableVideo: true,
         text:"NFT"
     }
 ]

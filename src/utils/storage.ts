@@ -70,3 +70,79 @@ export function removeCollection(collection: string): void {
     localStorage.setItem(localStorageItemName, JSON.stringify(userData));
     window.dispatchEvent(updateEvent)
 }
+
+export const generateBlackSquare = (width: number, height: number): string => {
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+  
+    if (ctx) {
+      ctx.fillStyle = "#000"; // Чёрный цвет
+      ctx.fillRect(0, 0, width, height);
+    }
+  
+    return canvas.toDataURL("image/png");
+  };
+
+export const getVideoFrame = (videoSrc: string, seekTime = 0.1): Promise<string> => {
+    return new Promise((resolve) => {
+      const video = document.createElement("video");
+      video.src = videoSrc;
+      video.crossOrigin = "anonymous";
+      video.muted = true;
+      video.preload = "metadata";
+  
+      video.onloadeddata = () => {
+        video.currentTime = seekTime;
+      };
+  
+      video.onseeked = () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = video.videoWidth || 512;
+        canvas.height = video.videoHeight || 512;
+        const ctx = canvas.getContext("2d");
+  
+        if (ctx) {
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL("image/png"));
+        } else {
+          resolve(generateBlackSquare(256, 256));
+        }
+      };
+  
+      video.onerror = () => {
+        resolve(generateBlackSquare(256, 256));
+      };
+    });
+};;
+
+export async function imageVideoPreloader (url: string): Promise<{
+    mimeType: string;
+    file: Buffer;
+    frame?: string;
+}> {
+    const response = await fetch(url);
+    
+    if (!response.ok) {
+        throw new Error(`Failed to fetch image: ${response.status} ${response.statusText}`);
+    }
+    
+    const mimeType = response.headers.get("content-type") || "unknown";
+    const file = Buffer.from(await response.arrayBuffer());
+
+    if (mimeType.startsWith("video/")) {
+        return new Promise((resolve, reject) => {
+             getVideoFrame(url).then((frame) => {
+                resolve({ mimeType, file, frame }); 
+             }).catch((e) => {
+                console.log(e)
+                const frame = generateBlackSquare(256, 256);
+                return { mimeType, file, frame };
+             })
+        })
+    }
+    
+    return { mimeType, file };
+}
+
