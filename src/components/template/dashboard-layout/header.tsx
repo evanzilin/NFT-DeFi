@@ -24,6 +24,7 @@ export default function Header() {
 
     React.useEffect(() => {
         if (path !== "/") {
+            WebApp.disableClosingConfirmation();
             WebApp.BackButton.show();
             WebApp.BackButton.onClick(() => {
                 if (window.history.length < 2) {
@@ -34,6 +35,7 @@ export default function Header() {
             });
         } else {
             WebApp.BackButton.hide();
+            WebApp.enableClosingConfirmation();
         }
     }, [path, walletAddress, isMenuOpen])
 
