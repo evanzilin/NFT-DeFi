@@ -24,7 +24,7 @@ export default function Header() {
 
     React.useEffect(() => {
         if (path !== "/") {
-            WebApp.MainButton.hide();
+            // WebApp.MainButton.hide();
             WebApp.BackButton.show();
             WebApp.BackButton.onClick(() => {
                 if (window.history.length < 2) {
@@ -35,7 +35,7 @@ export default function Header() {
             });
         } else {
             WebApp.BackButton.hide();
-            WebApp.MainButton.show();
+            // WebApp.MainButton.show();
         }
     }, [path, walletAddress, isMenuOpen])
 
