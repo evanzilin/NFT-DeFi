@@ -1,9 +1,9 @@
 import { telegramBotName, telegramWebAppName } from "@/config";
 import { Address } from "@ton/core";
 
-export const pathSeparator = "~~"; 
-export const refPrefix = "~~~";  
-export const miniappUrlParamSeparator = "~~~~"
+export const pathSeparator = "x>X<x"; 
+export const refPrefix = "z>Z<z";  
+export const miniappUrlParamSeparator = "zZ>zZ"
 export const root_url = `https://t.me/${telegramBotName}/${telegramWebAppName}?startapp=`
 
 // Call to generate link
