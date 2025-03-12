@@ -57,6 +57,7 @@ const App = () => {
     console.log("Start param:", startParam, isVisited);
     const urlPath = getUrlFromMiniAppParam(startParam || "");
     console.log("Path:",urlPath);
+    alert(`Path: ${urlPath}`);
     if (startParam && !isVisited) {
       const urlPath = getUrlFromMiniAppParam(startParam);
       console.log("Path:", urlPath);

@@ -35,7 +35,7 @@ export default function ShareUrl({
   const handleShare = () => {
     if (!walletAddress) return;
     const param = generateMiniAppCustomUrl(path.split("?")[0], referralLink);
-    
+    console.log("Generated param:", param);
     if (window.Telegram?.WebApp) {
         window.Telegram.WebApp.openTelegramLink(
             `https://t.me/share/url?url=${encodeURIComponent(param)}`
