@@ -42,7 +42,8 @@ const CollectionCreateForm = () => {
           body: formData,
         });
         if (!response.ok) {
-          throw new Error("File upload failed");
+          alert("File upload failed");
+          return;
         }
         const result = await response.json();
         if (target === "collectionPhotoUrl") {
@@ -79,7 +80,8 @@ const CollectionCreateForm = () => {
         });
   
         if (!response.ok) {
-          throw new Error("Files upload failed");
+          alert("Files upload failed");
+          return;
         }
   
         const result = await response.json();
@@ -90,7 +92,8 @@ const CollectionCreateForm = () => {
           setCollectionBackgroundUrl(urls[1]);
           setItemPhotoUrl(urls[2]);
         } else {
-          throw new Error("Not all URLs returned from the server");
+          alert("Not all URLs returned from the server");
+          return;
         }
   
         console.log("Files uploaded successfully:", urls);
