@@ -36,6 +36,7 @@ const App = () => {
     const startParam = WebApp.initDataUnsafe?.start_param;
     WebApp.expand();
     WebApp.disableVerticalSwipes();
+    console.log("Platform:", WebApp.platform);
 
     /* tonConnectUI.onStatusChange((wallet) => {
       console.log("On change:", wallet)
@@ -63,7 +64,8 @@ const App = () => {
       const path = `/${getUrlFromMiniAppParam(startParam)}`;
       const currentPath = `${document.location.pathname}${document.location.search}`;
       if (path !== currentPath && window.history.length) {
-        document.location.pathname = `${path}`;
+        window.history.replaceState(null, "", path);
+        // document.location.pathname = `${path}`;
       }
       sessionStorage.setItem(sesionStorageVisitKey, "1");
     }
