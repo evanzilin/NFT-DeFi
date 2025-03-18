@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { generateMiniAppCustomUrl } from "@/utils/telegram";
 import ShareButton from "@/components/atomics/share-button";
 import { backend } from '@/services/backend';
+import { useSnackbar } from 'notistack';
 interface ShareUrlProps {
   className?: string;
   walletAddress?: string | null;
@@ -20,7 +21,8 @@ export default function ShareUrl({
 }: ShareUrlProps) {
   const [showCopied, setShowCopied] = useState(false);
   const [referralLink, setReferralLink] = useState<string>(walletAddress || "");
-
+  const { enqueueSnackbar } = useSnackbar();
+  
   useEffect(() => {
     if (walletAddress)
     backend.createCustomReferralLink(walletAddress).then((res) => {
@@ -33,8 +35,13 @@ export default function ShareUrl({
   }, [walletAddress])
 
   const handleShare = () => {
-    if (!walletAddress) return;
-    const param = generateMiniAppCustomUrl(path.split("?")[0], referralLink);
+    if (!walletAddress) {
+      enqueueSnackbar("Connect wallet to make link referral", { 
+        variant: "error", 
+        autoHideDuration: 2000 
+    });
+    }
+    const param = generateMiniAppCustomUrl(path.split("?")[0], referralLink || undefined);
     console.log("Generated param:", param);
     if (window.Telegram?.WebApp) {
         window.Telegram.WebApp.openTelegramLink(

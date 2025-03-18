@@ -26,7 +26,7 @@ import { useTonConnectUI } from "@tonconnect/ui-react";
 import { backend } from "./services/backend";
 import { connector } from "./functions";
 
-const sesionStorageVisitKey = "visited_first"
+const sesionStorageVisitKey = "visited_first";
 
 const App = () => {
 
@@ -38,16 +38,25 @@ const App = () => {
     WebApp.disableVerticalSwipes();
     console.log("Platform:", WebApp.platform);
 
-    /* tonConnectUI.onStatusChange((wallet) => {
-      console.log("On change:", wallet)
-      if (!wallet) return;
-      console.log("Proof:", wallet.connectItems?.tonProof, wallet.account);
-      if (wallet.connectItems?.tonProof && 'proof' in wallet.connectItems.tonProof) {
-				backend.checkWalletRights (wallet.account.address, wallet.connectItems.tonProof.proof, wallet.account).then((res) => {
-          console.log("Res:", res)
-        })
-			}
-    }) */
+    const path = document.location.pathname;
+
+    if (WebApp.platform === "ios" || WebApp.platform === "macos" || WebApp.platform === "weba" ||  WebApp.platform === "webk") {
+      window.history.pushState(null, "", path);
+    }
+
+    /* const clearSessionStorage = () => {
+      console.log("Visibility cleared")
+      sessionStorage.removeItem(sesionStorageVisitKey);
+      sessionStorage.removeItem("historyStack");
+    };
+  
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") {
+        clearSessionStorage();
+      }
+    }); */
+
+    console.log("History:", window.history, "Platform:", WebApp.platform );
 
     connector.onStatusChange((wallet) => {
       console.log("Connector status changed", wallet?.account, wallet?.connectItems?.tonProof)
@@ -57,17 +66,20 @@ const App = () => {
 
     console.log("Start param:", startParam, isVisited);
     const urlPath = getUrlFromMiniAppParam(startParam || "");
-    console.log("Path:",urlPath);
+    console.log("Path:",urlPath, "Visited:", isVisited);
     if (startParam && !isVisited) {
       const urlPath = getUrlFromMiniAppParam(startParam);
       console.log("Path:", urlPath);
       const path = `/${getUrlFromMiniAppParam(startParam)}`;
       const currentPath = `${document.location.pathname}${document.location.search}`;
-      if (path !== currentPath && window.history.length) {
-        window.history.replaceState(null, "", path);
+      if (path !== currentPath) {
+        document.location.pathname = `${path}`;
+        // window.history.back();
+        // window.history.replaceState(null, "", path);
         // document.location.pathname = `${path}`;
       }
       sessionStorage.setItem(sesionStorageVisitKey, "1");
+      console.log("Visited is set up")
     }
   }, [document.location.pathname]);
 
