@@ -16,23 +16,44 @@ import { useNavigate } from "react-router-dom";
 import { enqueueSnackbar } from 'notistack';
 import WebApp from '@twa-dev/sdk';
 
+const stackKey = "historyStack";
+let historyStack = JSON.parse(sessionStorage.getItem(stackKey) || "[]");
+
 export default function Header() {
 
     const path = document.location.pathname;
     const { walletAddress, disconnect } = useWallet();
     const { isMenuOpen, toggleMenu } = useWallet();
 
+        if (!historyStack.length || historyStack[historyStack.length - 1] !== path) {
+          historyStack.push(path);
+        }
+    
+        const handleBack = () => {
+          document.location.pathname = "/"  
+          /* historyStack = JSON.parse(sessionStorage.getItem(stackKey) || "[]");
+          console.log("Stack:", historyStack);
+          if (historyStack.length > 1) {
+            historyStack.pop(); // Удаляем текущую страницу
+            const prevPath = historyStack[historyStack.length - 1];
+            console.log("Stack len:", historyStack);
+            sessionStorage.setItem(stackKey, JSON.stringify(historyStack));
+            document.location.pathname = prevPath;
+          } else {
+            document.location.pathname = "/"
+           // WebApp.close();
+          } */
+        }; 
+
     React.useEffect(() => {
+        historyStack = JSON.parse(sessionStorage.getItem(stackKey) || "[]");
+        console.log("Stack from use effect:", historyStack);
+        const updatedStack = [...historyStack, path];
+        sessionStorage.setItem(stackKey, JSON.stringify(updatedStack));
         if (path !== "/") {
             // WebApp.MainButton.hide();
             WebApp.BackButton.show();
-            WebApp.BackButton.onClick(() => {
-                if (window.history.length < 2) {
-                    document.location.pathname = "/";
-                } else {
-                    window.history.back();
-                }
-            });
+            WebApp.BackButton.onClick(handleBack);
         } else {
             WebApp.BackButton.hide();
             // WebApp.MainButton.show();
