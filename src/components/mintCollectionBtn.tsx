@@ -12,6 +12,8 @@ export interface MintCollectionData {
     itemFile?: string, 
     price?: number, 
     mintLimit?: number, 
+    mintTimeLimit?: number,
+    isSbt?: boolean,
     royaltyPercent?: number
 }
 const MintCollectionBtn = (props: {data: MintCollectionData}) => {
@@ -46,6 +48,8 @@ const MintCollectionBtn = (props: {data: MintCollectionData}) => {
           itemDataUrl: props.data.itemFile || "",
           item_price: props.data.price || 0,
           mint_limit: props.data.mintLimit || 0,
+          mint_time_limit: props.data.mintTimeLimit || 0,
+          is_sbt: props.data.isSbt || false,
           owner_address: wallet,
           royaltyParams: {
             numenator: Math.min(props.data.royaltyPercent * 10, 1000),

@@ -27,7 +27,9 @@ export interface CollectionMintData {
    item_price: number;
    mint_limit: number;
    owner_address: string;
-   royaltyParams: UnwrappedRoyaltyParams
+   royaltyParams: UnwrappedRoyaltyParams;
+   mint_time_limit: number;
+   is_sbt: boolean;
 }
 
 export function useMasterContract() {
@@ -86,6 +88,8 @@ export function useMasterContract() {
             nft_individual_content_url: itemContentCell,
             nft_price: toNano(String(data.item_price)),
             mint_limit: BigInt(data.mint_limit),
+            mint_time_limit: BigInt(data.mint_time_limit),
+            is_sbt: data.is_sbt ? 1n : 0n,
             royalty_params: wrappedRoyaltyParams
           }
 
