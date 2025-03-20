@@ -9,6 +9,8 @@ import { backend } from "@/services/backend";
 import NFTSkinCard from "./nft-skin-card";
 import CollectionSkinCard from "./collection-skin-card";
 import LoadMoreButton from "./load-more-button";
+import { ConfirmModal } from "./confirm-modal";
+import MotionModal from "./motion-modal";
 
 interface UploadAvatarProps {
     title: string,
@@ -22,7 +24,9 @@ export default function UploadAvatar({ title, myNfts, myCollections, onAvatarCha
     const navigate = useNavigate();
     const fileInputRef = React.useRef<HTMLInputElement>(null);
     const [selectedImage, setSelectedImage] = React.useState<string | null>(null);
+    const [selectedSkin, setSelectedSkin] = React.useState<any>(null);
     const [showCropModal, setShowCropModal] = React.useState(false);
+    const [showConfirmModal, setShowConfirmModal] = React.useState(false);
     const [isLoading, setIsLoading] = React.useState(false);
     const [displayCount, setDisplayCount] = React.useState(6);
     const [lastCollections, setLastCollections] = React.useState<CollectionDataCache[]>([]);
@@ -67,7 +71,7 @@ export default function UploadAvatar({ title, myNfts, myCollections, onAvatarCha
 
     return (
         <div className="flex flex-col w-full items-center text-[33px] text-white">
-            <div className={`relative ${showCropModal ? 'opacity-50 pointer-events-none' : ''}`}>
+            <div className={`relative ${showCropModal || showConfirmModal ? 'opacity-50 pointer-events-none' : ''}`}>
                 <div className="flex justify-between items-center p-[20px] bg-[#0099FE] w-full relative">
                     <span>{`EDIT ${title}`}</span>
                     <CancelButton
@@ -115,6 +119,10 @@ export default function UploadAvatar({ title, myNfts, myCollections, onAvatarCha
                                         className="text-[16px] text-[#747474]"
                                         key={item.address}
                                         item={item}
+                                        onClick={() => {
+                                            setSelectedSkin(item);
+                                            setShowConfirmModal(true);
+                                        }}
                                     />
                                 ))}
                             </div>
@@ -131,6 +139,10 @@ export default function UploadAvatar({ title, myNfts, myCollections, onAvatarCha
                                         key={item.address}
                                         title={title}
                                         item={item}
+                                        onClick={() => {
+                                            setSelectedSkin(item);
+                                            setShowConfirmModal(true);
+                                        }}
                                     />
                                 ))}
                             </div>
@@ -188,6 +200,19 @@ export default function UploadAvatar({ title, myNfts, myCollections, onAvatarCha
                     onApply={handleCropComplete}
                 />
             )}
+            <MotionModal
+                isOpen={showConfirmModal}
+                className="fixed left-0 right-0 mx-auto bottom-0 max-w-[430px] w-[100vw] h-[80vh] bg-black flex justify-center z-[999] overflow-y-auto scrollbar-hide"
+            >
+                <ConfirmModal
+                    onClose={() => setShowConfirmModal(false)}
+                    onApply={() => {
+                        setShowConfirmModal(false);
+                    }}
+                    item={selectedSkin!}
+                    title={title}
+                />
+            </MotionModal>
         </div>
     );
 }
