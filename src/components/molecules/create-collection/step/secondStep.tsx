@@ -100,7 +100,7 @@ export default function CreateCollectionSecondStep() {
                         label={input.label} 
                         placeholder={input.placeholder} 
                         essential={input.essential} 
-                        type={input.label === 'MINT LIMIT' || input.label === 'ROYALTY_%' ? 'number' : input.type}
+                        type={input.label === 'MINT TIME LIMIT' ? "datetime-local" : (input.label === 'MINT LIMIT' || input.label === 'ROYALTY_%') ? 'number' : input.type}
                         inputMode={input.label === 'MINT LIMIT' || input.label === 'ROYALTY_%' ? 'numeric' : undefined}
                         pattern={input.label === 'MINT LIMIT' || input.label === 'ROYALTY_%' ? '[0-9]*' : undefined}
                         value={formData[input.label]}
