@@ -46,6 +46,7 @@ export default function Input({
                 disabled={isLoading}
                 inputMode={inputMode}
                 pattern={pattern}
+                type={type || "text"}
             />
         </div>      
     )
