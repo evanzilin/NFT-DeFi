@@ -56,6 +56,8 @@ export default function ThirdStep() {
                 itemDataUrl: itemUrl,
                 item_price: Number(secondStepFormData['PRICE IN TON']),
                 mint_limit: Number(secondStepFormData['MINT LIMIT']),
+                is_sbt: !!secondStepFormData['SBT'],
+                mint_time_limit: Math.round(new Date(String(secondStepFormData['MINT TIME LIMIT'])).getTime() / 1000),
                 owner_address: wallet,
                 royaltyParams: {
                     numenator: normalizedRoyalty * 10,

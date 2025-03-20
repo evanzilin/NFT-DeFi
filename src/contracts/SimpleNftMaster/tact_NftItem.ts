@@ -374,6 +374,8 @@ export type SimpleNftCollection$Data = {
     mint_limit: bigint;
     price: bigint;
     is_setup: boolean;
+    is_sbt: bigint;
+    mint_time_limit: bigint;
 }
 
 export function storeSimpleNftCollection$Data(src: SimpleNftCollection$Data) {
@@ -391,6 +393,10 @@ export function storeSimpleNftCollection$Data(src: SimpleNftCollection$Data) {
         b_2.storeInt(src.mint_limit, 257);
         b_2.storeInt(src.price, 257);
         b_2.storeBit(src.is_setup);
+        b_2.storeInt(src.is_sbt, 257);
+        let b_3 = new Builder();
+        b_3.storeInt(src.mint_time_limit, 257);
+        b_2.storeRef(b_3.endCell());
         b_1.storeRef(b_2.endCell());
         b_0.storeRef(b_1.endCell());
     };
@@ -410,7 +416,10 @@ export function loadSimpleNftCollection$Data(slice: Slice) {
     let _mint_limit = sc_2.loadIntBig(257);
     let _price = sc_2.loadIntBig(257);
     let _is_setup = sc_2.loadBit();
-    return { $$type: 'SimpleNftCollection$Data' as const, next_item_index: _next_item_index, collection_index: _collection_index, owner_address: _owner_address, master_address: _master_address, royalty_params: _royalty_params, collection_content: _collection_content, individual_content_url: _individual_content_url, mint_limit: _mint_limit, price: _price, is_setup: _is_setup };
+    let _is_sbt = sc_2.loadIntBig(257);
+    let sc_3 = sc_2.loadRef().beginParse();
+    let _mint_time_limit = sc_3.loadIntBig(257);
+    return { $$type: 'SimpleNftCollection$Data' as const, next_item_index: _next_item_index, collection_index: _collection_index, owner_address: _owner_address, master_address: _master_address, royalty_params: _royalty_params, collection_content: _collection_content, individual_content_url: _individual_content_url, mint_limit: _mint_limit, price: _price, is_setup: _is_setup, is_sbt: _is_sbt, mint_time_limit: _mint_time_limit };
 }
 
 function loadTupleSimpleNftCollection$Data(source: TupleReader) {
@@ -425,7 +434,9 @@ function loadTupleSimpleNftCollection$Data(source: TupleReader) {
     let _mint_limit = source.readBigNumber();
     let _price = source.readBigNumber();
     let _is_setup = source.readBoolean();
-    return { $$type: 'SimpleNftCollection$Data' as const, next_item_index: _next_item_index, collection_index: _collection_index, owner_address: _owner_address, master_address: _master_address, royalty_params: _royalty_params, collection_content: _collection_content, individual_content_url: _individual_content_url, mint_limit: _mint_limit, price: _price, is_setup: _is_setup };
+    let _is_sbt = source.readBigNumber();
+    let _mint_time_limit = source.readBigNumber();
+    return { $$type: 'SimpleNftCollection$Data' as const, next_item_index: _next_item_index, collection_index: _collection_index, owner_address: _owner_address, master_address: _master_address, royalty_params: _royalty_params, collection_content: _collection_content, individual_content_url: _individual_content_url, mint_limit: _mint_limit, price: _price, is_setup: _is_setup, is_sbt: _is_sbt, mint_time_limit: _mint_time_limit };
 }
 
 function loadGetterTupleSimpleNftCollection$Data(source: TupleReader) {
@@ -440,7 +451,9 @@ function loadGetterTupleSimpleNftCollection$Data(source: TupleReader) {
     let _mint_limit = source.readBigNumber();
     let _price = source.readBigNumber();
     let _is_setup = source.readBoolean();
-    return { $$type: 'SimpleNftCollection$Data' as const, next_item_index: _next_item_index, collection_index: _collection_index, owner_address: _owner_address, master_address: _master_address, royalty_params: _royalty_params, collection_content: _collection_content, individual_content_url: _individual_content_url, mint_limit: _mint_limit, price: _price, is_setup: _is_setup };
+    let _is_sbt = source.readBigNumber();
+    let _mint_time_limit = source.readBigNumber();
+    return { $$type: 'SimpleNftCollection$Data' as const, next_item_index: _next_item_index, collection_index: _collection_index, owner_address: _owner_address, master_address: _master_address, royalty_params: _royalty_params, collection_content: _collection_content, individual_content_url: _individual_content_url, mint_limit: _mint_limit, price: _price, is_setup: _is_setup, is_sbt: _is_sbt, mint_time_limit: _mint_time_limit };
 }
 
 function storeTupleSimpleNftCollection$Data(source: SimpleNftCollection$Data) {
@@ -459,6 +472,8 @@ function storeTupleSimpleNftCollection$Data(source: SimpleNftCollection$Data) {
     builder.writeNumber(source.mint_limit);
     builder.writeNumber(source.price);
     builder.writeBoolean(source.is_setup);
+    builder.writeNumber(source.is_sbt);
+    builder.writeNumber(source.mint_time_limit);
     return builder.build();
 }
 
@@ -767,12 +782,14 @@ export type CollectionSetupParams = {
     royalty_params: RoyaltyParams;
     mint_limit: bigint;
     nft_price: bigint;
+    mint_time_limit: bigint;
+    is_sbt: bigint;
 }
 
 export function storeCollectionSetupParams(src: CollectionSetupParams) {
     return (builder: Builder) => {
         let b_0 = builder;
-        b_0.storeUint(512348107, 32);
+        b_0.storeUint(1677038385, 32);
         b_0.storeAddress(src.owner_address);
         b_0.storeAddress(src.master_address);
         b_0.storeRef(src.collection_content);
@@ -782,6 +799,10 @@ export function storeCollectionSetupParams(src: CollectionSetupParams) {
         let b_2 = new Builder();
         b_2.storeInt(src.mint_limit, 257);
         b_2.storeInt(src.nft_price, 257);
+        b_2.storeInt(src.mint_time_limit, 257);
+        let b_3 = new Builder();
+        b_3.storeInt(src.is_sbt, 257);
+        b_2.storeRef(b_3.endCell());
         b_1.storeRef(b_2.endCell());
         b_0.storeRef(b_1.endCell());
     };
@@ -789,7 +810,7 @@ export function storeCollectionSetupParams(src: CollectionSetupParams) {
 
 export function loadCollectionSetupParams(slice: Slice) {
     let sc_0 = slice;
-    if (sc_0.loadUint(32) !== 512348107) { throw Error('Invalid prefix'); }
+    if (sc_0.loadUint(32) !== 1677038385) { throw Error('Invalid prefix'); }
     let _owner_address = sc_0.loadAddress();
     let _master_address = sc_0.loadAddress();
     let _collection_content = sc_0.loadRef();
@@ -799,7 +820,10 @@ export function loadCollectionSetupParams(slice: Slice) {
     let sc_2 = sc_1.loadRef().beginParse();
     let _mint_limit = sc_2.loadIntBig(257);
     let _nft_price = sc_2.loadIntBig(257);
-    return { $$type: 'CollectionSetupParams' as const, owner_address: _owner_address, master_address: _master_address, collection_content: _collection_content, nft_individual_content_url: _nft_individual_content_url, royalty_params: _royalty_params, mint_limit: _mint_limit, nft_price: _nft_price };
+    let _mint_time_limit = sc_2.loadIntBig(257);
+    let sc_3 = sc_2.loadRef().beginParse();
+    let _is_sbt = sc_3.loadIntBig(257);
+    return { $$type: 'CollectionSetupParams' as const, owner_address: _owner_address, master_address: _master_address, collection_content: _collection_content, nft_individual_content_url: _nft_individual_content_url, royalty_params: _royalty_params, mint_limit: _mint_limit, nft_price: _nft_price, mint_time_limit: _mint_time_limit, is_sbt: _is_sbt };
 }
 
 function loadTupleCollectionSetupParams(source: TupleReader) {
@@ -810,7 +834,9 @@ function loadTupleCollectionSetupParams(source: TupleReader) {
     const _royalty_params = loadTupleRoyaltyParams(source);
     let _mint_limit = source.readBigNumber();
     let _nft_price = source.readBigNumber();
-    return { $$type: 'CollectionSetupParams' as const, owner_address: _owner_address, master_address: _master_address, collection_content: _collection_content, nft_individual_content_url: _nft_individual_content_url, royalty_params: _royalty_params, mint_limit: _mint_limit, nft_price: _nft_price };
+    let _mint_time_limit = source.readBigNumber();
+    let _is_sbt = source.readBigNumber();
+    return { $$type: 'CollectionSetupParams' as const, owner_address: _owner_address, master_address: _master_address, collection_content: _collection_content, nft_individual_content_url: _nft_individual_content_url, royalty_params: _royalty_params, mint_limit: _mint_limit, nft_price: _nft_price, mint_time_limit: _mint_time_limit, is_sbt: _is_sbt };
 }
 
 function loadGetterTupleCollectionSetupParams(source: TupleReader) {
@@ -821,7 +847,9 @@ function loadGetterTupleCollectionSetupParams(source: TupleReader) {
     const _royalty_params = loadGetterTupleRoyaltyParams(source);
     let _mint_limit = source.readBigNumber();
     let _nft_price = source.readBigNumber();
-    return { $$type: 'CollectionSetupParams' as const, owner_address: _owner_address, master_address: _master_address, collection_content: _collection_content, nft_individual_content_url: _nft_individual_content_url, royalty_params: _royalty_params, mint_limit: _mint_limit, nft_price: _nft_price };
+    let _mint_time_limit = source.readBigNumber();
+    let _is_sbt = source.readBigNumber();
+    return { $$type: 'CollectionSetupParams' as const, owner_address: _owner_address, master_address: _master_address, collection_content: _collection_content, nft_individual_content_url: _nft_individual_content_url, royalty_params: _royalty_params, mint_limit: _mint_limit, nft_price: _nft_price, mint_time_limit: _mint_time_limit, is_sbt: _is_sbt };
 }
 
 function storeTupleCollectionSetupParams(source: CollectionSetupParams) {
@@ -833,6 +861,8 @@ function storeTupleCollectionSetupParams(source: CollectionSetupParams) {
     builder.writeTuple(storeTupleRoyaltyParams(source.royalty_params));
     builder.writeNumber(source.mint_limit);
     builder.writeNumber(source.nft_price);
+    builder.writeNumber(source.mint_time_limit);
+    builder.writeNumber(source.is_sbt);
     return builder.build();
 }
 
@@ -855,13 +885,15 @@ export type CollectionMintParams = {
     nft_individual_content_url: Cell;
     royalty_params: RoyaltyParams;
     mint_limit: bigint;
+    mint_time_limit: bigint;
+    is_sbt: bigint;
     nft_price: bigint;
 }
 
 export function storeCollectionMintParams(src: CollectionMintParams) {
     return (builder: Builder) => {
         let b_0 = builder;
-        b_0.storeUint(783943994, 32);
+        b_0.storeUint(2856639386, 32);
         b_0.storeInt(src.queryId, 257);
         b_0.storeAddress(src.owner_address);
         b_0.storeRef(src.collection_content);
@@ -870,7 +902,11 @@ export function storeCollectionMintParams(src: CollectionMintParams) {
         b_1.store(storeRoyaltyParams(src.royalty_params));
         let b_2 = new Builder();
         b_2.storeInt(src.mint_limit, 257);
-        b_2.storeInt(src.nft_price, 257);
+        b_2.storeInt(src.mint_time_limit, 257);
+        b_2.storeInt(src.is_sbt, 257);
+        let b_3 = new Builder();
+        b_3.storeInt(src.nft_price, 257);
+        b_2.storeRef(b_3.endCell());
         b_1.storeRef(b_2.endCell());
         b_0.storeRef(b_1.endCell());
     };
@@ -878,7 +914,7 @@ export function storeCollectionMintParams(src: CollectionMintParams) {
 
 export function loadCollectionMintParams(slice: Slice) {
     let sc_0 = slice;
-    if (sc_0.loadUint(32) !== 783943994) { throw Error('Invalid prefix'); }
+    if (sc_0.loadUint(32) !== 2856639386) { throw Error('Invalid prefix'); }
     let _queryId = sc_0.loadIntBig(257);
     let _owner_address = sc_0.loadAddress();
     let _collection_content = sc_0.loadRef();
@@ -887,8 +923,11 @@ export function loadCollectionMintParams(slice: Slice) {
     let _royalty_params = loadRoyaltyParams(sc_1);
     let sc_2 = sc_1.loadRef().beginParse();
     let _mint_limit = sc_2.loadIntBig(257);
-    let _nft_price = sc_2.loadIntBig(257);
-    return { $$type: 'CollectionMintParams' as const, queryId: _queryId, owner_address: _owner_address, collection_content: _collection_content, nft_individual_content_url: _nft_individual_content_url, royalty_params: _royalty_params, mint_limit: _mint_limit, nft_price: _nft_price };
+    let _mint_time_limit = sc_2.loadIntBig(257);
+    let _is_sbt = sc_2.loadIntBig(257);
+    let sc_3 = sc_2.loadRef().beginParse();
+    let _nft_price = sc_3.loadIntBig(257);
+    return { $$type: 'CollectionMintParams' as const, queryId: _queryId, owner_address: _owner_address, collection_content: _collection_content, nft_individual_content_url: _nft_individual_content_url, royalty_params: _royalty_params, mint_limit: _mint_limit, mint_time_limit: _mint_time_limit, is_sbt: _is_sbt, nft_price: _nft_price };
 }
 
 function loadTupleCollectionMintParams(source: TupleReader) {
@@ -898,8 +937,10 @@ function loadTupleCollectionMintParams(source: TupleReader) {
     let _nft_individual_content_url = source.readCell();
     const _royalty_params = loadTupleRoyaltyParams(source);
     let _mint_limit = source.readBigNumber();
+    let _mint_time_limit = source.readBigNumber();
+    let _is_sbt = source.readBigNumber();
     let _nft_price = source.readBigNumber();
-    return { $$type: 'CollectionMintParams' as const, queryId: _queryId, owner_address: _owner_address, collection_content: _collection_content, nft_individual_content_url: _nft_individual_content_url, royalty_params: _royalty_params, mint_limit: _mint_limit, nft_price: _nft_price };
+    return { $$type: 'CollectionMintParams' as const, queryId: _queryId, owner_address: _owner_address, collection_content: _collection_content, nft_individual_content_url: _nft_individual_content_url, royalty_params: _royalty_params, mint_limit: _mint_limit, mint_time_limit: _mint_time_limit, is_sbt: _is_sbt, nft_price: _nft_price };
 }
 
 function loadGetterTupleCollectionMintParams(source: TupleReader) {
@@ -909,8 +950,10 @@ function loadGetterTupleCollectionMintParams(source: TupleReader) {
     let _nft_individual_content_url = source.readCell();
     const _royalty_params = loadGetterTupleRoyaltyParams(source);
     let _mint_limit = source.readBigNumber();
+    let _mint_time_limit = source.readBigNumber();
+    let _is_sbt = source.readBigNumber();
     let _nft_price = source.readBigNumber();
-    return { $$type: 'CollectionMintParams' as const, queryId: _queryId, owner_address: _owner_address, collection_content: _collection_content, nft_individual_content_url: _nft_individual_content_url, royalty_params: _royalty_params, mint_limit: _mint_limit, nft_price: _nft_price };
+    return { $$type: 'CollectionMintParams' as const, queryId: _queryId, owner_address: _owner_address, collection_content: _collection_content, nft_individual_content_url: _nft_individual_content_url, royalty_params: _royalty_params, mint_limit: _mint_limit, mint_time_limit: _mint_time_limit, is_sbt: _is_sbt, nft_price: _nft_price };
 }
 
 function storeTupleCollectionMintParams(source: CollectionMintParams) {
@@ -921,6 +964,8 @@ function storeTupleCollectionMintParams(source: CollectionMintParams) {
     builder.writeCell(source.nft_individual_content_url);
     builder.writeTuple(storeTupleRoyaltyParams(source.royalty_params));
     builder.writeNumber(source.mint_limit);
+    builder.writeNumber(source.mint_time_limit);
+    builder.writeNumber(source.is_sbt);
     builder.writeNumber(source.nft_price);
     return builder.build();
 }
@@ -938,6 +983,7 @@ function dictValueParserCollectionMintParams(): DictionaryValue<CollectionMintPa
 
 export type Transfer = {
     $$type: 'Transfer';
+    is_sbt: bigint | null;
     query_id: bigint;
     new_owner: Address;
     response_destination: Address | null;
@@ -950,6 +996,7 @@ export function storeTransfer(src: Transfer) {
     return (builder: Builder) => {
         let b_0 = builder;
         b_0.storeUint(1607220500, 32);
+        if (src.is_sbt !== null && src.is_sbt !== undefined) { b_0.storeBit(true).storeInt(src.is_sbt, 257); } else { b_0.storeBit(false); }
         b_0.storeUint(src.query_id, 64);
         b_0.storeAddress(src.new_owner);
         b_0.storeAddress(src.response_destination);
@@ -962,37 +1009,41 @@ export function storeTransfer(src: Transfer) {
 export function loadTransfer(slice: Slice) {
     let sc_0 = slice;
     if (sc_0.loadUint(32) !== 1607220500) { throw Error('Invalid prefix'); }
+    let _is_sbt = sc_0.loadBit() ? sc_0.loadIntBig(257) : null;
     let _query_id = sc_0.loadUintBig(64);
     let _new_owner = sc_0.loadAddress();
     let _response_destination = sc_0.loadMaybeAddress();
     let _custom_payload = sc_0.loadBit() ? sc_0.loadRef() : null;
     let _forward_amount = sc_0.loadCoins();
     let _forward_payload = sc_0;
-    return { $$type: 'Transfer' as const, query_id: _query_id, new_owner: _new_owner, response_destination: _response_destination, custom_payload: _custom_payload, forward_amount: _forward_amount, forward_payload: _forward_payload };
+    return { $$type: 'Transfer' as const, is_sbt: _is_sbt, query_id: _query_id, new_owner: _new_owner, response_destination: _response_destination, custom_payload: _custom_payload, forward_amount: _forward_amount, forward_payload: _forward_payload };
 }
 
 function loadTupleTransfer(source: TupleReader) {
+    let _is_sbt = source.readBigNumberOpt();
     let _query_id = source.readBigNumber();
     let _new_owner = source.readAddress();
     let _response_destination = source.readAddressOpt();
     let _custom_payload = source.readCellOpt();
     let _forward_amount = source.readBigNumber();
     let _forward_payload = source.readCell().asSlice();
-    return { $$type: 'Transfer' as const, query_id: _query_id, new_owner: _new_owner, response_destination: _response_destination, custom_payload: _custom_payload, forward_amount: _forward_amount, forward_payload: _forward_payload };
+    return { $$type: 'Transfer' as const, is_sbt: _is_sbt, query_id: _query_id, new_owner: _new_owner, response_destination: _response_destination, custom_payload: _custom_payload, forward_amount: _forward_amount, forward_payload: _forward_payload };
 }
 
 function loadGetterTupleTransfer(source: TupleReader) {
+    let _is_sbt = source.readBigNumberOpt();
     let _query_id = source.readBigNumber();
     let _new_owner = source.readAddress();
     let _response_destination = source.readAddressOpt();
     let _custom_payload = source.readCellOpt();
     let _forward_amount = source.readBigNumber();
     let _forward_payload = source.readCell().asSlice();
-    return { $$type: 'Transfer' as const, query_id: _query_id, new_owner: _new_owner, response_destination: _response_destination, custom_payload: _custom_payload, forward_amount: _forward_amount, forward_payload: _forward_payload };
+    return { $$type: 'Transfer' as const, is_sbt: _is_sbt, query_id: _query_id, new_owner: _new_owner, response_destination: _response_destination, custom_payload: _custom_payload, forward_amount: _forward_amount, forward_payload: _forward_payload };
 }
 
 function storeTupleTransfer(source: Transfer) {
     let builder = new TupleBuilder();
+    builder.writeNumber(source.is_sbt);
     builder.writeNumber(source.query_id);
     builder.writeAddress(source.new_owner);
     builder.writeAddress(source.response_destination);
@@ -1299,6 +1350,8 @@ export type CollectionMasterData = {
     master: Address;
     mint_limit: bigint;
     price: bigint;
+    mint_time_limit: bigint;
+    is_sbt: bigint;
     index_in_collection: bigint;
 }
 
@@ -1309,6 +1362,8 @@ export function storeCollectionMasterData(src: CollectionMasterData) {
         b_0.storeInt(src.mint_limit, 257);
         b_0.storeInt(src.price, 257);
         let b_1 = new Builder();
+        b_1.storeInt(src.mint_time_limit, 257);
+        b_1.storeInt(src.is_sbt, 257);
         b_1.storeInt(src.index_in_collection, 257);
         b_0.storeRef(b_1.endCell());
     };
@@ -1320,24 +1375,30 @@ export function loadCollectionMasterData(slice: Slice) {
     let _mint_limit = sc_0.loadIntBig(257);
     let _price = sc_0.loadIntBig(257);
     let sc_1 = sc_0.loadRef().beginParse();
+    let _mint_time_limit = sc_1.loadIntBig(257);
+    let _is_sbt = sc_1.loadIntBig(257);
     let _index_in_collection = sc_1.loadIntBig(257);
-    return { $$type: 'CollectionMasterData' as const, master: _master, mint_limit: _mint_limit, price: _price, index_in_collection: _index_in_collection };
+    return { $$type: 'CollectionMasterData' as const, master: _master, mint_limit: _mint_limit, price: _price, mint_time_limit: _mint_time_limit, is_sbt: _is_sbt, index_in_collection: _index_in_collection };
 }
 
 function loadTupleCollectionMasterData(source: TupleReader) {
     let _master = source.readAddress();
     let _mint_limit = source.readBigNumber();
     let _price = source.readBigNumber();
+    let _mint_time_limit = source.readBigNumber();
+    let _is_sbt = source.readBigNumber();
     let _index_in_collection = source.readBigNumber();
-    return { $$type: 'CollectionMasterData' as const, master: _master, mint_limit: _mint_limit, price: _price, index_in_collection: _index_in_collection };
+    return { $$type: 'CollectionMasterData' as const, master: _master, mint_limit: _mint_limit, price: _price, mint_time_limit: _mint_time_limit, is_sbt: _is_sbt, index_in_collection: _index_in_collection };
 }
 
 function loadGetterTupleCollectionMasterData(source: TupleReader) {
     let _master = source.readAddress();
     let _mint_limit = source.readBigNumber();
     let _price = source.readBigNumber();
+    let _mint_time_limit = source.readBigNumber();
+    let _is_sbt = source.readBigNumber();
     let _index_in_collection = source.readBigNumber();
-    return { $$type: 'CollectionMasterData' as const, master: _master, mint_limit: _mint_limit, price: _price, index_in_collection: _index_in_collection };
+    return { $$type: 'CollectionMasterData' as const, master: _master, mint_limit: _mint_limit, price: _price, mint_time_limit: _mint_time_limit, is_sbt: _is_sbt, index_in_collection: _index_in_collection };
 }
 
 function storeTupleCollectionMasterData(source: CollectionMasterData) {
@@ -1345,6 +1406,8 @@ function storeTupleCollectionMasterData(source: CollectionMasterData) {
     builder.writeAddress(source.master);
     builder.writeNumber(source.mint_limit);
     builder.writeNumber(source.price);
+    builder.writeNumber(source.mint_time_limit);
+    builder.writeNumber(source.is_sbt);
     builder.writeNumber(source.index_in_collection);
     return builder.build();
 }
@@ -1367,6 +1430,7 @@ export type NftItem$Data = {
     is_initialized: boolean;
     owner: Address | null;
     individual_content: Cell | null;
+    is_sbt: bigint | null;
 }
 
 export function storeNftItem$Data(src: NftItem$Data) {
@@ -1377,6 +1441,9 @@ export function storeNftItem$Data(src: NftItem$Data) {
         b_0.storeBit(src.is_initialized);
         b_0.storeAddress(src.owner);
         if (src.individual_content !== null && src.individual_content !== undefined) { b_0.storeBit(true).storeRef(src.individual_content); } else { b_0.storeBit(false); }
+        let b_1 = new Builder();
+        if (src.is_sbt !== null && src.is_sbt !== undefined) { b_1.storeBit(true).storeInt(src.is_sbt, 257); } else { b_1.storeBit(false); }
+        b_0.storeRef(b_1.endCell());
     };
 }
 
@@ -1387,7 +1454,9 @@ export function loadNftItem$Data(slice: Slice) {
     let _is_initialized = sc_0.loadBit();
     let _owner = sc_0.loadMaybeAddress();
     let _individual_content = sc_0.loadBit() ? sc_0.loadRef() : null;
-    return { $$type: 'NftItem$Data' as const, collection_address: _collection_address, item_index: _item_index, is_initialized: _is_initialized, owner: _owner, individual_content: _individual_content };
+    let sc_1 = sc_0.loadRef().beginParse();
+    let _is_sbt = sc_1.loadBit() ? sc_1.loadIntBig(257) : null;
+    return { $$type: 'NftItem$Data' as const, collection_address: _collection_address, item_index: _item_index, is_initialized: _is_initialized, owner: _owner, individual_content: _individual_content, is_sbt: _is_sbt };
 }
 
 function loadTupleNftItem$Data(source: TupleReader) {
@@ -1396,7 +1465,8 @@ function loadTupleNftItem$Data(source: TupleReader) {
     let _is_initialized = source.readBoolean();
     let _owner = source.readAddressOpt();
     let _individual_content = source.readCellOpt();
-    return { $$type: 'NftItem$Data' as const, collection_address: _collection_address, item_index: _item_index, is_initialized: _is_initialized, owner: _owner, individual_content: _individual_content };
+    let _is_sbt = source.readBigNumberOpt();
+    return { $$type: 'NftItem$Data' as const, collection_address: _collection_address, item_index: _item_index, is_initialized: _is_initialized, owner: _owner, individual_content: _individual_content, is_sbt: _is_sbt };
 }
 
 function loadGetterTupleNftItem$Data(source: TupleReader) {
@@ -1405,7 +1475,8 @@ function loadGetterTupleNftItem$Data(source: TupleReader) {
     let _is_initialized = source.readBoolean();
     let _owner = source.readAddressOpt();
     let _individual_content = source.readCellOpt();
-    return { $$type: 'NftItem$Data' as const, collection_address: _collection_address, item_index: _item_index, is_initialized: _is_initialized, owner: _owner, individual_content: _individual_content };
+    let _is_sbt = source.readBigNumberOpt();
+    return { $$type: 'NftItem$Data' as const, collection_address: _collection_address, item_index: _item_index, is_initialized: _is_initialized, owner: _owner, individual_content: _individual_content, is_sbt: _is_sbt };
 }
 
 function storeTupleNftItem$Data(source: NftItem$Data) {
@@ -1415,6 +1486,7 @@ function storeTupleNftItem$Data(source: NftItem$Data) {
     builder.writeBoolean(source.is_initialized);
     builder.writeAddress(source.owner);
     builder.writeCell(source.individual_content);
+    builder.writeNumber(source.is_sbt);
     return builder.build();
 }
 
@@ -1652,8 +1724,8 @@ function initNftItem_init_args(src: NftItem_init_args) {
 }
 
 async function NftItem_init(collection_address: Address, item_index: bigint) {
-    const __code = Cell.fromBase64('te6ccgECFgEABSkAART/APSkE/S88sgLAQIBYgIDA3rQAdDTAwFxsKMB+kABINdJgQELuvLgiCDXCwoggQT/uvLQiYMJuvLgiFRQUwNvBPhhAvhi2zxVFNs88uCCEQQFAgFYDxADWgGSMH/gcCHXScIflTAg1wsf3iCCEF/MPRS6jwUw2zxsFuCCEC/LJqK64wIwcAYHCADeyPhDAcx/AcoAVUBQVCDXSYEBC7ry4Igg1wsKIIEE/7ry0ImDCbry4IjPFhKBAQHPAMoAWCBulTBwAcsBjh4g10mBAQu68uCIINcLCiCBBP+68tCJgwm68uCIzxbiIW6zlX8BygDMlHAyygDiye1UANzTHwGCEF/MPRS68uCB0z/6QAEg10mBAQu68uCIINcLCiCBBP+68tCJgwm68uCIASDXCwHDAI4f+kABINdJgQELuvLgiCDXCwoggQT/uvLQiYMJuvLgiJRy1yFt4gHSAAGR1JJtAeL6AFFVFRRDMAOS+EFvJBBOED1MuivbPCPAAI6xNl8DNzc4OCSBa2sHxwUW8vR/BSBu8tCAcQPIAYIQ1TJ221jLH8s/yUcwf1UwbW3bPOMOUDMEfwkNCgHC0x8BghAvyyaiuvLggdM/ATH4QW8kECNfA3CAQH9UNInIVSCCEIt3FzVQBMsfEss/gQEBzwABINdJgQELuvLgiCDXCwoggQT/uvLQiYMJuvLgiM8WyRA0QTAUQzBtbds8fw0ALPgnbxAhoYIJycOAZrYIoYIJycOAoKED6jeCAMCAAiBu8tCALccFEvL0U3TCAI7JcVOtfxESyFUgghAFE42RUATLHxLLPwEg10mBAQu68uCIINcLCiCBBP+68tCJgwm68uCIzxYBzxbJJxBLAxERARRDMG1t2zwQbJI4PeIQO0qY2zyhIW6zk1s1MOMNWQ0LDABkbDH6QAEg10mBAQu68uCIINcLCiCBBP+68tCJgwm68uCIMPoAMXHXIfoAMfoAMKcDqwABSgEgbvLQgAehcX8EyAGCENUydttYyx/LP8kQSEEwGBRDMG1t2zwNAcrIcQHKAVAHAcoAcAHKAlAFINdJgQELuvLgiCDXCwoggQT/uvLQiYMJuvLgiM8WUAP6AnABymgjbrORf5MkbrPilzMzAXABygDjDSFus5x/AcoAASBu8tCAAcyVMXABygDiyQH7AA4AmH8BygDIcAHKAHABygAkbrOdfwHKAAQgbvLQgFAEzJY0A3ABygDiJG6znX8BygAEIG7y0IBQBMyWNANwAcoA4nABygACfwHKAALJWMwCEbj8/bPNs8bFWBESABG4K+7UTQ0gABgB9O1E0NQB+GPSAAGOYvpAASDXSYEBC7ry4Igg1wsKIIEE/7ry0ImDCbry4IgBgQEB1wDSACDXCwHDAI4f+kABINdJgQELuvLgiCDXCwoggQT/uvLQiYMJuvLgiJRy1yFt4gHSAAGR1JJtAeJVQGwV4Pgo1wsKgwm68uCJEwFgyG8AAW+MbW+MISBu8tCA0Ns8IiBu8tCAAW8iAcmTIW6zlgFvIlnMyegxJFRGMChZFQFW+kABINdJgQELuvLgiCDXCwoggQT/uvLQiYMJuvLgiAGBAQHXAFkC0QHbPBQAIG1tggDBPfhCUlDHBfL0cFkAuiDXSiHXSZcgwgAiwgCxjkoDbyKAfyLPMasCoQWrAlFVtgggwgCcIKoCFdcYUDPPFkAU3llvAlNBocIAmcgBbwJQRKGqAo4SMTPCAJnUMNAg10oh10mScCDi4uhfAw==');
-    const __system = Cell.fromBase64('te6cckECGAEABTMAAQHAAQEFoPPVAgEU/wD0pBP0vPLICwMCAWIEEAN60AHQ0wMBcbCjAfpAASDXSYEBC7ry4Igg1wsKIIEE/7ry0ImDCbry4IhUUFMDbwT4YQL4Yts8VRTbPPLgghIFDwNaAZIwf+BwIddJwh+VMCDXCx/eIIIQX8w9FLqPBTDbPGwW4IIQL8smorrjAjBwBgcMANzTHwGCEF/MPRS68uCB0z/6QAEg10mBAQu68uCIINcLCiCBBP+68tCJgwm68uCIASDXCwHDAI4f+kABINdJgQELuvLgiCDXCwoggQT/uvLQiYMJuvLgiJRy1yFt4gHSAAGR1JJtAeL6AFFVFRRDMAOS+EFvJBBOED1MuivbPCPAAI6xNl8DNzc4OCSBa2sHxwUW8vR/BSBu8tCAcQPIAYIQ1TJ221jLH8s/yUcwf1UwbW3bPOMOUDMEfwgNCQAs+CdvECGhggnJw4BmtgihggnJw4CgoQPqN4IAwIACIG7y0IAtxwUS8vRTdMIAjslxU61/ERLIVSCCEAUTjZFQBMsfEss/ASDXSYEBC7ry4Igg1wsKIIEE/7ry0ImDCbry4IjPFgHPFsknEEsDEREBFEMwbW3bPBBskjg94hA7SpjbPKEhbrOTWzUw4w1ZDQoLAGRsMfpAASDXSYEBC7ry4Igg1wsKIIEE/7ry0ImDCbry4Igw+gAxcdch+gAx+gAwpwOrAAFKASBu8tCAB6FxfwTIAYIQ1TJ221jLH8s/yRBIQTAYFEMwbW3bPA0BwtMfAYIQL8smorry4IHTPwEx+EFvJBAjXwNwgEB/VDSJyFUgghCLdxc1UATLHxLLP4EBAc8AASDXSYEBC7ry4Igg1wsKIIEE/7ry0ImDCbry4IjPFskQNEEwFEMwbW3bPH8NAcrIcQHKAVAHAcoAcAHKAlAFINdJgQELuvLgiCDXCwoggQT/uvLQiYMJuvLgiM8WUAP6AnABymgjbrORf5MkbrPilzMzAXABygDjDSFus5x/AcoAASBu8tCAAcyVMXABygDiyQH7AA4AmH8BygDIcAHKAHABygAkbrOdfwHKAAQgbvLQgFAEzJY0A3ABygDiJG6znX8BygAEIG7y0IBQBMyWNANwAcoA4nABygACfwHKAALJWMwA3sj4QwHMfwHKAFVAUFQg10mBAQu68uCIINcLCiCBBP+68tCJgwm68uCIzxYSgQEBzwDKAFggbpUwcAHLAY4eINdJgQELuvLgiCDXCwoggQT/uvLQiYMJuvLgiM8W4iFus5V/AcoAzJRwMsoA4sntVAIBWBEXAhG4/P2zzbPGxVgSFQH07UTQ1AH4Y9IAAY5i+kABINdJgQELuvLgiCDXCwoggQT/uvLQiYMJuvLgiAGBAQHXANIAINcLAcMAjh/6QAEg10mBAQu68uCIINcLCiCBBP+68tCJgwm68uCIlHLXIW3iAdIAAZHUkm0B4lVAbBXg+CjXCwqDCbry4IkTAVb6QAEg10mBAQu68uCIINcLCiCBBP+68tCJgwm68uCIAYEBAdcAWQLRAds8FAAgbW2CAME9+EJSUMcF8vRwWQFgyG8AAW+MbW+MISBu8tCA0Ns8IiBu8tCAAW8iAcmTIW6zlgFvIlnMyegxJFRGMChZFgC6INdKIddJlyDCACLCALGOSgNvIoB/Is8xqwKhBasCUVW2CCDCAJwgqgIV1xhQM88WQBTeWW8CU0GhwgCZyAFvAlBEoaoCjhIxM8IAmdQw0CDXSiHXSZJwIOLi6F8DABG4K+7UTQ0gABgkTHRA');
+    const __code = Cell.fromBase64('te6ccgECGAEABYoAART/APSkE/S88sgLAQIBYgIDA5rQAdDTAwFxsKMB+kABINdJgQELuvLgiCDXCwoggQT/uvLQiYMJuvLgiFRQUwNvBPhhAvhi2zxVFds88uCCyPhDAcx/AcoAVVDbPMntVBMEBQIBWBESA1oBkjB/4HAh10nCH5UwINcLH94gghBfzD0Uuo8FMNs8bBfgghAvyyaiuuMCMHAGBwgB9lBlINdJgQELuvLgiCDXCwoggQT/uvLQiYMJuvLgiM8WE4EBAc8AygABIG6VMHABywGOHiDXSYEBC7ry4Igg1wsKIIEE/7ry0ImDCbry4IjPFuIibrOWfwHKABLMlTJwWMoA4sgibrOafwHKABKBAQHPAJUycFjKAOLJARAB9NMfAYIQX8w9FLry4IHSAAGVgQEB1wCSbQHi0z/6QAEg10mBAQu68uCIINcLCiCBBP+68tCJgwm68uCIASDXCwHDAI4f+kABINdJgQELuvLgiCDXCwoggQT/uvLQiYMJuvLgiJRy1yFt4gHSAAGR1JJtAeL6AFFmFhUUCQOc+EFvJAUREAUQTxA+Tcss2zwkwACOsjxfBDg5OTkmgWtrB8cFFvL0fwggbvLQgHECyAGCENUydttYyx/LP8kTREB/VTBtbds84w4QNRR/Cg4LAcLTHwGCEC/LJqK68uCB0z8BMfhBbyQQI18DcIBAf1Q0mshVIIIQi3cXNVAEyx8Syz+BAQHPAAEg10mBAQu68uCIINcLCiCBBP+68tCJgwm68uCIzxbJEDRBMBRDMG1t2zx/DgAEQzAALPgnbxAhoYIJycOAZrYIoYIJycOAoKED/jc6ggDAgAIgbvLQgC3HBRLy9IFxbClwIW6SW3CRuuLy9FNuwgCOynFTnX8REshVIIIQBRONkVAEyx8Syz8BINdJgQELuvLgiCDXCwoggQT/uvLQiYMJuvLgiM8WAc8WyRA5VhEDEREBFEMwbW3bPBBckjc94hA7SpjbPBihJ24ODA0AZGwx+kABINdJgQELuvLgiCDXCwoggQT/uvLQiYMJuvLgiDD6ADFx1yH6ADH6ADCnA6sAAWKzjqUHIG7y0IBQeaFxfwPIAYIQ1TJ221jLH8s/yRBKQTAUQzBtbds8lTAQKDZb4kMVDgHKyHEBygFQBwHKAHABygJQBSDXSYEBC7ry4Igg1wsKIIEE/7ry0ImDCbry4IjPFlAD+gJwAcpoI26zkX+TJG6z4pczMwFwAcoA4w0hbrOcfwHKAAEgbvLQgAHMlTFwAcoA4skB+wAPAJh/AcoAyHABygBwAcoAJG6znX8BygAEIG7y0IBQBMyWNANwAcoA4iRus51/AcoABCBu8tCAUATMljQDcAHKAOJwAcoAAn8BygACyVjMAALMAhG4/P2zzbPGxlgTFAARuCvu1E0NIAAYAoTtRNDUAfhj0gAB4wL4KNcLCoMJuvLgifpAASDXSYEBC7ry4Igg1wsKIIEE/7ry0ImDCbry4IgBgQEB1wBZAtEB2zwVFgFgyG8AAW+MbW+MIiBu8tCA0Ns8IyBu8tCAAW8iAcmTIW6zlgFvIlnMyegxJVRHMClZFwDs+kABINdJgQELuvLgiCDXCwoggQT/uvLQiYMJuvLgiAGBAQHXANIAINcLAcMAjh/6QAEg10mBAQu68uCIINcLCiCBBP+68tCJgwm68uCIlHLXIW3iAdIAAZHUkm0B4tQB0NIAAZaBAQHXADCSMG3iFhUUQzBsFgAkbW1tggDBPfhCUmDHBfL0cFUgALog10oh10mXIMIAIsIAsY5KA28igH8izzGrAqEFqwJRVbYIIMIAnCCqAhXXGFAzzxZAFN5ZbwJTQaHCAJnIAW8CUEShqgKOEjEzwgCZ1DDQINdKIddJknAg4uLoXwM=');
+    const __system = Cell.fromBase64('te6cckECGgEABZQAAQHAAQEFoPPVAgEU/wD0pBP0vPLICwMCAWIEEgOa0AHQ0wMBcbCjAfpAASDXSYEBC7ry4Igg1wsKIIEE/7ry0ImDCbry4IhUUFMDbwT4YQL4Yts8VRXbPPLggsj4QwHMfwHKAFVQ2zzJ7VQUBRADWgGSMH/gcCHXScIflTAg1wsf3iCCEF/MPRS6jwUw2zxsF+CCEC/LJqK64wIwcAYIDQH00x8BghBfzD0UuvLggdIAAZWBAQHXAJJtAeLTP/pAASDXSYEBC7ry4Igg1wsKIIEE/7ry0ImDCbry4IgBINcLAcMAjh/6QAEg10mBAQu68uCIINcLCiCBBP+68tCJgwm68uCIlHLXIW3iAdIAAZHUkm0B4voAUWYWFRQHAARDMAOc+EFvJAUREAUQTxA+Tcss2zwkwACOsjxfBDg5OTkmgWtrB8cFFvL0fwggbvLQgHECyAGCENUydttYyx/LP8kTREB/VTBtbds84w4QNRR/CQ4KACz4J28QIaGCCcnDgGa2CKGCCcnDgKChA/43OoIAwIACIG7y0IAtxwUS8vSBcWwpcCFukltwkbri8vRTbsIAjspxU51/ERLIVSCCEAUTjZFQBMsfEss/ASDXSYEBC7ry4Igg1wsKIIEE/7ry0ImDCbry4IjPFgHPFskQOVYRAxERARRDMG1t2zwQXJI3PeIQO0qY2zwYoSduDgsMAGRsMfpAASDXSYEBC7ry4Igg1wsKIIEE/7ry0ImDCbry4Igw+gAxcdch+gAx+gAwpwOrAAFis46lByBu8tCAUHmhcX8DyAGCENUydttYyx/LP8kQSkEwFEMwbW3bPJUwECg2W+JDFQ4BwtMfAYIQL8smorry4IHTPwEx+EFvJBAjXwNwgEB/VDSayFUgghCLdxc1UATLHxLLP4EBAc8AASDXSYEBC7ry4Igg1wsKIIEE/7ry0ImDCbry4IjPFskQNEEwFEMwbW3bPH8OAcrIcQHKAVAHAcoAcAHKAlAFINdJgQELuvLgiCDXCwoggQT/uvLQiYMJuvLgiM8WUAP6AnABymgjbrORf5MkbrPilzMzAXABygDjDSFus5x/AcoAASBu8tCAAcyVMXABygDiyQH7AA8AmH8BygDIcAHKAHABygAkbrOdfwHKAAQgbvLQgFAEzJY0A3ABygDiJG6znX8BygAEIG7y0IBQBMyWNANwAcoA4nABygACfwHKAALJWMwB9lBlINdJgQELuvLgiCDXCwoggQT/uvLQiYMJuvLgiM8WE4EBAc8AygABIG6VMHABywGOHiDXSYEBC7ry4Igg1wsKIIEE/7ry0ImDCbry4IjPFuIibrOWfwHKABLMlTJwWMoA4sgibrOafwHKABKBAQHPAJUycFjKAOLJAREAAswCAVgTGQIRuPz9s82zxsZYFBcChO1E0NQB+GPSAAHjAvgo1wsKgwm68uCJ+kABINdJgQELuvLgiCDXCwoggQT/uvLQiYMJuvLgiAGBAQHXAFkC0QHbPBUWAOz6QAEg10mBAQu68uCIINcLCiCBBP+68tCJgwm68uCIAYEBAdcA0gAg1wsBwwCOH/pAASDXSYEBC7ry4Igg1wsKIIEE/7ry0ImDCbry4IiUctchbeIB0gABkdSSbQHi1AHQ0gABloEBAdcAMJIwbeIWFRRDMGwWACRtbW2CAME9+EJSYMcF8vRwVSABYMhvAAFvjG1vjCIgbvLQgNDbPCMgbvLQgAFvIgHJkyFus5YBbyJZzMnoMSVURzApWRgAuiDXSiHXSZcgwgAiwgCxjkoDbyKAfyLPMasCoQWrAlFVtgggwgCcIKoCFdcYUDPPFkAU3llvAlNBocIAmcgBbwJQRKGqAo4SMTPCAJnUMNAg10oh10mScCDi4uhfAwARuCvu1E0NIAAY1hbr7Q==');
     let builder = beginCell();
     builder.storeRef(__system);
     builder.storeUint(0, 1);
@@ -1689,9 +1761,12 @@ const NftItem_errors: { [key: number]: { message: string } } = {
     137: { message: `Masterchain support is not enabled for this contract` },
     1139: { message: `NFT creation underpriced` },
     2575: { message: `Not from master` },
+    4183: { message: `Mint time limit reached` },
+    5887: { message: `Token price too low` },
     15074: { message: `Not from owner` },
     16095: { message: `non-sequential Collections` },
     27499: { message: `initialized tx need from collection` },
+    29036: { message: `Sbt cannot be transferred` },
     31551: { message: `Creation underpriced` },
     34877: { message: `Collection settings is not setup` },
     39515: { message: `Collection settings is already setup` },
@@ -1708,22 +1783,22 @@ const NftItem_types: ABIType[] = [
     {"name":"Deploy","header":2490013878,"fields":[{"name":"queryId","type":{"kind":"simple","type":"uint","optional":false,"format":64}}]},
     {"name":"DeployOk","header":2952335191,"fields":[{"name":"queryId","type":{"kind":"simple","type":"uint","optional":false,"format":64}}]},
     {"name":"FactoryDeploy","header":1829761339,"fields":[{"name":"queryId","type":{"kind":"simple","type":"uint","optional":false,"format":64}},{"name":"cashback","type":{"kind":"simple","type":"address","optional":false}}]},
-    {"name":"SimpleNftCollection$Data","header":null,"fields":[{"name":"next_item_index","type":{"kind":"simple","type":"uint","optional":false,"format":32}},{"name":"collection_index","type":{"kind":"simple","type":"uint","optional":false,"format":32}},{"name":"owner_address","type":{"kind":"simple","type":"address","optional":true}},{"name":"master_address","type":{"kind":"simple","type":"address","optional":false}},{"name":"royalty_params","type":{"kind":"simple","type":"RoyaltyParams","optional":true}},{"name":"collection_content","type":{"kind":"simple","type":"cell","optional":true}},{"name":"individual_content_url","type":{"kind":"simple","type":"cell","optional":true}},{"name":"mint_limit","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"price","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"is_setup","type":{"kind":"simple","type":"bool","optional":false}}]},
+    {"name":"SimpleNftCollection$Data","header":null,"fields":[{"name":"next_item_index","type":{"kind":"simple","type":"uint","optional":false,"format":32}},{"name":"collection_index","type":{"kind":"simple","type":"uint","optional":false,"format":32}},{"name":"owner_address","type":{"kind":"simple","type":"address","optional":true}},{"name":"master_address","type":{"kind":"simple","type":"address","optional":false}},{"name":"royalty_params","type":{"kind":"simple","type":"RoyaltyParams","optional":true}},{"name":"collection_content","type":{"kind":"simple","type":"cell","optional":true}},{"name":"individual_content_url","type":{"kind":"simple","type":"cell","optional":true}},{"name":"mint_limit","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"price","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"is_setup","type":{"kind":"simple","type":"bool","optional":false}},{"name":"is_sbt","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"mint_time_limit","type":{"kind":"simple","type":"int","optional":false,"format":257}}]},
     {"name":"LogEventMintRecord","header":2743565669,"fields":[{"name":"minter","type":{"kind":"simple","type":"address","optional":false}},{"name":"item_id","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"generate_number","type":{"kind":"simple","type":"int","optional":false,"format":257}}]},
     {"name":"GetRoyaltyParams","header":1765620048,"fields":[{"name":"query_id","type":{"kind":"simple","type":"uint","optional":false,"format":64}}]},
     {"name":"ReportRoyaltyParams","header":2831876269,"fields":[{"name":"query_id","type":{"kind":"simple","type":"uint","optional":false,"format":64}},{"name":"numerator","type":{"kind":"simple","type":"uint","optional":false,"format":16}},{"name":"denominator","type":{"kind":"simple","type":"uint","optional":false,"format":16}},{"name":"destination","type":{"kind":"simple","type":"address","optional":false}}]},
     {"name":"CollectionData","header":null,"fields":[{"name":"next_item_index","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"collection_content","type":{"kind":"simple","type":"cell","optional":false}},{"name":"owner_address","type":{"kind":"simple","type":"address","optional":false}}]},
     {"name":"RoyaltyParams","header":null,"fields":[{"name":"numerator","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"denominator","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"destination","type":{"kind":"simple","type":"address","optional":false}}]},
-    {"name":"CollectionSetupParams","header":512348107,"fields":[{"name":"owner_address","type":{"kind":"simple","type":"address","optional":false}},{"name":"master_address","type":{"kind":"simple","type":"address","optional":false}},{"name":"collection_content","type":{"kind":"simple","type":"cell","optional":false}},{"name":"nft_individual_content_url","type":{"kind":"simple","type":"cell","optional":false}},{"name":"royalty_params","type":{"kind":"simple","type":"RoyaltyParams","optional":false}},{"name":"mint_limit","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"nft_price","type":{"kind":"simple","type":"int","optional":false,"format":257}}]},
-    {"name":"CollectionMintParams","header":783943994,"fields":[{"name":"queryId","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"owner_address","type":{"kind":"simple","type":"address","optional":false}},{"name":"collection_content","type":{"kind":"simple","type":"cell","optional":false}},{"name":"nft_individual_content_url","type":{"kind":"simple","type":"cell","optional":false}},{"name":"royalty_params","type":{"kind":"simple","type":"RoyaltyParams","optional":false}},{"name":"mint_limit","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"nft_price","type":{"kind":"simple","type":"int","optional":false,"format":257}}]},
-    {"name":"Transfer","header":1607220500,"fields":[{"name":"query_id","type":{"kind":"simple","type":"uint","optional":false,"format":64}},{"name":"new_owner","type":{"kind":"simple","type":"address","optional":false}},{"name":"response_destination","type":{"kind":"simple","type":"address","optional":true}},{"name":"custom_payload","type":{"kind":"simple","type":"cell","optional":true}},{"name":"forward_amount","type":{"kind":"simple","type":"uint","optional":false,"format":"coins"}},{"name":"forward_payload","type":{"kind":"simple","type":"slice","optional":false,"format":"remainder"}}]},
+    {"name":"CollectionSetupParams","header":1677038385,"fields":[{"name":"owner_address","type":{"kind":"simple","type":"address","optional":false}},{"name":"master_address","type":{"kind":"simple","type":"address","optional":false}},{"name":"collection_content","type":{"kind":"simple","type":"cell","optional":false}},{"name":"nft_individual_content_url","type":{"kind":"simple","type":"cell","optional":false}},{"name":"royalty_params","type":{"kind":"simple","type":"RoyaltyParams","optional":false}},{"name":"mint_limit","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"nft_price","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"mint_time_limit","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"is_sbt","type":{"kind":"simple","type":"int","optional":false,"format":257}}]},
+    {"name":"CollectionMintParams","header":2856639386,"fields":[{"name":"queryId","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"owner_address","type":{"kind":"simple","type":"address","optional":false}},{"name":"collection_content","type":{"kind":"simple","type":"cell","optional":false}},{"name":"nft_individual_content_url","type":{"kind":"simple","type":"cell","optional":false}},{"name":"royalty_params","type":{"kind":"simple","type":"RoyaltyParams","optional":false}},{"name":"mint_limit","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"mint_time_limit","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"is_sbt","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"nft_price","type":{"kind":"simple","type":"int","optional":false,"format":257}}]},
+    {"name":"Transfer","header":1607220500,"fields":[{"name":"is_sbt","type":{"kind":"simple","type":"int","optional":true,"format":257}},{"name":"query_id","type":{"kind":"simple","type":"uint","optional":false,"format":64}},{"name":"new_owner","type":{"kind":"simple","type":"address","optional":false}},{"name":"response_destination","type":{"kind":"simple","type":"address","optional":true}},{"name":"custom_payload","type":{"kind":"simple","type":"cell","optional":true}},{"name":"forward_amount","type":{"kind":"simple","type":"uint","optional":false,"format":"coins"}},{"name":"forward_payload","type":{"kind":"simple","type":"slice","optional":false,"format":"remainder"}}]},
     {"name":"OwnershipAssigned","header":85167505,"fields":[{"name":"query_id","type":{"kind":"simple","type":"uint","optional":false,"format":64}},{"name":"prev_owner","type":{"kind":"simple","type":"address","optional":false}},{"name":"forward_payload","type":{"kind":"simple","type":"slice","optional":false,"format":"remainder"}}]},
     {"name":"Excesses","header":3576854235,"fields":[{"name":"query_id","type":{"kind":"simple","type":"uint","optional":false,"format":64}}]},
     {"name":"GetStaticData","header":801842850,"fields":[{"name":"query_id","type":{"kind":"simple","type":"uint","optional":false,"format":64}}]},
     {"name":"ReportStaticData","header":2339837749,"fields":[{"name":"query_id","type":{"kind":"simple","type":"uint","optional":false,"format":64}},{"name":"index_id","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"collection","type":{"kind":"simple","type":"address","optional":false}}]},
     {"name":"GetNftData","header":null,"fields":[{"name":"is_initialized","type":{"kind":"simple","type":"bool","optional":false}},{"name":"index","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"collection_address","type":{"kind":"simple","type":"address","optional":false}},{"name":"owner_address","type":{"kind":"simple","type":"address","optional":false}},{"name":"individual_content","type":{"kind":"simple","type":"cell","optional":false}}]},
-    {"name":"CollectionMasterData","header":null,"fields":[{"name":"master","type":{"kind":"simple","type":"address","optional":false}},{"name":"mint_limit","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"price","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"index_in_collection","type":{"kind":"simple","type":"int","optional":false,"format":257}}]},
-    {"name":"NftItem$Data","header":null,"fields":[{"name":"collection_address","type":{"kind":"simple","type":"address","optional":false}},{"name":"item_index","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"is_initialized","type":{"kind":"simple","type":"bool","optional":false}},{"name":"owner","type":{"kind":"simple","type":"address","optional":true}},{"name":"individual_content","type":{"kind":"simple","type":"cell","optional":true}}]},
+    {"name":"CollectionMasterData","header":null,"fields":[{"name":"master","type":{"kind":"simple","type":"address","optional":false}},{"name":"mint_limit","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"price","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"mint_time_limit","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"is_sbt","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"index_in_collection","type":{"kind":"simple","type":"int","optional":false,"format":257}}]},
+    {"name":"NftItem$Data","header":null,"fields":[{"name":"collection_address","type":{"kind":"simple","type":"address","optional":false}},{"name":"item_index","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"is_initialized","type":{"kind":"simple","type":"bool","optional":false}},{"name":"owner","type":{"kind":"simple","type":"address","optional":true}},{"name":"individual_content","type":{"kind":"simple","type":"cell","optional":true}},{"name":"is_sbt","type":{"kind":"simple","type":"int","optional":true,"format":257}}]},
     {"name":"TransferOwner","header":836118768,"fields":[{"name":"new_owner","type":{"kind":"simple","type":"address","optional":false}}]},
     {"name":"Withdraw","header":1318511648,"fields":[{"name":"to","type":{"kind":"simple","type":"address","optional":false}}]},
     {"name":"MasterData","header":null,"fields":[{"name":"master","type":{"kind":"simple","type":"address","optional":false}},{"name":"next_collection_index","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"collection_creation_price","type":{"kind":"simple","type":"int","optional":false,"format":257}}]},
