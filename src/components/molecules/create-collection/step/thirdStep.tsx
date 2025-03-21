@@ -40,8 +40,6 @@ export default function ThirdStep() {
     const [errorMessage, setErrorMessage] = useState('');
     const mintAction = async (collectionUrl: string, itemUrl: string) => {
         setIsLoading(true);
-        const collectionData = await masterContract.newCollectionData();
-        console.log("To mint:", collectionData);
         try {
             if (!wallet) {
                 snackbar.enqueueSnackbar("Please connect your wallet first", { variant: "error", autoHideDuration: 1000 });
@@ -57,7 +55,7 @@ export default function ThirdStep() {
                 item_price: Number(secondStepFormData['PRICE IN TON']),
                 mint_limit: Number(secondStepFormData['MINT LIMIT']),
                 is_sbt: !!secondStepFormData['SBT'],
-                mint_time_limit: Math.round(new Date(String(secondStepFormData['MINT TIME LIMIT'])).getTime() / 1000),
+                mint_time_limit: Number(secondStepFormData['MINT_TIME_LIMIT']) === 0 ? 0 : Math.round(new Date(String(secondStepFormData['MINT_TIME_LIMIT'])).getTime() / 1000),
                 owner_address: wallet,
                 royaltyParams: {
                     numenator: normalizedRoyalty * 10,

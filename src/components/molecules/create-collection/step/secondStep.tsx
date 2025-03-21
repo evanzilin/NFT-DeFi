@@ -10,6 +10,7 @@ import { useCollection } from '@/context/CollectionContext';
 import Help from "@/components/atomics/help";
 import { helpDescription } from "@/data/help";
 import MotionModal from "@/components/atomics/motion-modal";
+
 export default function CreateCollectionSecondStep() {  
     const navigate = useNavigate();
     const { formData: contextFormData, setFormData: setContextFormData } = useCollection();
@@ -23,6 +24,8 @@ export default function CreateCollectionSecondStep() {
         SBT: false,
         ...contextFormData
     });
+
+    console.log("Active form data:", formData)
 
     React.useEffect(() => {
         setContextFormData(formData);
@@ -100,7 +103,7 @@ export default function CreateCollectionSecondStep() {
                         label={input.label} 
                         placeholder={input.placeholder} 
                         essential={input.essential} 
-                        type={input.label === 'MINT TIME LIMIT' ? "datetime-local" : (input.label === 'MINT LIMIT' || input.label === 'ROYALTY_%') ? 'number' : input.type}
+                        type={input.label === 'MINT_TIME_LIMIT' ? "datetime-local" : (input.label === 'MINT LIMIT' || input.label === 'ROYALTY_%') ? 'number' : input.type}
                         inputMode={input.label === 'MINT LIMIT' || input.label === 'ROYALTY_%' ? 'numeric' : undefined}
                         pattern={input.label === 'MINT LIMIT' || input.label === 'ROYALTY_%' ? '[0-9]*' : undefined}
                         value={formData[input.label]}
