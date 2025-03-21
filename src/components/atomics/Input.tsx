@@ -33,9 +33,6 @@ export default function Input({
 }: InputType) {
   
     const [isAgreed, setIsAgreed] = useState(false);
-    useEffect(() => {
-        setIsAgreed(false);
-    }, [isAgreed]);
     const onClick = () => {
         setIsAgreed(!isAgreed);
     };
