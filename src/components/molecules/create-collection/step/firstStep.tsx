@@ -40,6 +40,9 @@ export default function CreateCollectionFirstStep() {
             ...prev,
             [type.toLowerCase()]: file
         }));
+        if (type.toLowerCase() === 'nft') {
+            setImageMimeType(file.type);
+        }
     };
 
       const fileBackendLoad = async () => {
@@ -77,7 +80,8 @@ export default function CreateCollectionFirstStep() {
                 const newIpfsUrls = {
                     cover: urls[0],
                     icon: urls[1],
-                    nft: urls[2]
+                    nft: urls[2],
+                    nftMimeType: imageMimeType
                 };
                 setIpfsUrl(newIpfsUrls);
                 setIpfsUrls(newIpfsUrls);

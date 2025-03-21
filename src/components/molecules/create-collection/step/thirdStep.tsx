@@ -138,6 +138,7 @@ export default function ThirdStep() {
                   trait_type: key,
                   value: value
                 })) as Attribute[],
+                content_type: ipfsUrls.nftMimeType || "image/png"
               },
             };
             const response = await fetch(`${BACKEND_URL}files/loadcollection`, {

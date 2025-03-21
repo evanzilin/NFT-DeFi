@@ -4,6 +4,7 @@ interface IpfsUrls {
     cover: string | null;
     icon: string | null;
     nft: string | null;
+    nftMimeType?: string;
 }
 
 interface FormData {

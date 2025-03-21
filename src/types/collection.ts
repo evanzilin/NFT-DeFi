@@ -52,6 +52,7 @@ export interface ItemFileData {
   marketplace?: string;
   image: string;
   attributes: Attribute[];
+  content_type?: string;
 }
 
 export interface CollectionMintEntry {
