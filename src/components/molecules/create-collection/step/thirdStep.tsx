@@ -38,6 +38,7 @@ export default function ThirdStep() {
     const [showSuccessMessage, setShowSuccessMessage] = useState(false);
     const [showErrorMessage, setShowErrorMessage] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
+    console.log(secondStepFormData, 'secondStepFormData');
     const mintAction = async (collectionUrl: string, itemUrl: string) => {
         setIsLoading(true);
         const collectionData = await masterContract.newCollectionData();
@@ -57,7 +58,7 @@ export default function ThirdStep() {
                 item_price: Number(secondStepFormData['PRICE IN TON']),
                 mint_limit: Number(secondStepFormData['MINT LIMIT']),
                 is_sbt: !!secondStepFormData['SBT'],
-                mint_time_limit: Math.round(new Date(String(secondStepFormData['MINT TIME LIMIT'])).getTime() / 1000),
+                mint_time_limit: Math.round(new Date(String(secondStepFormData['TIME LIMIT'])).getTime() / 1000),
                 owner_address: wallet,
                 royaltyParams: {
                     numenator: normalizedRoyalty * 10,

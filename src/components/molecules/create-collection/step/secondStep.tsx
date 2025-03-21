@@ -46,6 +46,10 @@ export default function CreateCollectionSecondStep() {
             processedValue = numValue > 100 ? '100' : processedValue;
         }
 
+        if (label === 'TIME LIMIT' && typeof value === 'string') {
+            processedValue = value;
+        }
+
         if (label === 'PRICE IN TON' && typeof value === 'string') {
             // Allow only numbers and one decimal point
             processedValue = value.replace(/[^\d.]/g, '');
@@ -54,6 +58,10 @@ export default function CreateCollectionSecondStep() {
             if (parts.length > 2) {
                 processedValue = parts[0] + '.' + parts.slice(1).join('');
             }
+        }
+
+        if (label === 'SBT') {
+            processedValue = value;
         }
 
         setFormData(prev => ({
@@ -100,10 +108,11 @@ export default function CreateCollectionSecondStep() {
                         label={input.label} 
                         placeholder={input.placeholder} 
                         essential={input.essential} 
-                        type={input.label === 'MINT TIME LIMIT' ? "datetime-local" : (input.label === 'MINT LIMIT' || input.label === 'ROYALTY_%') ? 'number' : input.type}
+                        type={input.label === 'TIME LIMIT' ? "datetime-local" : (input.label === 'MINT LIMIT' || input.label === 'ROYALTY_%') ? 'number' : input.type}
                         inputMode={input.label === 'MINT LIMIT' || input.label === 'ROYALTY_%' ? 'numeric' : undefined}
                         pattern={input.label === 'MINT LIMIT' || input.label === 'ROYALTY_%' ? '[0-9]*' : undefined}
                         value={formData[input.label]}
+                        includeAgreement={input.label === 'TIME LIMIT' || input.label === 'MINT LIMIT'}
                         onChange={(e) => handleInputChange(input.label, e.target.value)}
                         onHelpClick={() => {setShowHelp(true); setHelpTitle(input.label)}}
                     />

@@ -7,7 +7,7 @@ export const inputData = [
         type: "number"
     },
     {
-        label: "MINT TIME LIMIT",
+        label: "TIME LIMIT",
         placeholder: "0",
         value: '0',
         essential: false,
