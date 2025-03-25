@@ -33,13 +33,13 @@ const CollectionSkinCard = ({ title, className, item, onClick }: CollectionSkinC
 
     return (
         <div className={`${className} flex flex-col items-center justify-center cursor-pointer ${title === 'BACKGROUND' ? 'w-full h-[132px]' : ''}`} onClick={onClick}>
-            <img src={title === 'AVATAR' ? metadata?.image : metadata?.cover_image || ''} className="w-full" />
+            <img src={title === 'AVATAR' ? metadata?.image : metadata?.cover_image || ''} className="object-contain" />
             <div className="flex flex-col w-full">
-                <div className="flex">
+                <div className="flex items-center justify-center">
                     {metadata?.name && metadata?.name.length > 7 ? (
                         <>
-                            <p className="text-[12px] w-[calc(100%-10px)] truncate">{metadata?.name.slice(0, -3)}</p>
-                            <p className="text-[12px]">{metadata?.name.slice(-3)}</p>
+                            <span className="text-[12px]">{metadata?.name.slice(0, -3)}..</span>
+                            <span className="text-[12px]">{metadata?.name.slice(-3)}</span>
                         </>
                     ) : (
                         <p className="text-[12px]">{metadata?.name || 'UNKNOWN'}</p>
