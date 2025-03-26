@@ -55,7 +55,7 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
     const [currentPage, setCurrentPage] = useState(0);
     const [isLoadingItems, setIsLoadingItems] = useState(false);
     const [imageMimeType, setImageMimeType] = React.useState<string>();
-    const [previewImage, setPreviewImage] = React.useState<string>(generateBlackSquare(128, 128));
+    const [previewImage, setPreviewImage] = React.useState<string>(generateBlackSquare(128, 128, false) as string);
 
     useEffect(() => {
         if (collectionInfo?.data_url && collectionInfo?.item_data_url) {

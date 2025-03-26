@@ -1,9 +1,10 @@
 import React, { createContext, useContext, useState, useCallback } from 'react';
 
-interface IpfsUrls {
+export interface IpfsUrls {
     cover: string | null;
     icon: string | null;
     nft: string | null;
+    content?: string;
     nftMimeType?: string;
 }
 

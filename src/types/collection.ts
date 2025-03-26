@@ -53,6 +53,7 @@ export interface ItemFileData {
   image: string;
   attributes: Attribute[];
   content_type?: string;
+  content_url?: string;
 }
 
 export interface CollectionMintEntry {

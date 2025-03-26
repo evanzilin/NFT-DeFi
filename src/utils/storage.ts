@@ -71,31 +71,64 @@ export function removeCollection(collection: string): void {
     window.dispatchEvent(updateEvent)
 }
 
-export const generateBlackSquare = (width: number, height: number): string => {
+export const generateBlackSquare = (width: number, height: number, returnAsFile: boolean = false): string | File => {
     const canvas = document.createElement("canvas");
     canvas.width = width;
     canvas.height = height;
     const ctx = canvas.getContext("2d");
-  
     if (ctx) {
-      ctx.fillStyle = "#000"; // Чёрный цвет
+      ctx.fillStyle = "black";
       ctx.fillRect(0, 0, width, height);
     }
-  
-    return canvas.toDataURL("image/png");
+    
+    const imageDataUrl = canvas.toDataURL("image/png");
+    
+    if (returnAsFile) {
+      return new File([canvasToBlob(canvas)], "black_square.png", { type: "image/png" });
+    }
+    return imageDataUrl;
   };
+  
+  const canvasToBlob = (canvas: HTMLCanvasElement): Blob => {
+    const dataUrl = canvas.toDataURL("image/png");
+    const byteString = atob(dataUrl.split(",")[1]);
+    const mimeString = dataUrl.split(",")[0].split(":")[1].split(";")[0];
+    const arrayBuffer = new ArrayBuffer(byteString.length);
+    const uint8Array = new Uint8Array(arrayBuffer);
+    for (let i = 0; i < byteString.length; i++) {
+      uint8Array[i] = byteString.charCodeAt(i);
+    }
+    return new Blob([uint8Array], { type: mimeString });
+  };;
 
-export const getVideoFrame = (videoSrc: string, seekTime = 0.1): Promise<string> => {
+  export const getVideoFrame = (videoInput: string | File, seekTime = 0.1, returnAsFile = false): Promise<string | File> => {
     return new Promise((resolve) => {
       const video = document.createElement("video");
-      video.src = videoSrc;
       video.crossOrigin = "anonymous";
       video.muted = true;
       video.preload = "metadata";
   
-      video.onloadeddata = () => {
-        video.currentTime = seekTime;
+      const loadVideo = (src: string) => {
+        video.src = src;
+        video.onloadeddata = () => {
+          video.currentTime = seekTime;
+        };
       };
+  
+      if (typeof videoInput === "string") {
+        loadVideo(videoInput);
+      } else {
+        const fileReader = new FileReader();
+        fileReader.onload = (event) => {
+          if (event.target?.result) {
+            loadVideo(event.target.result as string);
+          } else {
+            resolve(generateBlackSquare(256, 256, returnAsFile));
+          }
+        };
+        fileReader.onerror = () => resolve(generateBlackSquare(256, 256, returnAsFile));
+        fileReader.readAsDataURL(videoInput);
+      }
   
       video.onseeked = () => {
         const canvas = document.createElement("canvas");
@@ -105,17 +138,24 @@ export const getVideoFrame = (videoSrc: string, seekTime = 0.1): Promise<string>
   
         if (ctx) {
           ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-          resolve(canvas.toDataURL("image/png"));
+          const imageDataUrl = canvas.toDataURL("image/png");
+          
+          if (returnAsFile) {
+            fetch(imageDataUrl)
+              .then(res => res.blob())
+              .then(blob => resolve(new File([blob], "frame.png", { type: "image/png" })))
+              .catch(() => resolve(generateBlackSquare(256, 256, returnAsFile)));
+          } else {
+            resolve(imageDataUrl);
+          }
         } else {
-          resolve(generateBlackSquare(256, 256));
+          resolve(generateBlackSquare(256, 256, returnAsFile));
         }
       };
   
-      video.onerror = () => {
-        resolve(generateBlackSquare(256, 256));
-      };
+      video.onerror = () => resolve(generateBlackSquare(256, 256, returnAsFile));
     });
-};;
+  };;
 
 export async function imageVideoPreloader (url: string): Promise<{
     mimeType: string;
@@ -133,11 +173,11 @@ export async function imageVideoPreloader (url: string): Promise<{
 
     if (mimeType.startsWith("video/")) {
         return new Promise((resolve, reject) => {
-             getVideoFrame(url).then((frame) => {
+             getVideoFrame(url).then((frame: string) => {
                 resolve({ mimeType, file, frame }); 
              }).catch((e) => {
                 console.log(e)
-                const frame = generateBlackSquare(256, 256);
+                const frame = generateBlackSquare(256, 256, false);
                 return { mimeType, file, frame };
              })
         })
