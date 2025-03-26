@@ -43,7 +43,7 @@ export default function MintButton({ className, price, tonPrice, isLoading, onCl
                         <span className={`text-[30px] line-height-1 ${isDisabled ? 'text-[#737373]' : 'text-white'}`}>MINT NFT</span>
                         <span className={`text-[24px] line-height-1 ${isDisabled ? 'text-[#737373]' : 'text-white'}`}>FOR</span>
                         <span className={`text-[24px] line-height-1 text-center ${isDisabled ? 'text-[#737373]' : 'text-white'}`}>{price} TON</span>
-                        <span className={`text-[16px] opacity-[53%] line-height-1 text-center ${isDisabled ? 'text-[#737373]' : 'text-white'}`}>~{tonPrice} $</span>
+                        <span className={`text-[16px] opacity-[53%] line-height-1 text-center ${isDisabled ? 'text-[#737373]' : 'text-white'}`}>~{(tonPrice*price).toFixed(2)} $</span>
                     </>
                 )}
             </div>
