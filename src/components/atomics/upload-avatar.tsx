@@ -71,13 +71,13 @@ export default function UploadAvatar({ title, myNfts, myCollections, onAvatarCha
 
     return (
         <div className="flex flex-col w-full items-center text-[33px] text-white">
-            <div className={`relative ${showCropModal || showConfirmModal ? 'opacity-50 pointer-events-none' : ''}`}>
-                <div className="flex justify-between items-center p-[20px] bg-[#0099FE] w-full relative">
-                    <span>{`EDIT ${title}`}</span>
-                    <CancelButton
-                        onClick={onClose}
-                    />
-                </div>
+            <div className="fixed z-30 flex justify-between items-center p-[20px] bg-[#0099FE] w-full">
+                <span>{`EDIT ${title}`}</span>
+                <CancelButton
+                    onClick={onClose}
+                />
+            </div>
+            <div className={`relative pt-[83px] ${showCropModal || showConfirmModal ? 'hidden pointer-events-none' : ''}`}>
                 <div className="flex flex-col w-full items-center px-[54px]">
                     <div
                         className="flex flex-col w-full text-center items-center justify-center relative cursor-pointer"
@@ -239,18 +239,20 @@ function CropImageModal({ image, title, onClose, onApply }: CropImageModalProps)
             const cropWidth = title === 'BACKGROUND' ? 430 : 150;
             const cropHeight = title === 'BACKGROUND' ? 180 : 150;
 
-            const x = Math.max(0, Math.floor((img.width - cropWidth) / 2));
-            const y = Math.max(0, Math.floor((img.height - cropHeight) / 2));
-
+            // Ensure crop dimensions don't exceed image dimensions
             const finalWidth = Math.min(cropWidth, img.width);
             const finalHeight = Math.min(cropHeight, img.height);
+
+            // Calculate center position
+            const centerX = Math.max(0, (img.width - finalWidth) / 2);
+            const centerY = Math.max(0, (img.height - finalHeight) / 2);
 
             setCrop({
                 unit: 'px',
                 width: finalWidth,
                 height: finalHeight,
-                x: x,
-                y: y
+                x: centerX,
+                y: centerY
             });
         };
         img.src = image;
@@ -305,7 +307,7 @@ function CropImageModal({ image, title, onClose, onApply }: CropImageModalProps)
     };
 
     return (
-        <div className="fixed bottom-0 bg-black bg-opacity-50 flex items-center justify-center z-50 w-full max-w-[430px] mx-auto">
+        <div className="fixed bg-black bg-opacity-50 flex items-center justify-center z-50 w-full max-w-[430px] mx-auto">
             <div className="bg-black w-full">
                 <div className="flex justify-between items-center px-[20px] py-[10px] bg-[#0099FE] w-full relative">
                     <span>CROP IMAGE</span>
@@ -316,8 +318,8 @@ function CropImageModal({ image, title, onClose, onApply }: CropImageModalProps)
                         crop={crop}
                         onChange={(_, percentCrop) => setCrop(percentCrop)}
                         onComplete={(c) => setCompletedCrop(c)}
-                        aspect={title === 'BACKGROUND' ? 430 / 180 : 1}
-                        locked={true}
+                        aspect={title === 'BACKGROUND' ? 16/7 : 1}
+                        locked={false}
                         className="w-full h-full"
                     >
                         <img
@@ -335,7 +337,7 @@ function CropImageModal({ image, title, onClose, onApply }: CropImageModalProps)
                         />
                     </ReactCrop>
                 </div>
-                <div className="flex justify-center items-center p-[50px]">
+                <div className="flex justify-center items-center px-[50px]">
                     <Button
                         className="w-full custom-aspect-320-63 text-[24px] hover:cursor-pointer hover:scale-105 transition-transform duration-300 ease-in-out"
                         image="/assets/button.svg"
