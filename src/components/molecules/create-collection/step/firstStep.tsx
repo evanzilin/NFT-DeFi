@@ -45,7 +45,7 @@ export default function CreateCollectionFirstStep() {
 
     const handleFileUpload = async (file: File, type: string) => {
         if (type.toLowerCase() === 'nft') {
-            if (!imageMimeType) setImageMimeType(file.type);
+            setImageMimeType(prev => prev || file.type);
             if (file.type=== "video/mp4") {
                const videoFrame = await getVideoFrame(file, 1, true);
                if (typeof videoFrame === "string") return;
