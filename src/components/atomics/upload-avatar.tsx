@@ -70,7 +70,7 @@ export default function UploadAvatar({ title, myNfts, myCollections, onAvatarCha
     };
 
     return (
-        <div className="flex flex-col w-full items-center text-[33px] text-white">
+        <div className="flex flex-col w-full items-center text-[28px] text-white">
             <div className="fixed z-30 flex justify-between items-center p-[20px] bg-[#0099FE] w-full">
                 <span>{`EDIT ${title}`}</span>
                 <CancelButton
