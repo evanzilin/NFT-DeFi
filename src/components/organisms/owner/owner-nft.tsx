@@ -5,33 +5,27 @@ import { useNavigate, useParams } from "react-router-dom";
 import { OwnerNftData } from "@/types";
 import { useOwner } from "@/context/OwnerContext";
 import LoadMoreButton from "@/components/atomics/load-more-button";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useWallet } from "@/context/WalletContext";
 import CollapsibleGroup from "@/components/atomics/collapsible-group";
 interface OwnerNftType {
     itemsData: OwnerNftData[];
 }
 
+const limit_count = 8;
 export default function OwnerNft({ itemsData }: OwnerNftType) {
     const navigate = useNavigate();
     const { isEditView, isOwnerView } = useOwner();
     const { walletAddress } = useWallet();
     const { address } = useParams();
-    const [displayCount, setDisplayCount] = React.useState(8);
-    const [isLoading, setIsLoading] = React.useState(false);
-    const [showOwnerView, setShowOwnerView] = React.useState(false);
+    const [displayCount, setDisplayCount] = useState(0);
+    const [isLoading, setIsLoading] = useState(false);
+    const [showOwnerView, setShowOwnerView] = useState(false);
 
-    const handleLoadMore = () => {
-        setIsLoading(true);
-        setTimeout(() => {
-            if (displayCount <= itemsData.length) {
-                setDisplayCount(8);
-            } else {
-                setDisplayCount(prev => Math.min(prev + 4, itemsData.length));
-            }
-            setIsLoading(false);
-        }, 300);
-    };
+    console.log(displayCount)
+    useEffect(() => {
+        setDisplayCount(Math.min(limit_count, itemsData.length))
+    }, [itemsData])
 
     useEffect(() => {
         if (walletAddress) {
@@ -42,6 +36,19 @@ export default function OwnerNft({ itemsData }: OwnerNftType) {
             }
         }
     }, [walletAddress, address]);
+
+    const handleLoadMore = () => {
+        setIsLoading(true);
+        setTimeout(() => {
+            if (displayCount >= itemsData.length) {
+                setDisplayCount(limit_count);
+            } else {
+                setDisplayCount(prev => Math.min(prev + limit_count/2, itemsData.length));
+            }
+            setIsLoading(false);
+        }, 300);
+    };
+
 
     return (
         <CollapsibleGroup
@@ -64,7 +71,7 @@ export default function OwnerNft({ itemsData }: OwnerNftType) {
                         />
                     ))}
                 </div>
-                {itemsData.length > 8 && (
+                {itemsData.length > limit_count && (
                     <LoadMoreButton
                         isLoading={isLoading}
                         hasMore={displayCount < itemsData.length}

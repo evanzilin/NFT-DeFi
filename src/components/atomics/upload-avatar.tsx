@@ -70,14 +70,14 @@ export default function UploadAvatar({ title, myNfts, myCollections, onAvatarCha
     };
 
     return (
-        <div className="flex flex-col w-full items-center text-[33px] text-white">
-            <div className="fixed z-30 flex justify-between items-center p-[20px] bg-[#0099FE] w-full">
+        <div className="flex flex-col w-full items-center text-[28px] text-white">
+            <div className="fixed top-0 left-0 right-0 z-30 flex justify-between items-center p-[20px] pointer-events-none bg-[#0099FE] max-w-[430px] mx-auto">
                 <span>{`EDIT ${title}`}</span>
                 <CancelButton
                     onClick={onClose}
                 />
             </div>
-            <div className={`relative pt-[83px] ${showCropModal || showConfirmModal ? 'hidden pointer-events-none' : ''}`}>
+            <div className={`relative pt-[83px] w-full ${showCropModal || showConfirmModal ? 'hidden pointer-events-none' : ''}`}>
                 <div className="flex flex-col w-full items-center px-[54px]">
                     <div
                         className="flex flex-col w-full text-center items-center justify-center relative cursor-pointer"
