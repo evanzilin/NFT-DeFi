@@ -62,11 +62,11 @@ export default function Nft({
 
   useEffect(() => {
     if (nftContent?.image) {
-      imageVideoPreloader(nftContent.image)
+      imageVideoPreloader(nftContent?.content_url || nftContent.image)
         .then((data) => {
           setImageMimeType(data.mimeType);
           if (data.mimeType.startsWith("video/")) {
-            setPreviewImage(data.frame || `${nftContent.image}?preview=true`);
+            setPreviewImage(data.frame || `${nftContent?.content_url || nftContent.image}?preview=true`);
           }
         })
         .catch((e) => console.log(e));
@@ -125,7 +125,7 @@ export default function Nft({
             )}
             <video
               ref={(el) => setVideoRef(el)}
-              src={nftContent?.image}
+              src={nftContent?.content_url || nftContent?.image}
               controls
               className="w-full h-full object-cover"
               autoPlay={!isIOS}
