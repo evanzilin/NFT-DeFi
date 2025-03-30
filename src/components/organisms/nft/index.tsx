@@ -130,6 +130,8 @@ export default function Nft({
               className="w-full h-full object-cover"
               autoPlay={!isIOS}
               muted
+              playsInline={true}
+              loop={true}
               onLoadedData={() => setIsVideoLoaded(true)}
             />
           </>
