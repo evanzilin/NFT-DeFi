@@ -61,6 +61,15 @@ export default function Nft({
   }, []);
 
   useEffect(() => {
+    if (videoRef && isIOS) {
+      videoRef.muted = true; // Убеждаемся, что видео выключено
+      videoRef.play().catch(() => {
+        console.log("Autoplay blocked on iOS, waiting for user interaction.");
+      });
+    }
+  }, [videoRef, isIOS]);
+
+  useEffect(() => {
     if (nftContent?.image) {
       imageVideoPreloader(nftContent?.content_url || nftContent.image)
         .then((data) => {
