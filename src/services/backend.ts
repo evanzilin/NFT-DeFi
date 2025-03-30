@@ -710,7 +710,7 @@ class BackendService {
 
   public async getAvailableTrackingCollcetions(owner: string): Promise<CollectionTrackData[]> {
     return new Promise((resolve) => {
-      this.get(`skins/available${owner}`)
+      this.get(`skins/available/${owner}`)
         .then((result) => {
           resolve(result.collections);
         })

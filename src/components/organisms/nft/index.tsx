@@ -126,12 +126,14 @@ export default function Nft({
             <video
               ref={(el) => setVideoRef(el)}
               src={nftContent?.content_url || nftContent?.image}
-              controls
+              controls={true}
+              preload="metadata"
               className="w-full h-full object-cover"
               autoPlay={!isIOS}
-              muted
+              muted={true}
               playsInline={true}
               loop={true}
+              poster={nftContent?.image}
               onLoadedData={() => setIsVideoLoaded(true)}
             />
           </>
