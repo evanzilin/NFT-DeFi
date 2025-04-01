@@ -134,17 +134,18 @@ export default function Nft({
             )}
             <video
               ref={(el) => setVideoRef(el)}
-              src={nftContent?.content_url || nftContent?.image}
-              controls={true}
-              preload="metadata"
               className="w-full h-full object-cover"
-              autoPlay={!isIOS}
-              muted={true}
-              playsInline={true}
-              loop={true}
+              controls 
+              autoPlay 
+              playsInline 
+              muted 
+              loop
               poster={nftContent?.image}
               onLoadedData={() => setIsVideoLoaded(true)}
-            />
+            >
+              <source src={nftContent?.content_url || nftContent?.image} 
+               type="video/mp4" />
+            </video>
           </>
         ) : (
           <img
