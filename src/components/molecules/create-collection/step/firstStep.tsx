@@ -29,7 +29,12 @@ export default function CreateCollectionFirstStep() {
         content: null
     });
  
-    const isAllUploaded = Object.values(uploadedFiles).every(value => value);
+    const isAllUploaded = React.useMemo(() => {
+        const { cover, icon, nft, content } = uploadedFiles;
+        return cover !== null && 
+               icon !== null && 
+               (nft !== null || content !== null);
+    }, [uploadedFiles]);
 
     const [showHelp, setShowHelp] = React.useState(false);
 
@@ -42,6 +47,15 @@ export default function CreateCollectionFirstStep() {
 
     const [isLoading, setIsLoading] = React.useState(false);
     const [isUploaded, setIsUploaded] = React.useState(false);
+
+    const handleRemoveFile = (item:any) => {
+        setUploadedFiles(prev => ({
+            ...prev,
+            [item.text.toLowerCase()]: null
+        }))
+        setIsUploaded(false);
+        
+    }
 
     const handleFileUpload = async (file: File, type: string) => {
         if (type.toLowerCase() === 'nft') {
@@ -65,7 +79,7 @@ export default function CreateCollectionFirstStep() {
     };
 
       const fileBackendLoad = async () => {
-        if (!uploadedFiles.cover || !uploadedFiles.icon || !uploadedFiles.nft) {
+        if (!uploadedFiles.cover || !uploadedFiles.icon || !(uploadedFiles.nft || uploadedFiles.content)) {
            console.log("Please upload all files");
             return;
         }
@@ -78,10 +92,13 @@ export default function CreateCollectionFirstStep() {
             console.log(uploadedFiles);
             formData.append("files", uploadedFiles.cover, "collectionBackgroundUrl");
             formData.append("files", uploadedFiles.icon, "collectionPhotoUrl");
-            formData.append("files", uploadedFiles.nft, "itemPhotoUrl");
+            if(uploadedFiles.nft){
+                formData.append("files", uploadedFiles.nft, "itemPhotoUrl");
+            }
             if (uploadedFiles.content) {
                 formData.append("files", uploadedFiles.content, "videoContent");
             }
+
             console.log(formData);
             for (let pair of formData.entries()) {
                 console.log(pair[0], pair[1]); // This will show each file entry
@@ -156,10 +173,7 @@ export default function CreateCollectionFirstStep() {
                         enableVideo={item.enableVideo}
                         text={item.text}
                         onUpload={(file) => handleFileUpload(file, item.text)}
-                        onRemove={() => setUploadedFiles(prev => ({
-                            ...prev,
-                            [item.text.toLowerCase()]: null
-                        }))}
+                        onRemove={() => handleRemoveFile(item) }
                     />
                 ))}
             </div>
