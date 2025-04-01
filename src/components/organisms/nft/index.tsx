@@ -125,13 +125,13 @@ export default function Nft({
       <div className="w-full aspect-square relative">
         {imageMimeType?.startsWith("video/") ? (
           <>
-            {!isVideoLoaded && previewImage && (
+            {/* !isVideoLoaded && previewImage && (
               <img
                 src={previewImage}
                 alt="Video Preview"
                 className="w-full h-full object-cover absolute"
               />
-            )}
+            ) */}
             <video
               ref={(el) => setVideoRef(el)}
               className="w-full h-full object-cover"
