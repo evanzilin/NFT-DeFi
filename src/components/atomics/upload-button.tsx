@@ -1,6 +1,7 @@
 import * as React from "react";
 import CancelButton from "./cancel-button";
 import { useSnackbar } from "notistack";
+import { getVideoFrame } from "@/utils/storage";
 
 type Props = {
     className?: string;
@@ -23,18 +24,41 @@ export default function UploadButton({
 }: Props) {
     const fileInputRef = React.useRef<HTMLInputElement>(null);
     const [selectedImage, setSelectedImage] = React.useState<string | null>(null);
+    const [uploadMimeType, setMimeType] = React.useState<string>();
     const { enqueueSnackbar } = useSnackbar();
+
     const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
-    if (!file) return;
-        // Check file size (convert maxFileSize from KB to bytes)
-    if (maxFileSize && file.size > maxFileSize * 1024*1024) {
-        enqueueSnackbar(`File size must be less than ${maxFileSize}MB`, { variant: 'error', autoHideDuration: 1000 });
-        return;
-    }
-   
-   setSelectedImage(URL.createObjectURL(file));
-   onUpload?.(file);
+        if (!file) return;
+
+        // Check file size (convert maxFileSize from MB to bytes)
+        if (maxFileSize && file.size > maxFileSize * 1024 * 1024) {
+            enqueueSnackbar(`File size must be less than ${maxFileSize}MB`, { 
+                variant: 'error', 
+                autoHideDuration: 1000 
+            });
+            return;
+        }
+
+        // Store MIME type
+        setMimeType(file.type);
+
+        if (file.type.startsWith('video/') && enableVideo) {
+            try {
+                const thumbnail = (await getVideoFrame(file, 1, false)) as string;
+                setSelectedImage(thumbnail);
+            } catch (error) {
+                enqueueSnackbar('Failed to generate video thumbnail', { 
+                    variant: 'error', 
+                    autoHideDuration: 1000 
+                });
+                return;
+            }
+        } else {
+            setSelectedImage(URL.createObjectURL(file));
+        }
+
+        onUpload?.(file);
     };
 
     const handleCancelClick = (e: React.MouseEvent<HTMLElement>) => {
@@ -43,14 +67,15 @@ export default function UploadButton({
         if (selectedImage) {
             URL.revokeObjectURL(selectedImage);
             setSelectedImage(null);
+            setMimeType(undefined);
             onRemove?.();
         }
     };
 
     return (
-        <div className={`${className}`} >
+        <div className={`${className}`}>
             <div className="relative hover:cursor-pointer w-full aspect-square flex justify-center items-center hover:scale-105 transition-transform duration-300 ease-in-out" 
-                onClick={() => {fileInputRef.current?.click(); }}>
+                onClick={() => { fileInputRef.current?.click(); }}>
                 {selectedImage ? (
                     <>
                         <img 
@@ -59,7 +84,7 @@ export default function UploadButton({
                             className="w-full h-full object-cover opacity-[40%]"
                         /> 
                         <div className="absolute top-0 left-0 w-full h-full">
-                            <img src="/assets/avatar-bg.png" alt="Delete Icon" />
+                            <img src="/assets/avatar-bg.png" alt="Background" />
                         </div>
                         <div className="absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%]">
                             <img src="/assets/check-icon.svg" alt="Check Icon" />
@@ -76,7 +101,7 @@ export default function UploadButton({
                         <input
                             ref={fileInputRef}
                             type="file"
-                            accept={enableVideo ?  "video/*, image/*" : "image/*"}
+                            accept={enableVideo ? "video/*, image/*" : "image/*"}
                             className="hidden"
                             onChange={handleFileUpload}
                         />
@@ -96,7 +121,6 @@ export default function UploadButton({
             <div className="flex justify-center items-center text-[20px] pt-[10px]">
                 <span className={`text-sm ${selectedImage ? 'text-[#484848]' : ''}`}>{text}</span>
             </div>
-
         </div>
     )
 }
