@@ -35,7 +35,7 @@ export default function Nft({
     useState<CollectionFileData | null>(null);
   const [imageMimeType, setImageMimeType] = useState<string>();
   const [isIOS, setIsIOS] = useState<boolean>(false);
-  const [videoRef, setVideoRef] = useState<HTMLVideoElement | null>(null);
+  const [videoRef, setVideoRef] = useState<HTMLVideoElement | undefined>(undefined);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [isVideoLoaded, setIsVideoLoaded] = useState<boolean>(false);
 
@@ -63,9 +63,9 @@ export default function Nft({
   useEffect(() => {
     if (videoRef && isIOS) {
       videoRef.muted = true; // Убеждаемся, что видео выключено
-      videoRef.play().catch(() => {
+      /* videoRef.play().catch(() => {
         console.log("Autoplay blocked on iOS, waiting for user interaction.");
-      });
+      }); */
     }
   }, [videoRef, isIOS]);
 
@@ -73,7 +73,7 @@ export default function Nft({
     if (nftContent?.image) {
       imageVideoPreloader(nftContent?.content_url || nftContent.image)
         .then((data) => {
-          setImageMimeType(data.mimeType);
+          setImageMimeType(data.mimeType || "image/png");
           if (data.mimeType.startsWith("video/")) {
             setPreviewImage(data.frame || `${nftContent?.content_url || nftContent.image}?preview=true`);
           }
@@ -120,34 +120,25 @@ export default function Nft({
       ));
   };
 
+  const videoPack = () => (
+    <video
+      className="w-full h-full object-cover"
+      controls
+      autoPlay
+      playsInline
+      muted
+      loop
+      poster={nftContent?.image}
+      onLoadedData={() => setIsVideoLoaded(true)}
+    >
+      <source src={nftContent?.content_url || nftContent?.image} type="video/mp4" />
+    </video>
+  );
+
   return (
     <article className="nft-container">
       <div className="w-full aspect-square relative">
-        {imageMimeType?.startsWith("video/") ? (
-          <>
-            {/* !isVideoLoaded && previewImage && (
-              <img
-                src={previewImage}
-                alt="Video Preview"
-                className="w-full h-full object-cover absolute"
-              />
-            ) */}
-            <video
-              ref={(el) => setVideoRef(el)}
-              className="w-full h-full object-cover"
-              controls 
-              autoPlay 
-              playsInline 
-              muted 
-              loop
-              poster={nftContent?.image}
-              onLoadedData={() => setIsVideoLoaded(true)}
-            >
-              <source src={nftContent?.content_url || nftContent?.image} 
-               type="video/mp4" />
-            </video>
-          </>
-        ) : (
+        {!imageMimeType || imageMimeType.startsWith("video/") ? videoPack() : (
           <img
             src={nftContent?.image}
             alt={nftContent?.name || "NFT Image"}
