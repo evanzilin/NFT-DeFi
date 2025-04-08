@@ -21,6 +21,7 @@ export default function CreateCollection() {
 
     React.useEffect(() => {
         backend.getAllLastCollections().then((collections) => {
+            console.log(collections, "________________________collections12345____________________");
             setLastCollections(collections);
         });
     }, []);

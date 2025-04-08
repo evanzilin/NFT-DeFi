@@ -28,28 +28,53 @@ export const ConfirmModal = ({ onClose, onApply, item, title }: ConfirmModalProp
         fetchNFTData();
     }, [item]);
 
+    const linkify = (text: string) => {
+        if (!text) return '';
+        
+        const urlRegex = /(https?:\/\/[^\s]+)/g;
+        const parts = text.split(urlRegex);
+        
+        return parts.map((part, i) => {
+            if (part.match(urlRegex)) {
+                return (
+                    <a 
+                        key={i}
+                        href={part}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[#0099FE] hover:underline"
+                    >
+                        {part}
+                    </a>
+                );
+            }
+            return part;
+        });
+    };
+
     return (
-        <div className="flex flex-col w-full h-full text-[33px] text-white">
-            <div className="flex justify-between items-center p-[20px] bg-[#0099FE] w-full relative">
+        <div className="flex flex-col h-screen">
+            <div className="fixed top-0 left-0 right-0 flex justify-between items-center p-[20px] bg-[#0099FE] w-full">
                 <span>CONFIRM</span>
                 <CancelButton
                     onClick={onClose}
                 />
             </div>
+            <div className="flex flex-col w-full h-full overflow-y-auto mt-[60px] text-[33px] text-white">
+                <span className="text-[26px] p-[20px] text-white">{metadataData?.name}</span>
+                <img src={title === 'AVATAR' ? metadataData?.image : metadataData?.cover_image} alt="nft-image" className="max-w-[430px] max-h-[430px] object-cover" />
+                <div className="flex flex-col w-full text-[15px] p-[20px] text-white">
+                    <p>{linkify(metadataData?.description)}</p>
+                </div>
 
-            <span className="text-[26px] p-[20px] text-white">{metadataData?.name}</span>
-            <img src={title === 'AVATAR' ? metadataData?.image : metadataData?.cover_image} alt="nft-image" className="max-w-[430px] max-h-[430px] object-cover" />
-            <div className="flex flex-col w-full text-[15px] p-[20px] text-white">
-                <p>{metadataData?.description}</p>
-            </div>
-
-            <div className="flex justify-center items-center pb-[50px]">
-                <Button
-                    className="w-full custom-aspect-320-63 text-[24px] hover:cursor-pointer hover:scale-105 transition-transform duration-300 ease-in-out"
-                    image="/assets/button.svg"
-                    text="APPLY"
-                    onClick={onApply}
-                />
+                <div className="flex justify-center items-center pb-[50px]">
+                    <Button
+                        className=" custom-aspect-320-63 text-[24px] hover:cursor-pointer hover:scale-105 transition-transform duration-300 ease-in-out"
+                        image="/assets/button.svg"
+                        text="APPLY"
+                        onClick={onApply}
+                    />
+                </div>
             </div>
         </div>
     );

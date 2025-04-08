@@ -68,6 +68,7 @@ const defaultIncomeData: IncomeData = {
 interface CollectionTrackData {
   address: string; 
   category_id: number;
+  collection_data: CollectionDataCache;
 }
 
 class BackendService {

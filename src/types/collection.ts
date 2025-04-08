@@ -15,6 +15,7 @@ export interface CollectionDataCache {
   next_item_address?: string;
   data_url: string;
   item_data_url?: string;
+  is_sbt?: boolean;
 }
 
 export interface OwnerData {
@@ -97,6 +98,12 @@ export interface MasterStandardData {
 export interface LibItem {
   id: number;
   name: string;
+}
+
+export interface SkinData {
+  address: string;
+  category_id: number;
+  collection_data: CollectionDataCache;
 }
 
 

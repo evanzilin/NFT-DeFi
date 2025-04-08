@@ -4,13 +4,15 @@ import { useNavigate } from "react-router-dom";
 import 'react-image-crop/dist/ReactCrop.css';
 import Button from "./button";
 import CancelButton from "./cancel-button";
-import { CollectionDataCache, OwnerCollectionData, OwnerNftData } from "@/types";
+import { SkinData, CollectionDataCache, OwnerCollectionData, OwnerNftData } from "@/types";
 import { backend } from "@/services/backend";
 import NFTSkinCard from "./nft-skin-card";
 import CollectionSkinCard from "./collection-skin-card";
 import LoadMoreButton from "./load-more-button";
 import { ConfirmModal } from "./confirm-modal";
 import MotionModal from "./motion-modal";
+import { useWallet } from "@/context/WalletContext";
+import { fetchData } from "@/types/collection";
 
 interface UploadAvatarProps {
     title: string,
@@ -24,20 +26,36 @@ export default function UploadAvatar({ title, myNfts, myCollections, onAvatarCha
     const navigate = useNavigate();
     const fileInputRef = React.useRef<HTMLInputElement>(null);
     const [selectedImage, setSelectedImage] = React.useState<string | null>(null);
-    const [selectedSkin, setSelectedSkin] = React.useState<any>(null);
+    const [selectedSkin, setSelectedSkin] = React.useState<CollectionDataCache>();
     const [showCropModal, setShowCropModal] = React.useState(false);
     const [showConfirmModal, setShowConfirmModal] = React.useState(false);
     const [isLoading, setIsLoading] = React.useState(false);
     const [displayCount, setDisplayCount] = React.useState(6);
-    const [lastCollections, setLastCollections] = React.useState<CollectionDataCache[]>([]);
+    const [allSkins, setAllSkins] = React.useState<SkinData[]>([]);
+    const [mySkins, setMySkins] = React.useState<SkinData[]>([]);
+    const { walletAddress } = useWallet();
 
     React.useEffect(() => {
-        backend.getAllLastCollections().then((collections) => {
-            setLastCollections(collections);
+        backend.getTrackingCollcetions().then((allSkins) => {
+            if (title === 'BACKGROUND') {
+                allSkins = allSkins.filter((skin) => skin.category_id === 1);
+            } else {
+                allSkins = allSkins.filter((skin) => skin.category_id === 2);
+            }
+            setAllSkins(allSkins);
         });
+        if (walletAddress) {
+            backend.getAvailableTrackingCollcetions(walletAddress).then((availableSkins) => {
+                if (title === 'BACKGROUND') {
+                    availableSkins = availableSkins.filter((skin) => skin.category_id === 1);
+                } else {
+                    availableSkins = availableSkins.filter((skin) => skin.category_id === 2);
+                }
+                setMySkins(availableSkins);
+            });
+        }
     }, []);
-    console.log(lastCollections, "________________________lastCollections____________________");
-
+    
 
     const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -51,6 +69,28 @@ export default function UploadAvatar({ title, myNfts, myCollections, onAvatarCha
         }
     };
 
+    const handleApplyConfirm = async () => {
+        setShowConfirmModal(false);
+        const dataUrl = selectedSkin?.data_url;
+        if (dataUrl) {
+            try {
+                const data = await fetchData(dataUrl);
+                const response = await fetch(data.image);
+                const blob = await response.blob();
+                const file = new File([blob], 'skin-image.jpg', { type: 'image/jpeg' });
+                
+                const reader = new FileReader();
+                reader.onload = () => {
+                    setSelectedImage(reader.result as string);
+                    setShowCropModal(true);
+                };
+                reader.readAsDataURL(file);
+            } catch (error) {
+                console.error('Error loading skin image:', error);
+            }
+        }
+    };
+
     const handleCropComplete = (croppedFile: File) => {
         onAvatarChange(croppedFile);
         setShowCropModal(false);
@@ -60,14 +100,15 @@ export default function UploadAvatar({ title, myNfts, myCollections, onAvatarCha
     const handleLoadMore = () => {
         setIsLoading(true);
         setTimeout(() => {
-            if (displayCount >= lastCollections.length) {
+            if (displayCount >= allSkins.length) {
                 setDisplayCount(4);
             } else {
-                setDisplayCount(prev => Math.min(prev + 4, lastCollections.length));
+                setDisplayCount(prev => Math.min(prev + 4, allSkins.length));
             }
             setIsLoading(false);
         }, 300);
     };
+
 
     return (
         <div className="flex flex-col w-full items-center text-[28px] text-white">
@@ -110,17 +151,18 @@ export default function UploadAvatar({ title, myNfts, myCollections, onAvatarCha
                         </div>
                     </div>
 
-                    {myNfts.length > 0 && title === 'AVATAR' && (
+                    {mySkins.length > 0 && title === 'AVATAR' && (
                         <div className="flex flex-col items-center justify-center">
                             <span className="py-4">MY SKINS</span>
                             <div className="grid gap-4 w-full grid-cols-2">
-                                {myNfts.map((item) => (
-                                    <NFTSkinCard
+                                {mySkins.map((item) => (
+                                    <CollectionSkinCard
                                         className="text-[16px] text-[#747474]"
                                         key={item.address}
-                                        item={item}
+                                        title={title}
+                                        item={item.collection_data}
                                         onClick={() => {
-                                            setSelectedSkin(item);
+                                            setSelectedSkin(item.collection_data);
                                             setShowConfirmModal(true);
                                         }}
                                     />
@@ -129,18 +171,18 @@ export default function UploadAvatar({ title, myNfts, myCollections, onAvatarCha
                         </div>
                     )}
 
-                    {myCollections.length > 0 && title === 'BACKGROUND' && (
+                    {mySkins.length > 0 && title === 'BACKGROUND' && (
                         <div className="flex flex-col items-center justify-center">
                             <span className="py-4">MY SKINS</span>
                             <div className="grid gap-4 w-full grid-cols-1">
-                                {myCollections.map((item) => (
+                                {mySkins.map((item) => (
                                     <CollectionSkinCard
                                         className="text-[16px] text-[#747474]"
                                         key={item.address}
                                         title={title}
-                                        item={item}
+                                        item={item.collection_data}
                                         onClick={() => {
-                                            setSelectedSkin(item);
+                                            setSelectedSkin(item.collection_data);
                                             setShowConfirmModal(true);
                                         }}
                                     />
@@ -149,44 +191,27 @@ export default function UploadAvatar({ title, myNfts, myCollections, onAvatarCha
                         </div>
                     )}
 
-                    {lastCollections.length > 0 && title === 'AVATAR' && (
-                        <div className="flex flex-col items-center justify-center">
-                            <span className="py-4">ALL SKINS</span>
-                            <div className="grid gap-4 w-full grid-cols-2">
-                                {lastCollections.slice(0, displayCount).map((item) => (
-                                    <CollectionSkinCard
-                                        className="text-[16px] text-[#747474]"
-                                        key={item.address}
-                                        title={title}
-                                        item={item}
-                                        onClick={() => navigate(`/collection/${item.address}`)}
-                                    />
-                                ))}
-                            </div>
+                 
+                    <div className="flex flex-col items-center justify-center">
+                        <span className="py-4">ALL SKINS</span>
+                        <div className={`grid gap-4 w-full grid-cols-${title === 'AVATAR' ? '2' : '1'}`}>
+                            {allSkins.slice(0, displayCount).map((item) => (
+                                <CollectionSkinCard
+                                    className="text-[16px] text-[#747474]"
+                                    key={item.address}
+                                    title={title}
+                                    item={item.collection_data}
+                                    onClick={() => navigate(`/collection/${item.address}`)}
+                                />
+                            ))}
                         </div>
-                    )}
+                    </div>
+                    
 
-                    {lastCollections.length > 0 && title === 'BACKGROUND' && (
-                        <div className="flex flex-col items-center justify-center">
-                            <span className="py-4">ALL SKINS</span>
-                            <div className="grid gap-4 w-full grid-cols-1">
-                                {lastCollections.slice(0, displayCount).map((item) => (
-                                    <CollectionSkinCard
-                                        className="text-[16px] text-[#747474]"
-                                        key={item.address}
-                                        title={title}
-                                        item={item}
-                                        onClick={() => navigate(`/collection/${item.address}`)}
-                                    />
-                                ))}
-                            </div>
-                        </div>
-                    )}
-
-                    {lastCollections.length > 6 && (
+                    {allSkins.length > 6 && (
                         <LoadMoreButton
                             isLoading={isLoading}
-                            hasMore={displayCount < lastCollections.length}
+                            hasMore={displayCount < allSkins.length}
                             onLoadMore={handleLoadMore}
                         />
                     )}
@@ -202,13 +227,11 @@ export default function UploadAvatar({ title, myNfts, myCollections, onAvatarCha
             )}
             <MotionModal
                 isOpen={showConfirmModal}
-                className="fixed left-0 right-0 mx-auto bottom-0 max-w-[430px] w-[100vw] h-[80vh] bg-black flex justify-center z-[999] overflow-y-auto scrollbar-hide"
+                className="z-[150] overflow-y-auto bottom-auto"
             >
                 <ConfirmModal
                     onClose={() => setShowConfirmModal(false)}
-                    onApply={() => {
-                        setShowConfirmModal(false);
-                    }}
+                    onApply={() => handleApplyConfirm()}
                     item={selectedSkin!}
                     title={title}
                 />
