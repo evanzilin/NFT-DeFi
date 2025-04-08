@@ -437,8 +437,6 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
       >
         <UploadAvatar
           title="AVATAR"
-          myNfts={ownerDatas?.items || []}
-          myCollections={ownerDatas?.collections || []}
           onAvatarChange={(file) => {
             updateAvatar(file);
             setShowAvatarModal(false);
@@ -453,8 +451,6 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
       >
         <UploadAvatar
           title="BACKGROUND"
-          myNfts={ownerDatas?.items || []}
-          myCollections={ownerDatas?.collections || []}
           onAvatarChange={(file) => {
             updateBackground(file);
             setShowBackgroundModal(false);

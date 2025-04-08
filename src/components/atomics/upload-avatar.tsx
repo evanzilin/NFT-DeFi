@@ -6,7 +6,6 @@ import Button from "./button";
 import CancelButton from "./cancel-button";
 import { SkinData, CollectionDataCache, OwnerCollectionData, OwnerNftData } from "@/types";
 import { backend } from "@/services/backend";
-import NFTSkinCard from "./nft-skin-card";
 import CollectionSkinCard from "./collection-skin-card";
 import LoadMoreButton from "./load-more-button";
 import { ConfirmModal } from "./confirm-modal";
@@ -16,13 +15,11 @@ import { fetchData } from "@/types/collection";
 
 interface UploadAvatarProps {
     title: string,
-    myNfts: OwnerNftData[],
-    myCollections: OwnerCollectionData[],
     onAvatarChange: (file: File) => void;
     onClose?: () => void;
 }
 
-export default function UploadAvatar({ title, myNfts, myCollections, onAvatarChange, onClose }: UploadAvatarProps) {
+export default function UploadAvatar({ title, onAvatarChange, onClose }: UploadAvatarProps) {
     const navigate = useNavigate();
     const fileInputRef = React.useRef<HTMLInputElement>(null);
     const [selectedImage, setSelectedImage] = React.useState<string | null>(null);
