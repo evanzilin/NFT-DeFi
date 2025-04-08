@@ -38,6 +38,28 @@ const LOAD_MORE_INCREMENT = 4;
 const LOADING_DELAY = 300;
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
+const linkify = (text: string) => {
+    const urlRegex = /(https?:\/\/[^\s]+)/g;
+    const parts = text.split(urlRegex);
+    
+    return parts.map((part, i) => {
+        if (part.match(urlRegex)) {
+            return (
+                <a 
+                    key={i}
+                    href={part}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#0099FE] hover:underline"
+                >
+                    {part}
+                </a>
+            );
+        }
+        return part;
+    });
+};
+
 export default function Mint({ collection, collectionInfo }: MintProps) {
     const navigate = useNavigate();
     const snackbar = useSnackbar();
@@ -359,8 +381,8 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
 
                 <div className="flex flex-col">
                     <span className="text-[24px]">DESCRIPTION:</span>
-                    <p className="font-spline-sans-mono text-[13px]  text-[#757575]">
-                        {stats.description}
+                    <p className="font-spline-sans-mono text-[13px] text-[#757575]">
+                        {linkify(stats.description)}
                     </p>
                 </div>
                 <div className="pt-[20px] pb-[23px] flex pr-[1px] items-end justify-end">

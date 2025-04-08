@@ -90,7 +90,7 @@ export default function TextArea({
         <textarea
           ref={textareaRef}
           onKeyDown={handleKeyDown}
-          className={`${className} w-full ${notEditable && (value?.length ?? 0) > 0 ? 'text-[#757575]' : 'p-[0px]'} ${notEditable ? 'bg-black' : 'bg-[#232323]'} ${isLoading ? 'text-[#484848] cursor-not-allowed' : ''} outline-none text-[13px] font-spline-sans-mono placeholder-[#606060] resize-none whitespace-pre-wrap`}
+          className={`${className} w-full ${notEditable && (value?.length ?? 0) > 0 ? 'text-[#757575]' : 'p-[8px]'} ${notEditable ? 'bg-black' : 'bg-[#232323]'} ${isLoading ? 'text-[#484848] cursor-not-allowed' : ''} outline-none text-[13px] font-spline-sans-mono placeholder-[#606060] resize-none whitespace-pre-wrap`}
           placeholder={placeholder}
           value={value}
           onChange={onChange}

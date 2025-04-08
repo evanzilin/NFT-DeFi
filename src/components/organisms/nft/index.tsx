@@ -102,6 +102,28 @@ export default function Nft({
     )
   } */
 
+  const linkify = (text: string) => {
+      const urlRegex = /(https?:\/\/[^\s]+)/g;
+      const parts = text.split(urlRegex);
+      
+      return parts.map((part, i) => {
+          if (part.match(urlRegex)) {
+              return (
+                  <a 
+                      key={i}
+                      href={part}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#0099FE] hover:underline"
+                  >
+                      {part}
+                  </a>
+              );
+          }
+          return part;
+      });
+  };
+
   const renderMetadata = () => {
       if (!nftContent?.attributes?.length) return null;
       
@@ -190,7 +212,7 @@ export default function Nft({
             <section className="metadata-section">
                 <p className="text-[24px]">DESCRIPTION:</p>
                 <p className="text-[13px] font-spline-sans-mono text-[#757575]">
-                    {nftContent?.description || 'No description available'}
+                    {linkify(nftContent?.description || '')}
                 </p>
                 
                 <div className="pt-[20px]">
