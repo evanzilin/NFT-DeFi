@@ -122,7 +122,7 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
         perPage: INITIAL_DISPLAY_COUNT,
       });
 
-      setItems(newItems);
+      setItems(prevItems => [...prevItems, ...newItems]);
       setCurrentPage((prev) => prev + 1);
     } catch (error) {
       console.error("Error loading items:", error);
@@ -131,9 +131,6 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
     }
   };
 
-  const loadedTotal = currentPage * INITIAL_DISPLAY_COUNT;
-
-  console.log("Page:",  currentPage, loadedTotal)
 
   const loadRoyaltyParams = async () => {
     if (!collection) return;
@@ -459,7 +456,7 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
             />
           ))}
         </div>
-        {stats.minted_nfts > items.length + loadedTotal && (
+        {stats.minted_nfts > items.length && (
           <LoadMoreButton
             isLoading={isLoadingItems}
             hasMore={items.length < stats.minted_nfts}
