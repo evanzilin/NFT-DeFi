@@ -133,6 +133,8 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
 
   const loadedTotal = currentPage * INITIAL_DISPLAY_COUNT;
 
+  console.log("Page:",  currentPage, loadedTotal)
+
   const loadRoyaltyParams = async () => {
     if (!collection) return;
     const royaltyParams = await backend.getCollectionRoyaltyParams(collection);
