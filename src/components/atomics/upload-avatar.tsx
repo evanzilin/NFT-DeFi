@@ -75,13 +75,7 @@ export default function UploadAvatar({ title, onAvatarChange, onClose }: UploadA
                 const response = await fetch(data.image);
                 const blob = await response.blob();
                 const file = new File([blob], 'skin-image.jpg', { type: 'image/jpeg' });
-                
-                const reader = new FileReader();
-                reader.onload = () => {
-                    setSelectedImage(reader.result as string);
-                    setShowCropModal(true);
-                };
-                reader.readAsDataURL(file);
+                onAvatarChange(file);
             } catch (error) {
                 console.error('Error loading skin image:', error);
             }
@@ -224,7 +218,7 @@ export default function UploadAvatar({ title, onAvatarChange, onClose }: UploadA
             )}
             <MotionModal
                 isOpen={showConfirmModal}
-                className="z-[150] overflow-y-auto bottom-auto"
+                className="max-w-[430px] z-[150] overflow-y-auto bottom-auto left-auto right-auto"
             >
                 <ConfirmModal
                     onClose={() => setShowConfirmModal(false)}
