@@ -35,6 +35,12 @@ export interface OwnerFileItem {
   category: PhotoCategories;
 }
 
+export interface HideCollectionRequestData {
+  address: string; // owner
+  collection: string; // collection address
+  hide?: boolean;
+}
+
 interface ReferralStats {
   referrals: number;
   collections: number;
@@ -746,6 +752,10 @@ class BackendService {
           resolve(null)
         })
       })
+  }
+
+  public async hideCollectionByOwner (data: HideCollectionRequestData): Promise<{success: boolean; error?: string}> {
+    return this.post("/user/hidecollection", {...data}, "POST");
   }
   // returning pure image
   public async getSelectedSkinNftFile (owner: string, category: "background" | "avatar" = "background"): Promise<string | null> {

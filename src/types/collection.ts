@@ -16,6 +16,7 @@ export interface CollectionDataCache {
   data_url: string;
   item_data_url?: string;
   is_sbt?: boolean;
+  is_hidden_by_owner?: boolean;
 }
 
 export interface OwnerData {
