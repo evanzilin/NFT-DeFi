@@ -6,10 +6,11 @@ interface MintButtonType {
     price: number; 
     tonPrice: number;
     isLoading: boolean;
+    isSbt: boolean;
     onClick: () => void;
 }
 
-export default function MintButton({ className, price, tonPrice, isLoading, onClick }: MintButtonType) {
+export default function MintButton({ className, price, tonPrice, isLoading, isSbt, onClick }: MintButtonType) {
     const [isDisabled, setIsDisabled] = useState(false);
 
     const handleClick = () => {
@@ -40,7 +41,7 @@ export default function MintButton({ className, price, tonPrice, isLoading, onCl
                     </>
                 ) : (
                     <>
-                        <span className={`text-[30px] line-height-1 ${isDisabled ? 'text-[#737373]' : 'text-white'}`}>MINT NFT</span>
+                        <span className={`text-[30px] line-height-1 ${isDisabled ? 'text-[#737373]' : 'text-white'}`}>{isSbt ? 'MINT SBT' : 'MINT NFT'} </span>
                         <span className={`text-[24px] line-height-1 ${isDisabled ? 'text-[#737373]' : 'text-white'}`}>FOR</span>
                         <span className={`text-[24px] line-height-1 text-center ${isDisabled ? 'text-[#737373]' : 'text-white'}`}>{price} TON</span>
                         <span className={`text-[16px] opacity-[53%] line-height-1 text-center ${isDisabled ? 'text-[#737373]' : 'text-white'}`}>~{(tonPrice*price).toFixed(2)} $</span>

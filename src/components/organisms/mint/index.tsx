@@ -375,6 +375,7 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
             </div>
             <MintButton
               className="w-[60%]"
+              isSbt={stats.is_sbt}
               tonPrice={tonPrice}
               price={stats.price}
               onClick={mintNft}
