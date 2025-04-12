@@ -126,7 +126,7 @@ export default function CreateCollection() {
                             }`}
                             onClick={() => navigate(`/collection/${item.address}`)}
                             data_url={item.data_url}
-                            value={item.price * (item.next_item_index || 0) / 1000000000}
+                            value={item.price  / 1000000000}
                             totalMintCount={item.mint_limit}
                             currentMintedCount={item?.next_item_index ?? 0}
                             
