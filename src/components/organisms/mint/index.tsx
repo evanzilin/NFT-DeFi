@@ -325,7 +325,7 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
         <div className="w-full absolute left-[50%] translate-x-[-50%] translate-y-[-80px] flex flex-col items-center justify-center">
           <PictureAvatar className="w-[160px]" image={stats.image} />
           <div className="text-[32px]">
-            <span>{stats.name}</span>
+            <span className="max-w-[340px] block truncate">{stats.name}</span>
           </div>
           <div className="text-[24px] text-[#6D6D6D]">
             <span>ROYALTY: {royaltyPercent}%</span>
