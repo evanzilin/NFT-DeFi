@@ -142,8 +142,9 @@ export default function Nft({
       ));
   };
 
-  const videoPack = () => (
-    <video
+  const videoPack = () => {
+    if (isIOS) {
+      return <video
       className="w-full h-full object-cover"
       controls
       autoPlay
@@ -155,7 +156,21 @@ export default function Nft({
     >
       <source src={nftContent?.content_url || nftContent?.image} type="video/mp4" />
     </video>
-  );
+    } else {
+      if (!nftContent?.content_url) return null;
+      return <video
+      className="w-full h-full object-cover"
+      controls
+      autoPlay
+      playsInline
+      muted
+      loop
+      poster={nftContent?.image}
+      onLoadedData={() => setIsVideoLoaded(true)}
+    >
+      <source src={nftContent.content_url} type="video/mp4" />
+    </video>
+  }};
 
   return (
     <article className="nft-container">
