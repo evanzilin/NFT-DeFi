@@ -168,6 +168,8 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
           ? (collectionInfo?.mint_limit || 0) -
             (collectionInfo?.next_item_index || 0)
           : 0,
+      mint_time_limit: collectionInfo?.mint_time_limit || 0,
+      is_sbt: collectionInfo?.is_sbt || false,
     }),
     [metadata, itemMetadata, collectionInfo]
   );
@@ -207,6 +209,12 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
 
   console.log("Image for preview: ", stats.nft_image, previewImage);
 
+  const isMintTimeExpired = useMemo(() => {
+    if (!stats.mint_time_limit) return false;
+    const currentTime = Math.round(Date.now() / 1000);
+    return currentTime > stats.mint_time_limit;
+  }, [stats.mint_time_limit]);
+
   const mintNft = async () => {
     if (!collection) {
       console.error("Collection is undefined");
@@ -214,6 +222,13 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
     }
     if (!walletAddress) {
       snackbar.enqueueSnackbar("Please connect your wallet first", {
+        variant: "error",
+        autoHideDuration: 1000,
+      });
+      return;
+    }
+    if (isMintTimeExpired) {
+      snackbar.enqueueSnackbar("Minting time limit has expired", {
         variant: "error",
         autoHideDuration: 1000,
       });
@@ -264,6 +279,19 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
     } finally {
       setIsMinting(false);
     }
+  };
+
+  const formatUTCDate = (timestamp: number) => {
+    if (!timestamp) return 'No time limit';
+    const date = new Date(timestamp);
+    return date.toLocaleString('en-GB', {
+      day: '2-digit',
+      month: '2-digit',
+      year: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: 'UTC'
+    }).replace(',', '') + ' (UTC)';
   };
 
   const handleLoadMore = React.useCallback(() => {
@@ -398,25 +426,31 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
             <span className="text-[20px] text-[#0099FE]">NFT</span>
           </div>
         </div>
+        
+        {stats.mint_time_limit !== 0 && (
+        <div className="flex flex-col items-center justify-center">
+            <span className="text-[20px] text-red-500">!TIME LIMIT:</span>
+            <span className="text-[20px]">{formatUTCDate(stats.mint_time_limit)}</span>
+          </div>
+        )}
 
-        <div className="pt-[30px]">
-          <ContractCard
-            className="w-full pt-[10px] pb-[10px]"
-            length={8}
-            text="CONTRACT"
-            address={stats.contract_address}
-            onClick={() => {}}
-          />
-          <ContractCard
-            className="w-full py-[10px]"
-            length={8}
-            text="OWNER"
-            address={stats.owner_address}
-            onClick={() => {
-              navigate(`/owner/${stats.owner_address}`);
-            }}
-          />
-        </div>
+        <ContractCard
+          className="w-full pt-[10px] pb-[10px]"
+          length={8}
+          text="CONTRACT"
+          address={stats.contract_address}
+          onClick={() => {}}
+        />
+        <ContractCard
+          className="w-full py-[10px]"
+          length={8}
+          text="OWNER"
+          address={stats.owner_address}
+          onClick={() => {
+            navigate(`/owner/${stats.owner_address}`);
+          }}
+        />
+
 
         <div className="flex flex-col">
           <span className="text-[24px]">DESCRIPTION:</span>
