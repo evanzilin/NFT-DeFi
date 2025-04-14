@@ -3,11 +3,10 @@ import PictureAvatar from "@/components/molecules/mint/picture-avatar";
 import MintButton from "@/components/molecules/mint/mint-button";
 import ContractCard from "@/components/atomics/contract-card";
 import Direction from "@/components/atomics/direction";
-import { nftData } from "@/data/nft-data";
 import NFTCard from "@/components/atomics/nft-card";
 import OwnerView from "@/components/atomics/owner-view";
 import { useNavigate } from "react-router-dom";
-import { CollectionDataCache, CollectionFileData, ItemFileData } from "@/types";
+import { CollectionDataCache, ItemFileData } from "@/types";
 import { useCollectionContract } from "@/hooks/useCollectionContract";
 import { useMemo } from "react";
 import clsx from "clsx";
@@ -21,6 +20,7 @@ import { useWallet } from "@/context/WalletContext";
 import ShareUrl from "@/components/atomics/share-url";
 import LoadMoreButton from "@/components/atomics/load-more-button";
 import { generateBlackSquare, imageVideoPreloader } from "@/utils/storage";
+import { GetgemsIcon } from "@/components/atomics/getgems-icon";
 
 interface MintProps {
   collection: string | undefined;
@@ -459,14 +459,12 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
             {linkify(stats.description)}
           </p>
         </div>
-        <div className="pt-[20px] pb-[23px] flex pr-[1px] items-end justify-end">
-          <div className="right-[10px] flex items-center justify-center gap-[10px]">
-            <span className="text-[#0099FE] text-[24px]">MORE</span>
-            <Direction
-              color="#0099FE"
-              className="w-[11px] h-[19px] rotate-[90deg]"
+        <div className="pt-[20px] pb-[23px] flex pr-[1px] gap-[10px] items-center">
+            <GetgemsIcon
+              className="w-[24px] h-[24px]"
+              key="getgems"
             />
-          </div>
+            <a href={`https://getgems.io/collection/${collection}`} target="_blank" rel="noopener noreferrer" className="text-[18px] underline">WATCH ON GETGEMS</a>
         </div>
       </div>
 
