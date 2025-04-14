@@ -1,7 +1,10 @@
 import * as React from "react";
+import {useState, useEffect, useRef, ChangeEvent} from "react";
 import CancelButton from "./cancel-button";
 import { useSnackbar } from "notistack";
 import { getVideoFrame } from "@/utils/storage";
+import MotionModal from "./motion-modal";
+import CropImageModal from "./cropImage";
 
 type Props = {
     className?: string;
@@ -22,12 +25,15 @@ export default function UploadButton({
     onUpload,
     onRemove
 }: Props) {
-    const fileInputRef = React.useRef<HTMLInputElement>(null);
-    const [selectedImage, setSelectedImage] = React.useState<string | null>(null);
-    const [uploadMimeType, setMimeType] = React.useState<string>();
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const [selectedImage, setSelectedImage] = useState<string | null>(null);
+    const [cropImage, setCropImage] = useState<string | null>(null);
+    const [uploadMimeType, setMimeType] = useState<string>();
     const { enqueueSnackbar } = useSnackbar();
+    const [showCropImageModal, setShowCropImageModal] = useState<boolean>(false);
+    
 
-    const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const handleFileUpload = async (event: ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
         if (!file) return;
 
@@ -39,36 +45,59 @@ export default function UploadButton({
             });
             return;
         }
-
+        // Set the selected image and show the crop image modal
+        setShowCropImageModal(true);
+        setSelectedImage(URL.createObjectURL(file));
         // Store MIME type
-        setMimeType(file.type);
+        // setMimeType(file.type);
 
-        if (file.type.startsWith('video/') && enableVideo) {
-            try {
-                const thumbnail = (await getVideoFrame(file, 1, false)) as string;
-                setSelectedImage(thumbnail);
-            } catch (error) {
-                enqueueSnackbar('Failed to generate video thumbnail', { 
-                    variant: 'error', 
-                    autoHideDuration: 1000 
-                });
-                return;
-            }
-        } else {
-            setSelectedImage(URL.createObjectURL(file));
-        }
+        // if (file.type.startsWith('video/') && enableVideo) {
+        //     try {
+        //         const thumbnail = (await getVideoFrame(file, 1, false)) as string;
+        //         setSelectedImage(thumbnail);
+        //     } catch (error) {
+        //         enqueueSnackbar('Failed to generate video thumbnail', { 
+        //             variant: 'error', 
+        //             autoHideDuration: 1000 
+        //         });
+        //         return;
+        //     }
+        // } else {
+        //     setSelectedImage(URL.createObjectURL(file));
+        // }
 
-        onUpload?.(file);
+        // onUpload?.(file);
     };
+
+    const handleApply = (file: File) => {
+        setShowCropImageModal(false);
+        setCropImage(URL.createObjectURL(file));
+        onUpload?.(file);
+    }
+    
+    console.log(selectedImage, "selectedImage");
 
     const handleCancelClick = (e: React.MouseEvent<HTMLElement>) => {
         e.stopPropagation();
         
+        if (cropImage) {
+            URL.revokeObjectURL(cropImage);
+            setCropImage(null);
+            setMimeType(undefined);
+            onRemove?.();
+        }
+    };
+
+    // Add this new function to handle modal close
+    const handleModalClose = () => {
+        setShowCropImageModal(false);
         if (selectedImage) {
             URL.revokeObjectURL(selectedImage);
             setSelectedImage(null);
-            setMimeType(undefined);
-            onRemove?.();
+        }
+        // Reset the file input value
+        if (fileInputRef.current) {
+            fileInputRef.current.value = '';
         }
     };
 
@@ -76,10 +105,10 @@ export default function UploadButton({
         <div className={`${className}`}>
             <div className="relative hover:cursor-pointer w-full aspect-square flex justify-center items-center hover:scale-105 transition-transform duration-300 ease-in-out" 
                 onClick={() => { fileInputRef.current?.click(); }}>
-                {selectedImage ? (
+                {cropImage ? (
                     <>
                         <img 
-                            src={selectedImage} 
+                            src={cropImage} 
                             alt="Uploaded preview" 
                             className="w-full h-full object-cover opacity-[40%]"
                         /> 
@@ -121,6 +150,18 @@ export default function UploadButton({
             <div className="flex justify-center items-center text-[20px] pt-[10px]">
                 <span className={`text-sm ${selectedImage ? 'text-[#484848]' : ''}`}>{text}</span>
             </div>
+           
+            <MotionModal
+                isOpen={showCropImageModal}
+            >
+                <CropImageModal
+                    image={selectedImage || ''}
+                    title={text === 'COVER' ? 'BACKGROUND' : 'AVATAR'}
+                    onClose={handleModalClose}
+                    onApply={handleApply}
+                />
+            </MotionModal>
+            
         </div>
     )
 }

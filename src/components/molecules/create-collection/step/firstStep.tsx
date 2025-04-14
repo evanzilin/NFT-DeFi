@@ -187,7 +187,7 @@ export default function CreateCollectionFirstStep() {
                 
             <div className="flex flex-col justify-center mb-[14px] space-y-4">
                 {['cover', 'icon', 'nft'].map((type) => (
-                    <div key={type} className={`flex flex-col justify-center items-center text-center ${isUploaded ? 'text-white' : 'text-[#0A0A0A]'}`}>
+                    <div key={type} className={`flex flex-col justify-center items-center text-center ${isUploaded ? 'text-white' : 'text-[#2B2B2B]'}`}>
                         <div className="w-full relative text-[24px] uppercase">
                             {type} url
                             {ipfsUrl[type] && <img src="/assets/check-icon.svg" alt="Check Icon" className="absolute top-[4px] left-[15px] w-[24px] h-[24px]"/>}
