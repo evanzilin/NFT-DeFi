@@ -170,6 +170,13 @@ export default function ThirdStep() {
     });
 
     const handleChange = (field: string, value: string) => {
+        if (field === 'collectionName' && value.length > 27) {
+            snackbar.enqueueSnackbar("Collection name cannot exceed 27 characters", { 
+                variant: "error", 
+                autoHideDuration: 2000 
+            });
+            return;
+        }
         setFormData(prev => ({
             ...prev,
             [field]: value
