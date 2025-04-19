@@ -46,7 +46,8 @@ export default function UploadButton({
             return;
         }
         // Set the selected image and show the crop image modal
-        setShowCropImageModal(true);
+        // NOT FOR VIDEO!!!
+        if (!enableVideo) setShowCropImageModal(true);
         setSelectedImage(URL.createObjectURL(file));
         // Store MIME type
         // setMimeType(file.type);
