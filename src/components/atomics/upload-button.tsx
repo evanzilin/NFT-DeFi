@@ -47,25 +47,31 @@ export default function UploadButton({
         }
         // Set the selected image and show the crop image modal
         // NOT FOR VIDEO!!!
-        if (!enableVideo) setShowCropImageModal(true);
-        setSelectedImage(URL.createObjectURL(file));
+        if (!enableVideo) {
+            setShowCropImageModal(true);
+            setSelectedImage(URL.createObjectURL(file));
+        } else {
+        if (file.type.startsWith('video/') && enableVideo) {
+           try {
+                const thumbnail = (await getVideoFrame(file, 1, false)) as string;
+                setSelectedImage(thumbnail);
+             } catch (error) {
+                enqueueSnackbar('Failed to generate video thumbnail', { 
+                    variant: 'error', 
+                    autoHideDuration: 1000 
+                });
+                return;
+             }
+         } else {
+             setSelectedImage(URL.createObjectURL(file));
+         }
+         handleApply (file)
+        }
+
         // Store MIME type
         // setMimeType(file.type);
 
-        // if (file.type.startsWith('video/') && enableVideo) {
-        //     try {
-        //         const thumbnail = (await getVideoFrame(file, 1, false)) as string;
-        //         setSelectedImage(thumbnail);
-        //     } catch (error) {
-        //         enqueueSnackbar('Failed to generate video thumbnail', { 
-        //             variant: 'error', 
-        //             autoHideDuration: 1000 
-        //         });
-        //         return;
-        //     }
-        // } else {
-        //     setSelectedImage(URL.createObjectURL(file));
-        // }
+        
 
         // onUpload?.(file);
     };
