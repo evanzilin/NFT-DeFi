@@ -21,7 +21,7 @@ import { SnackbarProvider, enqueueSnackbar } from "notistack";
 import { useWallet, WalletProvider } from "@/context/WalletContext";
 import WebApp from "@twa-dev/sdk";
 import Version from "./components/atomics/version";
-import { getUrlFromMiniAppParam } from "./utils/telegram";
+import { getUrlFromMiniAppParam, recoverRefParam } from "./utils/telegram";
 import { useTonConnectUI } from "@tonconnect/ui-react";
 import { backend } from "./services/backend";
 import { connector } from "./functions";
@@ -56,17 +56,25 @@ const App = () => {
       }
     }); */
 
-    console.log("History:", window.history, "Platform:", WebApp.platform );
+    // console.log("History:", window.history, "Platform:", WebApp.platform );
 
     connector.onStatusChange((wallet) => {
-      console.log("Connector status changed", wallet?.account, wallet?.connectItems?.tonProof)
+      // console.log("Connector status changed", wallet?.account, wallet?.connectItems?.tonProof);
+      const startParam = WebApp.initDataUnsafe?.start_param;
+      const urlPath = getUrlFromMiniAppParam(startParam || "");
+      // console.log("Path:",urlPath, "Visited:", isVisited);
+      const ref = recoverRefParam(urlPath);
+      console.log("Recovered:", ref);
+      if (ref && wallet?.account) {
+        backend.registerReferral(wallet.account.address, ref)
+      }
     })
 
     const isVisited = sessionStorage.getItem(sesionStorageVisitKey);
 
     console.log("Start param:", startParam, isVisited);
     const urlPath = getUrlFromMiniAppParam(startParam || "");
-    console.log("Path:",urlPath, "Visited:", isVisited);
+
     if (startParam && !isVisited) {
       const urlPath = getUrlFromMiniAppParam(startParam);
       console.log("Path:", urlPath);

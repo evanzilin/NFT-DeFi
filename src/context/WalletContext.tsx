@@ -4,6 +4,7 @@ import { useSnackbar } from 'notistack';
 import { useTonConnect } from "@/hooks/useTonConnect";
 import { formatTonAddress } from "@/utils/common";
 import { backend } from "@/services/backend";
+import { recoverRefParam } from '@/utils/telegram';
 
 interface Wallet {
     account: {
@@ -46,20 +47,23 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     useEffect(() => {
         const checkReferral = async () => {
             if (wallet) {
-                console.log("Init data:", window.Telegram?.WebApp?.initData)
+                // console.log("Init data:", window.Telegram?.WebApp?.initData)
                 try {
                     if(isInTelegram() && window.Telegram?.WebApp?.initData) {
                         const result = await backend.saveTelegram(window.Telegram.WebApp.initData, walletAddress!);
-                        console.log(result);
+                        // console.log(result);
                     }
-                    
+                    //.replace('%3F', '?')
+                    console.log("Path:", document.location.pathname, "Search:", document.location.search);
+                    const ref = recoverRefParam(document.location.pathname);
+                    console.log("Found ref:", ref)
                     const urlParams = new URLSearchParams(window.location.search);
                     const refAddress = urlParams.get('ref');
                     
-                    if(refAddress && refAddress !== walletAddress) {
+                    if(ref || refAddress) {
                         await backend.registerReferral(
                             walletAddress!, 
-                            refAddress  
+                            ref || refAddress || ""
                         );
                         
                         enqueueSnackbar("Referral registered successfully!", { 

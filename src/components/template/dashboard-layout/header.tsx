@@ -47,7 +47,7 @@ export default function Header() {
 
     React.useEffect(() => {
         historyStack = JSON.parse(sessionStorage.getItem(stackKey) || "[]");
-        console.log("Stack from use effect:", historyStack);
+        // console.log("Stack from use effect:", historyStack);
         const updatedStack = [...historyStack, path];
         sessionStorage.setItem(stackKey, JSON.stringify(updatedStack));
         if (path !== "/") {

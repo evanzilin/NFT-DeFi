@@ -28,7 +28,7 @@ export function generateMiniAppCustomUrl (path: string, ref?: string) {
 
 export function getUrlFromMiniAppParam(param: string): string {
     if (!param) return "";
-
+    console.log("Param:", param)
     const paramStr = param.split(miniappUrlParamSeparator); // Разделяем по "_____"
 
     // Заменяем все "__" на "/"
@@ -36,8 +36,22 @@ export function getUrlFromMiniAppParam(param: string): string {
 
     // Добавляем параметр ?ref=, если он есть
     if (paramStr.length > 1) {
-        url += paramStr[1].replace(`ref${refPrefix}`, "?ref=");
+        url += paramStr[1].replace(`ref${refPrefix}`, "?ref=").replace('%3F', '?');
     }
 
     return url;
+}
+
+export function recoverRefParam(url: string) {
+    // Ищем ?ref=... или &ref=..., затем захватываем значение до следующего & или конца строки
+    let parts = url.split('%3F')
+    if (parts.length === 1) {
+        parts = url.split('?')
+    }
+    if (parts.length === 1) {
+        return null;
+    }
+    const match = parts[1].split('=');
+    // console.log("M:", match)
+    return match.length > 1 ? match[1] : null;
 }
