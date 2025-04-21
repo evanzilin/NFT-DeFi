@@ -532,6 +532,19 @@ class BackendService {
     });
   }
 
+  public async getAllLastCollectionsWithOffset(offset = 0, limit = 10): Promise<CollectionDataCache[]> {
+    return new Promise((resolve) => {
+      this.get(`home/lastcollections/${offset}/${limit}`)
+        .then((result) => {
+          resolve(result.collections);
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve([]);
+        });
+    });
+  }
+
   public async getWalletDescription(address: string): Promise<string> {
     return new Promise((resolve) => {
       this.get(`description/${address}`)
