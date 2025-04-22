@@ -406,12 +406,12 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
             ) : (
               <span className="text-[32px]">{stats.total}</span>
             )}
-            <span className="text-[20px] text-[#0099FE]">NFT</span>
+            <span className="text-[20px] text-[#0099FE]">{stats.is_sbt ? 'SBT' : 'NFT'}</span>
           </div>
           <div className="flex flex-col items-center justify-center">
             <span className="text-[24px] text-[#0099FE]">MINTED</span>
             <span className="text-[32px]">{stats.minted_nfts}</span>
-            <span className="text-[20px] text-[#0099FE]">NFT</span>
+            <span className="text-[20px] text-[#0099FE]">{stats.is_sbt ? 'SBT' : 'NFT'}</span>
           </div>
           <div className="flex flex-col items-center justify-center">
             <span className="text-[24px] text-[#0099FE]">AVAILABLE</span>
@@ -426,7 +426,7 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
             ) : (
               <span className="text-[32px]">{stats.available}</span>
             )}
-            <span className="text-[20px] text-[#0099FE]">NFT</span>
+            <span className="text-[20px] text-[#0099FE]">{stats.is_sbt ? 'SBT' : 'NFT'}</span>
           </div>
         </div>
         
