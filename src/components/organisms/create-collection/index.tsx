@@ -11,18 +11,19 @@ import { CollectionDataCache } from "@/types/collection";
 import LoadMoreButton from "@/components/atomics/load-more-button";
 
 export default function CreateCollection() {
+    const displayCount = 4;
     const navigate = useNavigate();
     const { enqueueSnackbar } = useSnackbar();
-    const { wallet, isConnected, toggleMenu } = useWallet(); 
+    const { isConnected, toggleMenu } = useWallet(); 
     const scrollContainerRef = React.useRef<HTMLDivElement>(null);
-    const [displayCount, setDisplayCount] = React.useState(4);
+    const [offset, setOffset] = React.useState(1);
     const [isLoading, setIsLoading] = React.useState(false);
     const [lastCollections, setLastCollections] = React.useState<CollectionDataCache[]>([]);
 
     React.useEffect(() => {
-        backend.getAllLastCollections().then((collections) => {
-            console.log(collections, "________________________collections12345____________________");
+        backend.getAllLastCollectionsWithOffset(0, displayCount).then((collections) => {
             setLastCollections(collections);
+            setOffset(offset + 1);
         });
     }, []);
 
@@ -61,14 +62,16 @@ export default function CreateCollection() {
 
     const handleLoadMore = () => {
         setIsLoading(true);
-        setTimeout(() => {
-            if (displayCount >= lastCollections.length) {
-                setDisplayCount(4);
+
+        backend.getAllLastCollectionsWithOffset(0, displayCount*offset).then((collections) => {
+            setLastCollections(collections);
+            if(collections.length % displayCount == 0){
+                setOffset(offset + 1);
             } else {
-                setDisplayCount(prev => Math.min(prev + 4, lastCollections.length));
+                setOffset(1);
             }
-            setIsLoading(false);
-        }, 300);
+            setIsLoading(false);    
+        });
     };
 
     return (
@@ -118,7 +121,7 @@ export default function CreateCollection() {
                     <span className="text-[30px] text-black">NEW COLLECTIONS</span>
                 </div>
                 <div className="grid grid-cols-2 gap-[10px] transition-all duration-500 ease-in-out">
-                    {lastCollections.slice(0, displayCount).map((item, index) => (
+                    {lastCollections.map((item, index) => (
                         <CollectionCard 
                             key={index}
                             className={`w-full flex-shrink-0 transition-all duration-300 ease-in-out ${
@@ -133,13 +136,13 @@ export default function CreateCollection() {
                         />
                     ))}
                 </div>
-                {lastCollections.length > 4 && (
-                    <LoadMoreButton 
-                        isLoading={isLoading}
-                        hasMore={displayCount < lastCollections.length}
-                        onLoadMore={handleLoadMore}
-                    />
-                )}
+               
+                <LoadMoreButton 
+                    isLoading={isLoading}
+                    hasMore={lastCollections.length % displayCount == 0}
+                    onLoadMore={handleLoadMore}
+                />
+               
             </div>
 
        </div>
