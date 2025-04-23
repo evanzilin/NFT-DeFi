@@ -9,9 +9,11 @@ import { useSnackbar } from "notistack";
 import {backend} from "@/services/backend";
 import { CollectionDataCache } from "@/types/collection";
 import LoadMoreButton from "@/components/atomics/load-more-button";
+import { useCollection } from "@/context/CollectionContext";
 
 export default function CreateCollection() {
     const displayCount = 4;
+    const { initialize } = useCollection();
     const navigate = useNavigate();
     const { enqueueSnackbar } = useSnackbar();
     const { isConnected, toggleMenu } = useWallet(); 
@@ -21,6 +23,7 @@ export default function CreateCollection() {
     const [lastCollections, setLastCollections] = React.useState<CollectionDataCache[]>([]);
 
     React.useEffect(() => {
+        initialize();
         backend.getAllLastCollectionsWithOffset(0, displayCount).then((collections) => {
             setLastCollections(collections);
             setOffset(offset + 1);

@@ -17,6 +17,7 @@ interface CollectionContextType {
     setIpfsUrls: (urls: IpfsUrls) => void;
     formData: FormData;
     setFormData: (data: FormData) => void;
+    initialize: () => void;
 }
 
 const CollectionContext = createContext<CollectionContextType | undefined>(undefined);
@@ -28,6 +29,15 @@ export const CollectionProvider = ({ children }) => {
         nft: null
     });
     const [formData, setFormData] = useState({});
+
+    const initialize = useCallback(() => {
+        setIpfsUrls({
+            cover: null,
+            icon: null,
+            nft: null
+        });
+        setFormData({});
+    }, []);
 
     const updateIpfsUrls = useCallback((urls) => {
         setIpfsUrls(urls);
@@ -44,7 +54,8 @@ export const CollectionProvider = ({ children }) => {
         ipfsUrls,
         formData,
         setIpfsUrls: updateIpfsUrls,
-        setFormData: updateFormData
+        setFormData: updateFormData,
+        initialize
     };
 
     return (
