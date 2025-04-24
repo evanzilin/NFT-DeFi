@@ -14,10 +14,10 @@ interface CollapsibleCardProps {
 export default function CollapsibleCard({ editTitle, viewTitle, children, className, isEditView, viewClassName }: CollapsibleCardProps) {
     const [isOpen, setIsOpen] = React.useState(false);
     return (
-        <div>
+        <div className={className}>
             {isEditView ? (
                 <div className="flex flex-col pb-[22px]">
-                    <div className={`flex justify-between items-center text-[30px] px-[30px]`}>
+                    <div className={`flex justify-between items-center text-[30px]`}>
                         <span>{editTitle}</span>
                         {isOpen ?
                             <MinusButton

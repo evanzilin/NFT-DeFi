@@ -74,7 +74,7 @@ interface ReferralDashboardProps {
                         text={`CLAIM ${referralStats?.total_earned} TON`} 
                     />
                 </div>
-                <span className="absolute right-[-10px] text-[#0099FE] text-[28px] hover:cursor-pointer">?</span>
+                {/* <span className="absolute right-[-10px] text-[#0099FE] text-[28px] hover:cursor-pointer">?</span> */}
             </div>
      </div>
     );
