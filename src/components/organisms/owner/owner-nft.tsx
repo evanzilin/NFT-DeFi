@@ -55,7 +55,7 @@ export default function OwnerNft({ itemsData }: OwnerNftType) {
             isEditView={isEditView}
             editTitle={isOwnerView && showOwnerView ? "MY NFT" : "WALLET NFT"}
             viewTitle={isOwnerView && showOwnerView ? "MY NFT" : "WALLET NFT"}
-            className="w-full px-[30px] text-[30px]"
+            className={`${itemsData.length > 0 ? 'pointer-events-auto' : 'pointer-events-none'}`}
             extendedViewClassName="w-full px-[30px] py-[15px] text-[30px] bg-black text-white"
             collapsedViewClassName="w-full px-[30px] py-[15px] text-[30px] bg-black text-white"
         >

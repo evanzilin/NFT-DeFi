@@ -57,7 +57,7 @@ export default function OwnerCollection({ collectionData }: OwnerCollectionProps
             isEditView={isEditView}
             editTitle={isOwnerView && showOwnerView ? "MY COLLECTION" : "WALLET COLLECT."}
             viewTitle={isOwnerView && showOwnerView ? "MY COLLECTION" : "WALLET COLLECT."}
-            className="w-full px-[30px] text-[30px]"
+            className={`${collectionData.length > 0 ? 'pointer-events-auto' : 'pointer-events-none'}`}
             extendedViewClassName={`w-full px-[30px] py-[15px] text-[30px] ${collectionData.length > 0 ? 'bg-white text-black' : 'bg-black text-white'}`}
             collapsedViewClassName="w-full px-[30px] py-[15px] text-[30px] bg-black text-white"
         >

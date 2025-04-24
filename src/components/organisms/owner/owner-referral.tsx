@@ -22,7 +22,7 @@ export default function OwnerReferral() {
             <CollapsibleCard
                 editTitle="MY REFERRALS"
                 viewTitle="MY REFERRALS"
-                className="w-full px-[30px] text-[30px]"
+                className="w-full"
                 viewClassName="text-[30px]"
                 isEditView={isEditView || showOwnerView}
             >

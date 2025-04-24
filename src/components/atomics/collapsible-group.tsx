@@ -16,10 +16,10 @@ export default function CollapsibleGroup({ editTitle, viewTitle, children, class
     const [isEditOpen, setIsEditOpen] = React.useState(false);
     const [isViewOpen, setIsViewOpen] = React.useState(true);
     return (
-        <div>
+        <div className={className}>
             {isEditView ? (
                 <div className="flex flex-col pb-[22px]">
-                    <div className={`flex justify-between items-center ${className}`}>
+                    <div className={`flex justify-between items-center px-[30px] text-[30px]`}>
                         <span>{editTitle}</span>
                         {isEditOpen ?
                             <MinusButton

@@ -17,7 +17,7 @@ export default function CollapsibleCard({ editTitle, viewTitle, children, classN
         <div>
             {isEditView ? (
                 <div className="flex flex-col pb-[22px]">
-                    <div className={`flex justify-between items-center ${className}`}>
+                    <div className={`flex justify-between items-center text-[30px] px-[30px]`}>
                         <span>{editTitle}</span>
                         {isOpen ?
                             <MinusButton
