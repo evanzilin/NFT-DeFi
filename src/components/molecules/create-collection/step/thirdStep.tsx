@@ -49,7 +49,7 @@ export default function ThirdStep() {
             
             const royaltyPercent = Number(secondStepFormData['ROYALTY_%']) || 0;
             const normalizedRoyalty = Math.min(Math.max(royaltyPercent, 0), 1000);
-            console.log("Percent:", secondStepFormData, secondStepFormData['ROYALTY_%'], royaltyPercent);
+           
             const dataToSend: CollectionMintData = {
                 collectionDataUrl: collectionUrl,
                 itemDataUrl: itemUrl,
@@ -76,8 +76,8 @@ export default function ThirdStep() {
             console.log(result, 'result');
             
             if (result.success && result.address) {
-                // Check deployment status every 5 seconds for 2 minutes
-                const maxAttempts = 24; // 2 minutes = 120 seconds / 5 seconds = 24 attempts
+                
+                const maxAttempts = 24; 
                 let attempts = 0;
                 
                 while (attempts < maxAttempts) {
@@ -89,11 +89,10 @@ export default function ThirdStep() {
                         return;
                     }
                     
-                    await sleep(5000); // Wait 5 seconds before next check
+                    await sleep(5000);
                     attempts++;
                 }
                 
-                // If we get here, deployment didn't complete within 2 minutes
                 setShowErrorMessage(true);
                 setErrorMessage("Collection deployment timed out after 2 minutes");
             } else {  
@@ -103,17 +102,7 @@ export default function ThirdStep() {
             }
         } catch (e) {
             console.error("Minting error:", e);
-            if (e instanceof Error) {
-                if (e.message.includes("Reject request")) {
-                    snackbar.enqueueSnackbar("Transaction was rejected. Please check your wallet and try again.", {variant: "error", autoHideDuration: 1000});
-                } else if (e.message.includes("UnknownError")) {
-                    snackbar.enqueueSnackbar("An unknown error occurred. Please try again later or contact support.", {variant: "error", autoHideDuration: 1000});
-                } else {
-                    snackbar.enqueueSnackbar(`Failed to mint collection: ${e.message}`, {variant: "error", autoHideDuration: 1000});
-                }
-            } else {
-                snackbar.enqueueSnackbar("An unexpected error occurred while minting the collection", {variant: "error", autoHideDuration: 1000});
-            }
+            snackbar.enqueueSnackbar(e.message, {variant: "error", autoHideDuration: 1000});
         } finally {
             setIsLoading(false);
         }

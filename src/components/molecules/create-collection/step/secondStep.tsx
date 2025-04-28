@@ -65,7 +65,7 @@ export default function CreateCollectionSecondStep() {
             }
             // Check minimum price
             const numValue = parseFloat(processedValue) || 0;
-            if (numValue <= 0.2) {
+            if (numValue < 0.2) {
                 snackbar.enqueueSnackbar('Mint price must be bigger than 0.2 TON', { variant: 'error', autoHideDuration: 1000 });
             }
         }
@@ -85,7 +85,7 @@ export default function CreateCollectionSecondStep() {
         const royalty = parseInt(formData['ROYALTY_%']);
         const mintLimit = parseInt(formData['MINT LIMIT']);
         
-        return price > 0.2 && 
+        return price >= 0.2 && 
                royalty >= 0 && 
                royalty <= 100 && 
                mintLimit >= 0;
