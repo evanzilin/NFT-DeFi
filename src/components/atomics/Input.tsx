@@ -36,6 +36,13 @@ export default function Input({
     const onClick = () => {
         setIsAgreed(!isAgreed);
     };
+
+    // Add this handler to prevent scroll wheel from changing number input
+    const handleWheel = (e: React.WheelEvent<HTMLInputElement>) => {
+        if (type === 'number') {
+            e.currentTarget.blur();
+        }
+    };
     
     return (
         includeAgreement ? (
@@ -61,6 +68,7 @@ export default function Input({
                     placeholder={placeholder} 
                     value={value} 
                     onChange={onChange}
+                    onWheel={handleWheel}
                     disabled={isLoading || !isAgreed}
                     inputMode={inputMode}
                     pattern={pattern}
@@ -83,6 +91,7 @@ export default function Input({
                     placeholder={placeholder} 
                     value={value} 
                     onChange={onChange}
+                    onWheel={handleWheel}
                     disabled={isLoading}
                     inputMode={inputMode}
                     pattern={pattern}

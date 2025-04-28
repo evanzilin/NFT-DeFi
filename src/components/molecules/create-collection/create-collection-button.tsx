@@ -35,7 +35,7 @@ export default function CreateCollectionButton({
             className={`${className} left-1/2 -translate-x-1/2 -translate-y-1/2 aspect-square bg-transparent flex items-center justify-center relative hover:cursor-pointer hover:scale-105 transition-transform duration-300 ease-in-out`}
         >
             {isBlinking ? (
-                <video autoPlay muted className="absolute inset-0 w-full h-full">
+                <video autoPlay muted>
                     <source src="/assets/create_collection_button_blink.webm" type="video/webm" />
                 </video>
             ) : (
