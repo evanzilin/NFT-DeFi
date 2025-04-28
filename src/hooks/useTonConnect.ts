@@ -5,17 +5,20 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { backend } from "@/services/backend";
 import useInterval from "./useInterval";
 import { LSService } from "@/services/storage";
+import { TonClient } from '@ton/ton';
 
 export function useTonConnect(): {
   sender: Sender;
   connected: boolean;
   wallet: string | null;
   network: CHAIN | null;
+  balance: string | null;
 } {
   const [tonConnectUI] = useTonConnectUI();
   const wallet = useTonWallet();
   const firstProofLoading = useRef<boolean>(true);
   const [authorized, setAuthorized] = useState(false);
+  const [balance, setBalance] = useState<string | null>(null);
 
   const recreateProofPayload = useCallback(async () => {
     if (firstProofLoading.current) {
@@ -26,7 +29,6 @@ export function useTonConnect(): {
     const payload = await backend.generatePayload();
 
     if (payload) {
-      console.log("Found payload:", payload);
       tonConnectUI.setConnectRequestParameters({
         state: "ready",
         value: payload,
@@ -108,6 +110,31 @@ export function useTonConnect(): {
     [tonConnectUI]
   );
 
+  const fetchBalance = useCallback(async () => {
+    if (wallet?.account.address) {
+      try {
+        const client = new TonClient({ 
+          endpoint: process.env.NETWORK === "testnet" 
+            ? 'https://testnet.toncenter.com/api/v2/jsonRPC' 
+            : 'https://toncenter.com/api/v2/jsonRPC' 
+        });
+        const balance = await client.getBalance(Address.parse(wallet.account.address));
+        setBalance((Number(balance) / 1e9).toString());
+      } catch (error) {
+        console.error('Error fetching balance:', error);
+        setBalance(null);
+      }
+    } else {
+      setBalance(null);
+    }
+  }, [wallet?.account.address]);
+
+  useEffect(() => {
+    fetchBalance();
+    const intervalId = setInterval(fetchBalance, 10000);
+    return () => clearInterval(intervalId);
+  }, [fetchBalance]);
+
   return {
     sender: {
       send: async (args: SenderArguments) => {
@@ -129,5 +156,6 @@ export function useTonConnect(): {
     connected: !!wallet?.account.address,
     wallet: wallet?.account.address ?? null,
     network: wallet?.account.chain ?? null,
+    balance
   };
 }

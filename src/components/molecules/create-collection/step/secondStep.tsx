@@ -10,9 +10,11 @@ import { useCollection } from '@/context/CollectionContext';
 import Help from "@/components/atomics/help";
 import { helpDescription } from "@/data/help";
 import MotionModal from "@/components/atomics/motion-modal";
+import { useSnackbar } from "notistack";
 
 export default function CreateCollectionSecondStep() {  
     const navigate = useNavigate();
+    const snackbar = useSnackbar();
     const { formData: contextFormData, setFormData: setContextFormData } = useCollection();
     const [showHelp, setShowHelp] = useState(false);
     const [helpTitle, setHelpTitle] = useState("");
@@ -61,6 +63,11 @@ export default function CreateCollectionSecondStep() {
             if (parts.length > 2) {
                 processedValue = parts[0] + '.' + parts.slice(1).join('');
             }
+            // Check minimum price
+            const numValue = parseFloat(processedValue) || 0;
+            if (numValue <= 0.2) {
+                snackbar.enqueueSnackbar('Mint price must be bigger than 0.2 TON', { variant: 'error', autoHideDuration: 1000 });
+            }
         }
 
         if (label === 'SBT') {
@@ -78,7 +85,7 @@ export default function CreateCollectionSecondStep() {
         const royalty = parseInt(formData['ROYALTY_%']);
         const mintLimit = parseInt(formData['MINT LIMIT']);
         
-        return price > 0 && 
+        return price > 0.2 && 
                royalty >= 0 && 
                royalty <= 100 && 
                mintLimit >= 0;

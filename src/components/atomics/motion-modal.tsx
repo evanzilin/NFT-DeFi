@@ -16,7 +16,7 @@ export default function MotionModal({ isOpen, children, className = '' }: Motion
                     animate={{ opacity: 1, y: '0%' }}
                     exit={{ opacity: 1, y: '100%' }}
                     transition={{ type: "spring", damping: 25, stiffness: 200 }}
-                    className={`fixed z-[10] bottom-0 left-0 w-full ${className}`}
+                    className={`fixed z-[10] bottom-0 w-full max-w-[430px] ${className}`}
                 >
                     {children}
                 </motion.div>

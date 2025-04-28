@@ -27,10 +27,11 @@ const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 export default function ThirdStep() {
     const navigate = useNavigate();
+    
     const snackbar = useSnackbar();
     const { ipfsUrls, formData: secondStepFormData } = useCollection();
     const masterContract = useMasterContract()
-    const {network, wallet, sender } = useTonConnect();
+    const {wallet, balance } = useTonConnect();
     const [isLoading, setIsLoading] = useState(false);
     const [showHelp, setShowHelp] = useState(false);
     const [helpTitle, setHelpTitle] = useState('');
@@ -38,7 +39,6 @@ export default function ThirdStep() {
     const [showSuccessMessage, setShowSuccessMessage] = useState(false);
     const [showErrorMessage, setShowErrorMessage] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
-    console.log(secondStepFormData, 'secondStepFormData');
     const mintAction = async (collectionUrl: string, itemUrl: string) => {
         setIsLoading(true);
         try {
@@ -120,6 +120,11 @@ export default function ThirdStep() {
     }
 
     const saveCollectionEntry = async () => {
+        console.log(balance, 'balance', secondStepFormData['PRICE IN TON']);
+        // if (Number(balance) < Number(secondStepFormData['PRICE IN TON'])) {
+        //     snackbar.enqueueSnackbar("Insufficient balance", {variant: "error", autoHideDuration: 1000});
+        //     return;
+        // }
         setIsLoading(true);
         try {
             const collectionMintData: CollectionMintEntry = {

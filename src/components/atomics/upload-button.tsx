@@ -109,57 +109,59 @@ export default function UploadButton({
     };
 
     return (
-        <div className={`${className}`}>
-            <div className="relative hover:cursor-pointer w-full aspect-square flex justify-center items-center hover:scale-105 transition-transform duration-300 ease-in-out" 
-                onClick={() => { fileInputRef.current?.click(); }}>
-                {cropImage ? (
-                    <>
-                        <img 
-                            src={cropImage} 
-                            alt="Uploaded preview" 
-                            className="w-full h-full object-cover opacity-[40%]"
-                        /> 
-                        <div className="absolute top-0 left-0 w-full h-full">
-                            <img src="/assets/avatar-bg.png" alt="Background" />
-                        </div>
-                        <div className="absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%]">
-                            <img src="/assets/check-icon.svg" alt="Check Icon" />
-                        </div>
-                        <CancelButton 
-                            className="absolute top-[-12px] right-[-12px]"
-                            color="#FF0000"
-                            onClick={(e) => handleCancelClick(e)}
-                        />
-                    </>
-                ) : (
-                    <>
-                        <img src="/assets/upload-button.svg" alt="Upload Button" />
-                        <input
-                            ref={fileInputRef}
-                            type="file"
-                            accept={enableVideo ? "video/*, image/*" : "image/*"}
-                            className="hidden"
-                            onChange={handleFileUpload}
-                        />
-                        <div className="absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] flex flex-col justify-center items-center">
-                            <div className="w-[46px] h-[41px]">
-                                <img src="/assets/upload-icon.svg" alt="Upload Icon" />
+        <>
+            <div className={`${className}`}>
+                <div className="relative hover:cursor-pointer w-full aspect-square flex justify-center items-center hover:scale-105 transition-transform duration-300 ease-in-out" 
+                    onClick={() => { fileInputRef.current?.click(); }}>
+                    {cropImage ? (
+                        <>
+                            <img 
+                                src={cropImage} 
+                                alt="Uploaded preview" 
+                                className="w-full h-full object-cover opacity-[40%]"
+                            /> 
+                            <div className="absolute top-0 left-0 w-full h-full">
+                                <img src="/assets/avatar-bg.png" alt="Background" />
                             </div>
-                            <div className="flex flex-col items-center text-[13px] font-spline-sans-mono pt-[5px]">
-                                <span className="line-height-1">{maxResolution?.width}x{maxResolution?.height}</span>
-                                <span className="line-height-1"> {maxFileSize ? `<${maxFileSize}MB` : ''}</span>
+                            <div className="absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%]">
+                                <img src="/assets/check-icon.svg" alt="Check Icon" />
                             </div>
-                        </div>
-                    </>
-                )}
-            </div>
+                            <CancelButton 
+                                className="absolute top-[-12px] right-[-12px]"
+                                color="#FF0000"
+                                onClick={(e) => handleCancelClick(e)}
+                            />
+                        </>
+                    ) : (
+                        <>
+                            <img src="/assets/upload-button.svg" alt="Upload Button" />
+                            <input
+                                ref={fileInputRef}
+                                type="file"
+                                accept={enableVideo ? "video/*, image/*" : "image/*"}
+                                className="hidden"
+                                onChange={handleFileUpload}
+                            />
+                            <div className="absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] flex flex-col justify-center items-center">
+                                <div className="w-[46px] h-[41px]">
+                                    <img src="/assets/upload-icon.svg" alt="Upload Icon" />
+                                </div>
+                                <div className="flex flex-col items-center text-[13px] font-spline-sans-mono pt-[5px]">
+                                    <span className="line-height-1">{maxResolution?.width}x{maxResolution?.height}</span>
+                                    <span className="line-height-1"> {maxFileSize ? `<${maxFileSize}MB` : ''}</span>
+                                </div>
+                            </div>
+                        </>
+                    )}
+                </div>
 
-            <div className="flex justify-center items-center text-[20px] pt-[10px]">
-                <span className={`text-sm ${selectedImage ? 'text-[#484848]' : ''}`}>{text}</span>
+                <div className="flex justify-center items-center text-[20px] pt-[10px]">
+                    <span className={`text-sm ${selectedImage ? 'text-[#484848]' : ''}`}>{text}</span>
+                </div>
+                        
             </div>
-           
             <MotionModal
-                isOpen={showCropImageModal}
+               isOpen={showCropImageModal}
             >
                 <CropImageModal
                     image={selectedImage || ''}
@@ -168,7 +170,7 @@ export default function UploadButton({
                     onApply={handleApply}
                 />
             </MotionModal>
-            
-        </div>
+        </>
+        
     )
 }
