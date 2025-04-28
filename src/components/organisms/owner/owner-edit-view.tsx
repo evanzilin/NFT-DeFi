@@ -24,6 +24,7 @@ import Input from "@/components/atomics/Input";
 import ReportButton from "@/components/atomics/report-button";
 import MotionModal from "@/components/atomics/motion-modal";
 import UploadAvatar from "@/components/atomics/upload-avatar";
+import { infoDeafaultData } from "@/data/info";
 interface OwnerProps {
   className?: string;
   ownerDatas: OwnerData | null;
@@ -82,10 +83,8 @@ const isValidSocialUrl = (url: string, name: string): boolean => {
 };
 
 export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
-  const navigate = useNavigate();
   const { address } = useParams();
   const { walletAddress } = useWallet();
-  const { isAuthenticated, user } = useTelegram();
   const { isEditView, setIsEditView, isOwnerView, setIsOwnerView } = useOwner();
 
   const [isChange, setIsChange] = useState(false);
@@ -175,7 +174,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
           avatarId: latestAvatar.id,
           background: latestBackground.url || '/assets/owner-bg.gif',
           backgroundId: latestBackground.id,
-          info: description,
+          info: description || infoDeafaultData[Math.floor(Math.random() * infoDeafaultData.length)],
           socials: updatedSocials,
           stats: DEFAULT_STATE.stats
         };

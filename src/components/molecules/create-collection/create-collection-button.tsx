@@ -13,18 +13,14 @@ export default function CreateCollectionButton({
     useEffect(() => {
         const startBlink = () => {
             setIsBlinking(true);
-            setTimeout(() => setIsBlinking(false), 1000);
+            setTimeout(() => setIsBlinking(false), 700);
         };
-        const initialDelay = Math.random() * 2000 + 3000; 
-        const firstTimer = setTimeout(startBlink, initialDelay);
 
         const intervalTimer = setInterval(() => {
-            const delay = Math.random() * 2000 + 3000; 
-            setTimeout(startBlink, delay);
-        }, 5000);
+            startBlink();
+        }, 3000);
 
         return () => {
-            clearTimeout(firstTimer);
             clearInterval(intervalTimer);
         };
     }, []);
@@ -35,7 +31,7 @@ export default function CreateCollectionButton({
             className={`${className} left-1/2 -translate-x-1/2 -translate-y-1/2 aspect-square bg-transparent flex items-center justify-center relative hover:cursor-pointer hover:scale-105 transition-transform duration-300 ease-in-out`}
         >
             {isBlinking ? (
-                <video autoPlay muted>
+                <video className="w-full h-full" autoPlay muted>
                     <source src="/assets/create_collection_button_blink.webm" type="video/webm" />
                 </video>
             ) : (

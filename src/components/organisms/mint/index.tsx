@@ -237,7 +237,7 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
     try {
       setIsMinting(true);
       const result = await mint(collection);
-      console.log(result);
+      console.log(result, "result");
       if (result) {
         const MAX_ATTEMPTS = 24;
         let attempts = 0;
@@ -275,11 +275,14 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
         console.error("Minting failed:", error);
         setErrorMessage("An unexpected error occurred.");
       }
+      setIsMinting(false);
       setShowErrorMessage(true);
     } finally {
       setIsMinting(false);
     }
   };
+
+  console.log(isMinting, "isMinting");
 
   const formatUTCDate = (timestamp: number) => {
     if (!timestamp) return 'No time limit';
