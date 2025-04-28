@@ -12,13 +12,11 @@ export function useTonConnect(): {
   connected: boolean;
   wallet: string | null;
   network: CHAIN | null;
-  balance: string | null;
 } {
   const [tonConnectUI] = useTonConnectUI();
   const wallet = useTonWallet();
   const firstProofLoading = useRef<boolean>(true);
   const [authorized, setAuthorized] = useState(false);
-  const [balance, setBalance] = useState<string | null>(null);
 
   const recreateProofPayload = useCallback(async () => {
     if (firstProofLoading.current) {
@@ -110,44 +108,26 @@ export function useTonConnect(): {
     [tonConnectUI]
   );
 
-  const fetchBalance = useCallback(async () => {
-    if (wallet?.account.address) {
-      try {
-        const client = new TonClient({ 
-          endpoint: process.env.NETWORK === "testnet" 
-            ? 'https://testnet.toncenter.com/api/v2/jsonRPC' 
-            : 'https://toncenter.com/api/v2/jsonRPC' 
-        });
-        const balance = await client.getBalance(Address.parse(wallet.account.address));
-        setBalance((Number(balance) / 1e9).toString());
-      } catch (error) {
-        console.error('Error fetching balance:', error);
-        setBalance(null);
-      }
-    } else {
-      setBalance(null);
-    }
-  }, [wallet?.account.address]);
-
-  useEffect(() => {
-    fetchBalance();
-    const intervalId = setInterval(fetchBalance, 10000);
-    return () => clearInterval(intervalId);
-  }, [fetchBalance]);
 
   return {
     sender: {
       send: async (args: SenderArguments) => {
-        tonConnectUI.sendTransaction({
-          messages: [
-            {
-              address: args.to.toString(),
-              amount: args.value.toString(),
-              payload: args.body?.toBoc().toString("base64"),
-            },
-          ],
-          validUntil: Date.now() + 300000,
-        });
+        try {
+          await tonConnectUI.sendTransaction({
+            messages: [
+              {
+                address: args.to.toString(),
+                amount: args.value.toString(),
+                payload: args.body?.toBoc().toString("base64"),
+              },
+            ],
+            validUntil: Date.now() + 300000,
+          });
+        } catch (error) {
+          console.error('Transaction failed:', error);
+          // Optionally re-throw the error if you want to handle it in the calling code
+          throw new Error('Failed to send transaction. Please try again.');
+        }
       },
       address: wallet?.account.address
         ? Address.parse(wallet?.account.address as string)
@@ -156,6 +136,5 @@ export function useTonConnect(): {
     connected: !!wallet?.account.address,
     wallet: wallet?.account.address ?? null,
     network: wallet?.account.chain ?? null,
-    balance
   };
 }

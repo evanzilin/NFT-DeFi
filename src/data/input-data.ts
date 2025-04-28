@@ -23,7 +23,7 @@ export const inputData = [
     {
         label: "PRICE IN TON",
         placeholder: "0",
-        value: '0',
+        value: '0.2',
         essential: true,
         type: "number"
     },
