@@ -2,6 +2,8 @@ import * as React from "react";
 import { useEffect, useState } from "react";
 import { fetchData } from "@/types";
 import Infinity from "@/components/atomics/infinity";
+import ShowIcon from "@/components/atomics/showIcon";
+import HideIcon from "@/components/atomics/hideIcon";
 interface  CollectionCardType {
     onClick?: () => void;
     className: string,
@@ -9,9 +11,10 @@ interface  CollectionCardType {
     value?: number
     totalMintCount?: number
     currentMintedCount?: number
+    isEditView?: boolean
 }
 
-export default function CollectionCard({className, data_url, value, totalMintCount, currentMintedCount, onClick }: CollectionCardType) {
+export default function CollectionCard({className, data_url, value, totalMintCount, currentMintedCount, onClick, isEditView }: CollectionCardType) {
     const [collectionData, setCollectionData] = useState<any | null>(null);
     useEffect(() => {
         if (data_url) {
@@ -29,7 +32,7 @@ export default function CollectionCard({className, data_url, value, totalMintCou
 
 
     return (
-        <div className={className} onClick={onClick}>
+        <div className={`relative ${className}`} onClick={onClick}>
             <div className="w-full aspect-square">
                 <img src={collectionData?.image} />
             </div>
@@ -43,6 +46,11 @@ export default function CollectionCard({className, data_url, value, totalMintCou
                     }
                 </span>
             </p>
+            {isEditView && (
+                <div className="absolute top-0 right-0 bg-black p-2">
+                    <ShowIcon className="w-[28px] h-[22px]" onClick={() => {}} />
+                </div>
+            )}
         </div>
     )
 }

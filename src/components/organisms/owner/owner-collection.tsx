@@ -66,13 +66,13 @@ export default function OwnerCollection({ collectionData }: OwnerCollectionProps
                     {collectionData?.slice(0, displayCount).map((item, index) => (
                         <CollectionCard
                             key={index}
-                            className={`w-full flex-shrink-0 transition-all duration-300 ease-in-out ${isLoading ? 'animate-pulse opacity-60' : 'opacity-100'
-                                }`}
+                            className={`w-full flex-shrink-0 transition-all duration-300 ease-in-out ${isLoading ? 'animate-pulse opacity-60' : 'opacity-100'}`}
                             onClick={() => navigate(`/collection/${item.address}`)}
                             data_url={item.data_url}
-                            value={item.price * item.next_item_index / 1000000000}
+                            value={item.price / 1000000000}
                             totalMintCount={item.mint_limit}
                             currentMintedCount={item.next_item_index}
+                            isEditView={isEditView}
                         />
                     ))}
                 </div>
