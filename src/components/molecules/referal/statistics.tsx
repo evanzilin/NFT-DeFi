@@ -4,7 +4,7 @@ interface StatisticsType {
     referralCount: number;
     collectionsCreated: number;
     nftMinted: number;
-    referralsCashback: number;
+    referralsCashback: string;
     tonsCollected: number;
 }
 

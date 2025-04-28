@@ -63,7 +63,7 @@ interface ReferralDashboardProps {
                 referralCount={referralStats?.referrals || 0}
                 collectionsCreated={referralStats?.collections || 0}
                 nftMinted={0}
-                referralsCashback={0}
+                referralsCashback={`50%`}
                 tonsCollected={0}
             />
             <div className="relative flex items-center justify-center pt-[35px] pb-[48px] gap-[10px]">
