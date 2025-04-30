@@ -45,8 +45,8 @@ export default function CreateCollectionButton({
                     playsInline
                     style={{ 
                         mixBlendMode: 'screen',
-                        width: 'calc(100% - 15px)',
-                        height: 'calc(100% - 15px)'
+                        width: 'calc(100% - 20px)',
+                        height: 'calc(100% - 20px)'
                     }}
                 >
                     <source src="/assets/create_collection_button_blink.webm" type="video/webm" />
