@@ -39,11 +39,15 @@ export default function CreateCollectionButton({
 
             {isBlinking && (
                 <video
-                    className="w-full h-full absolute top-0 left-0 z-10"
+                    className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10"
                     autoPlay
                     muted
                     playsInline
-                    style={{ mixBlendMode: 'screen' }}
+                    style={{ 
+                        mixBlendMode: 'screen',
+                        width: 'calc(100% - 15px)',
+                        height: 'calc(100% - 15px)'
+                    }}
                 >
                     <source src="/assets/create_collection_button_blink.webm" type="video/webm" />
                 </video>
