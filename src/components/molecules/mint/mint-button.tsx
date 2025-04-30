@@ -37,23 +37,29 @@ export default function MintButton({ className, price, tonPrice, isLoading, isSb
 
     return (
         <div 
-            className={`${className} relative ${(isDisabled || isLoading) ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:scale-105 transition-all duration-300'}`}
-            onClick={(!isDisabled && !isLoading) ? handleClick : undefined}
+            className={`${className} relative ${isDisabled || isLoading ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:scale-105 transition-all duration-300'}`}
+            onClick={!isDisabled && !isLoading ? handleClick : undefined}
         >
-            <svg className="w-full" width="196" height="125" viewBox="0 0 196 125" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <svg className="w-full relative z-0" width="196" height="125" viewBox="0 0 196 125" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path fillRule="evenodd" clipRule="evenodd" d="M7.99996 0H187.954V7.6179H195.542V117.382H187.954V125H7.99996V117.382H0.412292V7.6179H7.99996V0Z" 
                     fill={!isDisabled ? "#6DC5FF" : "#494949"}/>
                 <path fillRule="evenodd" clipRule="evenodd" d="M187.954 3.41597C187.954 5.95527 187.924 8.46433 187.924 11.0036H195.542V117.382H187.954V125H11.6179V117.382C9.0786 117.382 6.5393 117.382 4 117.382V11.0036H11.6179V3.41597L187.954 3.41597Z" 
                     fill={!isDisabled ? "#0099FE" : "#494949"}/>
             </svg>
-
+        
             {isBlinking && !isLoading && (
-                <video className="absolute top-0 left-0 w-full h-full" autoPlay muted>
+                <video
+                    className="absolute top-0 left-0 w-full h-full z-10"
+                    autoPlay
+                    muted
+                    playsInline
+                    style={{ mixBlendMode: 'screen' }}
+                >
                     <source src="/assets/mint_button_blink.webm" type="video/webm" />
                 </video>
             )}
-
-            <div className="absolute w-full top-[50%] translate-y-[-50%] left-[50%] translate-x-[-50%] flex flex-col items-center justify-center">
+        
+            <div className="absolute w-full top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center justify-center z-20 text-center">
                 {isLoading ? (
                     <>
                         <svg className="animate-spin h-8 w-8 text-white mb-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -64,14 +70,23 @@ export default function MintButton({ className, price, tonPrice, isLoading, isSb
                     </>
                 ) : (
                     <>
-                        <span className={`text-[30px] line-height-1 ${isDisabled ? 'text-[#737373]' : 'text-white'}`}>{isSbt ? 'MINT SBT' : 'MINT NFT'} </span>
-                        <span className={`text-[24px] line-height-1 ${isDisabled ? 'text-[#737373]' : 'text-white'}`}>FOR</span>
-                        <span className={`text-[24px] line-height-1 text-center ${isDisabled ? 'text-[#737373]' : 'text-white'}`}>{price} TON</span>
-                        <span className={`text-[16px] opacity-[53%] line-height-1 text-center ${isDisabled ? 'text-[#737373]' : 'text-white'}`}>~{(tonPrice*price).toFixed(2)} $</span>
+                        <span className={`text-[30px] leading-none ${isDisabled ? 'text-[#737373]' : 'text-white'}`}>
+                            {isSbt ? 'MINT SBT' : 'MINT NFT'}
+                        </span>
+                        <span className={`text-[24px] leading-none ${isDisabled ? 'text-[#737373]' : 'text-white'}`}>
+                            FOR
+                        </span>
+                        <span className={`text-[24px] leading-none ${isDisabled ? 'text-[#737373]' : 'text-white'}`}>
+                            {price} TON
+                        </span>
+                        <span className={`text-[16px] leading-none opacity-[53%] ${isDisabled ? 'text-[#737373]' : 'text-white'}`}>
+                            ~{(tonPrice * price).toFixed(2)} $
+                        </span>
                     </>
                 )}
             </div>
         </div>
+    
     )
 }
 
