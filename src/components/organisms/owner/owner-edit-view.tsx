@@ -474,7 +474,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
                 isChange={isChange}
               />
             )}
-            <div className="relative w-full h-[180px]">
+            <div className="relative w-full custom-aspect-16-9">
               <img src={ownerData.background} className={`${viewState.isEditView ? 'opacity-40' : ''}`} alt="background" />
               {viewState.isEditView && (
                 <ImageUploadButton

@@ -94,6 +94,9 @@
     font-style: normal;
   }
 
+  .custom-aspect-16-9 {
+    aspect-ratio: 16 / 9;
+  }
 
   .custom-aspect-430-300 {
     aspect-ratio: 430 / 300;

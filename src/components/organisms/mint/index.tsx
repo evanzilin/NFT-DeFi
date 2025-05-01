@@ -323,8 +323,8 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
         />
       )}
 
-      <div className="relative w-full h-[180px]">
-        <img src={stats.background} alt="background" />
+      <div className="relative w-full custom-aspect-16-9">
+        <img src={stats.background} className="object-contain" alt="background" />
         <div className="w-full absolute left-[50%] translate-x-[-50%] translate-y-[-80px] flex flex-col items-center justify-center">
           <PictureAvatar className="w-[160px]" image={stats.image} />
           <div className="text-[32px]">
@@ -373,9 +373,9 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
         {!state.isOwnerView ? (
           <div className="w-full h-[310px] pt-[183px] flex justify-between opacity-100 transition-all duration-500 ease-in-out">
             <div className="w-[36%] aspect-square relative">
-              <img src={previewImage} alt="mint" />
+              <img src={previewImage} className="object-contain" alt="mint" />
               <div className="absolute z-[2] top-[0px] w-full h-full">
-                <img src="/assets/avatar-bg.png" alt="mint" />
+                <img src="/assets/avatar-bg.png" className="object-contain" alt="mint" />
               </div>
             </div>
             <MintButton

@@ -18,8 +18,7 @@ function CropImageModal({ image, title, onClose, onApply }: CropImageModalProps)
         x: 0,
         y: 0
     });
-    console.log(title, "title");
-    console.log(crop, "crop", window.innerWidth);
+
     useEffect(() => {
         const img = new Image();
         img.src = image;
@@ -35,10 +34,14 @@ function CropImageModal({ image, title, onClose, onApply }: CropImageModalProps)
     const [scale, setScale] = useState(1);
     const imgRef = useRef<HTMLImageElement>(null);
 
-    const getCroppedImg = (image: HTMLImageElement, crop: Crop): Promise<File> => {
+    console.log(scale, "scale", imgRef.current?.naturalWidth, "naturalWidth", imgRef.current?.naturalHeight, "naturalHeight", imgRef.current?.width, "width", imgRef.current?.height, "height");
+
+
+    const getCroppedImg = (image: HTMLImageElement, crop: Crop, scale: number): Promise<File> => {
         const canvas = document.createElement('canvas');
         const scaleX = image.naturalWidth / image.width;
         const scaleY = image.naturalHeight / image.height;
+        console.log(scaleX, "scaleX", scaleY, "scaleY", scale, "scale");
         canvas.width = crop.width ?? 0;
         canvas.height = crop.height ?? 0;
         const ctx = canvas.getContext('2d');
@@ -71,7 +74,7 @@ function CropImageModal({ image, title, onClose, onApply }: CropImageModalProps)
     const handleApply = async () => {
         if (completedCrop?.width && completedCrop?.height && imgRef.current) {
             try {
-                const croppedImage = await getCroppedImg(imgRef.current, completedCrop);
+                const croppedImage = await getCroppedImg(imgRef.current, completedCrop, scale);
                 onApply(croppedImage);
             } catch (e) {
                 console.error(e);
@@ -86,7 +89,15 @@ function CropImageModal({ image, title, onClose, onApply }: CropImageModalProps)
                     <span className="text-[26px]">CROP IMAGE</span>
                     <CancelButton onClick={onClose} />
                 </div>
-                <div className="overflow-hidden">
+                <div 
+                  className="overflow-hidden"
+                  onWheelCapture={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const delta = e.deltaY;
+                    const newScale = scale + (delta > 0 ? -0.1 : 0.1);
+                    setScale(Math.max(0.5, Math.min(3, newScale)));
+                }}>
                     <ReactCrop
                         crop={crop}
                         onChange={(_, percentCrop) => setCrop(percentCrop)}
@@ -99,15 +110,8 @@ function CropImageModal({ image, title, onClose, onApply }: CropImageModalProps)
                             ref={imgRef}
                             src={image}
                             alt="Crop me"
-                            className="w-full h-full object-cover"
+                            className="w-full h-full object-contain"
                             style={{ transform: `scale(${scale})` }}
-                            onWheelCapture={(e) => {
-                                e.preventDefault();
-                                e.stopPropagation();
-                                const delta = e.deltaY;
-                                const newScale = scale + (delta > 0 ? -0.1 : 0.1);
-                                setScale(Math.max(0.5, Math.min(3, newScale)));
-                            }}
                         />
                     </ReactCrop>
                 </div>
