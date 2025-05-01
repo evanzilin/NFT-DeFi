@@ -59,7 +59,7 @@ export default function MintButton({ className, price, tonPrice, isLoading, isSb
                 </video>
             )}
         
-            <div className="absolute w-full top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center justify-center z-20 text-center">
+            <div className="absolute w-full top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center justify-center z-15 text-center">
                 {isLoading ? (
                     <>
                         <svg className="animate-spin h-8 w-8 text-white mb-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
