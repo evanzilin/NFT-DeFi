@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 
 interface MintButtonType {
     className: string;
@@ -13,11 +13,16 @@ interface MintButtonType {
 export default function MintButton({ className, price, tonPrice, isLoading, isSbt, onClick }: MintButtonType) {
     const [isDisabled, setIsDisabled] = useState(false);
     const [isBlinking, setIsBlinking] = useState(false);
+    const videoRef = useRef<HTMLVideoElement>(null);
 
     useEffect(() => {
-        if (isLoading) return; // Don't start blinking if loading
+        if (isLoading) return;
 
         const startBlink = () => {
+            if (videoRef.current) {
+                videoRef.current.currentTime = 0;
+                videoRef.current.play().catch(() => {});
+            }
             setIsBlinking(true);
             setTimeout(() => setIsBlinking(false), 700);
         };
@@ -46,19 +51,18 @@ export default function MintButton({ className, price, tonPrice, isLoading, isSb
                 <path fillRule="evenodd" clipRule="evenodd" d="M187.954 3.41597C187.954 5.95527 187.924 8.46433 187.924 11.0036H195.542V117.382H187.954V125H11.6179V117.382C9.0786 117.382 6.5393 117.382 4 117.382V11.0036H11.6179V3.41597L187.954 3.41597Z" 
                     fill={!isDisabled ? "#0099FE" : "#494949"}/>
             </svg>
-        
-            {isBlinking && !isLoading && (
-                <video
-                    className="absolute top-0 left-0 w-full h-full z-10"
-                    autoPlay
-                    muted
-                    playsInline
-                    style={{ mixBlendMode: 'screen' }}
-                >
-                    <source src="/assets/mint_button_blink.webm" type="video/webm" />
-                </video>
-            )}
-        
+
+            <video
+                ref={videoRef}
+                className={`absolute top-0 left-0 w-full h-full z-10 transition-opacity duration-200 ${isBlinking && !isLoading ? 'opacity-100' : 'opacity-0'}`}
+                autoPlay
+                muted
+                playsInline
+                style={{ mixBlendMode: 'screen' }}
+            >
+                <source src="/assets/mint_button_blink.mp4" type="video/mp4" />
+            </video>
+
             <div className="absolute w-full top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center justify-center z-15 text-center">
                 {isLoading ? (
                     <>
@@ -86,7 +90,5 @@ export default function MintButton({ className, price, tonPrice, isLoading, isSb
                 )}
             </div>
         </div>
-    
     )
 }
-
