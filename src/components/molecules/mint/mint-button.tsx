@@ -54,14 +54,14 @@ export default function MintButton({ className, price, tonPrice, isLoading, isSb
 
             <video
                 ref={videoRef}
-                className={`absolute top-0 left-0 w-full h-full z-10 transition-opacity duration-200 ${isBlinking && !isLoading ? 'opacity-100' : 'opacity-0'}`}
+                className={`absolute top-0 left-0 w-full h-full z-8 transition-opacity duration-200 ${isBlinking && !isLoading ? 'opacity-100' : 'opacity-0'}`}
                 autoPlay
                 muted
                 playsInline
                 style={{ mixBlendMode: 'screen' }}
             >
                 <source src="/assets/mint_button_blink.mp4" type="video/mp4" />
-            </video>
+            </video>n
 
             <div className="absolute w-full top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center justify-center z-15 text-center">
                 {isLoading ? (
