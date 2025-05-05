@@ -131,7 +131,7 @@ export default function UploadButton({
                             <input
                                 ref={fileInputRef}
                                 type="file"
-                                accept={enableVideo ? "video/*, image/*" : "image/*"}
+                                accept={enableVideo ? "video/mp4, image/*" : "image/*"}
                                 className="hidden"
                                 onChange={handleFileUpload}
                             />

@@ -112,10 +112,6 @@ export function useTonConnect(): {
   return {
     sender: {
       send: async (args: SenderArguments) => {
-        const maxAttempts = 3;
-        let attempt = 0;
-
-        while (attempt < maxAttempts) {
           try {
             await tonConnectUI.sendTransaction({
               messages: [
@@ -129,17 +125,8 @@ export function useTonConnect(): {
             });
             return; // Success, exit the retry loop
           } catch (error) {
-            attempt++;
-            console.error(`Transaction attempt ${attempt} failed:`, error);
-            
-            if (attempt === maxAttempts) {
-              throw new Error(`Transaction failed after ${maxAttempts} attempts. Please try again later.`);
-            }
-            
-            // Wait before retrying (exponential backoff)
-            await new Promise(resolve => setTimeout(resolve, 1000 * Math.pow(2, attempt)));
+            console.error(`Transaction failed:`, error);
           }
-        }
       },
       address: wallet?.account.address
         ? Address.parse(wallet?.account.address as string)
