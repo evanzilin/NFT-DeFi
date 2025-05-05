@@ -69,7 +69,7 @@ export default function MintButton({ className, price, tonPrice, isLoading, isSb
                 style={{ mixBlendMode: 'screen' }}
             >
                 <source src="/assets/mint_button_blink.mp4" type="video/mp4" />
-            </video>n
+            </video>
 
             <div className="absolute w-full top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center justify-center z-15 text-center">
                 {isLoading ? (

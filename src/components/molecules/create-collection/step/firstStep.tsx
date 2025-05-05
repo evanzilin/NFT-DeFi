@@ -7,16 +7,14 @@ import { uploadButtonData } from "@/data/upload-button";
 import FirstStepHelp from "@/components/atomics/first-step-help";
 import { useNavigate } from "react-router-dom";
 import { BACKEND_URL } from "@/config";
-import { IpfsUrls, useCollection } from '@/context/CollectionContext';
+import { useCollection } from '@/context/CollectionContext';
 import MotionModal from "@/components/atomics/motion-modal";
-import { IoCheckmarkSharp } from "react-icons/io5";
 import { getVideoFrame } from "@/utils/storage";
 
 export default function CreateCollectionFirstStep() {
     const navigate = useNavigate();    
-    const { ipfsUrls, setIpfsUrls } = useCollection();
+    const {ipfsUrls, setIpfsUrls } = useCollection();
     const [imageMimeType, setImageMimeType] = React.useState<string>();
-    const [previewImage, setPreviewImage] = React.useState<string | null>(null);
     const [uploadedFiles, setUploadedFiles] = React.useState<{
         cover: File | null;
         icon: File | null;
@@ -28,6 +26,8 @@ export default function CreateCollectionFirstStep() {
         nft: null,
         content: null
     });
+
+    console.log(ipfsUrls, "ipfsUrls");
  
     const isAllUploaded = React.useMemo(() => {
         const { cover, icon, nft, content } = uploadedFiles;
@@ -48,38 +48,50 @@ export default function CreateCollectionFirstStep() {
     const [isLoading, setIsLoading] = React.useState(false);
     const [isUploaded, setIsUploaded] = React.useState(false);
 
-    const handleRemoveFile = (item:any) => {
-        setUploadedFiles(prev => ({
-            ...prev,
-            [item.text.toLowerCase()]: null
-        }))
+    const handleRemoveFile = (item: any) => {
+        if (item.text.toLowerCase() === 'nft') {
+            setUploadedFiles(prev => ({
+                ...prev,
+                nft: null,
+                content: null
+            }));
+            setImageMimeType(undefined);
+        } else {
+            setUploadedFiles(prev => ({
+                ...prev,
+                [item.text.toLowerCase()]: null
+            }));
+        }
         setIsUploaded(false);
-        
     }
 
     const handleFileUpload = async (file: File, type: string) => {
         if (type.toLowerCase() === 'nft') {
-            setImageMimeType(prev => prev || file.type);
+            setImageMimeType(prev => prev || file.type);    
             if (file.type=== "video/mp4") {
-               const videoFrame = await getVideoFrame(file, 1, true);
+               const videoFrame = await getVideoFrame(file, 1, true); 
                if (typeof videoFrame === "string") return;
-               // Upload preview as a picture
-               handleFileUpload(videoFrame, 'nft');
                setUploadedFiles(prev => ({
                 ...prev,
-                content: file
+                nft: file,
+                content: videoFrame
                }));
-               return;
+            } else {
+                setUploadedFiles(prev => ({
+                    ...prev,
+                    nft: file
+                }));
             }
-        }
-        setUploadedFiles(prev => ({
-            ...prev,
-            [type.toLowerCase()]: file
-        }));
+        }  else {
+            setUploadedFiles(prev => ({
+                ...prev,
+                [type.toLowerCase()]: file
+            }));
+        }     
     };
 
       const fileBackendLoad = async () => {
-        if (!uploadedFiles.cover || !uploadedFiles.icon || !(uploadedFiles.nft || uploadedFiles.content)) {
+        if (!uploadedFiles.cover || !uploadedFiles.icon || !uploadedFiles.nft) {
            console.log("Please upload all files");
             return;
         }
@@ -92,17 +104,12 @@ export default function CreateCollectionFirstStep() {
             console.log(uploadedFiles);
             formData.append("files", uploadedFiles.cover, "collectionBackgroundUrl");
             formData.append("files", uploadedFiles.icon, "collectionPhotoUrl");
-            if(uploadedFiles.nft){
-                formData.append("files", uploadedFiles.nft, "itemPhotoUrl");
-            }
+            formData.append("files", uploadedFiles.nft, "itemPhotoUrl");
+
             if (uploadedFiles.content) {
                 formData.append("files", uploadedFiles.content, "videoContent");
             }
 
-            console.log(formData);
-            for (let pair of formData.entries()) {
-                console.log(pair[0], pair[1]); // This will show each file entry
-            }
             const response = await fetch(`${BACKEND_URL}files/loadphotos`, {
                 method: "POST",
                 body: formData,
@@ -115,21 +122,17 @@ export default function CreateCollectionFirstStep() {
             const result = await response.json();
             const urls = result.urls;
 
-            if (urls.length >= 3) {
-                const newIpfsUrls = {
-                    cover: urls[0],
-                    icon: urls[1],
-                    nft: urls[2],
-                    content: urls[3],
-                    nftMimeType: imageMimeType,
-
-                };
-                setIpfsUrl(newIpfsUrls);
-                setIpfsUrls(newIpfsUrls);
-                setIsUploaded(true);
-            } else {
-                throw new Error("Not all URLs returned from the server");
-            }
+            const newIpfsUrls = {
+                cover: urls[0],
+                icon: urls[1],
+                nft: urls[2],
+                content: uploadedFiles.content ? urls[3] : null,
+                nftMimeType: imageMimeType,
+            };
+            console.log(newIpfsUrls, "newIpfsUrls");
+            setIpfsUrl(newIpfsUrls);
+            setIpfsUrls(newIpfsUrls);
+            setIsUploaded(true);
 
         } catch (error) {
             console.error("Error uploading files:", error);

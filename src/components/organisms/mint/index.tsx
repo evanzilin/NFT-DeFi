@@ -2,7 +2,6 @@ import * as React from "react";
 import PictureAvatar from "@/components/molecules/mint/picture-avatar";
 import MintButton from "@/components/molecules/mint/mint-button";
 import ContractCard from "@/components/atomics/contract-card";
-import Direction from "@/components/atomics/direction";
 import NFTCard from "@/components/atomics/nft-card";
 import OwnerView from "@/components/atomics/owner-view";
 import { useNavigate } from "react-router-dom";
@@ -77,7 +76,6 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
   const [royaltyPercent, setRoyaltyPercent] = useState<number | null>(null);
   const [currentPage, setCurrentPage] = useState(0);
   const [isLoadingItems, setIsLoadingItems] = useState(false);
-  const [imageMimeType, setImageMimeType] = React.useState<string>();
   const [previewImage, setPreviewImage] =
     React.useState<string>(defaultNftImageUrl);
 
@@ -121,7 +119,7 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
         page: currentPage,
         perPage: INITIAL_DISPLAY_COUNT,
       });
-
+      console.log(newItems, "newItems");
       setItems(prevItems => [...prevItems, ...newItems]);
       setCurrentPage((prev) => prev + 1);
     } catch (error) {
@@ -154,6 +152,8 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
       background: metadata?.cover_image || "",
       image: metadata?.image || "",
       nft_image: itemMetadata?.image || "",
+      nft_image_type: itemMetadata?.content_type,
+      nft_image_content: itemMetadata?.content_url,
       minted_nfts: collectionInfo?.next_item_index || 0,
       contract_address: collectionInfo?.address || "",
       owner_address: collectionInfo?.owner || "",
@@ -174,23 +174,15 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
     [metadata, itemMetadata, collectionInfo]
   );
 
+  console.log(itemMetadata, "itemMetadata");
+
   useEffect(() => {
-    console.log("Image: ", stats.nft_image);
-    if (stats.nft_image) {
+    if (stats.nft_image_content) {
+      setPreviewImage(stats.nft_image_content);
+    } else {
       setPreviewImage(stats.nft_image);
     }
-  
-    imageVideoPreloader(stats.nft_image)
-      .then((data) => {
-        console.log("Video processed", data.frame);
-        setImageMimeType(data.mimeType);
-        if (data.mimeType.startsWith("video/")) {
-          if (data.frame) {
-            setPreviewImage(data.frame);
-          }
-        }
-      })
-      .catch((e) => console.log(e));
+   
   }, [stats.nft_image]);
 
   const fetchMetadata = async (collectionUrl: string, itemUrl: string) => {
@@ -206,8 +198,6 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
       console.error("Error fetching metadata:", error);
     }
   };
-
-  console.log("Image for preview: ", stats.nft_image, previewImage);
 
   const isMintTimeExpired = useMemo(() => {
     if (!stats.mint_time_limit) return false;
@@ -282,8 +272,6 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
     }
   };
 
-  console.log(isMinting, "isMinting");
-
   const formatUTCDate = (timestamp: number) => {
     if (!timestamp) return 'No time limit';
     const date = new Date(timestamp);
@@ -313,6 +301,8 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
       mintedAddress: item.address,
     }));
   }, [items, itemMetadata, metadata]);
+  console.log(items, "itemMetadata");
+  console.log(displayedNFTs, "displayedNFTs");
 
   return (
     <div className="w-full">

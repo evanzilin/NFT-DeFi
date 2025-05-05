@@ -28,7 +28,6 @@ export default function UploadButton({
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [selectedImage, setSelectedImage] = useState<string | null>(null);
     const [cropImage, setCropImage] = useState<string | null>(null);
-    const [uploadMimeType, setMimeType] = useState<string>();
     const { enqueueSnackbar } = useSnackbar();
     const [showCropImageModal, setShowCropImageModal] = useState<boolean>(false);
     
@@ -37,7 +36,7 @@ export default function UploadButton({
         const file = event.target.files?.[0];
         if (!file) return;
 
-        // Check file size (convert maxFileSize from MB to bytes)
+        // Check file size
         if (maxFileSize && file.size > maxFileSize * 1024 * 1024) {
             enqueueSnackbar(`File size must be less than ${maxFileSize}MB`, { 
                 variant: 'error', 
@@ -45,35 +44,32 @@ export default function UploadButton({
             });
             return;
         }
-        // Set the selected image and show the crop image modal
-        // NOT FOR VIDEO!!!
-        if (!enableVideo) {
+
+        // Handle video files
+        if(enableVideo){
+            if (file.type.startsWith('video/') && enableVideo) {
+                try {
+                    const thumbnail = await getVideoFrame(file, 1, false) as string;
+                    setSelectedImage(thumbnail);
+                    setCropImage(thumbnail); 
+                    onUpload?.(file);
+                } catch (error) {
+                    console.error('Video thumbnail error:', error);
+                    enqueueSnackbar('Failed to generate video thumbnail', { 
+                        variant: 'error', 
+                        autoHideDuration: 1000 
+                    });
+                    return;
+                }
+            } 
+            else {
+                setCropImage(URL.createObjectURL(file)); 
+                onUpload?.(file);
+            }
+        } else {
             setShowCropImageModal(true);
             setSelectedImage(URL.createObjectURL(file));
-        } else {
-        if (file.type.startsWith('video/') && enableVideo) {
-           try {
-                const thumbnail = (await getVideoFrame(file, 1, false)) as string;
-                setSelectedImage(thumbnail);
-             } catch (error) {
-                enqueueSnackbar('Failed to generate video thumbnail', { 
-                    variant: 'error', 
-                    autoHideDuration: 1000 
-                });
-                return;
-             }
-         } else {
-             setSelectedImage(URL.createObjectURL(file));
-         }
-         handleApply (file)
         }
-
-        // Store MIME type
-        // setMimeType(file.type);
-
-        
-
-        // onUpload?.(file);
     };
 
     const handleApply = (file: File) => {
@@ -81,8 +77,6 @@ export default function UploadButton({
         setCropImage(URL.createObjectURL(file));
         onUpload?.(file);
     }
-    
-    console.log(selectedImage, "selectedImage");
 
     const handleCancelClick = (e: React.MouseEvent<HTMLElement>) => {
         e.stopPropagation();
@@ -90,7 +84,6 @@ export default function UploadButton({
         if (cropImage) {
             URL.revokeObjectURL(cropImage);
             setCropImage(null);
-            setMimeType(undefined);
             onRemove?.();
         }
     };

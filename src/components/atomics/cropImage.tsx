@@ -33,10 +33,6 @@ function CropImageModal({ image, title, onClose, onApply }: CropImageModalProps)
     });
     const [scale, setScale] = useState(1);
     const imgRef = useRef<HTMLImageElement>(null);
-
-    console.log(scale, "scale", imgRef.current?.naturalWidth, "naturalWidth", imgRef.current?.naturalHeight, "naturalHeight", imgRef.current?.width, "width", imgRef.current?.height, "height");
-
-
     const getCroppedImg = (image: HTMLImageElement, crop: Crop, scale: number): Promise<File> => {
         const canvas = document.createElement('canvas');
         const scaleX = image.naturalWidth / image.width;

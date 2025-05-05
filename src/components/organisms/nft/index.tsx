@@ -31,8 +31,7 @@ export default function Nft({
   const { id } = useParams();
   const { walletAddress } = useWallet();
 
-  const [collectionInfo, setCollectionInfo] =
-    useState<CollectionFileData | null>(null);
+  const [collectionInfo, setCollectionInfo] = useState<CollectionFileData | null>(null);
   const [imageMimeType, setImageMimeType] = useState<string>();
   const [isIOS, setIsIOS] = useState<boolean>(false);
   const [videoRef, setVideoRef] = useState<HTMLVideoElement | undefined>(undefined);
@@ -96,11 +95,6 @@ export default function Nft({
     }
   }, [isIOS, videoRef]);
 
-  /* if (!imageMimeType) {
-    return(
-        <div className="min-h-[100vh] flex justify-center items-center text-[30px]">Loading...</div>
-    )
-  } */
 
   const linkify = (text: string) => {
       const urlRegex = /(https?:\/\/[^\s]+)/g;
@@ -142,44 +136,31 @@ export default function Nft({
       ));
   };
 
-  const videoPack = () => {
-    if (isIOS) {
-      return <video
-      className="w-full h-full object-cover"
-      controls
-      autoPlay
-      playsInline
-      muted
-      loop
-      poster={nftContent?.image}
-      onLoadedData={() => setIsVideoLoaded(true)}
-    >
-      <source src={nftContent?.content_url || nftContent?.image} type="video/mp4" />
-    </video>
-    } else {
-      if (!nftContent?.content_url) return null;
-      return <video
-      className="w-full h-full object-cover"
-      controls
-      autoPlay
-      playsInline
-      muted
-      loop
-      poster={nftContent?.image}
-      onLoadedData={() => setIsVideoLoaded(true)}
-    >
-      <source src={nftContent.content_url} type="video/mp4" />
-    </video>
-  }};
+  const renderVideo = () => {
+    return (
+      <video
+        className="w-full object-contain"
+        controls
+        autoPlay
+        playsInline
+        muted
+        loop
+        onLoadedData={() => setIsVideoLoaded(true)}
+      >
+        <source src={ nftContent?.image} type={nftContent?.content_type || 'video/mp4'} />
+      </video>
+    );
+  };
 
   return (
     <article className="nft-container">
-      <div className="w-full aspect-square relative">
-        {!imageMimeType || imageMimeType.startsWith("video/") ? videoPack() : (
+      <div className="w-full min-h-[150px] relative">
+        {(nftContent?.content_url || nftContent?.content_type?.startsWith("video/")) ? (
+          renderVideo()
+        ) : (
           <img
             src={nftContent?.image}
-            alt={nftContent?.name || "NFT Image"}
-            className="w-full h-full object-cover"
+            className="w-full h-full object-contain"
           />
         )}
         <ShareUrl

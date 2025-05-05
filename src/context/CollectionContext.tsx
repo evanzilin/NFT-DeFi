@@ -23,10 +23,12 @@ interface CollectionContextType {
 const CollectionContext = createContext<CollectionContextType | undefined>(undefined);
 
 export const CollectionProvider = ({ children }) => {
-    const [ipfsUrls, setIpfsUrls] = useState({
+    const [ipfsUrls, setIpfsUrls] = useState<IpfsUrls>({
         cover: null,
         icon: null,
-        nft: null
+        nft: null,
+        content: undefined,
+        nftMimeType: undefined
     });
     const [formData, setFormData] = useState({});
 
@@ -34,7 +36,9 @@ export const CollectionProvider = ({ children }) => {
         setIpfsUrls({
             cover: null,
             icon: null,
-            nft: null
+            nft: null,
+            content: undefined,
+            nftMimeType: undefined
         });
         setFormData({});
     }, []);
