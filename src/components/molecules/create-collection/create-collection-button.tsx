@@ -21,12 +21,20 @@ export default function CreateCollectionButton({
             setTimeout(() => setIsBlinking(false), 700);
         };
 
-        const intervalTimer = setInterval(() => {
-            startBlink();
-        }, 3000);
+        const getRandomInterval = () => Math.floor(Math.random() * (7000 - 5000) + 5000);
+
+        const scheduleNextBlink = () => {
+            const nextInterval = getRandomInterval();
+            return setTimeout(() => {
+                startBlink();
+                timer = scheduleNextBlink();
+            }, nextInterval);
+        };
+
+        let timer = scheduleNextBlink();
 
         return () => {
-            clearInterval(intervalTimer);
+            clearTimeout(timer);
         };
     }, []);
 
