@@ -177,12 +177,7 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
   console.log(itemMetadata, "itemMetadata");
 
   useEffect(() => {
-    if (stats.nft_image_content) {
-      setPreviewImage(stats.nft_image_content);
-    } else {
-      setPreviewImage(stats.nft_image);
-    }
-   
+      setPreviewImage(stats.nft_image);   
   }, [stats.nft_image]);
 
   const fetchMetadata = async (collectionUrl: string, itemUrl: string) => {
@@ -245,7 +240,6 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
             attempts++;
           }
         }
-
         setIsMinting(false);
         setShowErrorMessage(true);
         setErrorMessage("Deployment timeout after 2 minutes!");
@@ -254,19 +248,13 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
         setIsMinting(false);
       }
     } catch (error) {
-      if (error.message.includes("Reject request")) {
-        console.warn("Transaction was cancelled by the user.");
+       setIsMinting(false);
         snackbar.enqueueSnackbar("Transaction was cancelled by the user.", {
           variant: "error",
           autoHideDuration: 1000,
         });
-        setErrorMessage("Transaction was cancelled.");
-      } else {
-        console.error("Minting failed:", error);
-        setErrorMessage("An unexpected error occurred.");
-      }
-      setIsMinting(false);
-      setShowErrorMessage(true);
+        setErrorMessage("Transaction was cancelled.");   
+        setShowErrorMessage(true);
     } finally {
       setIsMinting(false);
     }
@@ -339,6 +327,9 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
           <NftSuccessMessage
             className="w-full bg-black"
             avatar={stats.image}
+            videoUrl={stats.nft_image_content || ''}
+            mimeType={stats.nft_image_type || ''}
+            isSBT={stats.is_sbt}
             index={stats.minted_nfts}
             collectionName={stats.name}
             onClose={() => setShowSuccessMessage(false)}
@@ -363,10 +354,23 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
       <div className="px-[30px]">
         {!state.isOwnerView ? (
           <div className="w-full h-[310px] pt-[183px] flex justify-between opacity-100 transition-all duration-500 ease-in-out">
-            <div className="w-[36%] aspect-square relative">
-              <img src={previewImage} className="object-contain" />
-              <div className="absolute z-[2] top-[0px] w-full h-full">
-                <img src="/assets/avatar-bg.png" className="object-contain" alt="mint" />
+            <div className="w-[36%] aspect-square relative flex items-center justify-center">
+              {stats.nft_image_type === 'video/mp4' && stats.nft_image_content ? (
+                <video
+                  className="w-full"
+                  controls
+                  autoPlay
+                  playsInline
+                  muted
+                  loop
+                >
+                  <source src={ stats.nft_image_content} type={stats.nft_image_type || 'video/mp4'} />
+               </video>
+              ) : (
+                <img src={stats.nft_image} className="object-contain" />
+              )}
+              <div className="absolute z-[2] translate-x-[-50%] translate-y-[-50%] top-[50%] left-[50%] w-full">
+                <img src="/assets/avatar-bg.png"  alt="mint" />
               </div>
             </div>
             <MintButton

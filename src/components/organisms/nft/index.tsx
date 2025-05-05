@@ -147,7 +147,7 @@ export default function Nft({
         loop
         onLoadedData={() => setIsVideoLoaded(true)}
       >
-        <source src={ nftContent?.image} type={nftContent?.content_type || 'video/mp4'} />
+        <source src={ nftContent?.content_url} type={nftContent?.content_type || 'video/mp4'} />
       </video>
     );
   };

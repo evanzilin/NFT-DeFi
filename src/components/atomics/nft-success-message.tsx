@@ -6,11 +6,14 @@ interface NftSuccessMessageProps {
     index: number; 
     className?: string;
     collectionName: string;
+    videoUrl: string;
+    mimeType: string;
+    isSBT: boolean;
     onClose: () => void;
     onClick: () => void;
 }
 
-export default function NftSuccessMessage({className, avatar, index, collectionName, onClose, onClick}: NftSuccessMessageProps) {
+export default function NftSuccessMessage({className, avatar, index, collectionName, videoUrl, mimeType, isSBT, onClose, onClick}: NftSuccessMessageProps) {
     return (
         <div className={`${className} `}>
             <div className="relative">
@@ -24,21 +27,32 @@ export default function NftSuccessMessage({className, avatar, index, collectionN
                 </header>
                 <main className="flex flex-col justify-center items-center pt-[58px] pb-[30px] pl-[54px] pr-[54px] text-[24px] font-spline-sans-mono">
                     <div className="w-[145px] aspect-square relative">
-                        <img src={avatar} alt="avatar" />
+                        {mimeType === 'video/mp4' && videoUrl ? (
+                            <video
+                                className="w-full object-contain"
+                                controls
+                                autoPlay
+                                playsInline
+                                muted
+                                loop
+                            >
+                                <source src={videoUrl} type={mimeType || 'video/mp4'} />
+                            </video>
+                        ) : (
+                            <img src={avatar} alt="avatar" />
+                        )}
                         <div className="absolute top-0 left-0 w-[145px] aspect-square  flex justify-center items-center">
                             <img src="/assets/avatar-bg.png" alt="index" />
                         </div>
                     </div>
                     <p className="pt-[28px] font-spline-sans-mono">
-                        You successfully created NFT <br />
-                        #<span className="text-[#0099FE]">{index}</span> from "
-                        <span className="text-[#0099FE]">{collectionName}</span>"!
+                        You successfully created {isSBT ? 'SBT' : 'NFT'}  <br />
                     </p>
                     <div className="pt-[50px] w-full">
                         <Button 
                             className="w-full custom-aspect-320-63 text-[24px] hover:cursor-pointer hover:scale-105 transition-transform duration-300 ease-in-out" 
                             image="/assets/button.svg" 
-                            text="GO TO NFT" 
+                            text={`GO TO ${isSBT ? 'SBT' : 'NFT'}`}
                             onClick={() => {onClick()}}
                         />
                     </div>
