@@ -78,7 +78,7 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
   const [currentPage, setCurrentPage] = useState(0);
   const [isLoadingItems, setIsLoadingItems] = useState(false);
   const [previewImage, setPreviewImage] = useState<string>(defaultNftImageUrl);
-  const { balance, fetchBalance } = useTonConnect();
+  const { fetchBalance } = useTonConnect();
 
   useEffect(() => {
     if (collectionInfo?.data_url && collectionInfo?.item_data_url) {
