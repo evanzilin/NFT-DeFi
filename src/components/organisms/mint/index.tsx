@@ -301,8 +301,9 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
       mintedAddress: item.address,
     }));
   }, [items, itemMetadata, metadata]);
-  console.log(items, "itemMetadata");
-  console.log(displayedNFTs, "displayedNFTs");
+  
+  
+  console.log("Time limit:", stats.mint_time_limit, formatUTCDate(stats.mint_time_limit));
 
   return (
     <div className="w-full">
