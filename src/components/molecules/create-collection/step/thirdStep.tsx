@@ -131,6 +131,7 @@ export default function ThirdStep() {
                 content_url: ipfsUrls.content || undefined
               },
             };
+            console.log("Mint data:", collectionMintData);
             const response = await fetch(`${BACKEND_URL}files/loadcollection`, {
               method: "POST",
               headers: {

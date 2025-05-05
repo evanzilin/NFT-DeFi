@@ -45,6 +45,8 @@ export default function CreateCollectionFirstStep() {
         content: null
     });
 
+    console.log("Urls:", ipfsUrl);
+
     const [isLoading, setIsLoading] = React.useState(false);
     const [isUploaded, setIsUploaded] = React.useState(false);
 
@@ -73,8 +75,8 @@ export default function CreateCollectionFirstStep() {
                if (typeof videoFrame === "string") return;
                setUploadedFiles(prev => ({
                 ...prev,
-                nft: file,
-                content: videoFrame
+                nft: videoFrame,
+                content: file
                }));
             } else {
                 setUploadedFiles(prev => ({
@@ -102,12 +104,12 @@ export default function CreateCollectionFirstStep() {
             const formData = new FormData();
             // Add files in specific order
             console.log(uploadedFiles);
-            formData.append("files", uploadedFiles.cover, "collectionBackgroundUrl");
-            formData.append("files", uploadedFiles.icon, "collectionPhotoUrl");
-            formData.append("files", uploadedFiles.nft, "itemPhotoUrl");
+            formData.append("cover", uploadedFiles.cover, "collectionBackgroundUrl");
+            formData.append("icon", uploadedFiles.icon, "collectionPhotoUrl");
+            formData.append("nft", uploadedFiles.nft, "itemPhotoUrl");
 
             if (uploadedFiles.content) {
-                formData.append("files", uploadedFiles.content, "videoContent");
+                formData.append("video", uploadedFiles.content, "videoContent");
             }
 
             const response = await fetch(`${BACKEND_URL}files/loadphotos`, {
@@ -123,10 +125,10 @@ export default function CreateCollectionFirstStep() {
             const urls = result.urls;
 
             const newIpfsUrls = {
-                cover: urls[0],
-                icon: urls[1],
-                nft: urls[2],
-                content: uploadedFiles.content ? urls[3] : null,
+                cover: urls.cover,
+                icon: urls.icon,
+                nft: urls.nft,
+                content: uploadedFiles.content ? urls.content : null,
                 nftMimeType: imageMimeType,
             };
             console.log(newIpfsUrls, "newIpfsUrls");
