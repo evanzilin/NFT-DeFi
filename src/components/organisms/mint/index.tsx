@@ -426,7 +426,7 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
         {stats.mint_time_limit !== 0 && (
         <div className="flex flex-col items-center justify-center">
             <span className="text-[20px] text-red-500">!TIME LIMIT:</span>
-            <span className="text-[20px]">{formatUTCDate(stats.mint_time_limit * 1000)}</span>
+            <span className="text-[20px]">{formatUTCDate(stats.mint_time_limit)}</span>
           </div>
         )}
 
