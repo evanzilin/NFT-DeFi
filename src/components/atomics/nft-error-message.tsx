@@ -3,6 +3,9 @@ import Button from "./button";
 
 interface NftErrorMessageProps {
     avatar: string;
+    videoUrl: string;
+    mimeType: string;
+    isSBT: boolean;
     index: number; 
     className?: string;
     collectionName: string;
@@ -11,7 +14,7 @@ interface NftErrorMessageProps {
     onClick: () => void;
 }
 
-export default function NftErrorMessage({className, avatar, index, collectionName, errorMessage, onClose, onClick}: NftErrorMessageProps) {
+export default function NftErrorMessage({className, avatar, videoUrl, mimeType, isSBT, index, collectionName, errorMessage, onClose, onClick}: NftErrorMessageProps) {
     return (
         <div className={`${className} `}>
             <div className="relative">
@@ -25,10 +28,23 @@ export default function NftErrorMessage({className, avatar, index, collectionNam
                 </header>
                 <main className="flex flex-col justify-center items-center pt-[58px] pb-[30px] pl-[54px] pr-[54px] text-[24px]">
                     <div className="w-[145px] aspect-square relative">
-                        <img src={avatar} alt="avatar" />
-                        <div className="absolute top-0 left-0 w-[145px] aspect-square  flex justify-center items-center">
-                            <img src="/assets/avatar-bg.png" alt="index" />
-                        </div>
+                        {mimeType === 'video/mp4' && videoUrl ? (
+                                <video
+                                    className="w-full object-contain"
+                                    controls
+                                    autoPlay
+                                    playsInline
+                                    muted
+                                    loop
+                                >
+                                    <source src={videoUrl} type={mimeType || 'video/mp4'} />
+                                </video>
+                            ) : (
+                                <img src={avatar} alt="avatar" />
+                            )}
+                            <div className="absolute top-0 left-0 w-[145px] aspect-square  flex justify-center items-center">
+                                <img src="/assets/avatar-bg.png" alt="index" />
+                            </div>
                     </div>
                     <p className="pt-[28px] text-red-500 font-spline-sans-mono">
                         {errorMessage}

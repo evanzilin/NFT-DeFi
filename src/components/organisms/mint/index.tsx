@@ -18,8 +18,9 @@ import { useSnackbar } from "notistack";
 import { useWallet } from "@/context/WalletContext";
 import ShareUrl from "@/components/atomics/share-url";
 import LoadMoreButton from "@/components/atomics/load-more-button";
-import { generateBlackSquare, imageVideoPreloader } from "@/utils/storage";
+import { generateBlackSquare } from "@/utils/storage";
 import { GetgemsIcon } from "@/components/atomics/getgems-icon";
+import { useTonConnect } from "@/hooks/useTonConnect";
 
 interface MintProps {
   collection: string | undefined;
@@ -76,8 +77,8 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
   const [royaltyPercent, setRoyaltyPercent] = useState<number | null>(null);
   const [currentPage, setCurrentPage] = useState(0);
   const [isLoadingItems, setIsLoadingItems] = useState(false);
-  const [previewImage, setPreviewImage] =
-    React.useState<string>(defaultNftImageUrl);
+  const [previewImage, setPreviewImage] = useState<string>(defaultNftImageUrl);
+  const { balance, fetchBalance } = useTonConnect();
 
   useEffect(() => {
     if (collectionInfo?.data_url && collectionInfo?.item_data_url) {
@@ -219,7 +220,19 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
       });
       return;
     }
+
     try {
+      const balance = await fetchBalance();
+      if (!balance || Number(balance) < stats.price) {
+        snackbar.enqueueSnackbar("Insufficient balance", {
+          variant: "error",
+          autoHideDuration: 1000,
+        });
+        return;
+      }
+
+      console.log(balance, "balance");
+
       setIsMinting(true);
       const result = await mint(collection);
       console.log(result, "result");
@@ -342,6 +355,9 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
           <NftErrorMessage
             className="w-full bg-black"
             avatar={stats.image}
+            videoUrl={stats.nft_image_content || ''}
+            mimeType={stats.nft_image_type || ''}
+            isSBT={stats.is_sbt}
             index={stats.minted_nfts}
             collectionName={stats.name}
             errorMessage="Error message"

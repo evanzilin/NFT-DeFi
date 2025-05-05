@@ -6,17 +6,22 @@ import { backend } from "@/services/backend";
 import useInterval from "./useInterval";
 import { LSService } from "@/services/storage";
 import { TonClient } from '@ton/ton';
+import { fromNano } from '@ton/core';
+import { defaultEndpoint } from "@/config";
 
 export function useTonConnect(): {
   sender: Sender;
   connected: boolean;
   wallet: string | null;
   network: CHAIN | null;
+  balance: string | null;
+  fetchBalance: () => Promise<string | null>;
 } {
   const [tonConnectUI] = useTonConnectUI();
   const wallet = useTonWallet();
   const firstProofLoading = useRef<boolean>(true);
   const [authorized, setAuthorized] = useState(false);
+  const [balance, setBalance] = useState<string | null>(null);
 
   const recreateProofPayload = useCallback(async () => {
     if (firstProofLoading.current) {
@@ -45,6 +50,31 @@ export function useTonConnect(): {
   useEffect(() => {
     recreateProofPayload();
   }, [tonConnectUI]);
+
+  const fetchBalance = useCallback(async () => {
+    if (!wallet?.account.address) {
+      setBalance(null);
+      return null;
+    }
+
+    try {
+      const client = new TonClient({
+        endpoint: defaultEndpoint
+      });
+      const balance = await client.getBalance(Address.parse(wallet.account.address));
+      const balanceStr = fromNano(balance).toString();
+      setBalance(balanceStr);
+      return balanceStr;
+    } catch (error: any) {
+      console.error('Error fetching balance:', error);
+      setBalance(null);
+      return null;
+    }
+  }, [wallet?.account.address]);
+
+  useEffect(() => {
+    fetchBalance();
+  }, [wallet?.account.address]);
 
   useEffect(
     () =>
@@ -135,5 +165,7 @@ export function useTonConnect(): {
     connected: !!wallet?.account.address,
     wallet: wallet?.account.address ?? null,
     network: wallet?.account.chain ?? null,
+    balance,
+    fetchBalance,
   };
 }

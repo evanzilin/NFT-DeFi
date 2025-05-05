@@ -31,7 +31,7 @@ export default function ThirdStep() {
     const snackbar = useSnackbar();
     const { ipfsUrls, formData: secondStepFormData } = useCollection();
     const masterContract = useMasterContract()
-    const {wallet} = useTonConnect();
+    const {wallet, fetchBalance} = useTonConnect();
     const [isLoading, setIsLoading] = useState(false);
     const [showHelp, setShowHelp] = useState(false);
     const [helpTitle, setHelpTitle] = useState('');
@@ -44,6 +44,12 @@ export default function ThirdStep() {
         try {
             if (!wallet) {
                 snackbar.enqueueSnackbar("Please connect your wallet first", { variant: "error", autoHideDuration: 1000 });
+                return;
+            }
+
+            const balance = await fetchBalance();
+            if (!balance || Number(balance) < Number(secondStepFormData['PRICE IN TON'])) {
+                snackbar.enqueueSnackbar("Insufficient balance", { variant: "error", autoHideDuration: 1000 });
                 return;
             }
             
