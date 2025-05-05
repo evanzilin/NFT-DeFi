@@ -205,21 +205,21 @@ export default function CreateCollectionFirstStep() {
             </div>
             <StepLoad currentIndex={0} totalIndex={3} />
             <div 
-                className="w-full relative flex justify-center items-center mt-[14px]"
+                className="w-full relative flex justify-center items-center mt-[14px] "
             >
                <span 
-                 className={`text-[${Object.values(ipfsUrls).some(url => url !== null) ? '#0099FE' : '#2B2B2B'}]  text-[32px]`}
-                 onClick={() => Object.values(ipfsUrls).some(url => url !== null) && navigate('/collection/create/2')}
+                 className={`text-[${ipfsUrls.cover && ipfsUrls.nft && ipfsUrls.icon ? '#0099FE' : '#2B2B2B'}] text-[32px]`}
+                 onClick={() => ipfsUrls.cover && ipfsUrls.nft && ipfsUrls.icon && navigate('/collection/create/2')}
                 > 
                     NEXT 
                 </span>
                <div 
                className="absolute top-[50%] right-[60px] translate-y-[-50%] w-[17px] h-[29px] text-[#0099FE]"
-               onClick={() => Object.values(ipfsUrls).some(url => url !== null) && navigate('/collection/create/2')}
+               onClick={() => ipfsUrls.cover && ipfsUrls.nft && ipfsUrls.icon && navigate('/collection/create/2')}
                >
                     <Direction 
                         className="w-full h-full"
-                        color={Object.values(ipfsUrls).some(url => url !== null) ? "#0099FE" : "#2B2B2B"} />
+                        color={ipfsUrls.cover && ipfsUrls.nft && ipfsUrls.icon ? "#0099FE" : "#2B2B2B"} />
                 </div>
             </div>
         </div>
