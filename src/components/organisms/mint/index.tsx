@@ -79,6 +79,13 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
   const [isLoadingItems, setIsLoadingItems] = useState(false);
   const [previewImage, setPreviewImage] = useState<string>(defaultNftImageUrl);
   const { fetchBalance } = useTonConnect();
+  const [isIOS, setIsIOS] = useState<boolean>(false);
+  const [isVideoLoaded, setIsVideoLoaded] = useState<boolean>(false);
+
+  useEffect(() => {
+      const userAgent = navigator.userAgent || navigator.vendor || (window as any).opera;
+      setIsIOS(/iPad|iPhone|iPod/.test(userAgent));
+  }, []);
 
   useEffect(() => {
     if (collectionInfo?.data_url && collectionInfo?.item_data_url) {
@@ -302,9 +309,41 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
       mintedAddress: item.address,
     }));
   }, [items, itemMetadata, metadata]);
+
+  console.log("Stats:", stats, stats.nft_image_content)
   
-  
-  console.log("Time limit:", stats.mint_time_limit, formatUTCDate(stats.mint_time_limit));
+  const videoPack = () => {
+    if (isIOS) {
+      return <video
+      className="w-full h-full object-cover"
+      controls
+      autoPlay
+      playsInline
+      muted
+      loop
+      poster={stats.nft_image_content}
+      onLoadedData={() => setIsVideoLoaded(true)}
+    >
+      <source src={stats.nft_image_content} type="video/mp4" />
+    </video>
+    } else {
+      if (!stats.nft_image_content) return null;
+      return <video
+      className="w-full h-full object-cover"
+      controls
+      autoPlay
+      playsInline
+      muted
+      loop
+      poster={stats.nft_image_content}
+      onLoadedData={() => setIsVideoLoaded(true)}
+    >
+      <source src={stats.nft_image_content} type="video/mp4" />
+    </video>
+  }};
+
+  console.log("Pack:", videoPack())
+
 
   return (
     <div className="w-full">
@@ -371,23 +410,12 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
         {!state.isOwnerView ? (
           <div className="w-full h-[310px] pt-[183px] flex justify-between opacity-100 transition-all duration-500 ease-in-out">
             <div className="w-[36%] aspect-square relative flex items-center justify-center">
-              {stats.nft_image_type === 'video/mp4' && stats.nft_image_content ? (
-                <video
-                  className="w-full"
-                  controls
-                  autoPlay
-                  playsInline
-                  muted
-                  loop
-                >
-                  <source src={ stats.nft_image_content} type={stats.nft_image_type || 'video/mp4'} />
-               </video>
-              ) : (
+              {(!stats.nft_image_type || stats.nft_image_type === 'video/mp4') && stats.nft_image_content ? videoPack() : (
                 <img src={stats.nft_image} className="object-contain" />
               )}
-              <div className="absolute z-[2] translate-x-[-50%] translate-y-[-50%] top-[50%] left-[50%] w-full">
+              {/* <div className="absolute z-[2] translate-x-[-50%] translate-y-[-50%] top-[50%] left-[50%] w-full">
                 <img src="/assets/avatar-bg.png"  alt="mint" />
-              </div>
+              </div> */}
             </div>
             <MintButton
               className="w-[60%]"
