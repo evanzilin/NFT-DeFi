@@ -354,7 +354,7 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
         />
       )}
 
-      <div className="relative w-full custom-aspect-16-9">
+      <div className="relative w-full custom-aspect-430-180">
         <img src={stats.background} className="object-contain" />
         <div className="w-full absolute left-[50%] translate-x-[-50%] translate-y-[-80px] flex flex-col items-center justify-center">
           <PictureAvatar className="w-[160px]" image={stats.image} />

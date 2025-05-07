@@ -11,7 +11,7 @@ import MotionModal from "./motion-modal";
 import { useWallet } from "@/context/WalletContext";
 import { fetchData } from "@/types/collection";
 import CropImageModal from "./cropImage";
-
+import { useSnackbar } from "notistack";
 interface UploadAvatarProps {
     title: string,
     onAvatarChange: (file: File) => void;
@@ -30,6 +30,8 @@ export default function UploadAvatar({ title, onAvatarChange, onClose }: UploadA
     const [allSkins, setAllSkins] = React.useState<SkinData[]>([]);
     const [mySkins, setMySkins] = React.useState<SkinData[]>([]);
     const { walletAddress } = useWallet();
+    const { enqueueSnackbar } = useSnackbar();
+    const [imageDimensions, setImageDimensions] = React.useState<{ width: number, height: number } | null>(null);
 
     React.useEffect(() => {
         backend.getTrackingCollcetions().then((allSkins) => {
@@ -56,14 +58,33 @@ export default function UploadAvatar({ title, onAvatarChange, onClose }: UploadA
     const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (file) {
+            if (!file.type.match('image/jpe?g')) {
+                enqueueSnackbar('Please upload only JPG/JPEG images', {
+                    variant: 'error',
+                });
+                e.target.value = ''; 
+                return;
+            }
+            
             const reader = new FileReader();
-            reader.onload = () => {
-                setSelectedImage(reader.result as string);
-                setShowCropModal(true);
+            reader.onload = async () => {
+                const img = new Image();
+                const objectUrl = reader.result as string;
+                await new Promise((resolve) => {
+                    img.onload = () => {
+                        setImageDimensions({ width: img.width, height: img.height });
+                        setSelectedImage(objectUrl);
+                        setShowCropModal(true);
+                        resolve(null);
+                    };
+                    img.src = objectUrl;
+                });
+                img.src = reader.result as string;
             };
             reader.readAsDataURL(file);
         }
     };
+    console.log(imageDimensions, "imageDimensions");
 
     const handleApplyConfirm = async () => {
         setShowConfirmModal(false);
@@ -102,13 +123,13 @@ export default function UploadAvatar({ title, onAvatarChange, onClose }: UploadA
 
     return (
         <div className="flex flex-col w-full items-center text-[28px] text-white">
-            <div className="fixed top-0 left-0 right-0 z-30 flex justify-between items-center p-[20px] pointer-events-none bg-[#0099FE] max-w-[430px] mx-auto">
+            <div className="fixed top-0 left-0 right-0 z-30 flex justify-between items-center px-[20px] py-[10px] pointer-events-none bg-[#0099FE] max-w-[430px] mx-auto">
                 <span>{`EDIT ${title}`}</span>
                 <CancelButton
                     onClick={onClose}
                 />
             </div>
-            <div className={`relative pt-[83px] w-full ${showCropModal || showConfirmModal ? 'hidden pointer-events-none' : ''}`}>
+            <div className={`relative pt-[73px] pb-[30px] w-full ${showCropModal || showConfirmModal ? 'hidden pointer-events-none' : ''}`}>
                 <div className="flex flex-col w-full items-center px-[54px]">
                     <div
                         className="flex flex-col w-full text-center items-center justify-center relative cursor-pointer"
@@ -119,7 +140,7 @@ export default function UploadAvatar({ title, onAvatarChange, onClose }: UploadA
                         <input
                             ref={fileInputRef}
                             type="file"
-                            accept="image/*"
+                            accept="image/jpeg,image/jpg"
                             className="hidden"
                             onChange={handleFileSelect}
                         />
@@ -207,19 +228,22 @@ export default function UploadAvatar({ title, onAvatarChange, onClose }: UploadA
                     )}
                 </div>
             </div>
-            {showCropModal && selectedImage && (
 
+            <MotionModal
+              isOpen={showCropModal}
+            >
                 <CropImageModal
                     title={title}
-                    image={selectedImage}
+                    image={selectedImage || ''}
+                    imageDimensions={imageDimensions || { width: 0, height: 0 }}
                     onClose={() => setShowCropModal(false)}
                     onApply={handleCropComplete}
                 />
-             
-            )}
+            </MotionModal>
+
             <MotionModal
                 isOpen={showConfirmModal}
-                className="max-w-[430px] z-[150] overflow-y-auto bottom-auto left-auto right-auto"
+                className=""
             >
                 <ConfirmModal
                     onClose={() => setShowConfirmModal(false)}

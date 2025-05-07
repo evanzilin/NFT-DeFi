@@ -98,6 +98,10 @@
     aspect-ratio: 16 / 9;
   }
 
+  .custom-aspect-430-180 {
+    aspect-ratio: 430 / 180;
+  }
+
   .custom-aspect-430-300 {
     aspect-ratio: 430 / 300;
   }
