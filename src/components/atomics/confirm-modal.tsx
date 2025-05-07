@@ -62,7 +62,7 @@ export const ConfirmModal = ({ onClose, onApply, item, title }: ConfirmModalProp
             </div>
             <div className="flex flex-col w-full h-full overflow-y-auto mt-[60px] text-[33px] text-white">
                 <span className="text-[26px] p-[20px] text-white">{metadataData?.name}</span>
-                <img src={title === 'AVATAR' ? metadataData?.image : metadataData?.cover_image} alt="nft-image" className="max-w-[430px] max-h-[430px] object-cover" />
+                <img src={title === 'AVATAR' ? metadataData?.image : metadataData?.cover_image} alt="nft-image" className="max-w-[430px] max-h-[430px] object-contain" />
                 <div className="flex flex-col w-full text-[15px] p-[20px] text-white">
                     <p>{linkify(metadataData?.description)}</p>
                 </div>

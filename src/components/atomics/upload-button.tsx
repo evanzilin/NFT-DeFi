@@ -30,6 +30,7 @@ export default function UploadButton({
     const [cropImage, setCropImage] = useState<string | null>(null);
     const { enqueueSnackbar } = useSnackbar();
     const [showCropImageModal, setShowCropImageModal] = useState<boolean>(false);
+    const [imageDimensions, setImageDimensions] = useState<{ width: number, height: number } | null>(null);
     
 
     const handleFileUpload = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -66,11 +67,25 @@ export default function UploadButton({
                 setCropImage(URL.createObjectURL(file)); 
                 onUpload?.(file);
             }
-        } else {
-            setShowCropImageModal(true);
-            setSelectedImage(URL.createObjectURL(file));
+        } 
+        else 
+        { 
+            const img = new Image();
+            const objectUrl = URL.createObjectURL(file);
+            img.src = objectUrl;
+            
+            await new Promise((resolve) => {
+                img.onload = () => {
+                    setImageDimensions({ width: img.width, height: img.height });
+                    setSelectedImage(objectUrl);
+                    setShowCropImageModal(true);
+                    resolve(null);
+                };
+            });
         }
     };
+
+    console.log(imageDimensions, "imageDimensions");
 
     const handleApply = (file: File) => {
         setShowCropImageModal(false);
@@ -159,6 +174,7 @@ export default function UploadButton({
                 <CropImageModal
                     image={selectedImage || ''}
                     title={text === 'COVER' ? 'BACKGROUND' : 'AVATAR'}
+                    imageDimensions={imageDimensions || { width: 0, height: 0 }}
                     onClose={handleModalClose}
                     onApply={handleApply}
                 />

@@ -6,28 +6,69 @@ import Button from './button';
 interface CropImageModalProps {
     image: string;
     title: string;
+    imageDimensions: { width: number, height: number };
     onClose: () => void;
     onApply: (file: File) => void;
 }
 
-function CropImageModal({ image, title, onClose, onApply }: CropImageModalProps) {
+function CropImageModal({ image, title, imageDimensions, onClose, onApply }: CropImageModalProps) {
+    const getInitialCropDimensions = () => {
+        const maxWidth = Math.min(window.innerWidth, 430);
+        const aspectRatio = imageDimensions.height / imageDimensions.width;
+        const backgroundAspectRatio = 180 / 430;
+
+        if (title === 'BACKGROUND') {
+            if (aspectRatio > backgroundAspectRatio) {
+                return {
+                    width: maxWidth,
+                    height: maxWidth * backgroundAspectRatio
+                };
+            } else {
+                return {
+                    width: maxWidth * aspectRatio * (430 / 180),
+                    height: maxWidth * aspectRatio
+                };
+            }
+        }
+
+        else {
+            const zoomRatio = imageDimensions.width / Math.min(window.innerWidth, 430);
+            if (imageDimensions.height / zoomRatio > 150) {
+                return {
+                    width: 150,
+                    height: 150
+                };
+            } else {
+                return {
+                    width: imageDimensions.height / zoomRatio,
+                    height: imageDimensions.height / zoomRatio
+                };
+            }
+            
+        }
+        
+    };
+
+    const initialDimensions = getInitialCropDimensions();
     const [crop, setCrop] = useState<Crop>({
         unit: 'px',
-        width: title === 'BACKGROUND' ? Math.min(window.innerWidth, 430) : 150,
-        height: title === 'BACKGROUND' ? (Math.min(window.innerWidth, 430) * 9/16) : 150,
+        height: initialDimensions.height,
+        width: initialDimensions.width,
         x: 0,
         y: 0
     });
 
+    console.log(crop, "crop", (Math.min(window.innerWidth, 430)) * (imageDimensions.height/imageDimensions.width), "imageDimensions");
+
     useEffect(() => {
         const img = new Image();
-        img.src = image;
+        img.src = image; 
     }, [image, title]);
 
     const [completedCrop, setCompletedCrop] = useState<Crop>({
         unit: 'px',
-        width: title === 'BACKGROUND' ? Math.min(window.innerWidth, 430) : 150,
-        height: title === 'BACKGROUND' ? (Math.min(window.innerWidth, 430) * 9/16) : 150,
+        height: initialDimensions.height,
+        width: initialDimensions.width,
         x: 0,
         y: 0
     });
@@ -98,7 +139,7 @@ function CropImageModal({ image, title, onClose, onApply }: CropImageModalProps)
                         crop={crop}
                         onChange={(_, percentCrop) => setCrop(percentCrop)}
                         onComplete={(c) => setCompletedCrop(c)}
-                        aspect={title === 'BACKGROUND' ? 16/9 : 1}
+                        aspect={title === 'BACKGROUND' ? 430/180 : 1}
                         locked={false}
                         className="w-full h-full"
                     >
