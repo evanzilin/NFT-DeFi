@@ -107,14 +107,30 @@ export const generateBlackSquare = (width: number, height: number, returnAsFile:
       video.crossOrigin = "anonymous";
       video.muted = true;
       video.preload = "metadata";
-  
+      video.playsInline = true;
+      
+      const playVideo = async () => {
+        try {
+          await video.play();
+        } catch (error) {
+          console.error("Error playing video:", error);
+          resolve(generateBlackSquare(256, 256, returnAsFile));
+        }
+      };
+
       const loadVideo = (src: string) => {
         video.src = src;
-        video.onloadeddata = () => {
-          video.currentTime = seekTime;
+        video.onloadeddata = async () => {
+          try {
+            await playVideo();
+            video.currentTime = seekTime;
+          } catch (error) {
+            console.error("Error setting video time:", error);
+            resolve(generateBlackSquare(256, 256, returnAsFile));
+          }
         };
       };
-  
+
       if (typeof videoInput === "string") {
         loadVideo(videoInput);
       } else {
@@ -137,23 +153,31 @@ export const generateBlackSquare = (width: number, height: number, returnAsFile:
         const ctx = canvas.getContext("2d");
   
         if (ctx) {
-          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-          const imageDataUrl = canvas.toDataURL("image/png");
-          
-          if (returnAsFile) {
-            fetch(imageDataUrl)
-              .then(res => res.blob())
-              .then(blob => resolve(new File([blob], "frame.png", { type: "image/png" })))
-              .catch(() => resolve(generateBlackSquare(256, 256, returnAsFile)));
-          } else {
-            resolve(imageDataUrl);
+          try {
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const imageDataUrl = canvas.toDataURL("image/png");
+            
+            if (returnAsFile) {
+              fetch(imageDataUrl)
+                .then(res => res.blob())
+                .then(blob => resolve(new File([blob], "frame.png", { type: "image/png" })))
+                .catch(() => resolve(generateBlackSquare(256, 256, returnAsFile)));
+            } else {
+              resolve(imageDataUrl);
+            }
+          } catch (error) {
+            console.error("Error drawing video frame:", error);
+            resolve(generateBlackSquare(256, 256, returnAsFile));
           }
         } else {
           resolve(generateBlackSquare(256, 256, returnAsFile));
         }
       };
   
-      video.onerror = () => resolve(generateBlackSquare(256, 256, returnAsFile));
+      video.onerror = (e) => {
+        console.error("Video error:", e);
+        resolve(generateBlackSquare(256, 256, returnAsFile));
+      };
     });
   };;
 

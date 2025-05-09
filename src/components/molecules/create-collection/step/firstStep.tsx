@@ -70,21 +70,28 @@ export default function CreateCollectionFirstStep() {
     const handleFileUpload = async (file: File, type: string) => {
         if (type.toLowerCase() === 'nft') {
             setImageMimeType(prev => prev || file.type);    
-            if (file.type=== "video/mp4") {
-               const videoFrame = await getVideoFrame(file, 1, true); 
-               if (typeof videoFrame === "string") return;
-               setUploadedFiles(prev => ({
-                ...prev,
-                nft: videoFrame,
-                content: file
-               }));
+            if (file.type.startsWith("video/")) {
+                try {
+                    const videoFrame = await getVideoFrame(file, 1, true); 
+                    if (typeof videoFrame === "string") {
+                        console.error("Failed to process video");
+                        return;
+                    }
+                    setUploadedFiles(prev => ({
+                        ...prev,
+                        nft: videoFrame,
+                        content: file
+                    }));
+                } catch (error) {
+                    console.error("Error processing video:", error);
+                }
             } else {
                 setUploadedFiles(prev => ({
                     ...prev,
                     nft: file
                 }));
             }
-        }  else {
+        } else {
             setUploadedFiles(prev => ({
                 ...prev,
                 [type.toLowerCase()]: file
