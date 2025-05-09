@@ -83,7 +83,7 @@ export default function TextArea({
       </div>
       {notEditable && value ? (
         <div
-          className={`${className} w-full text-[#757575] bg-black ${isLoading ? 'text-[#484848] cursor-not-allowed' : ''} outline-none text-[13px] font-spline-sans-mono whitespace-pre-wrap`}
+          className={`${className} w-full  pb-[30px] text-[#757575] bg-black ${isLoading ? 'text-[#484848] cursor-not-allowed' : ''} outline-none text-[13px] font-spline-sans-mono whitespace-pre-wrap`}
           dangerouslySetInnerHTML={{ __html: convertLinksToAnchors(value) }}
         />
       ) : (

@@ -557,7 +557,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
             </div>
 
             <div className="px-[30px] pt-[193px]">
-              <div className="flex justify-center gap-[10px] pb-[50px]">
+              <div className="flex justify-center gap-[10px] pb-[30px]">
                 <StatCard
                   key="collections"
                   title="Created"

@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useState, useEffect } from "react";
 import Button from "./button";
 
 interface NftSuccessMessageProps {
@@ -14,6 +15,44 @@ interface NftSuccessMessageProps {
 }
 
 export default function NftSuccessMessage({className, avatar, index, collectionName, videoUrl, mimeType, isSBT, onClose, onClick}: NftSuccessMessageProps) {
+    const [isIOS, setIsIOS] = useState<boolean>(false);
+    const [isVideoLoaded, setIsVideoLoaded] = useState<boolean>(false);
+
+    useEffect(() => {
+        const userAgent = navigator.userAgent || navigator.vendor || (window as any).opera;
+        setIsIOS(/iPad|iPhone|iPod/.test(userAgent));
+    }, []);
+    
+    const videoPack = () => {
+        if (isIOS) {
+          return <video
+          className="w-full h-full object-cover"
+          controls
+          autoPlay
+          playsInline
+          muted
+          loop
+          poster={videoUrl}
+          onLoadedData={() => setIsVideoLoaded(true)}
+        >
+          <source src={videoUrl} type="video/mp4" />
+        </video>
+        } else {
+          if (!videoUrl) return null;
+          return <video
+          className="w-full h-full object-cover"
+          controls
+          autoPlay
+          playsInline
+          muted
+          loop
+          poster={videoUrl}
+          onLoadedData={() => setIsVideoLoaded(true)}
+        >
+          <source src={videoUrl} type="video/mp4" />
+        </video>
+      }};
+
     return (
         <div className={`${className} `}>
             <div className="relative">
@@ -28,16 +67,7 @@ export default function NftSuccessMessage({className, avatar, index, collectionN
                 <main className="flex flex-col justify-center items-center pt-[58px] pb-[30px] pl-[54px] pr-[54px] text-[24px] font-spline-sans-mono">
                     <div className="w-[145px] aspect-square relative">
                         {mimeType === 'video/mp4' && videoUrl ? (
-                            <video
-                                className="w-full object-contain"
-                                controls
-                                autoPlay
-                                playsInline
-                                muted
-                                loop
-                            >
-                                <source src={videoUrl} type={mimeType || 'video/mp4'} />
-                            </video>
+                            videoPack()
                         ) : (
                             <img src={avatar} alt="avatar" />
                         )}
