@@ -48,6 +48,10 @@ export default function UploadButton({
 
         // Handle video files
         if(enableVideo){
+            enqueueSnackbar(`File type ${file.type}MB`, { 
+                variant: 'error', 
+                autoHideDuration: 5000 
+            });
             if (file.type.startsWith('video/') && enableVideo) {
                 try {
                     const thumbnail = await getVideoFrame(file, 1, false) as string;

@@ -101,52 +101,18 @@ export const generateBlackSquare = (width: number, height: number, returnAsFile:
     return new Blob([uint8Array], { type: mimeString });
   };;
 
-  export const getVideoFrame = (videoInput: string | File, seekTime = 0.1, returnAsFile = false): Promise<string | File> => {
+  export const getVideoFrame = (
+    videoInput: string | File,
+    seekTime = 0.1,
+    returnAsFile = false
+  ): Promise<string | File> => {
     return new Promise((resolve) => {
       const video = document.createElement("video");
-      video.crossOrigin = "anonymous";
       video.muted = true;
       video.preload = "metadata";
       video.playsInline = true;
-      
-      const playVideo = async () => {
-        try {
-          await video.play();
-        } catch (error) {
-          console.error("Error playing video:", error);
-          resolve(generateBlackSquare(256, 256, returnAsFile));
-        }
-      };
-
-      const loadVideo = (src: string) => {
-        video.src = src;
-        video.onloadeddata = async () => {
-          try {
-            await playVideo();
-            video.currentTime = seekTime;
-          } catch (error) {
-            console.error("Error setting video time:", error);
-            resolve(generateBlackSquare(256, 256, returnAsFile));
-          }
-        };
-      };
-
-      if (typeof videoInput === "string") {
-        loadVideo(videoInput);
-      } else {
-        const fileReader = new FileReader();
-        fileReader.onload = (event) => {
-          if (event.target?.result) {
-            loadVideo(event.target.result as string);
-          } else {
-            resolve(generateBlackSquare(256, 256, returnAsFile));
-          }
-        };
-        fileReader.onerror = () => resolve(generateBlackSquare(256, 256, returnAsFile));
-        fileReader.readAsDataURL(videoInput);
-      }
   
-      video.onseeked = () => {
+      const handleCapture = () => {
         const canvas = document.createElement("canvas");
         canvas.width = video.videoWidth || 512;
         canvas.height = video.videoHeight || 512;
@@ -156,11 +122,13 @@ export const generateBlackSquare = (width: number, height: number, returnAsFile:
           try {
             ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
             const imageDataUrl = canvas.toDataURL("image/png");
-            
+  
             if (returnAsFile) {
               fetch(imageDataUrl)
-                .then(res => res.blob())
-                .then(blob => resolve(new File([blob], "frame.png", { type: "image/png" })))
+                .then((res) => res.blob())
+                .then((blob) =>
+                  resolve(new File([blob], "frame.png", { type: "image/png" }))
+                )
                 .catch(() => resolve(generateBlackSquare(256, 256, returnAsFile)));
             } else {
               resolve(imageDataUrl);
@@ -174,12 +142,38 @@ export const generateBlackSquare = (width: number, height: number, returnAsFile:
         }
       };
   
-      video.onerror = (e) => {
-        console.error("Video error:", e);
-        resolve(generateBlackSquare(256, 256, returnAsFile));
+      const loadVideo = (src: string) => {
+        video.src = src;
+        video.onloadedmetadata = () => {
+          video.currentTime = seekTime;
+  
+          // iOS sometimes doesn't fire onseeked — fallback in 1s
+          const fallback = setTimeout(() => {
+            handleCapture();
+          }, 1000);
+  
+          video.onseeked = () => {
+            clearTimeout(fallback);
+            handleCapture();
+          };
+        };
+  
+        video.onerror = (e) => {
+          console.error("Video error:", e);
+          resolve(generateBlackSquare(256, 256, returnAsFile));
+        };
       };
+  
+      if (typeof videoInput === "string") {
+        loadVideo(videoInput);
+      } else {
+        // Use blob URL instead of dataURL for iOS compatibility
+        const blobUrl = URL.createObjectURL(videoInput);
+        loadVideo(blobUrl);
+      }
     });
-  };;
+  };
+  
 
 export async function imageVideoPreloader (url: string): Promise<{
     mimeType: string;
