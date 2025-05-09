@@ -375,7 +375,7 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
         />
       </div>
       <div className="relative">
-        <MotionModal isOpen={true}>
+        <MotionModal isOpen={showSuccessMessage}>
           <NftSuccessMessage
             className="w-full bg-black"
             avatar={stats.image}
