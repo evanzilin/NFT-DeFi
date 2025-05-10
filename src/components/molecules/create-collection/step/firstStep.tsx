@@ -45,7 +45,7 @@ export default function CreateCollectionFirstStep() {
         content: null
     });
 
-    console.log("Urls:", ipfsUrl);
+    // console.log("Urls:", ipfsUrl);
 
     const [isLoading, setIsLoading] = React.useState(false);
     const [isUploaded, setIsUploaded] = React.useState(false);

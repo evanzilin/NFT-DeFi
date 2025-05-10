@@ -18,7 +18,9 @@ import { getWrappedRoyaltyParams, makeCellForLink, UnwrappedRoyaltyParams } from
 import { addCollection } from "../utils/storage";
 import { backend } from "@/services/backend";
 
-const sleep = (time: number) =>
+const rquestPause = 2101 // in ms
+
+const sleep = (time: number = rquestPause) =>
   new Promise((resolve) => setTimeout(resolve, time));
 
 export interface CollectionMintData {
@@ -51,10 +53,10 @@ export function useMasterContract() {
     collectionCreationPrice: creationTonPrice,
     newCollectionData: async () => {
       const index = await masterContract?.getGetNextCollectionIndex();
-      await sleep(1101);
+      await sleep(2101);
       console.log("Found index: ", index);
       const address = await masterContract?.getGetCollectionAddressByIndex(index || 0n);
-      await sleep(1101);
+      await sleep(2101);
       const strAddress = address?.toString();
       const result = {
         index,
@@ -76,9 +78,9 @@ export function useMasterContract() {
           const itemContentCell = makeCellForLink(data.itemDataUrl);
           const wrappedRoyaltyParams = getWrappedRoyaltyParams(data.royaltyParams)
           const index = await masterContract?.getGetNextCollectionIndex();
-          await sleep(1101);
+          await sleep();
           const address = await masterContract?.getGetCollectionAddressByIndex(index || 0n);
-          await sleep(1101);
+          await sleep();
 
           const mintCollectionDataObject = {
             $$type: "CollectionMintParams" as "CollectionMintParams",
