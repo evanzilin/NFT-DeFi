@@ -69,7 +69,13 @@ export default function UploadButton({
             }
         } 
         else 
-        { 
+        {  
+            if (file.type === 'image/gif') {
+                setCropImage(URL.createObjectURL(file));
+                onUpload?.(file);
+                return;
+            }
+            
             const img = new Image();
             const objectUrl = URL.createObjectURL(file);
             img.src = objectUrl;
@@ -84,8 +90,6 @@ export default function UploadButton({
             });
         }
     };
-
-    console.log(imageDimensions, "imageDimensions");
 
     const handleApply = (file: File) => {
         setShowCropImageModal(false);
@@ -103,14 +107,13 @@ export default function UploadButton({
         }
     };
 
-    // Add this new function to handle modal close
     const handleModalClose = () => {
         setShowCropImageModal(false);
         if (selectedImage) {
             URL.revokeObjectURL(selectedImage);
             setSelectedImage(null);
         }
-        // Reset the file input value
+
         if (fileInputRef.current) {
             fileInputRef.current.value = '';
         }
