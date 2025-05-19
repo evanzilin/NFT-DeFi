@@ -9,9 +9,10 @@ export default function OwnerReferral() {
     const { address } = useParams();
     const { walletAddress } = useWallet();
     const { isEditView, isOwnerView } = useOwner();
+    console.log(walletAddress, address, "address");
 
     return (
-        (isEditView || isOwnerView) && (
+        ( address === walletAddress ) && (
             <CollapsibleCard
                 editTitle="MY REFERRALS"
                 viewTitle="MY REFERRALS"

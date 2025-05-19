@@ -3,7 +3,6 @@ import { OwnerProvider } from "@/context/OwnerContext";
 import OwnerCollection from "./owner-collection";
 import OwnerEditView from "./owner-edit-view";
 import OwnerNft from "./owner-nft";
-import { exampleOwnerData } from "@/data/owner";
 import { OwnerData } from "@/types";
 import OwnerReferral from "./owner-referral";
 
