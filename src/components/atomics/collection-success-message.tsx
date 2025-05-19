@@ -12,7 +12,7 @@ export default function CollectionSuccessMessage({className, collectionName, onC
     return (
         <div className={`${className} `}>
             <div className="relative min-h-[541px]">
-                <header className="relative flex justify-center items-center pl-[20px] pr-[20px] pt-[12px] pb-[12px] bg-[#0099FE] ">
+                <header className="relative flex justify-center items-center pl-[20px] pr-[20px] pt-[12px] pb-[12px] bg-[#FE9400] ">
                     <div className="text-[28px] text-center">
                         <span >CONGRATULATION!</span>     
                     </div>

@@ -56,7 +56,7 @@ export default function NftSuccessMessage({className, avatar, index, collectionN
     return (
         <div className={`${className} `}>
             <div className="relative">
-                <header className="relative flex justify-center items-center pl-[20px] pr-[20px] pt-[12px] pb-[12px] bg-[#0099FE] ">
+                <header className="relative flex justify-center items-center pl-[20px] pr-[20px] pt-[12px] pb-[12px] bg-[#FE9400] ">
                     <div className="text-[28px] text-center">
                         <span >CONGRATULATION!</span>     
                     </div>
@@ -76,7 +76,7 @@ export default function NftSuccessMessage({className, avatar, index, collectionN
                         </div>
                     </div>
                     <p className="pt-[28px] font-spline-sans-mono">
-                        You successfully created {isSBT ? 'SBT' : 'NFT'}  <br />
+                        You successfully created {isSBT ? 'SBT' : 'NFT'} #{index} from <span className="text-[#0099FE]">"{collectionName}"</span>  <br />
                     </p>
                     <div className="pt-[50px] w-full">
                         <Button 
