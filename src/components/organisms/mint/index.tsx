@@ -23,6 +23,7 @@ import Star from "@/components/atomics/star";
 import { generateBlackSquare } from "@/utils/storage";
 import { GetgemsIcon } from "@/components/atomics/getgems-icon";
 import { useTonConnect } from "@/hooks/useTonConnect";
+import ConnectWalletModal from "@/components/atomics/connect-wallet-modal";
 
 
 interface MintProps {
@@ -75,7 +76,7 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
   const [tonPrice, setTonPrice] = useState<any | null>(null);
   const [itemMetadata, setItemMetadata] = useState<ItemFileData | null>(null);
   const [isMinting, setIsMinting] = useState(false);
-  const { walletAddress } = useWallet();
+  const { walletAddress, isConnected } = useWallet();
   const { mint } = useCollectionContract();
   const [items, setItems] = useState<ItemInCollection[]>([]);
   const [royaltyPercent, setRoyaltyPercent] = useState<number | null>(null);
@@ -85,11 +86,18 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
   const { fetchBalance } = useTonConnect();
   const [isIOS, setIsIOS] = useState<boolean>(false);
   const [isVideoLoaded, setIsVideoLoaded] = useState<boolean>(false);
+  const [showWalletConnectionModal, setShowWalletConnectionModal] = useState(false);
 
   useEffect(() => {
       const userAgent = navigator.userAgent || navigator.vendor || (window as any).opera;
       setIsIOS(/iPad|iPhone|iPod/.test(userAgent));
   }, []);
+
+  useEffect(() => {
+    if (isConnected) {
+      setShowWalletConnectionModal(false);
+    }
+  }, [isConnected]);
 
   useEffect(() => {
     if (collectionInfo?.data_url && collectionInfo?.item_data_url) {
@@ -217,11 +225,12 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
       console.error("Collection is undefined");
       return;
     }
-    if (!walletAddress) {
+    if (!isConnected) {
       snackbar.enqueueSnackbar("Please connect your wallet first", {
         variant: "error",
         autoHideDuration: 1000,
       });
+      setShowWalletConnectionModal(true);
       return;
     }
     if (isMintTimeExpired) {
@@ -351,6 +360,12 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
 
   return (
     <div className="w-full">
+      <MotionModal isOpen={showWalletConnectionModal}>
+        <ConnectWalletModal
+          onClose={() => setShowWalletConnectionModal(false)}
+          onClick={() => setShowWalletConnectionModal(false)}
+        />
+      </MotionModal>
       {walletAddress === stats.owner_address && (
         <OwnerView
           isOwnerView={state.isOwnerView}
