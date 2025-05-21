@@ -70,7 +70,7 @@ const StarProgressBar: React.FC<StarProgressBarProps> = ({ progress, setProgress
         <Star className="w-8 h-8" />
       </div>
       <div className="absolute -top-9 left-1/2 -translate-x-1/2 text-[24px] text-[#FFD900] font-spline-sans-mono">
-        {Math.round(progress)}
+        {Math.round(progress) * 100}
       </div>
     </div>
   );

@@ -26,6 +26,7 @@ import MotionModal from "@/components/atomics/motion-modal";
 import UploadAvatar from "@/components/atomics/upload-avatar";
 import { infoDeafaultData } from "@/data/info";
 import LikeButton from "@/components/atomics/liek-button";
+
 interface OwnerProps {
   className?: string;
   ownerDatas: OwnerData | null;

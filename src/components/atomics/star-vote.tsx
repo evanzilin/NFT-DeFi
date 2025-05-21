@@ -37,7 +37,7 @@ const StarVote = ({ className, onClose, onClick }: StarVoteProps) => {
                         className="w-full custom-aspect-320-63 text-[24px] hover:cursor-pointer hover:scale-105 transition-transform duration-300 ease-in-out"
                         image="/assets/button.svg"
                         text={`SEND`}
-                        stars={Math.round(rating)}  
+                        stars={Math.round(rating*100)}  
                         onClick={() => onClick(rating)}
                     />
                
