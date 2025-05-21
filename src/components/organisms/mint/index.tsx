@@ -21,6 +21,7 @@ import LoadMoreButton from "@/components/atomics/load-more-button";
 import { generateBlackSquare } from "@/utils/storage";
 import { GetgemsIcon } from "@/components/atomics/getgems-icon";
 import { useTonConnect } from "@/hooks/useTonConnect";
+import { isSystemIOS } from "@/utils/common";
 
 interface MintProps {
   collection: string | undefined;
@@ -83,8 +84,7 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
   const [isVideoLoaded, setIsVideoLoaded] = useState<boolean>(false);
 
   useEffect(() => {
-      const userAgent = navigator.userAgent || navigator.vendor || (window as any).opera;
-      setIsIOS(/iPad|iPhone|iPod/.test(userAgent));
+      setIsIOS(isSystemIOS());
   }, []);
 
   useEffect(() => {

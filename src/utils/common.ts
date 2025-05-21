@@ -9,13 +9,19 @@ export function getSignableMessage(): string {
 }
 
 export const formatTonAddress = (address: string): string => {
-  if (!address) return '';
+  if (!address) return "";
   try {
-      // Convert raw address to user-friendly format
-      const rawAddress = new TonWeb.utils.Address(address);
-      const userFriendlyAddress = rawAddress.toString(true, true, true);
-      return userFriendlyAddress;
+    // Convert raw address to user-friendly format
+    const rawAddress = new TonWeb.utils.Address(address);
+    const userFriendlyAddress = rawAddress.toString(true, true, true);
+    return userFriendlyAddress;
   } catch (e) {
-      return address;
+    return address;
   }
+};
+
+export const isSystemIOS = () => {
+  const userAgent =
+    navigator.userAgent || navigator.vendor || (window as any).opera;
+  return /iPad|iPhone|iPod/.test(userAgent);
 };
