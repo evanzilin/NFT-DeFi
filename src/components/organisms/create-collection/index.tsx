@@ -1,4 +1,6 @@
 import * as React from "react";
+import ConnectWalletModal from "@/components/atomics/connect-wallet-modal";
+import { useState, useRef, useEffect } from "react";
 import CreateCollectionButton from "../../molecules/create-collection/create-collection-button";
 import DailyNewsCard from "../../molecules/create-collection/daily-news-card";
 import { dailyNewsData, collectionData } from "../../../data/daily-news";
@@ -10,6 +12,8 @@ import {backend} from "@/services/backend";
 import { CollectionDataCache } from "@/types/collection";
 import LoadMoreButton from "@/components/atomics/load-more-button";
 import { useCollection } from "@/context/CollectionContext";
+import MotionModal from "@/components/atomics/motion-modal";
+
 
 export default function CreateCollection() {
     const displayCount = 4;
@@ -17,12 +21,13 @@ export default function CreateCollection() {
     const navigate = useNavigate();
     const { enqueueSnackbar } = useSnackbar();
     const { isConnected, toggleMenu } = useWallet(); 
-    const scrollContainerRef = React.useRef<HTMLDivElement>(null);
-    const [offset, setOffset] = React.useState(1);
-    const [isLoading, setIsLoading] = React.useState(false);
-    const [lastCollections, setLastCollections] = React.useState<CollectionDataCache[]>([]);
+    const scrollContainerRef = useRef<HTMLDivElement>(null);
+    const [offset, setOffset] = useState(1);
+    const [isLoading, setIsLoading] = useState(false);
+    const [lastCollections, setLastCollections] = useState<CollectionDataCache[]>([]);
+    const [showWalletConnectionModal, setShowWalletConnectionModal] = useState(false);
 
-    React.useEffect(() => {
+    useEffect(() => {
         initialize();
         backend.getAllLastCollectionsWithOffset(0, displayCount).then((collections) => {
             setLastCollections(collections);
@@ -30,15 +35,22 @@ export default function CreateCollection() {
         });
     }, []);
 
+    useEffect(() => {
+        if (isConnected) {
+            setShowWalletConnectionModal(false);
+        }
+    }, [isConnected]);
+
     console.log(lastCollections, "lastCollections");
 
     const handleCreateCollection = () => {
         if (!isConnected) {
+            setShowWalletConnectionModal(true);
             enqueueSnackbar("Wallet is not connected!", {
                 variant: "error",
                 autoHideDuration: 1000,
             });
-            toggleMenu();
+            // toggleMenu();
             return;
         }
         navigate('/collection/create/1');
@@ -79,6 +91,16 @@ export default function CreateCollection() {
 
     return (
         <div className="w-full">
+            <MotionModal
+                isOpen={showWalletConnectionModal}
+            >
+                <ConnectWalletModal
+                    onClose={() => setShowWalletConnectionModal(false)}
+                    onClick={() => setShowWalletConnectionModal(false)}
+                />
+            </MotionModal>
+            
+
             <div className="relative w-full h-[300px] ">
                 <img src='/background.png'/>
                 <div className="w-[82%] absolute top-[26px] left-1/2  -translate-x-1/2">

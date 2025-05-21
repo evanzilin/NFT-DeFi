@@ -18,10 +18,14 @@ import { useSnackbar } from "notistack";
 import { useWallet } from "@/context/WalletContext";
 import ShareUrl from "@/components/atomics/share-url";
 import LoadMoreButton from "@/components/atomics/load-more-button";
+import StarVote from "@/components/atomics/star-vote";
+import Star from "@/components/atomics/star";
 import { generateBlackSquare } from "@/utils/storage";
 import { GetgemsIcon } from "@/components/atomics/getgems-icon";
 import { useTonConnect } from "@/hooks/useTonConnect";
+import ConnectWalletModal from "@/components/atomics/connect-wallet-modal";
 import { isSystemIOS } from "@/utils/common";
+
 
 interface MintProps {
   collection: string | undefined;
@@ -67,12 +71,13 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
   const snackbar = useSnackbar();
   const [showSuccessMessage, setShowSuccessMessage] = useState(false);
   const [showErrorMessage, setShowErrorMessage] = useState(false);
+  const [showStarVote, setShowStarVote] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [metadata, setMetadata] = useState<any | null>(null);
   const [tonPrice, setTonPrice] = useState<any | null>(null);
   const [itemMetadata, setItemMetadata] = useState<ItemFileData | null>(null);
   const [isMinting, setIsMinting] = useState(false);
-  const { walletAddress } = useWallet();
+  const { walletAddress, isConnected } = useWallet();
   const { mint } = useCollectionContract();
   const [items, setItems] = useState<ItemInCollection[]>([]);
   const [royaltyPercent, setRoyaltyPercent] = useState<number | null>(null);
@@ -82,10 +87,17 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
   const { fetchBalance } = useTonConnect();
   const [isIOS, setIsIOS] = useState<boolean>(false);
   const [isVideoLoaded, setIsVideoLoaded] = useState<boolean>(false);
+  const [showWalletConnectionModal, setShowWalletConnectionModal] = useState(false);
 
   useEffect(() => {
       setIsIOS(isSystemIOS());
   }, []);
+
+  useEffect(() => {
+    if (isConnected) {
+      setShowWalletConnectionModal(false);
+    }
+  }, [isConnected]);
 
   useEffect(() => {
     if (collectionInfo?.data_url && collectionInfo?.item_data_url) {
@@ -213,11 +225,12 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
       console.error("Collection is undefined");
       return;
     }
-    if (!walletAddress) {
+    if (!isConnected) {
       snackbar.enqueueSnackbar("Please connect your wallet first", {
         variant: "error",
         autoHideDuration: 1000,
       });
+      setShowWalletConnectionModal(true);
       return;
     }
     if (isMintTimeExpired) {
@@ -347,6 +360,12 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
 
   return (
     <div className="w-full">
+      <MotionModal isOpen={showWalletConnectionModal}>
+        <ConnectWalletModal
+          onClose={() => setShowWalletConnectionModal(false)}
+          onClick={() => setShowWalletConnectionModal(false)}
+        />
+      </MotionModal>
       {walletAddress === stats.owner_address && (
         <OwnerView
           isOwnerView={state.isOwnerView}
@@ -366,6 +385,13 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
           <div className="text-[24px] text-[#6D6D6D]">
             <span>ROYALTY: {royaltyPercent}%</span>
           </div>
+        </div>
+        <div 
+          className="absolute bottom-[-49px] left-[20px] z-[1] hover:cursor-pointer flex gap-[10px] items-center justify-center"
+          onClick={() => setShowStarVote(true)}
+        >
+           <Star />
+           <span className="text-[14px]">100k</span>
         </div>
         <ShareUrl
           className={`absolute bottom-[-49px] right-[28px] z-[1] hover:cursor-pointer`}
@@ -404,6 +430,13 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
             onClick={() => setShowErrorMessage(false)}
           />
         </MotionModal>
+        <MotionModal isOpen={showStarVote}>
+          <StarVote 
+            onClick={() => setShowStarVote(false)}
+            onClose={() => setShowStarVote(false)}
+          />
+        </MotionModal>
+        
       </div>
 
       <div className="px-[30px]">
@@ -413,9 +446,6 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
               {(!stats.nft_image_type || stats.nft_image_type === 'video/mp4') && stats.nft_image_content ? videoPack() : (
                 <img src={stats.nft_image} className="object-contain" />
               )}
-              {/* <div className="absolute z-[2] translate-x-[-50%] translate-y-[-50%] top-[50%] left-[50%] w-full">
-                <img src="/assets/avatar-bg.png"  alt="mint" />
-              </div> */}
             </div>
             <MintButton
               className="w-[60%]"

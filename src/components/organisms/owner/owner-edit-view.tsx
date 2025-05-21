@@ -25,6 +25,8 @@ import ReportButton from "@/components/atomics/report-button";
 import MotionModal from "@/components/atomics/motion-modal";
 import UploadAvatar from "@/components/atomics/upload-avatar";
 import { infoDeafaultData } from "@/data/info";
+import LikeButton from "@/components/atomics/liek-button";
+
 interface OwnerProps {
   className?: string;
   ownerDatas: OwnerData | null;
@@ -114,6 +116,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
 
   const [showAvatarModal, setShowAvatarModal] = useState(false);
   const [showBackgroundModal, setShowBackgroundModal] = useState(false);
+  const [isLike, setIsLike] = useState(false);
   const stats = useMemo(() => ({
     created_collections: ownerDatas?.collections?.length || 0,
     minted_nfts: ownerDatas?.items?.length || 0,
@@ -497,10 +500,21 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
                 </>
               )}
 
-              <ReportButton
+              {/* <ReportButton
                 className={`${viewState.isEditView || viewState.showOwnerView ? 'hidden' : ''} absolute bottom-[-49px] left-[28px] z-[1] hover:cursor-pointer`}
                 walletAddress={walletAddress}
-              />
+              /> */}
+
+              {address !== walletAddress && (
+                <div className="absolute bottom-[-49px] left-[28px] z-[1] flex items-center gap-[10px] hover:cursor-pointer">
+                  <LikeButton 
+                    onClick={() => {
+                      setIsLike(!isLike);
+                    }}
+                    color={isLike ? 'red' : 'white'}
+                  />
+                </div>
+              )}
 
               <ShareUrl
                 className={`${viewState.isEditView ? 'opacity-40 pointer-events-none' : ''} absolute bottom-[-49px] right-[28px] z-[1] hover:cursor-pointer`}
