@@ -505,7 +505,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
                 walletAddress={walletAddress}
               /> */}
 
-              {address !== walletAddress && (
+              {/* {address !== walletAddress && (
                 <div className="absolute bottom-[-49px] left-[28px] z-[1] flex items-center gap-[10px] hover:cursor-pointer">
                   <LikeButton 
                     onClick={() => {
@@ -514,7 +514,7 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
                     color={isLike ? 'red' : 'white'}
                   />
                 </div>
-              )}
+              )} */}
 
               <ShareUrl
                 className={`${viewState.isEditView ? 'opacity-40 pointer-events-none' : ''} absolute bottom-[-49px] right-[28px] z-[1] hover:cursor-pointer`}

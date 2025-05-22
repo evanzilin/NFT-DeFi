@@ -386,13 +386,13 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
             <span>ROYALTY: {royaltyPercent}%</span>
           </div>
         </div>
-        <div 
+        {/* <div 
           className="absolute bottom-[-49px] left-[20px] z-[1] hover:cursor-pointer flex gap-[10px] items-center justify-center"
           onClick={() => setShowStarVote(true)}
         >
            <Star />
            <span className="text-[14px]">100k</span>
-        </div>
+        </div> */}
         <ShareUrl
           className={`absolute bottom-[-49px] right-[28px] z-[1] hover:cursor-pointer`}
           buttonColor="#0099FE"
