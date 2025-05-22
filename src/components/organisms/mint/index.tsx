@@ -24,6 +24,7 @@ import { generateBlackSquare } from "@/utils/storage";
 import { GetgemsIcon } from "@/components/atomics/getgems-icon";
 import { useTonConnect } from "@/hooks/useTonConnect";
 import ConnectWalletModal from "@/components/atomics/connect-wallet-modal";
+import { isSystemIOS } from "@/utils/common";
 
 
 interface MintProps {
@@ -89,8 +90,7 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
   const [showWalletConnectionModal, setShowWalletConnectionModal] = useState(false);
 
   useEffect(() => {
-      const userAgent = navigator.userAgent || navigator.vendor || (window as any).opera;
-      setIsIOS(/iPad|iPhone|iPod/.test(userAgent));
+      setIsIOS(isSystemIOS());
   }, []);
 
   useEffect(() => {

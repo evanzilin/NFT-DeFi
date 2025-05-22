@@ -1,6 +1,7 @@
 import * as React from "react";
 import { useState, useEffect } from "react";
 import Button from "./button";
+import { isSystemIOS } from "@/utils/common";
 
 interface NftErrorMessageProps {
     avatar: string;
@@ -20,8 +21,8 @@ export default function NftErrorMessage({className, avatar, videoUrl, mimeType, 
     const [isVideoLoaded, setIsVideoLoaded] = useState<boolean>(false);
 
     useEffect(() => {
-        const userAgent = navigator.userAgent || navigator.vendor || (window as any).opera;
-        setIsIOS(/iPad|iPhone|iPod/.test(userAgent));
+
+        setIsIOS(isSystemIOS());
     }, []);
     
     const videoPack = () => {

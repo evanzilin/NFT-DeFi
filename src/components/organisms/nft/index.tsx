@@ -13,6 +13,7 @@ import {
   ItemDataType,
   ItemFileData,
 } from "@/types";
+import { isSystemIOS } from "@/utils/common";
 
 interface NftProps {
   nftData: NFT;
@@ -55,8 +56,7 @@ export default function Nft({
 }, [collectionData]);
 
   useEffect(() => {
-    const userAgent = navigator.userAgent || navigator.vendor || (window as any).opera;
-    setIsIOS(/iPad|iPhone|iPod/.test(userAgent));
+    setIsIOS(isSystemIOS());
   }, []);
 
   useEffect(() => {
