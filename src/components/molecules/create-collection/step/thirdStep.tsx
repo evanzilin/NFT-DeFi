@@ -104,7 +104,7 @@ export default function ThirdStep() {
                     if (isDeployed) {
                         const urlsToCheck = [ipfsUrls.cover, ipfsUrls.icon, ipfsUrls.nft];
                         let ipfsAttempts = 0;
-                        const maxIpfsAttempts = 24; // 1 minute total (5s intervals)
+                        const maxIpfsAttempts = 60; 
 
                         while (ipfsAttempts < maxIpfsAttempts) {
                             const results = await Promise.all(urlsToCheck.map(url => checkIpfsUrl(url || "")));
@@ -117,7 +117,7 @@ export default function ThirdStep() {
                         }
 
                         setShowErrorMessage(true);
-                        setErrorMessage("IPFS files upload timed out after 2 minute");
+                        setErrorMessage("IPFS files upload timed out after 5 minute");
                         return;
                     }
 
