@@ -2,19 +2,19 @@ import * as React from "react";
 import Mint from "@/components/organisms/mint";
 import Header from "@/components/template/dashboard-layout/header";
 import Footer from "@/components/template/dashboard-layout/footer";
-import { useLocation, useParams } from "react-router-dom";
-import { getCollectionDataFromBackend, getCollectionMasterData } from "@/functions/mintCollection";
+import { useParams } from "react-router-dom";
 import { useState, useEffect } from "react";
-import { CollectionTotalData, CollectionMasterStandardData } from "@/types";
 import { CollectionDataCache } from "@/types/collection";
 import { backend } from "@/services/backend";
+import LoadingStatus from "@/components/atomics/loading-status";
+import { loadingData } from "@/data/loading-data";
+
 
 export default function NFTMintPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   
   const [collectionInfo, setCollectionInfo] = useState<CollectionDataCache | null>(null);
-  const [collectionMasterInfo, setCollectionMasterInfo] = useState<CollectionMasterStandardData | null>(null);
   const { collection } = useParams();
 
   // Убираем query-параметры из collection
@@ -34,8 +34,8 @@ export default function NFTMintPage() {
 
       try {
         const collectionData = await backend.getCollectionData(cleanCollection);
+        console.log(collectionData);
         setCollectionInfo(collectionData);
-        // setCollectionMasterInfo(masterData);
       } catch (err) {
         setError(err instanceof Error ? err : new Error("Failed to fetch collection data"));
       } finally {
@@ -50,7 +50,10 @@ export default function NFTMintPage() {
     <>
       <Header />
       {isLoading ? (
-        <div className="min-h-[100vh] flex justify-center items-center text-[30px]">Loading...</div>
+        <LoadingStatus 
+          className="bg-black"
+          status={loadingData[2].status} 
+          text={loadingData[2].text} />
       ) : error ? (
         <div>Error: {error.message}</div>
       ) : collectionInfo  ? (

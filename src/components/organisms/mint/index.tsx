@@ -25,6 +25,9 @@ import { GetgemsIcon } from "@/components/atomics/getgems-icon";
 import { useTonConnect } from "@/hooks/useTonConnect";
 import ConnectWalletModal from "@/components/atomics/connect-wallet-modal";
 import { isSystemIOS } from "@/utils/common";
+import LoadingStatus from "@/components/atomics/loading-status";
+import { loadingData } from "@/data/loading-data";
+
 
 
 interface MintProps {
@@ -90,7 +93,8 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
   const [showWalletConnectionModal, setShowWalletConnectionModal] = useState(false);
 
   useEffect(() => {
-      setIsIOS(isSystemIOS());
+    const userAgent = navigator.userAgent || navigator.vendor || (window as any).opera;
+    setIsIOS(/iPad|iPhone|iPod/.test(userAgent));
   }, []);
 
   useEffect(() => {
@@ -139,7 +143,6 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
         page: currentPage,
         perPage: INITIAL_DISPLAY_COUNT,
       });
-      console.log(newItems, "newItems");
       setItems(prevItems => [...prevItems, ...newItems]);
       setCurrentPage((prev) => prev + 1);
     } catch (error) {
@@ -155,7 +158,7 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
     const royaltyParams = await backend.getCollectionRoyaltyParams(collection);
     setRoyaltyPercent(
       ((royaltyParams?.numerator ?? 0) / (royaltyParams?.denominator ?? 1)) *
-        100
+      100
     );
   };
 
@@ -186,7 +189,7 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
       available:
         collectionInfo?.mint_limit > 0
           ? (collectionInfo?.mint_limit || 0) -
-            (collectionInfo?.next_item_index || 0)
+          (collectionInfo?.next_item_index || 0)
           : 0,
       mint_time_limit: collectionInfo?.mint_time_limit || 0,
       is_sbt: collectionInfo?.is_sbt || false,
@@ -194,10 +197,9 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
     [metadata, itemMetadata, collectionInfo]
   );
 
-  console.log(itemMetadata, "itemMetadata");
 
   useEffect(() => {
-      setPreviewImage(stats.nft_image);   
+    setPreviewImage(stats.nft_image);
   }, [stats.nft_image]);
 
   const fetchMetadata = async (collectionUrl: string, itemUrl: string) => {
@@ -251,11 +253,8 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
         return;
       }
 
-      console.log(balance, "balance");
-
       setIsMinting(true);
       const result = await mint(collection);
-      console.log(result, "result");
       if (result) {
         const MAX_ATTEMPTS = 24;
         let attempts = 0;
@@ -281,13 +280,13 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
         setIsMinting(false);
       }
     } catch (error) {
-       setIsMinting(false);
-        snackbar.enqueueSnackbar("Transaction was cancelled by the user.", {
-          variant: "error",
-          autoHideDuration: 1000,
-        });
-        setErrorMessage("Transaction was cancelled.");   
-        setShowErrorMessage(true);
+      setIsMinting(false);
+      snackbar.enqueueSnackbar("Transaction was cancelled by the user.", {
+        variant: "error",
+        autoHideDuration: 1000,
+      });
+      setErrorMessage("Transaction was cancelled.");
+      setShowErrorMessage(true);
     } finally {
       setIsMinting(false);
     }
@@ -323,254 +322,257 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
     }));
   }, [items, itemMetadata, metadata]);
 
-  console.log("Stats:", stats, stats.nft_image_content)
-  
   const videoPack = () => {
     if (isIOS) {
       return <video
-      className="w-full h-full object-cover"
-      controls
-      autoPlay
-      playsInline
-      muted
-      loop
-      poster={stats.nft_image_content}
-      onLoadedData={() => setIsVideoLoaded(true)}
-    >
-      <source src={stats.nft_image_content} type="video/mp4" />
-    </video>
+        className="w-full h-full object-cover"
+        controls
+        autoPlay
+        playsInline
+        muted
+        loop
+        poster={stats.nft_image_content}
+        onLoadedData={() => setIsVideoLoaded(true)}
+      >
+        <source src={stats.nft_image_content} type="video/mp4" />
+      </video>
     } else {
       if (!stats.nft_image_content) return null;
       return <video
-      className="w-full h-full object-cover"
-      controls
-      autoPlay
-      playsInline
-      muted
-      loop
-      poster={stats.nft_image_content}
-      onLoadedData={() => setIsVideoLoaded(true)}
-    >
-      <source src={stats.nft_image_content} type="video/mp4" />
-    </video>
-  }};
-
-  console.log("Pack:", videoPack())
-
+        className="w-full h-full object-cover"
+        controls
+        autoPlay
+        playsInline
+        muted
+        loop
+        poster={stats.nft_image_content}
+        onLoadedData={() => setIsVideoLoaded(true)}
+      >
+        <source src={stats.nft_image_content} type="video/mp4" />
+      </video>
+    }
+  };
 
   return (
-    <div className="w-full">
-      <MotionModal isOpen={showWalletConnectionModal}>
-        <ConnectWalletModal
-          onClose={() => setShowWalletConnectionModal(false)}
-          onClick={() => setShowWalletConnectionModal(false)}
-        />
-      </MotionModal>
-      {walletAddress === stats.owner_address && (
-        <OwnerView
-          isOwnerView={state.isOwnerView}
-          handleViewToggle={handleViewToggle}
-        />
-      )}
+    <>
+      {isMinting &&
+        <LoadingStatus
+          status={loadingData[0].status}
+          text={loadingData[0].text} />
+      }
+      <div className={`${isMinting ? 'opacity-10 pointer-events-none' : 'pointer-events-auto w-full'}`}>
+        <MotionModal isOpen={showWalletConnectionModal}>
+          <ConnectWalletModal
+            onClose={() => setShowWalletConnectionModal(false)}
+            onClick={() => setShowWalletConnectionModal(false)}
+          />
+        </MotionModal>
+        {walletAddress === stats.owner_address && (
+          <OwnerView
+            isOwnerView={state.isOwnerView}
+            handleViewToggle={handleViewToggle}
+          />
+        )}
 
-      <div className="relative w-full custom-aspect-430-180">
-        <img src={stats.background} className="object-contain" />
-        <div className="w-full absolute left-[50%] translate-x-[-50%] translate-y-[-80px] flex flex-col items-center justify-center">
-          <PictureAvatar className="w-[160px]" image={stats.image} />
-          <div className="text-[32px]">
-            <span className={`${stats.name.length > 14 ? 'text-[18px]' : ''} max-w-[340px]`}>
-               {stats.name}
-            </span>
+        <div className="relative w-full custom-aspect-430-180">
+          <img src={stats.background} className="object-contain" />
+          <div className="w-full absolute left-[50%] translate-x-[-50%] translate-y-[-80px] flex flex-col items-center justify-center">
+            <PictureAvatar className="w-[150px]" image={stats.image} />
+            <div className="text-[32px]">
+              <span className={`${stats.name.length > 14 ? 'text-[18px]' : ''} max-w-[340px]`}>
+                {stats.name}
+              </span>
+            </div>
+            <div className="text-[24px] text-[#6D6D6D]">
+              <span>ROYALTY: {royaltyPercent}%</span>
+            </div>
           </div>
-          <div className="text-[24px] text-[#6D6D6D]">
-            <span>ROYALTY: {royaltyPercent}%</span>
-          </div>
+          {/* <div 
+            className="absolute bottom-[-49px] left-[20px] z-[1] hover:cursor-pointer flex gap-[10px] items-center justify-center"
+            onClick={() => setShowStarVote(true)}
+          >
+            <Star />
+            <span className="text-[14px]">100k</span>
+          </div> */}
+          <ShareUrl
+            className={`absolute bottom-[-49px] right-[28px] z-[1] hover:cursor-pointer`}
+            buttonColor="#0099FE"
+            path={`collection/${collection}`}
+            walletAddress={walletAddress}
+          />
         </div>
-        {/* <div 
-          className="absolute bottom-[-49px] left-[20px] z-[1] hover:cursor-pointer flex gap-[10px] items-center justify-center"
-          onClick={() => setShowStarVote(true)}
-        >
-           <Star />
-           <span className="text-[14px]">100k</span>
-        </div> */}
-        <ShareUrl
-          className={`absolute bottom-[-49px] right-[28px] z-[1] hover:cursor-pointer`}
-          buttonColor="#0099FE"
-          path={`collection/${collection}`}
-          walletAddress={walletAddress}
-        />
-      </div>
-      <div className="relative">
-        <MotionModal isOpen={showSuccessMessage}>
-          <NftSuccessMessage
-            className="w-full bg-black"
-            avatar={stats.image}
-            videoUrl={stats.nft_image_content || ''}
-            mimeType={stats.nft_image_type || ''}
-            isSBT={stats.is_sbt}
-            index={stats.minted_nfts}
-            collectionName={stats.name}
-            onClose={() => setShowSuccessMessage(false)}
+        <div className="relative">
+          <MotionModal isOpen={showSuccessMessage}>
+            <NftSuccessMessage
+              className="w-full bg-black"
+              avatar={stats.image}
+              videoUrl={stats.nft_image_content || ''}
+              mimeType={stats.nft_image_type || ''}
+              isSBT={stats.is_sbt}
+              index={stats.minted_nfts}
+              collectionName={stats.name}
+              onClose={() => setShowSuccessMessage(false)}
+              onClick={() => {
+                navigate(`/nft/${stats.nextItemAddress}`);
+              }}
+            />
+          </MotionModal>
+          <MotionModal isOpen={showErrorMessage}>
+            <NftErrorMessage
+              className="w-full bg-black"
+              avatar={stats.image}
+              videoUrl={stats.nft_image_content || ''}
+              mimeType={stats.nft_image_type || ''}
+              isSBT={stats.is_sbt}
+              index={stats.minted_nfts}
+              collectionName={stats.name}
+              errorMessage="Error message"
+              onClose={() => setShowErrorMessage(false)}
+              onClick={() => setShowErrorMessage(false)}
+            />
+          </MotionModal>
+          <MotionModal isOpen={showStarVote}>
+            <StarVote
+              onClick={() => setShowStarVote(false)}
+              onClose={() => setShowStarVote(false)}
+            />
+          </MotionModal>
+
+        </div>
+
+        <div className="px-[30px]">
+          {!state.isOwnerView ? (
+            <div className="w-full h-[310px] pt-[183px] flex justify-between opacity-100 transition-all duration-500 ease-in-out">
+              <div className="w-[36%] aspect-square relative flex items-center justify-center">
+                {(!stats.nft_image_type || stats.nft_image_type === 'video/mp4') && stats.nft_image_content ? videoPack() : (
+                  <img src={stats.nft_image} className="object-contain" />
+                )}
+              </div>
+              <MintButton
+                className="w-[60%]"
+                isSbt={stats.is_sbt}
+                tonPrice={tonPrice}
+                price={stats.price}
+                onClick={mintNft}
+                isLoading={isMinting}
+              />
+            </div>
+          ) : (
+            <div className="h-[310px] flex flex-col items-center justify-center pt-[183px] opacity-100 transition-all duration-500 ease-in-out">
+              <span className="text-[30px] text-[#0099FE]">EARNED</span>
+              <span className="text-[40px]">{stats.earned}</span>
+              <span className="text-[30px] text-[#0099FE]">TON</span>
+            </div>
+          )}
+
+          <div className="flex justify-center gap-[10px] pt-[30px]">
+            <div className="flex flex-col items-center justify-center">
+              <span className="text-[24px] text-[#0099FE]">TOTAL</span>
+              {stats.total === 0 ? (
+                <div className="flex items-center justify-center pt-[14px] pb-[10px]">
+                  <img
+                    src="/assets/infinity.svg"
+                    alt="infinity"
+                    className="h-[24px]"
+                  />
+                </div>
+              ) : (
+                <span className="text-[32px]">{stats.total}</span>
+              )}
+              <span className="text-[20px] text-[#0099FE]">{stats.is_sbt ? 'SBT' : 'NFT'}</span>
+            </div>
+            <div className="flex flex-col items-center justify-center">
+              <span className="text-[24px] text-[#0099FE]">MINTED</span>
+              <span className="text-[32px]">{stats.minted_nfts}</span>
+              <span className="text-[20px] text-[#0099FE]">{stats.is_sbt ? 'SBT' : 'NFT'}</span>
+            </div>
+            <div className="flex flex-col items-center justify-center">
+              <span className="text-[24px] text-[#0099FE]">AVAILABLE</span>
+              {stats.available === 0 ? (
+                <div className="flex items-center justify-center pt-[14px] pb-[10px]">
+                  <img
+                    src="/assets/infinity.svg"
+                    alt="infinity"
+                    className="h-[24px]"
+                  />
+                </div>
+              ) : (
+                <span className="text-[32px]">{stats.available}</span>
+              )}
+              <span className="text-[20px] text-[#0099FE]">{stats.is_sbt ? 'SBT' : 'NFT'}</span>
+            </div>
+          </div>
+
+          {stats.mint_time_limit !== 0 && (
+            <div className="flex flex-col items-center justify-center">
+              <span className="text-[20px] text-red-500">!TIME LIMIT:</span>
+              <span className="text-[20px]">{formatUTCDate(stats.mint_time_limit)}</span>
+            </div>
+          )}
+
+          <ContractCard
+            className="w-full pt-[10px] pb-[10px]"
+            length={8}
+            text="CONTRACT"
+            address={stats.contract_address}
+            onClick={() => { }}
+          />
+          <ContractCard
+            className="w-full py-[10px]"
+            length={8}
+            text="OWNER"
+            address={stats.owner_address}
             onClick={() => {
-              navigate(`/nft/${stats.nextItemAddress}`);
+              navigate(`/owner/${stats.owner_address}`);
             }}
           />
-        </MotionModal>
-        <MotionModal isOpen={showErrorMessage}>
-          <NftErrorMessage
-            className="w-full bg-black"
-            avatar={stats.image}
-            videoUrl={stats.nft_image_content || ''}
-            mimeType={stats.nft_image_type || ''}
-            isSBT={stats.is_sbt}
-            index={stats.minted_nfts}
-            collectionName={stats.name}
-            errorMessage="Error message"
-            onClose={() => setShowErrorMessage(false)}
-            onClick={() => setShowErrorMessage(false)}
-          />
-        </MotionModal>
-        <MotionModal isOpen={showStarVote}>
-          <StarVote 
-            onClick={() => setShowStarVote(false)}
-            onClose={() => setShowStarVote(false)}
-          />
-        </MotionModal>
-        
-      </div>
-
-      <div className="px-[30px]">
-        {!state.isOwnerView ? (
-          <div className="w-full h-[310px] pt-[183px] flex justify-between opacity-100 transition-all duration-500 ease-in-out">
-            <div className="w-[36%] aspect-square relative flex items-center justify-center">
-              {(!stats.nft_image_type || stats.nft_image_type === 'video/mp4') && stats.nft_image_content ? videoPack() : (
-                <img src={stats.nft_image} className="object-contain" />
-              )}
-            </div>
-            <MintButton
-              className="w-[60%]"
-              isSbt={stats.is_sbt}
-              tonPrice={tonPrice}
-              price={stats.price}
-              onClick={mintNft}
-              isLoading={isMinting}
-            />
-          </div>
-        ) : (
-          <div className="h-[310px] flex flex-col items-center justify-center pt-[183px] opacity-100 transition-all duration-500 ease-in-out">
-            <span className="text-[30px] text-[#0099FE]">EARNED</span>
-            <span className="text-[40px]">{stats.earned}</span>
-            <span className="text-[30px] text-[#0099FE]">TON</span>
-          </div>
-        )}
-
-        <div className="flex justify-center gap-[10px] pt-[30px]">
-          <div className="flex flex-col items-center justify-center">
-            <span className="text-[24px] text-[#0099FE]">TOTAL</span>
-            {stats.total === 0 ? (
-              <div className="flex items-center justify-center pt-[14px] pb-[10px]">
-                <img
-                  src="/assets/infinity.svg"
-                  alt="infinity"
-                  className="h-[24px]"
-                />
-              </div>
-            ) : (
-              <span className="text-[32px]">{stats.total}</span>
-            )}
-            <span className="text-[20px] text-[#0099FE]">{stats.is_sbt ? 'SBT' : 'NFT'}</span>
-          </div>
-          <div className="flex flex-col items-center justify-center">
-            <span className="text-[24px] text-[#0099FE]">MINTED</span>
-            <span className="text-[32px]">{stats.minted_nfts}</span>
-            <span className="text-[20px] text-[#0099FE]">{stats.is_sbt ? 'SBT' : 'NFT'}</span>
-          </div>
-          <div className="flex flex-col items-center justify-center">
-            <span className="text-[24px] text-[#0099FE]">AVAILABLE</span>
-            {stats.available === 0 ? (
-              <div className="flex items-center justify-center pt-[14px] pb-[10px]">
-                <img
-                  src="/assets/infinity.svg"
-                  alt="infinity"
-                  className="h-[24px]"
-                />
-              </div>
-            ) : (
-              <span className="text-[32px]">{stats.available}</span>
-            )}
-            <span className="text-[20px] text-[#0099FE]">{stats.is_sbt ? 'SBT' : 'NFT'}</span>
-          </div>
-        </div>
-        
-        {stats.mint_time_limit !== 0 && (
-        <div className="flex flex-col items-center justify-center">
-            <span className="text-[20px] text-red-500">!TIME LIMIT:</span>
-            <span className="text-[20px]">{formatUTCDate(stats.mint_time_limit)}</span>
-          </div>
-        )}
-
-        <ContractCard
-          className="w-full pt-[10px] pb-[10px]"
-          length={8}
-          text="CONTRACT"
-          address={stats.contract_address}
-          onClick={() => {}}
-        />
-        <ContractCard
-          className="w-full py-[10px]"
-          length={8}
-          text="OWNER"
-          address={stats.owner_address}
-          onClick={() => {
-            navigate(`/owner/${stats.owner_address}`);
-          }}
-        />
 
 
-        <div className="flex flex-col">
-          <span className="text-[24px]">DESCRIPTION:</span>
-          <p className="font-spline-sans-mono text-[13px] text-[#757575]">
-            {linkify(stats.description)}
-          </p>
-        </div>
-        <div className="pt-[20px] pb-[23px] flex pr-[1px] gap-[10px] items-center">
+          <div className="flex flex-col">
+            <span className="text-[24px]">DESCRIPTION:</span>
+            <p className="font-spline-sans-mono text-[13px] text-[#757575]">
+              {linkify(stats.description)}
+            </p>
+          </div>
+          <div className="pt-[20px] pb-[23px] flex pr-[1px] gap-[10px] items-center">
             <GetgemsIcon
               className="w-[24px] h-[24px]"
               key="getgems"
             />
             <a href={`https://getgems.io/collection/${collection}`} target="_blank" rel="noopener noreferrer" className="text-[18px] underline">WATCH ON GETGEMS</a>
+          </div>
         </div>
-      </div>
 
-      <div className="w-full bg-white pt-[20px] pb-[20px] px-[30px]">
-        <div className="pb-[23px]">
-          <span className="text-[30px] text-black">ALREADY CREATED</span>
-        </div>
-        <div className="w-full grid grid-cols-4 gap-[10px] transition-all duration-500 ease-in-out">
-          {displayedNFTs.map((item, index) => (
-            <NFTCard
-              key={`nft-${item.id}-${index}`}
-              className={clsx(
-                "w-full flex-shrink-0 transition-all duration-300 ease-in-out",
-                isLoadingItems && "animate-pulse opacity-60",
-                !isLoadingItems && "opacity-100"
-              )}
-              onClick={() => {
-                navigate(`/nft/${item.mintedAddress}`);
-              }}
-              {...item}
-              image={previewImage}
+        <div className="w-full bg-white pt-[20px] pb-[20px] px-[30px]">
+          <div className="pb-[23px]">
+            <span className="text-[30px] text-black">ALREADY CREATED</span>
+          </div>
+          <div className="w-full grid grid-cols-4 gap-[10px] transition-all duration-500 ease-in-out">
+            {displayedNFTs.map((item, index) => (
+              <NFTCard
+                key={`nft-${item.id}-${index}`}
+                className={clsx(
+                  "w-full flex-shrink-0 transition-all duration-300 ease-in-out",
+                  isLoadingItems && "animate-pulse opacity-60",
+                  !isLoadingItems && "opacity-100"
+                )}
+                onClick={() => {
+                  navigate(`/nft/${item.mintedAddress}`);
+                }}
+                {...item}
+                image={previewImage}
+              />
+            ))}
+          </div>
+          {stats.minted_nfts > items.length && (
+            <LoadMoreButton
+              isLoading={isLoadingItems}
+              hasMore={items.length < stats.minted_nfts}
+              onLoadMore={handleLoadMore}
             />
-          ))}
+          )}
         </div>
-        {stats.minted_nfts > items.length && (
-          <LoadMoreButton
-            isLoading={isLoadingItems}
-            hasMore={items.length < stats.minted_nfts}
-            onLoadMore={handleLoadMore}
-          />
-        )}
       </div>
-    </div>
+    </>
   );
 }

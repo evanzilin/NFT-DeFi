@@ -11,7 +11,7 @@ export default function PictureAvatar({ className, image }: PictureAvatarType) {
             <img src="/assets/avatar-bg.png" alt="avatar" />
         </div>
         <div className="absolute w-[calc(100%-18px)] aspect-square z-index-[3] top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%]">
-            <img src={image ? image : "/assets/avatar.png"} alt="avatar" />
+            <img src={image} alt="avatar" />
         </div>
        </div>
     )
