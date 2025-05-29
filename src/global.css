@@ -121,6 +121,14 @@
   .line-height-16 {
     line-height: 16px;
   }
+
+  .line-height-20 {
+    line-height: 20px;
+  }
+
+  .line-height-25 {
+    line-height: 25px;
+  }
   
   .--light {
     font-weight: 300;

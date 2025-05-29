@@ -31,7 +31,8 @@ export default function ThirdStep() {
     const navigate = useNavigate();
 
     const snackbar = useSnackbar();
-    const { ipfsUrls, formData: secondStepFormData } = useCollection();
+    const { ipfsUrls, formData: secondStepFormData, collectionIcon, initialize } = useCollection();
+    const [collectionImage, setCollectionImage] = useState<string | null>(collectionIcon || null);
     const masterContract = useMasterContract()
     const { wallet, fetchBalance } = useTonConnect();
     const [isLoading, setIsLoading] = useState(false);
@@ -41,15 +42,6 @@ export default function ThirdStep() {
     const [showSuccessMessage, setShowSuccessMessage] = useState(false);
     const [showErrorMessage, setShowErrorMessage] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
-
-    const checkIpfsUrl = async (url: string): Promise<boolean> => {
-        try {
-            const response = await fetch(url);
-            return response.ok;
-        } catch (error) {
-            return false;
-        }
-    };
 
     const mintAction = async (collectionUrl: string, itemUrl: string) => {
         setIsLoading(true);
@@ -88,7 +80,6 @@ export default function ThirdStep() {
                 address?: string;
                 transaction?: any;
             }
-            console.log(dataToSend);
             const result = await masterContract.mintCollection(dataToSend) as MintResult;
             setCollectionAddress(result.address || null);
             console.log(result, 'result');
@@ -102,23 +93,9 @@ export default function ThirdStep() {
                     console.log(`Deployment check attempt ${attempts + 1}:`, isDeployed);
 
                     if (isDeployed) {
-                        const urlsToCheck = [ipfsUrls.cover, ipfsUrls.icon, ipfsUrls.nft];
-                        let ipfsAttempts = 0;
-                        const maxIpfsAttempts = 60; 
-
-                        while (ipfsAttempts < maxIpfsAttempts) {
-                            const results = await Promise.all(urlsToCheck.map(url => checkIpfsUrl(url || "")));
-                            if (results.every(result => result)) {
-                                setShowSuccessMessage(true);
-                                return;
-                            }
-                            await sleep(5000);
-                            ipfsAttempts++;
-                        }
-
-                        setShowErrorMessage(true);
-                        setErrorMessage("IPFS files upload timed out after 5 minute");
-                        return;
+                       setShowSuccessMessage(true);
+                       initialize();
+                       return;
                     }
 
                     await sleep(5000);
@@ -270,9 +247,10 @@ export default function ThirdStep() {
                 <MotionModal isOpen={showSuccessMessage}>
                     <CollectionSuccessMessage
                         className="w-full bg-black"
+                        collectionImage={collectionImage || ""}
                         collectionName={formData.collectionName}
                         onClose={() => setShowSuccessMessage(false)}
-                        onClick={() => { navigate(`/collection/${collectionAddress}`) }}
+                        onClick={() => { navigate(`/collection/${collectionAddress}?image=upload`) }}
                     />
                 </MotionModal>
                 <MotionModal isOpen={showErrorMessage}>

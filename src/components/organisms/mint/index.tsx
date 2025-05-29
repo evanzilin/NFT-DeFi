@@ -4,7 +4,7 @@ import MintButton from "@/components/molecules/mint/mint-button";
 import ContractCard from "@/components/atomics/contract-card";
 import NFTCard from "@/components/atomics/nft-card";
 import OwnerView from "@/components/atomics/owner-view";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { CollectionDataCache, ItemFileData } from "@/types";
 import { useCollectionContract } from "@/hooks/useCollectionContract";
 import { useMemo } from "react";
@@ -27,8 +27,8 @@ import ConnectWalletModal from "@/components/atomics/connect-wallet-modal";
 import { isSystemIOS } from "@/utils/common";
 import LoadingStatus from "@/components/atomics/loading-status";
 import { loadingData } from "@/data/loading-data";
-
-
+import { checkIpfsUrl } from "@/components/utils/checkUrl";
+import { linkify } from "@/components/utils/linkify";
 
 interface MintProps {
   collection: string | undefined;
@@ -42,36 +42,15 @@ interface ItemInCollection {
 }
 
 const INITIAL_DISPLAY_COUNT = 8;
-const LOAD_MORE_INCREMENT = 4;
-const LOADING_DELAY = 300;
+
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-const linkify = (text: string) => {
-  const urlRegex = /(https?:\/\/[^\s]+)/g;
-  const parts = text.split(urlRegex);
-
-  return parts.map((part, i) => {
-    if (part.match(urlRegex)) {
-      return (
-        <a
-          key={i}
-          href={part}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-[#0099FE] hover:underline"
-        >
-          {part}
-        </a>
-      );
-    }
-    return part;
-  });
-};
 
 export default function Mint({ collection, collectionInfo }: MintProps) {
   const defaultNftImageUrl = generateBlackSquare(128, 128, false) as string;
   const navigate = useNavigate();
   const snackbar = useSnackbar();
+  const [params] = useSearchParams();
+  const collectionImage = params.get("image");
   const [showSuccessMessage, setShowSuccessMessage] = useState(false);
   const [showErrorMessage, setShowErrorMessage] = useState(false);
   const [showStarVote, setShowStarVote] = useState(false);
@@ -90,10 +69,15 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
   const { fetchBalance } = useTonConnect();
   const [isIOS, setIsIOS] = useState<boolean>(false);
   const [isVideoLoaded, setIsVideoLoaded] = useState<boolean>(false);
-  const [showWalletConnectionModal, setShowWalletConnectionModal] = useState(false);
+  const [showWalletConnectionModal, setShowWalletConnectionModal] =
+    useState(false);
+  const [isBackgroundLoading, setIsBackgroundLoading] = useState(true);
+  const [isIconLoading, setIsIconLoading] = useState(true);
+  const [isNftImageLoading, setIsNftImageLoading] = useState(true);
 
   useEffect(() => {
-    const userAgent = navigator.userAgent || navigator.vendor || (window as any).opera;
+    const userAgent =
+      navigator.userAgent || navigator.vendor || (window as any).opera;
     setIsIOS(/iPad|iPhone|iPod/.test(userAgent));
   }, []);
 
@@ -143,7 +127,7 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
         page: currentPage,
         perPage: INITIAL_DISPLAY_COUNT,
       });
-      setItems(prevItems => [...prevItems, ...newItems]);
+      setItems((prevItems) => [...prevItems, ...newItems]);
       setCurrentPage((prev) => prev + 1);
     } catch (error) {
       console.error("Error loading items:", error);
@@ -152,13 +136,12 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
     }
   };
 
-
   const loadRoyaltyParams = async () => {
     if (!collection) return;
     const royaltyParams = await backend.getCollectionRoyaltyParams(collection);
     setRoyaltyPercent(
       ((royaltyParams?.numerator ?? 0) / (royaltyParams?.denominator ?? 1)) *
-      100
+        100
     );
   };
 
@@ -189,14 +172,13 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
       available:
         collectionInfo?.mint_limit > 0
           ? (collectionInfo?.mint_limit || 0) -
-          (collectionInfo?.next_item_index || 0)
+            (collectionInfo?.next_item_index || 0)
           : 0,
       mint_time_limit: collectionInfo?.mint_time_limit || 0,
       is_sbt: collectionInfo?.is_sbt || false,
     }),
     [metadata, itemMetadata, collectionInfo]
   );
-
 
   useEffect(() => {
     setPreviewImage(stats.nft_image);
@@ -216,10 +198,10 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
     }
   };
 
-  const isMintTimeExpired = useMemo(() => {
-    if (!stats.mint_time_limit) return false;
+  const isMintingAllowed = useMemo(() => {
+    if (!stats.mint_time_limit) return true;
     const currentTime = Math.round(Date.now() / 1000);
-    return currentTime > stats.mint_time_limit;
+    return stats.mint_time_limit > currentTime;
   }, [stats.mint_time_limit]);
 
   const mintNft = async () => {
@@ -233,13 +215,6 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
         autoHideDuration: 1000,
       });
       setShowWalletConnectionModal(true);
-      return;
-    }
-    if (isMintTimeExpired) {
-      snackbar.enqueueSnackbar("Minting time limit has expired", {
-        variant: "error",
-        autoHideDuration: 1000,
-      });
       return;
     }
 
@@ -293,16 +268,20 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
   };
 
   const formatUTCDate = (timestamp: number) => {
-    if (!timestamp) return 'No time limit';
+    if (!timestamp) return "No time limit";
     const date = new Date(timestamp);
-    return date.toLocaleString('en-GB', {
-      day: '2-digit',
-      month: '2-digit',
-      year: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      timeZone: 'UTC'
-    }).replace(',', '') + ' (UTC)';
+    return (
+      date
+        .toLocaleString("en-GB", {
+          day: "2-digit",
+          month: "2-digit",
+          year: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          timeZone: "UTC",
+        })
+        .replace(",", "") + " (UTC)"
+    );
   };
 
   const handleLoadMore = React.useCallback(() => {
@@ -324,43 +303,75 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
 
   const videoPack = () => {
     if (isIOS) {
-      return <video
-        className="w-full h-full object-cover"
-        controls
-        autoPlay
-        playsInline
-        muted
-        loop
-        poster={stats.nft_image_content}
-        onLoadedData={() => setIsVideoLoaded(true)}
-      >
-        <source src={stats.nft_image_content} type="video/mp4" />
-      </video>
+      return (
+        <video
+          className="w-full h-full object-contain"
+          controls
+          autoPlay
+          playsInline
+          muted
+          loop
+          poster={stats.nft_image_content}
+          onLoadedData={() => setIsVideoLoaded(true)}
+        >
+          <source src={stats.nft_image_content} type="video/mp4" />
+        </video>
+      );
     } else {
       if (!stats.nft_image_content) return null;
-      return <video
-        className="w-full h-full object-cover"
-        controls
-        autoPlay
-        playsInline
-        muted
-        loop
-        poster={stats.nft_image_content}
-        onLoadedData={() => setIsVideoLoaded(true)}
-      >
-        <source src={stats.nft_image_content} type="video/mp4" />
-      </video>
+      return (
+        <video
+          className="w-full h-full object-cover"
+          controls
+          autoPlay
+          playsInline
+          muted
+          loop
+          poster={stats.nft_image_content}
+          onLoadedData={() => setIsVideoLoaded(true)}
+        >
+          <source src={stats.nft_image_content} type="video/mp4" />
+        </video>
+      );
     }
   };
 
+  useEffect(() => {
+    const validateImages = async () => {
+      if (stats.background) {
+        const isBackgroundValid = await checkIpfsUrl(stats.background);
+        setIsBackgroundLoading(!isBackgroundValid);
+      }
+
+      if (stats.image) {
+        const isIconValid = await checkIpfsUrl(stats.image);
+        setIsIconLoading(!isIconValid);
+      }
+
+      if (stats.nft_image) {
+        const isNftValid = await checkIpfsUrl(stats.nft_image);
+        setIsNftImageLoading(!isNftValid);
+      }
+    };
+
+    validateImages();
+  }, [stats.background, stats.image, stats.nft_image]);
+
   return (
     <>
-      {isMinting &&
+      {isMinting && (
         <LoadingStatus
           status={loadingData[0].status}
-          text={loadingData[0].text} />
-      }
-      <div className={`${isMinting ? 'opacity-10 pointer-events-none' : 'pointer-events-auto w-full'}`}>
+          text={loadingData[0].text}
+        />
+      )}
+      <div
+        className={`${
+          isMinting
+            ? "opacity-10 pointer-events-none"
+            : "pointer-events-auto w-full"
+        }`}
+      >
         <MotionModal isOpen={showWalletConnectionModal}>
           <ConnectWalletModal
             onClose={() => setShowWalletConnectionModal(false)}
@@ -375,11 +386,29 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
         )}
 
         <div className="relative w-full custom-aspect-430-180">
-          <img src={stats.background} className="object-contain" />
+          {collectionImage && isBackgroundLoading ? (
+            <div className="relative w-full h-full bg-[#525252]">
+              <img src="/assets/ipfs-background-uploading.png" />
+              <div className="absolute top-[22px] w-full h-full flex flex-col line-height-25 items-center text-[24px]">
+                <span>LOADING...</span>
+                <span>Awaiting IPFS data.</span>
+              </div>
+            </div>
+          ) : (
+            <img src={stats.background} className="object-contain" />
+          )}
           <div className="w-full absolute left-[50%] translate-x-[-50%] translate-y-[-80px] flex flex-col items-center justify-center">
-            <PictureAvatar className="w-[150px]" image={stats.image} />
+            <PictureAvatar
+              className="w-[150px]"
+              image={stats.image}
+              isLoading={collectionImage ? isIconLoading : false}
+            />
             <div className="text-[32px]">
-              <span className={`${stats.name.length > 14 ? 'text-[18px]' : ''} max-w-[340px]`}>
+              <span
+                className={`${
+                  stats.name.length > 14 ? "text-[18px]" : ""
+                } max-w-[340px]`}
+              >
                 {stats.name}
               </span>
             </div>
@@ -405,9 +434,9 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
           <MotionModal isOpen={showSuccessMessage}>
             <NftSuccessMessage
               className="w-full bg-black"
-              avatar={stats.image}
-              videoUrl={stats.nft_image_content || ''}
-              mimeType={stats.nft_image_type || ''}
+              avatar={stats.nft_image}
+              videoUrl={stats.nft_image_content || ""}
+              mimeType={stats.nft_image_type || ""}
               isSBT={stats.is_sbt}
               index={stats.minted_nfts}
               collectionName={stats.name}
@@ -421,8 +450,8 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
             <NftErrorMessage
               className="w-full bg-black"
               avatar={stats.image}
-              videoUrl={stats.nft_image_content || ''}
-              mimeType={stats.nft_image_type || ''}
+              videoUrl={stats.nft_image_content || ""}
+              mimeType={stats.nft_image_type || ""}
               isSBT={stats.is_sbt}
               index={stats.minted_nfts}
               collectionName={stats.name}
@@ -437,16 +466,31 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
               onClose={() => setShowStarVote(false)}
             />
           </MotionModal>
-
         </div>
 
         <div className="px-[30px]">
           {!state.isOwnerView ? (
             <div className="w-full h-[310px] pt-[183px] flex justify-between opacity-100 transition-all duration-500 ease-in-out">
-              <div className="w-[36%] aspect-square relative flex items-center justify-center">
-                {(!stats.nft_image_type || stats.nft_image_type === 'video/mp4') && stats.nft_image_content ? videoPack() : (
+              <div className="relative w-[36%] aspect-square flex items-center justify-center">
+                {collectionImage && isNftImageLoading ? (
+                  <div className="w-full h-full flex flex-col line-height-25 items-center justify-center text-[22px] bg-[#525252]">
+                    <span>LOADING</span>
+                    <span>MEDIA</span>
+                  </div>
+                ) : (!stats.nft_image_type ||
+                    stats.nft_image_type === "video/mp4") &&
+                  stats.nft_image_content ? (
+                  videoPack()
+                ) : (
                   <img src={stats.nft_image} className="object-contain" />
                 )}
+                <div
+                  className={`${
+                    collectionImage && isNftImageLoading ? "h-full" : "h-auto"
+                  } absolute w-[calc(100%+1px)]  aspect-square z-[4] top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%]`}
+                >
+                  <img src="/assets/avatar-bg.png" alt="avatar" />
+                </div>
               </div>
               <MintButton
                 className="w-[60%]"
@@ -455,6 +499,7 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
                 price={stats.price}
                 onClick={mintNft}
                 isLoading={isMinting}
+                isDisabled={!isMintingAllowed}
               />
             </div>
           ) : (
@@ -479,15 +524,19 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
               ) : (
                 <span className="text-[32px]">{stats.total}</span>
               )}
-              <span className="text-[20px] text-[#0099FE]">{stats.is_sbt ? 'SBT' : 'NFT'}</span>
+              <span className="text-[20px] text-[#0099FE]">
+                {stats.is_sbt ? "SBT" : "NFT"}
+              </span>
             </div>
             <div className="flex flex-col items-center justify-center">
               <span className="text-[24px] text-[#0099FE]">MINTED</span>
               <span className="text-[32px]">{stats.minted_nfts}</span>
-              <span className="text-[20px] text-[#0099FE]">{stats.is_sbt ? 'SBT' : 'NFT'}</span>
+              <span className="text-[20px] text-[#0099FE]">
+                {stats.is_sbt ? "SBT" : "NFT"}
+              </span>
             </div>
             <div className="flex flex-col items-center justify-center">
-              <span className="text-[24px] text-[#0099FE]">AVAILABLE</span>
+              <span className="text-[24px] text-[#0099FE]">OFFER</span>
               {stats.available === 0 ? (
                 <div className="flex items-center justify-center pt-[14px] pb-[10px]">
                   <img
@@ -499,14 +548,18 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
               ) : (
                 <span className="text-[32px]">{stats.available}</span>
               )}
-              <span className="text-[20px] text-[#0099FE]">{stats.is_sbt ? 'SBT' : 'NFT'}</span>
+              <span className="text-[20px] text-[#0099FE]">
+                {stats.is_sbt ? "SBT" : "NFT"}
+              </span>
             </div>
           </div>
 
           {stats.mint_time_limit !== 0 && (
             <div className="flex flex-col items-center justify-center">
               <span className="text-[20px] text-red-500">!TIME LIMIT:</span>
-              <span className="text-[20px]">{formatUTCDate(stats.mint_time_limit)}</span>
+              <span className="text-[20px]">
+                {formatUTCDate(stats.mint_time_limit)}
+              </span>
             </div>
           )}
 
@@ -515,7 +568,7 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
             length={8}
             text="CONTRACT"
             address={stats.contract_address}
-            onClick={() => { }}
+            onClick={() => {}}
           />
           <ContractCard
             className="w-full py-[10px]"
@@ -527,7 +580,6 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
             }}
           />
 
-
           <div className="flex flex-col">
             <span className="text-[24px]">DESCRIPTION:</span>
             <p className="font-spline-sans-mono text-[13px] text-[#757575]">
@@ -535,11 +587,15 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
             </p>
           </div>
           <div className="pt-[20px] pb-[23px] flex pr-[1px] gap-[10px] items-center">
-            <GetgemsIcon
-              className="w-[24px] h-[24px]"
-              key="getgems"
-            />
-            <a href={`https://getgems.io/collection/${collection}`} target="_blank" rel="noopener noreferrer" className="text-[18px] underline">WATCH ON GETGEMS</a>
+            <GetgemsIcon className="w-[24px] h-[24px]" key="getgems" />
+            <a
+              href={`https://getgems.io/collection/${collection}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[18px] underline"
+            >
+              WATCH ON GETGEMS
+            </a>
           </div>
         </div>
 

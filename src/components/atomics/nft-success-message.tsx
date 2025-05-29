@@ -26,7 +26,7 @@ export default function NftSuccessMessage({className, avatar, index, collectionN
     const videoPack = () => {
         if (isIOS) {
           return <video
-          className="w-full h-full object-cover"
+          className="w-full h-full object-contain"
           controls
           autoPlay
           playsInline

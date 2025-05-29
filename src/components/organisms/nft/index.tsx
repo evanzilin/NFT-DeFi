@@ -7,6 +7,7 @@ import ShareUrl from "@/components/atomics/share-url";
 import Button from "@/components/atomics/button";
 import ContractCard from "@/components/atomics/contract-card";
 import { imageVideoPreloader } from "@/utils/storage";
+import { linkify } from "@/components/utils/linkify";
 import {
   CollectionDataCache,
   CollectionFileData,
@@ -96,27 +97,6 @@ export default function Nft({
   }, [isIOS, videoRef]);
 
 
-  const linkify = (text: string) => {
-      const urlRegex = /(https?:\/\/[^\s]+)/g;
-      const parts = text.split(urlRegex);
-      
-      return parts.map((part, i) => {
-          if (part.match(urlRegex)) {
-              return (
-                  <a 
-                      key={i}
-                      href={part}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[#0099FE] hover:underline"
-                  >
-                      {part}
-                  </a>
-              );
-          }
-          return part;
-      });
-  };
 
   const renderMetadata = () => {
       if (!nftContent?.attributes?.length) return null;
@@ -169,7 +149,7 @@ export default function Nft({
     } else {
       if (!nftContent?.content_url) return null;
       return <video
-      className="w-full h-full object-cover"
+      className="w-full h-full object-contain"
       controls
       autoPlay
       playsInline

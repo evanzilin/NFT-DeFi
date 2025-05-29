@@ -13,7 +13,7 @@ import { getVideoFrame } from "@/utils/storage";
 
 export default function CreateCollectionFirstStep() {
     const navigate = useNavigate();    
-    const {ipfsUrls, setIpfsUrls } = useCollection();
+    const {ipfsUrls, setIpfsUrls, setCollectionIcon } = useCollection();
     const [imageMimeType, setImageMimeType] = React.useState<string>();
     const [uploadedFiles, setUploadedFiles] = React.useState<{
         cover: File | null;
@@ -68,6 +68,14 @@ export default function CreateCollectionFirstStep() {
     }
 
     const handleFileUpload = async (file: File, type: string) => {
+        if (type.toLowerCase() === 'icon') {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                setCollectionIcon(reader.result as string);
+            };
+            reader.readAsDataURL(file);
+        }
+        
         if (type.toLowerCase() === 'nft') {
             setImageMimeType(prev => prev || file.type);    
             if (file.type.startsWith("video/")) {

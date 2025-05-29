@@ -7,11 +7,11 @@ interface MintButtonType {
     tonPrice: number;
     isLoading: boolean;
     isSbt: boolean;
+    isDisabled: boolean;
     onClick: () => void;
 }
 
-export default function MintButton({ className, price, tonPrice, isLoading, isSbt, onClick }: MintButtonType) {
-    const [isDisabled, setIsDisabled] = useState(false);
+export default function MintButton({ className, price, tonPrice, isLoading, isSbt, isDisabled, onClick }: MintButtonType) {
     const [isBlinking, setIsBlinking] = useState(false);
     const videoRef = useRef<HTMLVideoElement>(null);
 
@@ -59,7 +59,7 @@ export default function MintButton({ className, price, tonPrice, isLoading, isSb
                 <path fillRule="evenodd" clipRule="evenodd" d="M187.954 3.41597C187.954 5.95527 187.924 8.46433 187.924 11.0036H195.542V117.382H187.954V125H11.6179V117.382C9.0786 117.382 6.5393 117.382 4 117.382V11.0036H11.6179V3.41597L187.954 3.41597Z" 
                     fill={!isDisabled ? "#0099FE" : "#494949"}/>
             </svg>
-
+            {!isDisabled && (
             <video
                 ref={videoRef}
                 className={`absolute top-0 left-0 w-full h-full z-8 transition-opacity duration-200 ${isBlinking && !isLoading ? 'opacity-100' : 'opacity-0'}`}
@@ -69,8 +69,8 @@ export default function MintButton({ className, price, tonPrice, isLoading, isSb
                 style={{ mixBlendMode: 'screen' }}
             >
                 <source src="/assets/mint_button_blink.mp4" type="video/mp4" />
-            </video>
-
+                </video>
+            )}
             <div className="absolute w-full top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center justify-center z-15 text-center">
                 {isLoading ? (
                     <>

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import CancelButton from './cancel-button';
 import Button from './button';
 import { fetchData } from '@/types/collection';
+import { linkify } from '@/components/utils/linkify';
 
 interface ConfirmModalProps {
     onClose: () => void;
@@ -28,29 +29,6 @@ export const ConfirmModal = ({ onClose, onApply, item, title }: ConfirmModalProp
         fetchNFTData();
     }, [item]);
 
-    const linkify = (text: string) => {
-        if (!text) return '';
-        
-        const urlRegex = /(https?:\/\/[^\s]+)/g;
-        const parts = text.split(urlRegex);
-        
-        return parts.map((part, i) => {
-            if (part.match(urlRegex)) {
-                return (
-                    <a 
-                        key={i}
-                        href={part}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-[#0099FE] hover:underline"
-                    >
-                        {part}
-                    </a>
-                );
-            }
-            return part;
-        });
-    };
 
     return (
         <div className="flex flex-col h-screen">

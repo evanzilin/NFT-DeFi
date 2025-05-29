@@ -28,7 +28,7 @@ export default function NftErrorMessage({className, avatar, videoUrl, mimeType, 
     const videoPack = () => {
         if (isIOS) {
           return <video
-          className="w-full h-full object-cover"
+          className="w-full h-full object-contain"
           controls
           autoPlay
           playsInline

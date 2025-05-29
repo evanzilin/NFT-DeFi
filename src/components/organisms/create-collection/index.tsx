@@ -89,6 +89,8 @@ export default function CreateCollection() {
         });
     };
 
+    console.log(lastCollections, "lastCollections");
+
     return (
         <div className="w-full">
             <MotionModal
