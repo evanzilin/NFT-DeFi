@@ -159,7 +159,7 @@ export default function CreateCollection() {
                             value={item.price  / 1000000000}
                             totalMintCount={item.mint_limit}
                             currentMintedCount={item?.next_item_index ?? 0}
-                            
+                            mint_time_limit={item.mint_time_limit}
                         />
                     ))}
                 </div>

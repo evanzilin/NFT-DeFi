@@ -6,6 +6,7 @@ import ShowIcon from "@/components/atomics/showIcon";
 import HideIcon from "@/components/atomics/hideIcon";
 import { CollectionStandardData } from "@/types/collection";
 import { checkIpfsUrl } from "@/components/utils/checkUrl";
+import Clock from "@/components/atomics/clock";
 
 interface  CollectionCardType {
     onClick?: () => void;
@@ -15,12 +16,17 @@ interface  CollectionCardType {
     totalMintCount?: number
     currentMintedCount?: number
     isEditView?: boolean
+    mint_time_limit?: number
 }
 
-export default function CollectionCard({className, data_url, value, totalMintCount, currentMintedCount, onClick, isEditView }: CollectionCardType) {
+export default function CollectionCard({className, data_url, value, totalMintCount, currentMintedCount, onClick, isEditView, mint_time_limit }: CollectionCardType) {
     const [collectionData, setCollectionData] = useState<CollectionStandardData | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [imageLoaded, setImageLoaded] = useState(false);
+    const [isTimeExpired, setIsTimeExpired] = useState(false);
+    const [hasMintTimeLimit, setHasMintTimeLimit] = useState(false);
+
+    console.log(mint_time_limit)
 
     useEffect(() => {
         if (data_url) {
@@ -29,6 +35,23 @@ export default function CollectionCard({className, data_url, value, totalMintCou
             });
         }
     }, [data_url]);
+
+    useEffect(() => {
+        if (mint_time_limit) {
+            const mintTimeDate = new Date(mint_time_limit);
+            const defaultDate = new Date('1970-01-01T00:00:00.000Z');
+            
+            if (mintTimeDate.getTime() !== defaultDate.getTime()) {
+                setHasMintTimeLimit(true);
+                const currentDate = new Date();
+                if (mintTimeDate < currentDate) {
+                    setIsTimeExpired(true);
+                }
+            }
+        }
+    }, [mint_time_limit]);
+
+    
 
     useEffect(() => {
 
@@ -79,13 +102,19 @@ export default function CollectionCard({className, data_url, value, totalMintCou
                 <span className="text-black">{currentMintedCount}/</span>
                 <span className="text-black">
                     {
-                        totalMintCount ===0 ? <Infinity className="w-[18px] h-[18px]" color="#000000" /> : totalMintCount
+                        isTimeExpired ? currentMintedCount :
+                        totalMintCount === 0 ? <Infinity className="w-[18px] h-[18px]" color="#000000" /> : totalMintCount
                     }
                 </span>
             </p>
             {isEditView && (
                 <div className="absolute top-0 right-0 bg-black p-2">
                     <ShowIcon className="w-[28px] h-[22px]" onClick={() => {}} />
+                </div>
+            )}
+            {hasMintTimeLimit && (
+                <div className="absolute bottom-0 right-0">
+                    <Clock className="w-[24px] h-[24px]" />
                 </div>
             )}
         </div>
