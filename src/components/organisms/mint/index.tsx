@@ -384,7 +384,7 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
                 ) : (!stats.nft_image_type ||
                     stats.nft_image_type === "video/mp4") &&
                   stats.nft_image_content ? (
-                  videoPack(isIOS, stats, setIsVideoLoaded)
+                  videoPack(isIOS, stats.nft_image_content, setIsVideoLoaded)
                 ) : (
                   <img src={stats.nft_image} className="object-contain" />
                 )}

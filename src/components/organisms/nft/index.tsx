@@ -116,27 +116,11 @@ export default function Nft({
       ));
   };
 
-  const renderVideo = () => {
-    return (
-      <video
-        className="w-full object-contain"
-        controls
-        autoPlay
-        playsInline
-        muted
-        loop
-        onLoadedData={() => setIsVideoLoaded(true)}
-      >
-        <source src={ nftContent?.content_url} type={nftContent?.content_type || 'video/mp4'} />
-      </video>
-    );
-  };
-
 
   return (
     <article className="nft-container">
       <div className="w-full min-h-[150px] relative">
-         {!imageMimeType || imageMimeType.startsWith("video/") ? videoPack(isIOS, nftContent, setIsVideoLoaded) : (
+         {!imageMimeType || imageMimeType.startsWith("video/") ? videoPack(isIOS, nftContent?.content_url || "", setIsVideoLoaded) : (
           <img
             src={nftContent?.image}
             alt={nftContent?.name || "NFT Image"}

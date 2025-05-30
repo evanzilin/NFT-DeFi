@@ -1,7 +1,7 @@
 
 import React from "react";
 
-export const videoPack = (isIOS: boolean, stats: any, setIsVideoLoaded: (isVideoLoaded: boolean) => void) => {
+export const videoPack = (isIOS: boolean, videoUrl: string , setIsVideoLoaded: (isVideoLoaded: boolean) => void) => {
     if (isIOS) {
       return (
         <video
@@ -11,14 +11,14 @@ export const videoPack = (isIOS: boolean, stats: any, setIsVideoLoaded: (isVideo
           playsInline
           muted
           loop
-          poster={stats.nft_image_content}
+          poster={videoUrl}
           onLoadedData={() => setIsVideoLoaded(true)}
         >
-          <source src={stats.nft_image_content} type="video/mp4" />
+          <source src={videoUrl} type="video/mp4" />
         </video>
       );
     } else {
-      if (!stats.nft_image_content) return null;
+      if (!videoUrl) return null;
       return (
         <video
           className="w-full h-full object-cover"
@@ -27,10 +27,10 @@ export const videoPack = (isIOS: boolean, stats: any, setIsVideoLoaded: (isVideo
           playsInline
           muted
           loop
-          poster={stats.nft_image_content}
+          poster={videoUrl}
           onLoadedData={() => setIsVideoLoaded(true)}
         >
-          <source src={stats.nft_image_content} type="video/mp4" />
+          <source src={videoUrl} type="video/mp4" />
         </video>
       );
     }
