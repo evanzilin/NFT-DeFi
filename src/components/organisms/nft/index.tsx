@@ -15,7 +15,7 @@ import {
   ItemFileData,
 } from "@/types";
 import { isSystemIOS } from "@/utils/common";
-
+import { videoPack } from "@/components/utils/videoPack";
 interface NftProps {
   nftData: NFT;
   itemInfo: ItemDataType | null;
@@ -132,40 +132,11 @@ export default function Nft({
     );
   };
 
-  const videoPack = () => {
-    if (isIOS) {
-      return <video
-      className="w-full h-full object-cover"
-      controls
-      autoPlay
-      playsInline
-      muted
-      loop
-      poster={nftContent?.image}
-      onLoadedData={() => setIsVideoLoaded(true)}
-    >
-      <source src={nftContent?.content_url || nftContent?.image} type="video/mp4" />
-    </video>
-    } else {
-      if (!nftContent?.content_url) return null;
-      return <video
-      className="w-full h-full object-contain"
-      controls
-      autoPlay
-      playsInline
-      muted
-      loop
-      poster={nftContent?.image}
-      onLoadedData={() => setIsVideoLoaded(true)}
-    >
-      <source src={nftContent.content_url} type="video/mp4" />
-    </video>
-  }};
 
   return (
     <article className="nft-container">
       <div className="w-full min-h-[150px] relative">
-         {!imageMimeType || imageMimeType.startsWith("video/") ? videoPack() : (
+         {!imageMimeType || imageMimeType.startsWith("video/") ? videoPack(isIOS, nftContent, setIsVideoLoaded) : (
           <img
             src={nftContent?.image}
             alt={nftContent?.name || "NFT Image"}

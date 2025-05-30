@@ -2,6 +2,7 @@ import * as React from "react";
 import { useState, useEffect } from "react";
 import Button from "./button";
 import { isSystemIOS } from "@/utils/common";
+import { videoPack } from "@/components/utils/videoPack";
 
 interface NftSuccessMessageProps {
     avatar: string;
@@ -23,35 +24,6 @@ export default function NftSuccessMessage({className, avatar, index, collectionN
         setIsIOS(isSystemIOS());
     }, []);
     
-    const videoPack = () => {
-        if (isIOS) {
-          return <video
-          className="w-full h-full object-contain"
-          controls
-          autoPlay
-          playsInline
-          muted
-          loop
-          poster={videoUrl}
-          onLoadedData={() => setIsVideoLoaded(true)}
-        >
-          <source src={videoUrl} type="video/mp4" />
-        </video>
-        } else {
-          if (!videoUrl) return null;
-          return <video
-          className="w-full h-full object-cover"
-          controls
-          autoPlay
-          playsInline
-          muted
-          loop
-          poster={videoUrl}
-          onLoadedData={() => setIsVideoLoaded(true)}
-        >
-          <source src={videoUrl} type="video/mp4" />
-        </video>
-      }};
 
     return (
         <div className={`${className} `}>
@@ -67,7 +39,7 @@ export default function NftSuccessMessage({className, avatar, index, collectionN
                 <main className="flex flex-col justify-center items-center pt-[58px] pb-[30px] pl-[54px] pr-[54px] text-[24px] font-spline-sans-mono">
                     <div className="w-[145px] aspect-square relative">
                         {mimeType === 'video/mp4' && videoUrl ? (
-                            videoPack()
+                            videoPack(isIOS, videoUrl, setIsVideoLoaded)
                         ) : (
                             <img src={avatar} alt="avatar" />
                         )}

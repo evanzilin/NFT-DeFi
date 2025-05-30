@@ -27,8 +27,10 @@ import ConnectWalletModal from "@/components/atomics/connect-wallet-modal";
 import { isSystemIOS } from "@/utils/common";
 import LoadingStatus from "@/components/atomics/loading-status";
 import { loadingData } from "@/data/loading-data";
-import { checkIpfsUrl } from "@/components/utils/checkUrl";
 import { linkify } from "@/components/utils/linkify";
+import { videoPack } from "@/components/utils/videoPack";
+import { useTonPrice } from "@/hooks/useTonPrice";
+import { useCollectionMetadata } from "@/hooks/useCollectionMetadata";
 
 interface MintProps {
   collection: string | undefined;
@@ -51,13 +53,17 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
   const snackbar = useSnackbar();
   const [params] = useSearchParams();
   const collectionImage = params.get("image");
+  const tonPrice = useTonPrice();
+  const { metadata, itemMetadata, loading } = useCollectionMetadata(
+    collectionInfo?.data_url,
+    collectionInfo?.item_data_url
+  );
+
   const [showSuccessMessage, setShowSuccessMessage] = useState(false);
   const [showErrorMessage, setShowErrorMessage] = useState(false);
   const [showStarVote, setShowStarVote] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
-  const [metadata, setMetadata] = useState<any | null>(null);
-  const [tonPrice, setTonPrice] = useState<any | null>(null);
-  const [itemMetadata, setItemMetadata] = useState<ItemFileData | null>(null);
+
   const [isMinting, setIsMinting] = useState(false);
   const { walletAddress, isConnected } = useWallet();
   const { mint } = useCollectionContract();
@@ -71,43 +77,11 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
   const [isVideoLoaded, setIsVideoLoaded] = useState<boolean>(false);
   const [showWalletConnectionModal, setShowWalletConnectionModal] =
     useState(false);
-  const [isBackgroundLoading, setIsBackgroundLoading] = useState(true);
-  const [isIconLoading, setIsIconLoading] = useState(true);
-  const [isNftImageLoading, setIsNftImageLoading] = useState(true);
 
   useEffect(() => {
     const userAgent =
       navigator.userAgent || navigator.vendor || (window as any).opera;
     setIsIOS(/iPad|iPhone|iPod/.test(userAgent));
-  }, []);
-
-  useEffect(() => {
-    if (isConnected) {
-      setShowWalletConnectionModal(false);
-    }
-  }, [isConnected]);
-
-  useEffect(() => {
-    if (collectionInfo?.data_url && collectionInfo?.item_data_url) {
-      fetchMetadata(collectionInfo.data_url, collectionInfo.item_data_url);
-    }
-  }, [collectionInfo?.data_url, collectionInfo?.item_data_url]);
-
-  useEffect(() => {
-    const fetchConversionRates = async () => {
-      try {
-        const response = await fetch(
-          "https://api.coingecko.com/api/v3/simple/price?ids=the-open-network&vs_currencies=usd"
-        );
-        const data = await response.json();
-        if (data["the-open-network"]) {
-          setTonPrice(data["the-open-network"].usd);
-        }
-      } catch (error) {
-        console.error("Error fetching conversion rates:", error);
-      }
-    };
-    fetchConversionRates();
   }, []);
 
   useEffect(() => {
@@ -183,20 +157,6 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
   useEffect(() => {
     setPreviewImage(stats.nft_image);
   }, [stats.nft_image]);
-
-  const fetchMetadata = async (collectionUrl: string, itemUrl: string) => {
-    try {
-      const collectionResponse = await fetch(collectionUrl);
-      const collectionData = await collectionResponse.json();
-      setMetadata(collectionData);
-
-      const itemResponse = await fetch(itemUrl);
-      const itemData = await itemResponse.json();
-      setItemMetadata(itemData);
-    } catch (error) {
-      console.error("Error fetching metadata:", error);
-    }
-  };
 
   const isMintingAllowed = useMemo(() => {
     if (!stats.mint_time_limit) return true;
@@ -301,62 +261,6 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
     }));
   }, [items, itemMetadata, metadata]);
 
-  const videoPack = () => {
-    if (isIOS) {
-      return (
-        <video
-          className="w-full h-full object-contain"
-          controls
-          autoPlay
-          playsInline
-          muted
-          loop
-          poster={stats.nft_image_content}
-          onLoadedData={() => setIsVideoLoaded(true)}
-        >
-          <source src={stats.nft_image_content} type="video/mp4" />
-        </video>
-      );
-    } else {
-      if (!stats.nft_image_content) return null;
-      return (
-        <video
-          className="w-full h-full object-cover"
-          controls
-          autoPlay
-          playsInline
-          muted
-          loop
-          poster={stats.nft_image_content}
-          onLoadedData={() => setIsVideoLoaded(true)}
-        >
-          <source src={stats.nft_image_content} type="video/mp4" />
-        </video>
-      );
-    }
-  };
-
-  useEffect(() => {
-    const validateImages = async () => {
-      if (stats.background) {
-        const isBackgroundValid = await checkIpfsUrl(stats.background);
-        setIsBackgroundLoading(!isBackgroundValid);
-      }
-
-      if (stats.image) {
-        const isIconValid = await checkIpfsUrl(stats.image);
-        setIsIconLoading(!isIconValid);
-      }
-
-      if (stats.nft_image) {
-        const isNftValid = await checkIpfsUrl(stats.nft_image);
-        setIsNftImageLoading(!isNftValid);
-      }
-    };
-
-    validateImages();
-  }, [stats.background, stats.image, stats.nft_image]);
-
   return (
     <>
       {isMinting && (
@@ -372,12 +276,6 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
             : "pointer-events-auto w-full"
         }`}
       >
-        <MotionModal isOpen={showWalletConnectionModal}>
-          <ConnectWalletModal
-            onClose={() => setShowWalletConnectionModal(false)}
-            onClick={() => setShowWalletConnectionModal(false)}
-          />
-        </MotionModal>
         {walletAddress === stats.owner_address && (
           <OwnerView
             isOwnerView={state.isOwnerView}
@@ -386,7 +284,7 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
         )}
 
         <div className="relative w-full custom-aspect-430-180">
-          {collectionImage && isBackgroundLoading ? (
+          {collectionImage && loading.background ? (
             <div className="relative w-full h-full bg-[#525252]">
               <img src="/assets/ipfs-background-uploading.png" />
               <div className="absolute top-[22px] w-full h-full flex flex-col line-height-25 items-center text-[24px]">
@@ -401,7 +299,7 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
             <PictureAvatar
               className="w-[150px]"
               image={stats.image}
-              isLoading={collectionImage ? isIconLoading : false}
+              isLoading={collectionImage ? loading.image : false}
             />
             <div className="text-[32px]">
               <span
@@ -431,6 +329,12 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
           />
         </div>
         <div className="relative">
+          <MotionModal isOpen={showWalletConnectionModal}>
+            <ConnectWalletModal
+              onClose={() => setShowWalletConnectionModal(false)}
+              onClick={() => setShowWalletConnectionModal(false)}
+            />
+          </MotionModal>
           <MotionModal isOpen={showSuccessMessage}>
             <NftSuccessMessage
               className="w-full bg-black"
@@ -472,7 +376,7 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
           {!state.isOwnerView ? (
             <div className="w-full h-[310px] pt-[183px] flex justify-between opacity-100 transition-all duration-500 ease-in-out">
               <div className="relative w-[36%] aspect-square flex items-center justify-center">
-                {collectionImage && isNftImageLoading ? (
+                {collectionImage && loading.nftImage ? (
                   <div className="w-full h-full flex flex-col line-height-25 items-center justify-center text-[22px] bg-[#525252]">
                     <span>LOADING</span>
                     <span>MEDIA</span>
@@ -480,13 +384,13 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
                 ) : (!stats.nft_image_type ||
                     stats.nft_image_type === "video/mp4") &&
                   stats.nft_image_content ? (
-                  videoPack()
+                  videoPack(isIOS, stats, setIsVideoLoaded)
                 ) : (
                   <img src={stats.nft_image} className="object-contain" />
                 )}
                 <div
                   className={`${
-                    collectionImage && isNftImageLoading ? "h-full" : "h-auto"
+                    collectionImage && loading.nftImage ? "h-full" : "h-auto"
                   } absolute w-[calc(100%+1px)]  aspect-square z-[4] top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%]`}
                 >
                   <img src="/assets/avatar-bg.png" alt="avatar" />
@@ -495,7 +399,7 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
               <MintButton
                 className="w-[60%]"
                 isSbt={stats.is_sbt}
-                tonPrice={tonPrice}
+                tonPrice={tonPrice || 0}
                 price={stats.price}
                 onClick={mintNft}
                 isLoading={isMinting}
