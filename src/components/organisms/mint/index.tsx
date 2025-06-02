@@ -143,11 +143,14 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
       earned:
         (collectionInfo?.next_item_index || 0) *
         ((collectionInfo?.price || 0) / 1000000000),
-      available:
-        collectionInfo?.mint_limit > 0
+      available: Math.max(
+        0,
+        (collectionInfo?.mint_limit || 0) > 0
           ? (collectionInfo?.mint_limit || 0) -
             (collectionInfo?.next_item_index || 0)
-          : 0,
+          : 0
+      ),
+      mint_limit: collectionInfo?.mint_limit || 0,
       mint_time_limit: collectionInfo?.mint_time_limit || 0,
       is_sbt: collectionInfo?.is_sbt || false,
     }),
@@ -159,12 +162,11 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
   }, [stats.nft_image]);
 
   const isMintingAllowed = useMemo(() => {
-    console.log(stats.mint_time_limit, "mint_time_limit")
+    if (stats.mint_limit && !stats.available) return false;
     if (!stats.mint_time_limit) return true;
     const currentTime = Math.round(Date.now());
-    console.log(currentTime, "currentTime")
     return stats.mint_time_limit > currentTime;
-  }, [stats.mint_time_limit]);
+  }, [stats.mint_time_limit, stats.available]);
 
   const mintNft = async () => {
     if (!collection) {
@@ -444,7 +446,7 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
             </div>
             <div className="flex flex-col items-center justify-center">
               <span className="text-[24px] text-[#0099FE]">OFFER</span>
-              {stats.available === 0 ? (
+              {!stats.mint_limit && stats.available === 0 ? (
                 <div className="flex items-center justify-center pt-[14px] pb-[10px]">
                   <img
                     src="/assets/infinity.svg"

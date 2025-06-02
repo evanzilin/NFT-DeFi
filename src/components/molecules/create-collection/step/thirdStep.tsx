@@ -36,6 +36,7 @@ export default function ThirdStep() {
     const masterContract = useMasterContract()
     const { wallet, fetchBalance } = useTonConnect();
     const [isLoading, setIsLoading] = useState(false);
+    const [isMinting, setIsMinting] = useState(false);
     const [showHelp, setShowHelp] = useState(false);
     const [helpTitle, setHelpTitle] = useState('');
     const [collectionAddress, setCollectionAddress] = useState<string | null>(null);
@@ -82,7 +83,7 @@ export default function ThirdStep() {
             }
             const result = await masterContract.mintCollection(dataToSend) as MintResult;
             setCollectionAddress(result.address || null);
-            setIsLoading(true);
+            setIsMinting(true);
             console.log(result, 'result');
 
             if (result.success && result.address) {
@@ -114,7 +115,7 @@ export default function ThirdStep() {
             console.error("Minting error:", e);
             snackbar.enqueueSnackbar(e.message, { variant: "error", autoHideDuration: 1000 });
         } finally {
-            setIsLoading(false);
+            setIsMinting(false);
         }
     }
 
@@ -226,8 +227,8 @@ export default function ThirdStep() {
 
     return (
         <> 
-            {isLoading && <LoadingStatus status={loadingData[1].status} text={loadingData[1].text} />}
-            <div className={`${isLoading ? 'opacity-10 pointer-events-none' : 'pointer-events-auto w-full'} flex flex-col justify-center items-center pt-[20px] pb-[70px] relative`}>
+            {isMinting && <LoadingStatus status={loadingData[1].status} text={loadingData[1].text} />}
+            <div className={`${isMinting ? 'opacity-10 pointer-events-none' : 'pointer-events-auto w-full'} flex flex-col justify-center items-center pt-[20px] pb-[70px] relative`}>
                 <MotionModal isOpen={showHelp}>
                     {helpTitle === 'STEP 3' ? (
                         <ThirdStepHelp
