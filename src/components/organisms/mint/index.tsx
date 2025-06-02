@@ -159,8 +159,10 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
   }, [stats.nft_image]);
 
   const isMintingAllowed = useMemo(() => {
+    console.log(stats.mint_time_limit, "mint_time_limit")
     if (!stats.mint_time_limit) return true;
-    const currentTime = Math.round(Date.now() / 1000);
+    const currentTime = Math.round(Date.now());
+    console.log(currentTime, "currentTime")
     return stats.mint_time_limit > currentTime;
   }, [stats.mint_time_limit]);
 
@@ -188,8 +190,9 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
         return;
       }
 
-      setIsMinting(true);
+      
       const result = await mint(collection);
+      setIsMinting(true);
       if (result) {
         const MAX_ATTEMPTS = 24;
         let attempts = 0;

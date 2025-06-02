@@ -44,7 +44,7 @@ export default function ThirdStep() {
     const [errorMessage, setErrorMessage] = useState('');
 
     const mintAction = async (collectionUrl: string, itemUrl: string) => {
-        setIsLoading(true);
+        
         try {
             if (!wallet) {
                 snackbar.enqueueSnackbar("Please connect your wallet first", { variant: "error", autoHideDuration: 1000 });
@@ -82,6 +82,7 @@ export default function ThirdStep() {
             }
             const result = await masterContract.mintCollection(dataToSend) as MintResult;
             setCollectionAddress(result.address || null);
+            setIsLoading(true);
             console.log(result, 'result');
 
             if (result.success && result.address) {
