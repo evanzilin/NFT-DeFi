@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Input from "@/components/atomics/Input";
 import TextArea from "@/components/atomics/text-area";
 import StepLoad from "@/components/atomics/step-load";
@@ -44,6 +44,13 @@ export default function ThirdStep() {
     const [showErrorMessage, setShowErrorMessage] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
 
+    useEffect(() => {
+        const areIpfsUrlsValid = ipfsUrls.cover && ipfsUrls.icon && ipfsUrls.nft;
+        if (!areIpfsUrlsValid) {
+            navigate('/collection/create/1');
+        }
+    }, [ipfsUrls, navigate]);
+    
     const mintAction = async (collectionUrl: string, itemUrl: string) => {
         
         try {

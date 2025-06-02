@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Input from "@/components/atomics/Input";
 import Direction from "@/components/atomics/direction";
 import StepLoad from "@/components/atomics/step-load";
@@ -15,7 +15,7 @@ import { useSnackbar } from "notistack";
 export default function CreateCollectionSecondStep() {  
     const navigate = useNavigate();
     const snackbar = useSnackbar();
-    const { formData: contextFormData, setFormData: setContextFormData } = useCollection();
+    const { formData: contextFormData, setFormData: setContextFormData, ipfsUrls } = useCollection();
     const [showHelp, setShowHelp] = useState(false);
     const [helpTitle, setHelpTitle] = useState("");
     const [formData, setFormData] = useState({
@@ -27,11 +27,14 @@ export default function CreateCollectionSecondStep() {
         ...contextFormData
     });
 
-    console.log("Active form data:", formData)
 
-    React.useEffect(() => {
+    useEffect(() => {
+        const areIpfsUrlsValid = ipfsUrls.cover && ipfsUrls.icon && ipfsUrls.nft;
+        if (!areIpfsUrlsValid) {
+            navigate('/collection/create/1');
+        }
         setContextFormData(formData);
-    }, [formData, setContextFormData]);
+    }, [formData, setContextFormData, ipfsUrls, navigate]);
 
     const handleInputChange = (label: string, value: string | boolean) => {
         let processedValue = value;
