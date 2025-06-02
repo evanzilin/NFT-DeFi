@@ -64,7 +64,7 @@ const App = () => {
       const urlPath = getUrlFromMiniAppParam(startParam || "");
       // console.log("Path:",urlPath, "Visited:", isVisited);
       const ref = recoverRefParam(urlPath);
-      console.log("Recovered:", ref);
+      // console.log("Recovered:", ref);
       if (ref && wallet?.account) {
         backend.registerReferral(wallet.account.address, ref)
       }
@@ -72,7 +72,7 @@ const App = () => {
 
     const isVisited = sessionStorage.getItem(sesionStorageVisitKey);
 
-    console.log("Start param:", startParam, isVisited);
+    // console.log("Start param:", startParam, isVisited);
     const urlPath = getUrlFromMiniAppParam(startParam || "");
 
     if (startParam && !isVisited) {
