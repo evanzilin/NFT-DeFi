@@ -6,8 +6,9 @@ interface VersionProps {
 
 function Version({ version }: VersionProps) {
   return (
-    <div className="fixed bottom-0 left-[10px] text-[#0099FE] text-[15px]">
-      <span className="">{version}</span>
+    <div className="fixed bottom-0 left-[10px] flex gap-2 text-[15px]">
+      <span className="text-[#0099FE]">{version}</span>
+      <span className="text-yellow-500 ">beta</span>
     </div>
   );
 }
