@@ -1,15 +1,23 @@
 import React, { useEffect, useState } from "react";
 import ReactDOM from "react-dom/client";
 import { Provider } from "react-redux";
+import telegramAnalytics from "@telegram-apps/analytics";
 import store from "./state/store";
 import App from "./app";
 import { TonConnectUIProvider } from "@tonconnect/ui-react";
-import { tonMainfestUrl } from "./config";
+import { ta_appname, ta_token, tonMainfestUrl } from "./config";
 import "./global.css";
 
 const root = ReactDOM.createRoot(
   document.getElementById("root") as HTMLElement
 );
+
+if (ta_appname && ta_token) {
+  telegramAnalytics.init({
+    token: ta_token,
+    appName: ta_appname,
+  });
+}
 
 root.render(
   <React.StrictMode>
