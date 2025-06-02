@@ -431,7 +431,7 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
                   />
                 </div>
               ) : (
-                <span className="text-[32px]">{stats.total}</span>
+                <span className="text-[32px]">{Math.max(stats.mint_limit, stats.minted_nfts)}</span>
               )}
               <span className="text-[20px] text-[#0099FE]">
                 {stats.is_sbt ? "SBT" : "NFT"}

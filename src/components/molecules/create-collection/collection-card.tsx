@@ -13,8 +13,8 @@ interface  CollectionCardType {
     className: string,
     data_url?: string,
     value?: number
-    totalMintCount?: number
-    currentMintedCount?: number
+    totalMintCount: number
+    currentMintedCount: number
     isEditView?: boolean
     mint_time_limit?: number
 }
@@ -79,7 +79,11 @@ export default function CollectionCard({className, data_url, value, totalMintCou
         return `${name.slice(0, 4)}...${name.slice(-3)}`;
     };
 
-
+    const getMintCount = () => {
+        if (isTimeExpired) return currentMintedCount;
+        if (totalMintCount === 0) return <Infinity className="w-[18px] h-[18px]" color="#000000" />;
+        return Math.max(totalMintCount, currentMintedCount);
+    };
 
     return (
         <div className={`relative ${className}`} onClick={onClick}>
@@ -101,10 +105,7 @@ export default function CollectionCard({className, data_url, value, totalMintCou
             <p className='flex items-center text-[16px] text-black'>
                 <span className="text-black">{currentMintedCount}/</span>
                 <span className="text-black">
-                    {
-                        isTimeExpired ? currentMintedCount :
-                        totalMintCount === 0 ? <Infinity className="w-[18px] h-[18px]" color="#000000" /> : totalMintCount
-                    }
+                    {getMintCount()}
                 </span>
             </p>
             {isEditView && (
