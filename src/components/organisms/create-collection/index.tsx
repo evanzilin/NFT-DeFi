@@ -8,116 +8,131 @@ import CollectionCard from "../../../components/molecules/create-collection/coll
 import { useNavigate } from "react-router-dom";
 import { useWallet } from "@/context/WalletContext";
 import { useSnackbar } from "notistack";
-import {backend} from "@/services/backend";
+import { backend } from "@/services/backend";
 import { CollectionDataCache } from "@/types/collection";
 import LoadMoreButton from "@/components/atomics/load-more-button";
 import { useCollection } from "@/context/CollectionContext";
 import MotionModal from "@/components/atomics/motion-modal";
 
-
 export default function CreateCollection() {
-    const displayCount = 4;
-    const { initialize } = useCollection();
-    const navigate = useNavigate();
-    const { enqueueSnackbar } = useSnackbar();
-    const { isConnected, toggleMenu } = useWallet(); 
-    const scrollContainerRef = useRef<HTMLDivElement>(null);
-    const [offset, setOffset] = useState(1);
-    const [isLoading, setIsLoading] = useState(false);
-    const [lastCollections, setLastCollections] = useState<CollectionDataCache[]>([]);
-    const [showWalletConnectionModal, setShowWalletConnectionModal] = useState(false);
+  const displayCount = 4;
+  const pinnedCollectionAddress = process.env.NETWORK == "testnet" ? "EQA0yZd4Hawu-SYs2TXb4cO8Lq5UhpgfGPyzWmXXr8iUzqep" : "EQCtfDFK5RocZWg662Zjvqxqp6Qo4uVNQecw4puW2O9lY_E5";
+  const { initialize } = useCollection();
+  const navigate = useNavigate();
+  const { enqueueSnackbar } = useSnackbar();
+  const { isConnected, toggleMenu } = useWallet();
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const [offset, setOffset] = useState(1);
+  const [isLoading, setIsLoading] = useState(false);
+  const [lastCollections, setLastCollections] = useState<CollectionDataCache[]>(
+    []
+  );
+  const [pinnedCollection, setPinnedCollection] = useState<CollectionDataCache | null>(null);
 
-    useEffect(() => {
-        initialize();
-        backend.getAllLastCollectionsWithOffset(0, displayCount).then((collections) => {
-            setLastCollections(collections);
-            setOffset(offset + 1);
-        });
-    }, []);
+  const [showWalletConnectionModal, setShowWalletConnectionModal] =
+    useState(false);
 
-    useEffect(() => {
-        if (isConnected) {
-            setShowWalletConnectionModal(false);
-        }
-    }, [isConnected]);
+  useEffect(() => {
+    initialize();
+    backend
+      .getAllLastCollectionsWithOffset(0, displayCount)
+      .then((collections) => {
+        setLastCollections(collections);
+        setOffset(offset + 1);
+      });
+    backend.getCollectionData(pinnedCollectionAddress).then((collection) => {
+      setPinnedCollection(collection);
+    });
+  }, []);
 
-    console.log(lastCollections, "lastCollections");
-
-    const handleCreateCollection = () => {
-        if (!isConnected) {
-            setShowWalletConnectionModal(true);
-            enqueueSnackbar("Wallet is not connected!", {
-                variant: "error",
-                autoHideDuration: 1000,
-            });
-            // toggleMenu();
-            return;
-        }
-        navigate('/collection/create/1');
+  useEffect(() => {
+    if (isConnected) {
+      setShowWalletConnectionModal(false);
     }
+  }, [isConnected]);
 
-    const handleScrollRight = () => {
-        if (scrollContainerRef.current) {
-            const container = scrollContainerRef.current;
-            const isAtEnd = container.scrollLeft + container.clientWidth >= container.scrollWidth - 10; // Adding small buffer
+  console.log(lastCollections, "lastCollections");
 
-            if (isAtEnd) {
-                container.scrollTo({
-                    left: 0,
-                    behavior: 'smooth'
-                });
-            } else {
-                container.scrollBy({
-                    left: 163, // Width of one card + gap
-                    behavior: 'smooth'
-                });
-            }
-        }
-    };
+  const handleCreateCollection = () => {
+    if (!isConnected) {
+      setShowWalletConnectionModal(true);
+      enqueueSnackbar("Wallet is not connected!", {
+        variant: "error",
+        autoHideDuration: 1000,
+      });
+      // toggleMenu();
+      return;
+    }
+    navigate("/collection/create/1");
+  };
 
-    const handleLoadMore = () => {
-        setIsLoading(true);
+  const handleScrollRight = () => {
+    if (scrollContainerRef.current) {
+      const container = scrollContainerRef.current;
+      const isAtEnd =
+        container.scrollLeft + container.clientWidth >=
+        container.scrollWidth - 10; // Adding small buffer
 
-        backend.getAllLastCollectionsWithOffset(0, displayCount*offset).then((collections) => {
-            setLastCollections(collections);
-            if(collections.length % displayCount == 0){
-                setOffset(offset + 1);
-            } else {
-                setOffset(1);
-            }
-            setIsLoading(false);    
+      if (isAtEnd) {
+        container.scrollTo({
+          left: 0,
+          behavior: "smooth",
         });
-    };
+      } else {
+        container.scrollBy({
+          left: 163, // Width of one card + gap
+          behavior: "smooth",
+        });
+      }
+    }
+  };
 
-    console.log(lastCollections, "lastCollections");
+  const handleLoadMore = () => {
+    setIsLoading(true);
 
-    return (
-        <div className="w-full">
-            <MotionModal
-                isOpen={showWalletConnectionModal}
-            >
-                <ConnectWalletModal
-                    onClose={() => setShowWalletConnectionModal(false)}
-                    onClick={() => setShowWalletConnectionModal(false)}
-                />
-            </MotionModal>
-            
+    backend
+      .getAllLastCollectionsWithOffset(0, displayCount * offset)
+      .then((collections) => {
+        setLastCollections(collections);
+        if (collections.length % displayCount == 0) {
+          setOffset(offset + 1);
+        } else {
+          setOffset(1);
+        }
+        setIsLoading(false);
+      });
+  };
 
-            <div className="relative w-full h-[300px] ">
-                <img src='/background.png'/>
-                <div className="w-[82%] absolute top-[26px] left-1/2  -translate-x-1/2">
-                    <div className="w-full">
-                        <img src='/nft-logo.png'/>
-                    </div>
-                    <div className="pt-[12px] pl-[10px] pr-[10px] flex flex-col  justify-center text-[15px] ">
-                        <span className="text-center">SIMPLIFYING <a className="text-[#0099FE]">WEB3</a> MONETIZATION FOR DEVELOPERS</span>              
-                    </div>
-                </div>
-              <CreateCollectionButton 
-                className="w-[163px]" 
-                onClick={()=>handleCreateCollection()}/>
-            </div>
-            {/* <div className="pl-[12px] pt-[116px]">
+  console.log(lastCollections, "lastCollections");
+
+  return (
+    <div className="w-full">
+      <MotionModal isOpen={showWalletConnectionModal}>
+        <ConnectWalletModal
+          onClose={() => setShowWalletConnectionModal(false)}
+          onClick={() => setShowWalletConnectionModal(false)}
+        />
+      </MotionModal>
+
+      <div className="relative w-full h-[300px] ">
+        <img src="/background.png" />
+        <div className="w-[82%] absolute top-[26px] left-1/2  -translate-x-1/2">
+          <div className="w-full">
+            <img src="/nft-logo.png" />
+          </div>
+          <div className="pt-[12px] pl-[10px] pr-[10px] flex flex-col  justify-center text-[15px] ">
+            <span className="text-center">
+              SIMPLIFYING <a className="text-[#0099FE]">WEB3</a> MONETIZATION
+              FOR DEVELOPERS
+            </span>
+          </div>
+        </div>
+        <CreateCollectionButton
+          className="w-[163px]"
+          onClick={() => handleCreateCollection()}
+        />
+      </div>
+      {/* <div className="pl-[12px] pt-[116px]">
                 <div className="pl-[20px] pb-[23px]">
                     <span className="text-[32px]">DAILY NEWS</span>
                 </div>
@@ -142,36 +157,52 @@ export default function CreateCollection() {
                     </div>
                 </div>
             </div> */}
-            <div className="bg-black h-[170px]"></div>
-            <div className="w-full bg-white pr-[10px] pl-[10px]  pt-[40px] pb-[20px]">
-                <div className="pl-[20px] pb-[23px]">
-                    <span className="text-[30px] text-black">NEW COLLECTIONS</span>
-                </div>
-                <div className="grid grid-cols-2 gap-[10px] transition-all duration-500 ease-in-out">
-                    {lastCollections.map((item, index) => (
-                        <CollectionCard 
-                            key={index}
-                            className={`w-full flex-shrink-0 transition-all duration-300 ease-in-out ${
-                                isLoading ? 'animate-pulse opacity-60' : 'opacity-100'
-                            }`}
-                            onClick={() => navigate(`/collection/${item.address}`)}
-                            data_url={item.data_url}
-                            value={item.price  / 1000000000}
-                            totalMintCount={item.mint_limit}
-                            currentMintedCount={item?.next_item_index ?? 0}
-                            mint_time_limit={item.mint_time_limit}
-                        />
-                    ))}
-                </div>
-               
-                <LoadMoreButton 
-                    isLoading={isLoading}
-                    hasMore={lastCollections.length % displayCount == 0}
-                    onLoadMore={handleLoadMore}
-                />
-               
-            </div>
+      <div className="bg-black h-[170px]"></div>
+      <div className="w-full bg-white pr-[10px] pl-[10px]  pt-[40px] pb-[10px] ">
+        <div className="pl-[20px] pb-[23px]">
+          <span className="text-[30px] text-black">FEATURED</span>
+        </div>
+        <div className="grid grid-cols-2 gap-[10px] transition-all duration-500 ease-in-out">
+            <CollectionCard
+                className={`w-full flex-shrink-0 transition-all duration-300 ease-in-out ${
+                isLoading ? "animate-pulse opacity-60" : "opacity-100"
+                }`}
+                onClick={() => navigate(`/collection/${pinnedCollection?.address}`)}
+                data_url={pinnedCollection?.data_url}
+                value={ pinnedCollection?.price ? pinnedCollection?.price / 1000000000 : 0}
+                totalMintCount={pinnedCollection?.mint_limit ?? 0}
+                currentMintedCount={pinnedCollection?.next_item_index ?? 0}
+                mint_time_limit={pinnedCollection?.mint_time_limit}
+            />
+        </div>
+      </div>
+      <div className="w-full bg-white pr-[10px] pl-[10px]  pt-[15px] pb-[20px]">
+        <div className="pl-[20px] pb-[23px]">
+          <span className="text-[30px] text-black">NEW COLLECTIONS</span>
+        </div>
+        <div className="grid grid-cols-2 gap-[10px] transition-all duration-500 ease-in-out">
+          {lastCollections.map((item, index) => (
+            <CollectionCard
+              key={index}
+              className={`w-full flex-shrink-0 transition-all duration-300 ease-in-out ${
+                isLoading ? "animate-pulse opacity-60" : "opacity-100"
+              }`}
+              onClick={() => navigate(`/collection/${item.address}`)}
+              data_url={item.data_url}
+              value={item.price / 1000000000}
+              totalMintCount={item.mint_limit}
+              currentMintedCount={item?.next_item_index ?? 0}
+              mint_time_limit={item.mint_time_limit}
+            />
+          ))}
+        </div>
 
-       </div>
-    )
+        <LoadMoreButton
+          isLoading={isLoading}
+          hasMore={lastCollections.length % displayCount == 0}
+          onLoadMore={handleLoadMore}
+        />
+      </div>
+    </div>
+  );
 }
