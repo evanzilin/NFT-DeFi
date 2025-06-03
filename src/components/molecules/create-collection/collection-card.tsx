@@ -100,7 +100,7 @@ export default function CollectionCard({className, data_url, value, totalMintCou
                     </div>
                 )}
             </div>
-            <h1 className='font-silkscreen text-[20px] text-black'>{formatName(collectionData?.name || name || '')}</h1>
+            <h1 className='font-silkscreen text-[20px] text-black truncate'>{collectionData?.name}</h1>
             <p className='font-silkscreen text-[20px] --bold text-[#0099FE]'>{value} TON</p>
             <p className='flex items-center text-[16px] text-black'>
                 <span className="text-black">{currentMintedCount}/</span>

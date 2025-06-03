@@ -292,7 +292,7 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
           {collectionImage && loading.background ? (
             <div className="relative w-full h-full bg-[#525252]">
               <img src="/assets/ipfs-background-uploading.png" />
-              <div className="absolute top-[22px] w-full h-full flex flex-col line-height-25 items-center text-[24px]">
+              <div className="absolute top-[34px] w-full h-full flex flex-col line-height-25 items-center text-[24px]">
                 <span>LOADING...</span>
                 <span>Awaiting IPFS data.</span>
               </div>

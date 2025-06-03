@@ -24,6 +24,7 @@ import { Attribute } from "@/types";
 import Agreement from "@/components/atomics/agreement";
 import LoadingStatus from "@/components/atomics/loading-status";
 import { loadingData } from "@/data/loading-data";
+import { creationTonPrice } from "@/config";
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -49,7 +50,7 @@ export default function ThirdStep() {
         if (!areIpfsUrlsValid) {
             navigate('/collection/create/1');
         }
-    }, [ipfsUrls, navigate]);
+    }, []);
     
     const mintAction = async (collectionUrl: string, itemUrl: string) => {
         
@@ -60,8 +61,8 @@ export default function ThirdStep() {
             }
 
             const balance = await fetchBalance();
-            if (!balance || Number(balance) < Number(secondStepFormData['PRICE IN TON'])) {
-                snackbar.enqueueSnackbar("Insufficient balance", { variant: "error", autoHideDuration: 1000 });
+            if (!balance || Number(balance) < Number(creationTonPrice)) {
+                snackbar.enqueueSnackbar("Insufficient balance. Creation fee is 0.25 TON", { variant: "error", autoHideDuration: 1000 });
                 return;
             }
             console.log(balance, "balance");
