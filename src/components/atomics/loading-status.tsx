@@ -11,15 +11,15 @@ const LoadingStatus = ({ status, text, className }: LoadingStatusProps) => {
     const [currentTextIndex, setCurrentTextIndex] = useState(0);
 
     useEffect(() => {
-        if (currentTextIndex < text.length - 1) {
-            const interval = setInterval(() => {
-                setCurrentTextIndex((prevIndex) => 
-                    Math.min(prevIndex + 1, text.length - 1)
-                );
-            }, 3000);
+        const interval = setInterval(() => {
+            let newIndex = currentTextIndex;
+            while (newIndex === currentTextIndex && text.length > 1) {
+                newIndex = Math.floor(Math.random() * text.length);
+            }
+            setCurrentTextIndex(newIndex);
+        }, 3000);
 
-            return () => clearInterval(interval);
-        }
+        return () => clearInterval(interval);
     }, [currentTextIndex, text]);
 
     return (
@@ -27,7 +27,8 @@ const LoadingStatus = ({ status, text, className }: LoadingStatusProps) => {
             <div className="flex flex-col gap-[30px] max-w-[430px] px-[30px] items-center justify-center">
                 <img 
                     className="w-[77px] h-[77px]"
-                    src="/assets/loading-avatar.gif" alt="loading" 
+                    src="/assets/loading-avatar.gif" 
+                    alt="loading" 
                 />
                 <span className="text-[24px] text-center">{text[currentTextIndex]}</span>
             </div>
