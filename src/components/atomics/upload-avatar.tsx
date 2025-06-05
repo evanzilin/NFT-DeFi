@@ -92,8 +92,13 @@ export default function UploadAvatar({ title, onAvatarChange, onClose }: UploadA
         if (dataUrl) {
             try {
                 const data = await fetchData(dataUrl);
-                const response = await fetch(data.image);
-                const blob = await response.blob();
+                let response;
+                if (title === 'AVATAR') {
+                    response = await fetch(data.image)
+                } else {
+                    response = await fetch(data.cover_image);
+                }
+                    const blob = await response.blob();
                 const file = new File([blob], 'skin-image.jpg', { type: 'image/jpeg' });
                 onAvatarChange(file);
             } catch (error) {
