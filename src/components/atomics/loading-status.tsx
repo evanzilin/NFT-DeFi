@@ -17,7 +17,7 @@ const LoadingStatus = ({ status, text, className }: LoadingStatusProps) => {
                 newIndex = Math.floor(Math.random() * text.length);
             }
             setCurrentTextIndex(newIndex);
-        }, 3000);
+        }, 4000);
 
         return () => clearInterval(interval);
     }, [currentTextIndex, text]);
