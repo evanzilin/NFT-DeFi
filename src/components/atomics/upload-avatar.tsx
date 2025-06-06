@@ -88,19 +88,25 @@ export default function UploadAvatar({ title, onAvatarChange, onClose }: UploadA
 
     const handleApplyConfirm = async () => {
         setShowConfirmModal(false);
-        const dataUrl = selectedSkin?.data_url;
+        const dataUrl = selectedSkin?.item_data_url;
         if (dataUrl) {
             try {
                 const data = await fetchData(dataUrl);
-                let response;
-                if (title === 'AVATAR') {
-                    response = await fetch(data.image)
-                } else {
-                    response = await fetch(data.cover_image);
-                }
+                const response = await fetch(data.image);
+                const contentType = data.content_type;
+
+                console.log(data, "data");
+                console.log(contentType, "contentType");
+    
+                if (contentType?.startsWith('image/')) {
                     const blob = await response.blob();
-                const file = new File([blob], 'skin-image.jpg', { type: 'image/jpeg' });
-                onAvatarChange(file);
+                    const extension = contentType.split('/')[1];
+                    console.log(extension, "extension");
+                    const file = new File([blob], `skin-image.${extension}`, { type: contentType });
+                    onAvatarChange(file);
+                } else {
+                    console.warn('Unsupported media type:', contentType);
+                }
             } catch (error) {
                 console.error('Error loading skin image:', error);
             }
@@ -173,7 +179,7 @@ export default function UploadAvatar({ title, onAvatarChange, onClose }: UploadA
                             <div className="grid gap-4 w-full grid-cols-2">
                                 {mySkins.map((item) => (
                                     <CollectionSkinCard
-                                        className="text-[16px] text-[#747474]"
+                                        className="aspect-square text-[16px] text-[#747474]"
                                         key={item.address}
                                         title={title}
                                         item={item.collection_data}

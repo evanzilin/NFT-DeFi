@@ -3,6 +3,9 @@ import CancelButton from './cancel-button';
 import Button from './button';
 import { fetchData } from '@/types/collection';
 import { linkify } from '@/components/utils/linkify';
+import { ItemFileData } from '@/types/collection';
+import { videoPack } from '../utils/videoPack';
+import LoadingStatus from './loading-status';
 
 interface ConfirmModalProps {
     onClose: () => void;
@@ -12,15 +15,17 @@ interface ConfirmModalProps {
 }
 
 export const ConfirmModal = ({ onClose, onApply, item, title }: ConfirmModalProps) => {
-    const [metadataData, setMetadataData] = useState<any>(null);
+    const [isIOS, setIsIOS] = useState<boolean>(false);
+    const [isVideoLoaded, setIsVideoLoaded] = useState<boolean>(false);
+    const [metaData, setMetaData] = useState<ItemFileData>();
 
     useEffect(() => {
         const fetchNFTData = async () => {
             try {
                 const [metadataData] = await Promise.all([
-                    fetchData(item.data_url),
+                    fetchData(item.item_data_url),
                 ]);
-                setMetadataData(metadataData);
+                setMetaData(metadataData);
             } catch (error) {
                 console.error('Error fetching NFT data:', error);
             }
@@ -28,6 +33,12 @@ export const ConfirmModal = ({ onClose, onApply, item, title }: ConfirmModalProp
 
         fetchNFTData();
     }, [item]);
+
+    if (!metaData) return (
+        <div className="flex flex-col h-screen">
+            <LoadingStatus status="loading" text={['Loading...']} />
+        </div>
+    );
 
 
     return (
@@ -39,10 +50,13 @@ export const ConfirmModal = ({ onClose, onApply, item, title }: ConfirmModalProp
                 />
             </div>
             <div className="flex flex-col w-full h-full overflow-y-auto mt-[60px] text-[33px] text-white">
-                <span className="text-[26px] p-[20px] text-white">{metadataData?.name}</span>
-                <img src={title === 'AVATAR' ? metadataData?.image : metadataData?.cover_image} alt="nft-image" className="max-w-[430px] max-h-[430px] object-contain" />
+                <span className="text-[26px] p-[20px] text-white">{metaData.name}</span>
+                {metaData.content_type?.startsWith('image') && <img src={metaData.image} alt="nft-image" className="max-w-[430px] max-h-[430px] object-contain" />}
+                {metaData.content_type?.startsWith('video') &&
+                    videoPack(isIOS, metaData.image, setIsVideoLoaded)
+                }
                 <div className="flex flex-col w-full text-[15px] p-[20px] text-white">
-                    <p>{metadataData?.description ? linkify(metadataData?.description) : ''}</p>
+                    <p>{metaData.description ? linkify(metaData.description) : ''}</p>
                 </div>
 
                 <div className="flex justify-center items-center pb-[50px]">
