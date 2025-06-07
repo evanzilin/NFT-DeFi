@@ -26,6 +26,7 @@ import MotionModal from "@/components/atomics/motion-modal";
 import UploadAvatar from "@/components/atomics/upload-avatar";
 import { infoDeafaultData } from "@/data/info";
 import LikeButton from "@/components/atomics/liek-button";
+import LoadingStatus from "@/components/atomics/loading-status";
 
 interface OwnerProps {
   className?: string;
@@ -430,6 +431,13 @@ export default function OwnerEditView({ className, ownerDatas }: OwnerProps) {
       )
     }));
   };
+
+  if (isLoading) return (
+    <div className="flex flex-col h-screen">
+      <LoadingStatus status="loading" text={['Loading...']} />
+    </div>
+  );
+
 
   return (
     <>
