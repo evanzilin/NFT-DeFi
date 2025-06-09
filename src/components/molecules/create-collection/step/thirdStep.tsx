@@ -81,7 +81,10 @@ export default function ThirdStep() {
                     numenator: normalizedRoyalty * 10,
                     denumenator: 1000,
                     destination: wallet
-                }
+                },
+                // Default new values
+                enable_whitelist: false,
+                user_item_limit: 0
             }
 
             interface MintResult {

@@ -55,7 +55,10 @@ const MintCollectionBtn = (props: {data: MintCollectionData}) => {
             numenator: Math.min(props.data.royaltyPercent * 10, 1000),
             denumenator: 1000,
             destination: wallet
-          }
+          },
+          // While no new interface, pushed default values
+          user_item_limit: 0,
+          enable_whitelist: false
         }
         try {
           await masterContract.mintCollection(dataToSend);
