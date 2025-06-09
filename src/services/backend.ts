@@ -64,6 +64,13 @@ interface IncomeData {
   ref_comissions: number;
 }
 
+interface UserProfileFullData {
+  profile_address: string;
+  is_whitelisted?: boolean;
+  minted_count: number;
+  mint_limit?: number;
+}
+
 const defaultIncomeData: IncomeData = {
   turnower: 0,
   ref_turnower: 0,
@@ -72,7 +79,7 @@ const defaultIncomeData: IncomeData = {
 };
 
 interface CollectionTrackData {
-  address: string; 
+  address: string;
   category_id: number;
   collection_data: CollectionDataCache;
 }
@@ -224,12 +231,12 @@ class BackendService {
     });
   }
 
-  public async deleteOwnerPhoto (photoIds: number[]): Promise<boolean> {
+  public async deleteOwnerPhoto(photoIds: number[]): Promise<boolean> {
     return new Promise((resolve) => {
       this.post(
         "/files/delete",
         {
-          deletions: photoIds
+          deletions: photoIds,
         },
         "POST"
       )
@@ -327,7 +334,7 @@ class BackendService {
     perPage: number;
   }): Promise<ItemInCollection[]> {
     return new Promise((resolve) => {
-      const {collectionAddress, page, perPage } = data
+      const { collectionAddress, page, perPage } = data;
       this.get(`collectionitems/${collectionAddress}/${perPage}/${page}`)
         .then((result) => {
           resolve(result.items);
@@ -336,7 +343,7 @@ class BackendService {
           console.log(e);
           resolve([]);
         });
-    });  
+    });
   }
 
   public async getMasterData(address: string): Promise<MasterDataType | null> {
@@ -470,6 +477,38 @@ class BackendService {
     });
   }
 
+  public async getUserCollectionProfile(
+    wallet: string,
+    collection: string
+  ): Promise<UserProfileFullData | null> {
+    return new Promise((resolve) => {
+      this.get(`profile/${wallet}/${collection}`)
+        .then((result) => {
+          resolve(result as UserProfileFullData);
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve(null); // Возвращаем null при ошибке
+        });
+    });
+  }
+
+  public async getWhitelistStatus(
+    wallet: string,
+    collection: string
+  ): Promise<boolean | null> {
+    return new Promise((resolve) => {
+      this.get(`whitelist/${wallet}/${collection}`)
+        .then((result) => {
+          resolve(result.is_whitelisted);
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve(null); // Если ошибка — возвращаем null
+        });
+    });
+  }
+
   public async getAddressByDomain(domain: string): Promise<string> {
     return new Promise((resolve, reject) => {
       this.get(`domainwallet/${domain}`)
@@ -532,7 +571,10 @@ class BackendService {
     });
   }
 
-  public async getAllLastCollectionsWithOffset(offset = 0, limit = 10): Promise<CollectionDataCache[]> {
+  public async getAllLastCollectionsWithOffset(
+    offset = 0,
+    limit = 10
+  ): Promise<CollectionDataCache[]> {
     return new Promise((resolve) => {
       this.get(`home/lastcollections/${offset}/${limit}`)
         .then((result) => {
@@ -639,7 +681,7 @@ class BackendService {
     });
   }
 
-  public async getUserRevenue (address: string): Promise<number> {
+  public async getUserRevenue(address: string): Promise<number> {
     return new Promise((resolve) => {
       this.get(`turnower/${address}`)
         .then((result) => {
@@ -649,10 +691,10 @@ class BackendService {
           console.log(e);
           resolve(0);
         });
-    });   
+    });
   }
 
-  public async getUserReferralRevenue (address: string): Promise<number> {
+  public async getUserReferralRevenue(address: string): Promise<number> {
     return new Promise((resolve) => {
       this.get(`referralturnower/${address}`)
         .then((result) => {
@@ -662,10 +704,10 @@ class BackendService {
           console.log(e);
           resolve(0);
         });
-    });   
+    });
   }
 
-  public async getUserMarketIncome (address: string): Promise<number> {
+  public async getUserMarketIncome(address: string): Promise<number> {
     return new Promise((resolve) => {
       this.get(`marketincome/${address}`)
         .then((result) => {
@@ -675,10 +717,10 @@ class BackendService {
           console.log(e);
           resolve(0);
         });
-    });   
+    });
   }
 
-  public async getUserReferralMarketIncome (address: string): Promise<number> {
+  public async getUserReferralMarketIncome(address: string): Promise<number> {
     return new Promise((resolve) => {
       this.get(`referralmarketincome/${address}`)
         .then((result) => {
@@ -688,10 +730,10 @@ class BackendService {
           console.log(e);
           resolve(0);
         });
-    });   
+    });
   }
 
-  public async getUserAllFinanceData (address: string): Promise<IncomeData> {
+  public async getUserAllFinanceData(address: string): Promise<IncomeData> {
     return new Promise((resolve) => {
       this.get(`allfinance/${address}`)
         .then((result) => {
@@ -701,18 +743,21 @@ class BackendService {
           console.log(e);
           resolve(defaultIncomeData);
         });
-    });   
+    });
   }
 
-  public categoryName (id: number) {
-   const names = [{
-      id: 1,
-      name: "background"
-   }, {
-    id: 2,
-    name: "avatar"
-   }]
-   return names.find(item => item.id === id)?.name
+  public categoryName(id: number) {
+    const names = [
+      {
+        id: 1,
+        name: "background",
+      },
+      {
+        id: 2,
+        name: "avatar",
+      },
+    ];
+    return names.find((item) => item.id === id)?.name;
   }
 
   public async getTrackingCollcetions(): Promise<CollectionTrackData[]> {
@@ -725,10 +770,12 @@ class BackendService {
           console.log(e);
           resolve([]);
         });
-    });      
+    });
   }
 
-  public async getAvailableTrackingCollcetions(owner: string): Promise<CollectionTrackData[]> {
+  public async getAvailableTrackingCollcetions(
+    owner: string
+  ): Promise<CollectionTrackData[]> {
     return new Promise((resolve) => {
       this.get(`skins/available/${owner}`)
         .then((result) => {
@@ -738,10 +785,13 @@ class BackendService {
           console.log(e);
           resolve([]);
         });
-    });      
+    });
   }
   // returning nft address
-  public async getSelectedSkinNft (owner: string, category: "background" | "avatar" = "background"): Promise<string | null> {
+  public async getSelectedSkinNft(
+    owner: string,
+    category: "background" | "avatar" = "background"
+  ): Promise<string | null> {
     return new Promise((resolve) => {
       const category_id = category === "background" ? 1 : 2;
       this.get(`userskin/${category_id}/${owner}`)
@@ -752,26 +802,34 @@ class BackendService {
           console.log(e);
           resolve(null);
         });
-    });     
+    });
   }
 
-  public async getNftContentByDataUrl (url: string): Promise<ItemFileData | null> {
-      return new Promise((resolve) => {
-        fetch(url)
+  public async getNftContentByDataUrl(
+    url: string
+  ): Promise<ItemFileData | null> {
+    return new Promise((resolve) => {
+      fetch(url)
         .then((res) => res.json())
         .then((res: ItemFileData) => {
-          resolve(res)
-        }).catch(() => {
-          resolve(null)
+          resolve(res);
         })
-      })
+        .catch(() => {
+          resolve(null);
+        });
+    });
   }
 
-  public async hideCollectionByOwner (data: HideCollectionRequestData): Promise<{success: boolean; error?: string}> {
-    return this.post("/user/hidecollection", {...data}, "POST");
+  public async hideCollectionByOwner(
+    data: HideCollectionRequestData
+  ): Promise<{ success: boolean; error?: string }> {
+    return this.post("/user/hidecollection", { ...data }, "POST");
   }
   // returning pure image
-  public async getSelectedSkinNftFile (owner: string, category: "background" | "avatar" = "background"): Promise<string | null> {
+  public async getSelectedSkinNftFile(
+    owner: string,
+    category: "background" | "avatar" = "background"
+  ): Promise<string | null> {
     return new Promise((resolve) => {
       const category_id = category === "background" ? 1 : 2;
       this.get(`userskinfile/${category_id}/${owner}`)
@@ -785,26 +843,26 @@ class BackendService {
             resolve(null);
             return;
           }
-          resolve(nftData.image)
+          resolve(nftData.image);
         })
         .catch((e) => {
           console.log(e);
           resolve(null);
         });
-    });     
+    });
   }
 
-  public async selectUserSkin (nftAddress: string): Promise<boolean> {
+  public async selectUserSkin(nftAddress: string): Promise<boolean> {
     return new Promise((resolve) => {
-      this.post("userskin/register", { item: nftAddress}, "POST")
-      .then((res) => {
-         resolve(!!res.success);
-       })
-       .catch((e) => {
-         console.log(e);
-         resolve(false);
-      });
-    })
+      this.post("userskin/register", { item: nftAddress }, "POST")
+        .then((res) => {
+          resolve(!!res.success);
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve(false);
+        });
+    });
   }
 }
 

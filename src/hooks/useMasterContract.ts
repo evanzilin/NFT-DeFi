@@ -9,7 +9,7 @@ import {
 import {
   CollectionMintParams,
   SimpleNftMaster,
-} from "../contracts/SimpleNftMaster/tact_SimpleNftMaster";
+} from "../contracts/SimpleNftMasterV2/tact_SimpleNftMaster";
 import { useAsyncInitialize } from "./useAsyncInitialize";
 import { useTonClient } from "./useTonCLient";
 import { creationTonPrice, masterTonContract } from "../config";
@@ -32,6 +32,8 @@ export interface CollectionMintData {
    royaltyParams: UnwrappedRoyaltyParams;
    mint_time_limit: number;
    is_sbt: boolean;
+   enable_whitelist?: boolean;
+   user_item_limit: number;
 }
 
 export function useMasterContract() {
@@ -71,7 +73,7 @@ export function useMasterContract() {
           return;
         }
         try {
-          if (data.item_price < 0.2) {
+          if (data.item_price < 0.05) {
             throw new Error("Min price for item in collection is 0.2 TON")
           }
           const collectionContentCell = makeCellForLink(data.collectionDataUrl);
@@ -92,7 +94,10 @@ export function useMasterContract() {
             mint_limit: BigInt(data.mint_limit),
             mint_time_limit: BigInt(data.mint_time_limit),
             is_sbt: data.is_sbt ? 1n : 0n,
-            royalty_params: wrappedRoyaltyParams
+            royalty_params: wrappedRoyaltyParams,
+            user_item_limit: data.user_item_limit ? BigInt(data.user_item_limit) : 0n,
+            enable_whitelist: data.enable_whitelist || false,
+            enable_profile: !!(data.enable_whitelist || data.user_item_limit > 0)
           }
 
           const result = await masterContract?.send(

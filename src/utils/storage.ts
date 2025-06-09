@@ -1,3 +1,4 @@
+import { Address, beginCell } from "@ton/core";
 import { LocalUserData, NftInfo } from "../types";
 
 export const localStorageItemName = "USER_HISTORY";
@@ -202,5 +203,14 @@ export async function imageVideoPreloader (url: string): Promise<{
     }
     
     return { mimeType, file };
+}
+
+export function buildAddressListCell(addresses: Address[]) {
+    const cell = beginCell();
+    cell.storeUint(addresses.length, 8); 
+    for (const address of addresses) {
+        cell.storeAddress(address);
+    }
+    return cell.endCell();
 }
 
