@@ -23,7 +23,7 @@ export default function CreateCollectionSecondStep() {
             ...acc,
             [input.label]: input.value
         }), {}),
-        SBT: false,
+        SBT: true,
         ...contextFormData
     });
 
@@ -133,8 +133,8 @@ export default function CreateCollectionSecondStep() {
                 <SelectInput 
                     label="SBT" 
                     essential={false}
-                    value={formData.SBT}
-                    onChange={(value) => handleInputChange('SBT', value)}
+                    value={true}
+                    onChange={() => {}}
                     onHelpClick={() => {setShowHelp(true); setHelpTitle('SBT')}}
                 />
             </div>
