@@ -155,6 +155,7 @@ export function useCollectionContract() {
   };
 
   // Restructuring mint to avoid hooks inside async functions
+  // ToDo: !!! Call Mint from profile for whitelisted xollections
   const mint = async (address: string) => {
     console.log("Mint item called, collection:", address);
     address = address.split("?")[0];
