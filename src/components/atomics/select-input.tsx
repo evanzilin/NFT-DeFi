@@ -30,10 +30,13 @@ export default function SelectInput({ value, onChange , label, essential, onHelp
             <div
                 className={`cursor-pointer px-4 py-2 w-[50%] ${
                 value === false ? "bg-blue-500 text-white" : "bg-[#232323]"
-                }`}
+                } disabled`}
+                style={{
+                    pointerEvents: 'none'
+                }}
                 onClick={() =>{onChange(!value); }}
             >
-                No
+                No (unavailable)
             </div>
         </div>
       
