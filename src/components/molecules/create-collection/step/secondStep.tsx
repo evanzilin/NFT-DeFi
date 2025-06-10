@@ -23,7 +23,7 @@ export default function CreateCollectionSecondStep() {
             ...acc,
             [input.label]: input.value
         }), {}),
-        SBT: true,
+        SBT: true, // false
         ...contextFormData
     });
 
@@ -74,7 +74,11 @@ export default function CreateCollectionSecondStep() {
         }
 
         if (label === 'SBT') {
-            processedValue = value;
+            if (value === false) {
+                alert("Temporary available SBT only")
+            }
+            processedValue = true;
+            // processedValue = value;
         }
 
         setFormData(prev => ({
