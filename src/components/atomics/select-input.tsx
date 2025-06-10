@@ -48,7 +48,7 @@ export default function SelectInput({
             onChange(!value);
           }}
         >
-          No (unavailable)
+          No (maintenace)
         </div>
       </div>
     </div>
