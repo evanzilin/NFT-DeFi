@@ -5,7 +5,14 @@ module.exports = {
       "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
     ],
     theme: {
-      extend: {},
+      extend: {
+        colors: {
+          'primary-blue': 'var(--primary-blue)',
+          'primary-gray': 'var(--primary-gray)',
+          'light-gray': 'var(--light-gray)',
+          'primary-red': 'var(--primary-red)',
+        },
+      },
       screens: {
         ss: '320px',
         sm: '375px',

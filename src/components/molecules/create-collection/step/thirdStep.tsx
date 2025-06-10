@@ -82,8 +82,7 @@ export default function ThirdStep() {
                     denumenator: 1000,
                     destination: wallet
                 },
-                // Default new values
-                enable_whitelist: false,
+                enable_whitelist: !!secondStepFormData['enable_whitelist'],
                 user_item_limit: 0
             }
 

@@ -10,6 +10,7 @@ import { useCollection } from '@/context/CollectionContext';
 import Help from "@/components/atomics/help";
 import { helpDescription } from "@/data/help";
 import MotionModal from "@/components/atomics/motion-modal";
+import CheckBoxField from "@/components/atomics/check-box-field";
 import { useSnackbar } from "notistack";
 
 export default function CreateCollectionSecondStep() {  
@@ -24,6 +25,7 @@ export default function CreateCollectionSecondStep() {
             [input.label]: input.value
         }), {}),
         SBT: false,
+        enable_whitelist: false,
         ...contextFormData
     });
 
@@ -74,6 +76,10 @@ export default function CreateCollectionSecondStep() {
         }
 
         if (label === 'SBT') {
+            processedValue = value;
+        }
+
+        if (label === 'enable_whitelist') {
             processedValue = value;
         }
 
@@ -137,6 +143,14 @@ export default function CreateCollectionSecondStep() {
                     onChange={(value) => handleInputChange('SBT', value)}
                     onHelpClick={() => {setShowHelp(true); setHelpTitle('SBT')}}
                 />
+                <div className="flex flex-col gap-[10px] mt-[70px]">
+                    <CheckBoxField 
+                        label="WHITELIST" 
+                        checked={formData.enable_whitelist} 
+                        onChange={(value) => handleInputChange("enable_whitelist", value)} 
+                        isBeta={true} 
+                    />
+                </div> 
             </div>
             <StepLoad currentIndex={1} totalIndex={3} />
             <div className="w-full relative flex justify-center mt-[14px]">
