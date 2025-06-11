@@ -24,8 +24,7 @@ export default function CreateCollectionSecondStep() {
             ...acc,
             [input.label]: input.value
         }), {}),
-        SBT: false,
-        enable_whitelist: false,
+        SBT: true, // false
         ...contextFormData
     });
 
@@ -76,7 +75,11 @@ export default function CreateCollectionSecondStep() {
         }
 
         if (label === 'SBT') {
-            processedValue = value;
+            if (value === false) {
+                alert("Temporary available SBT only")
+            }
+            processedValue = true;
+            // processedValue = value;
         }
 
         if (label === 'enable_whitelist') {
@@ -139,8 +142,8 @@ export default function CreateCollectionSecondStep() {
                 <SelectInput 
                     label="SBT" 
                     essential={false}
-                    value={formData.SBT}
-                    onChange={(value) => handleInputChange('SBT', value)}
+                    value={true}
+                    onChange={() => {}}
                     onHelpClick={() => {setShowHelp(true); setHelpTitle('SBT')}}
                 />
                 <div className="flex flex-col gap-[10px] mt-[70px]">
