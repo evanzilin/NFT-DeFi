@@ -12,6 +12,7 @@ import { helpDescription } from "@/data/help";
 import MotionModal from "@/components/atomics/motion-modal";
 import CheckBoxField from "@/components/atomics/check-box-field";
 import { useSnackbar } from "notistack";
+import { minCollectionItemPrice } from "@/hooks/useCollectionContract";
 
 export default function CreateCollectionSecondStep() {  
     const navigate = useNavigate();
@@ -69,17 +70,13 @@ export default function CreateCollectionSecondStep() {
             }
             // Check minimum price
             const numValue = parseFloat(processedValue) || 0;
-            if (numValue < 0.2) {
-                snackbar.enqueueSnackbar('Mint price must be bigger than 0.2 TON', { variant: 'error', autoHideDuration: 1000 });
+            if (numValue < Number(minCollectionItemPrice)) {
+                snackbar.enqueueSnackbar(`Mint price must be bigger than ${minCollectionItemPrice} TON`, { variant: 'error', autoHideDuration: 1000 });
             }
         }
 
         if (label === 'SBT') {
-            if (value === false) {
-                alert("Temporary available SBT only")
-            }
-            processedValue = true;
-            // processedValue = value;
+            processedValue = value;
         }
 
         if (label === 'enable_whitelist') {
@@ -97,11 +94,13 @@ export default function CreateCollectionSecondStep() {
         const royalty = parseInt(formData['ROYALTY_%']);
         const mintLimit = parseInt(formData['MINT LIMIT']);
         
-        return price >= 0.2 && 
+        return price >= Number(minCollectionItemPrice) && 
                royalty >= 0 && 
                royalty <= 100 && 
                mintLimit >= 0;
     };
+
+    console.log("Selected is SBT:", formData.SBT)
 
     return (
         <div className="w-full flex flex-col justify-center items-center pt-[20px] pb-[70px] relative">
@@ -142,8 +141,8 @@ export default function CreateCollectionSecondStep() {
                 <SelectInput 
                     label="SBT" 
                     essential={false}
-                    value={true}
-                    onChange={() => {}}
+                    value={formData["SBT"]}
+                    onChange={(e) => handleInputChange("SBT", e)}
                     onHelpClick={() => {setShowHelp(true); setHelpTitle('SBT')}}
                 />
                 <div className="flex flex-col gap-[10px] mt-[70px]">
