@@ -94,6 +94,8 @@ export default function CreateCollectionSecondStep() {
                mintLimit >= 0;
     };
 
+    console.log("Selected is SBT:", formData.SBT)
+
     return (
         <div className="w-full flex flex-col justify-center items-center pt-[20px] pb-[70px] relative">
             <MotionModal isOpen={showHelp}>
@@ -134,7 +136,7 @@ export default function CreateCollectionSecondStep() {
                     label="SBT" 
                     essential={false}
                     value={formData["SBT"]}
-                    onChange={() => {}}
+                    onChange={(e) => handleInputChange("SBT", e)}
                     onHelpClick={() => {setShowHelp(true); setHelpTitle('SBT')}}
                 />
             </div>
