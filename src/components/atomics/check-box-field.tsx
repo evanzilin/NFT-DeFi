@@ -22,7 +22,7 @@ const CheckBoxField = ({ label, checked, onChange, isBeta }: CheckBoxFieldProps)
         {checked && (
           <CheckIcon
             className="absolute left-[0px] top-[-7px] w-[40px] h-[28px]"
-            color={checked ? "FF0000" : "#2B2B2B"}
+            color={checked ? "#FF0000" : "#2B2B2B"}
           />
         )}
       </div>
