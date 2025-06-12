@@ -138,6 +138,7 @@ export interface CollectionMediaLoadingState {
   background: boolean,
   image: boolean,
   nftImage: boolean,
+  loaded: boolean,
 }
 
 export interface ItemInCollection {

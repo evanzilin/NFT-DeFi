@@ -21,8 +21,6 @@ export function useCollectionStats(
 ) {
   const defaultNftImageUrl = generateBlackSquare(128, 128, false) as string;
   const snackbar = useSnackbar();
-  const [params] = useSearchParams();
-  const collectionImage = params.get("image");
   const { fetchBalance } = useTonConnect();
   const { metadata, itemMetadata, loading } = useCollectionMetadata(
     collectionInfo?.data_url,
@@ -220,7 +218,6 @@ export function useCollectionStats(
     isMinting,
     isLoadingItems,
     isMintingAllowed,
-    collectionImage,
     mintNft,
     handleModalClose,
     handleLoadMore,

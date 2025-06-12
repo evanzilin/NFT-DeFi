@@ -10,6 +10,7 @@ export function useCollectionMetadata(collectionUrl?: string, itemUrl?: string) 
     background: true,
     image: true,
     nftImage: true,
+    loaded: false,
   });
 
   useEffect(() => {
@@ -22,8 +23,14 @@ export function useCollectionMetadata(collectionUrl?: string, itemUrl?: string) 
           if (response.ok) {
             return response;
           }
+          if (i === 0) {
+            setLoading(prev => ({ ...prev, loaded: true }));
+          }
         } catch (error) {
           console.error(`Network error on attempt ${i + 1}/${maxRetries}:`, error);
+          if (i === 0) {
+            setLoading(prev => ({ ...prev, loaded: true }));
+          }
         }
         await new Promise(resolve => setTimeout(resolve, delay));
       }
@@ -56,6 +63,7 @@ export function useCollectionMetadata(collectionUrl?: string, itemUrl?: string) 
           background: !bgValid,
           image: !iconValid,
           nftImage: !nftValid,
+          loaded: true,
         });
       } catch (e) {
         console.error("Metadata fetch error:", e);

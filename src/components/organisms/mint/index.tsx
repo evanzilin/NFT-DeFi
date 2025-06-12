@@ -22,8 +22,6 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
   const { walletAddress } = useWallet();
   const {
     stats,
-    metadata,
-    itemMetadata,
     royaltyPercent,
     nftCards,
     items,
@@ -32,7 +30,6 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
     isMinting,
     isLoadingItems,
     isMintingAllowed,
-    collectionImage,
     mintNft,
     handleModalClose,
     handleLoadMore,
@@ -49,7 +46,7 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
     setIsIOS(/iPad|iPhone|iPod/.test(userAgent));
   }, []);
 
-  if (!metadata || !itemMetadata)
+  if (!loading.loaded)
     return (
       <div className="flex flex-col h-screen">
         <LoadingStatus status="loading" text={["Loading..."]} />
@@ -71,7 +68,6 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
         <HeaderSection
           walletAddress={walletAddress || ""}
           stats={stats}
-          collectionImage={collectionImage || ""}
           loading={loading}
           isOwnerView={state.isOwnerView}
           handleViewToggle={handleViewToggle}
@@ -80,7 +76,6 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
         />
         <MintSection
           isOwnerView={state.isOwnerView}
-          collectionImage={collectionImage || ""}
           loading={loading}
           stats={stats}
           mintNft={mintNft}

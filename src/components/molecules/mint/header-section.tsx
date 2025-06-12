@@ -7,7 +7,6 @@ import { CollectionStats, CollectionMediaLoadingState } from "@/types/collection
 interface HeaderSectionProps {
   walletAddress: string;
   stats: CollectionStats;
-  collectionImage: string;
   loading: CollectionMediaLoadingState;
   isOwnerView: boolean;
   handleViewToggle: () => void;
@@ -18,7 +17,6 @@ interface HeaderSectionProps {
 const HeaderSection = ({
   walletAddress,
   stats,
-  collectionImage,
   loading,
   isOwnerView,
   handleViewToggle,
@@ -35,7 +33,7 @@ const HeaderSection = ({
       )}
 
       <div className="relative w-full custom-aspect-430-180">
-        {collectionImage && loading.background ? (
+        {loading.background ? (
           <div className="relative w-full h-full bg-[#525252]">
             <img src="/assets/ipfs-background-uploading.png" />
             <div className="absolute top-[34px] w-full h-full flex flex-col line-height-25 items-center text-[24px]">
@@ -50,7 +48,7 @@ const HeaderSection = ({
           <PictureAvatar
             className="w-[150px]"
             image={stats.image}
-            isLoading={collectionImage ? loading.image : false}
+            isLoading={ loading.image }
           />
           <div className="text-[32px]">
             <span
