@@ -1,3 +1,5 @@
+import { BlobOptions } from "buffer";
+
 export interface CollectionFileData {
   name: string;
   description: string;
@@ -18,6 +20,7 @@ export interface CollectionDataCache {
   is_sbt?: boolean;
   mint_time_limit?: number;
   is_hidden_by_owner?: boolean;
+  enable_whitelist?: boolean | null;
 }
 
 export interface OwnerData {
@@ -106,6 +109,47 @@ export interface SkinData {
   address: string;
   category_id: number;
   collection_data: CollectionDataCache;
+}
+
+
+export interface CollectionStats {
+  name: string;
+  description: string;
+  background: string;
+  image: string;
+  nft_image: string;
+  nft_image_type?: string;
+  nft_image_content?: string;
+  minted_nfts: number;
+  contract_address: string;
+  owner_address: string;
+  nextItemAddress: string;
+  total: number;
+  price: number;
+  earned: number;
+  available: number;
+  mint_limit: number;
+  mint_time_limit: number;
+  is_sbt: boolean;
+  enable_whitelist: boolean;
+}
+
+export interface CollectionMediaLoadingState {
+  background: boolean,
+  image: boolean,
+  nftImage: boolean,
+}
+
+export interface ItemInCollection {
+  address: string;
+  index: number;
+}
+
+export interface NftCard {
+  id: string;
+  image: string;
+  name: string;
+  mintedAddress: string;
 }
 
 

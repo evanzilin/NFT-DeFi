@@ -25,3 +25,21 @@ export const isSystemIOS = () => {
     navigator.userAgent || navigator.vendor || (window as any).opera;
   return /iPad|iPhone|iPod/.test(userAgent);
 };
+
+
+export const formatUTCDate = (timestamp: number) => {
+  if (!timestamp) return "No time limit";
+  const date = new Date(timestamp);
+  return (
+    date
+      .toLocaleString("en-GB", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZone: "UTC",
+      })
+      .replace(",", "") + " (UTC)"
+  );
+};

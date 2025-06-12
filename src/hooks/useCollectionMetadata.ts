@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react";
 import { checkIpfsUrl } from "@/components/utils/checkUrl";
 import { ItemFileData } from "@/types";
+import { CollectionStandardData, CollectionMediaLoadingState } from "@/types/collection";
 
 export function useCollectionMetadata(collectionUrl?: string, itemUrl?: string) {
-  const [metadata, setMetadata] = useState<any | null>(null);
+  const [metadata, setMetadata] = useState<CollectionStandardData | null>(null);
   const [itemMetadata, setItemMetadata] = useState<ItemFileData | null>(null);
-  const [loading, setLoading] = useState({
+  const [loading, setLoading] = useState<CollectionMediaLoadingState>({
     background: true,
     image: true,
     nftImage: true,

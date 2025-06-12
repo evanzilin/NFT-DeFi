@@ -1,8 +1,8 @@
 import React from "react";
 
-export const GetgemsIcon = ({ key, className }: { key?: string, className: string }) => {
+export const GetgemsIcon = ({ className }: { className: string }) => {
     return (
-        <div className={className} key={key}>
+        <div className={className}>
             <img src="/assets/getgems.svg" alt="getgems" />
         </div>
     )
