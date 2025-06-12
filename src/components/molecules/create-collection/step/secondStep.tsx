@@ -133,7 +133,7 @@ export default function CreateCollectionSecondStep() {
                 <SelectInput 
                     label="SBT" 
                     essential={false}
-                    value={true}
+                    value={formData["SBT"]}
                     onChange={() => {}}
                     onHelpClick={() => {setShowHelp(true); setHelpTitle('SBT')}}
                 />
