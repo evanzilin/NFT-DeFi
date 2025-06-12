@@ -51,13 +51,12 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
   const defaultNftImageUrl = generateBlackSquare(128, 128, false) as string;
   const navigate = useNavigate();
   const snackbar = useSnackbar();
-  const [params] = useSearchParams();
-  const collectionImage = params.get("image");
   const tonPrice = useTonPrice();
   const { metadata, itemMetadata, loading } = useCollectionMetadata(
     collectionInfo?.data_url,
     collectionInfo?.item_data_url
   );
+
 
   const [showSuccessMessage, setShowSuccessMessage] = useState(false);
   const [showErrorMessage, setShowErrorMessage] = useState(false);
@@ -266,7 +265,7 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
     }));
   }, [items, itemMetadata, metadata]);
 
-if(!metadata || !itemMetadata) return (
+if(!loading.loaded) return (
   <div className="flex flex-col h-screen">
     <LoadingStatus status="loading" text={['Loading...']} />
   </div>
@@ -296,7 +295,7 @@ if(!metadata || !itemMetadata) return (
         )}
 
         <div className="relative w-full custom-aspect-430-180">
-          {collectionImage && loading.background ? (
+          { loading.background ? (
             <div className="relative w-full h-full bg-[#525252]">
               <img src="/assets/ipfs-background-uploading.png" />
               <div className="absolute top-[34px] w-full h-full flex flex-col line-height-25 items-center text-[24px]">
@@ -311,7 +310,7 @@ if(!metadata || !itemMetadata) return (
             <PictureAvatar
               className="w-[150px]"
               image={stats.image}
-              isLoading={collectionImage ? loading.image : false}
+              isLoading={loading.image}
             />
             <div className="text-[32px]">
               <span
@@ -388,7 +387,7 @@ if(!metadata || !itemMetadata) return (
           {!state.isOwnerView ? (
             <div className="w-full h-[310px] pt-[183px] flex justify-between opacity-100 transition-all duration-500 ease-in-out">
               <div className="relative w-[36%] aspect-square flex items-center justify-center">
-                {collectionImage && loading.nftImage ? (
+                {loading.nftImage ? (
                   <div className="w-full h-full flex flex-col line-height-25 items-center justify-center text-[22px] bg-[#525252]">
                     <span>LOADING</span>
                     <span>MEDIA</span>
@@ -402,7 +401,7 @@ if(!metadata || !itemMetadata) return (
                 )}
                 <div
                   className={`${
-                    collectionImage && loading.nftImage ? "h-full" : "h-auto"
+                    loading.nftImage ? "h-full" : "h-auto"
                   } absolute w-[calc(100%+1px)]  aspect-square z-[4] top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%]`}
                 >
                   <img src="/assets/avatar-bg.png" alt="avatar" />
