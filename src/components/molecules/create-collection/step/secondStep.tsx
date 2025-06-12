@@ -69,8 +69,8 @@ export default function CreateCollectionSecondStep() {
             }
             // Check minimum price
             const numValue = parseFloat(processedValue) || 0;
-            if (numValue < 0.2) {
-                snackbar.enqueueSnackbar('Mint price must be bigger than 0.2 TON', { variant: 'error', autoHideDuration: 1000 });
+            if (numValue < Number(minCollectionItemPrice)) {
+                snackbar.enqueueSnackbar(`Mint price must be bigger than ${minCollectionItemPrice} TON`, { variant: 'error', autoHideDuration: 1000 });
             }
         }
 
