@@ -19,8 +19,9 @@ import {
 } from "../functions/mintCollection";
 import { backend } from "../services/backend";
 
-const requestProfilePrice = "0.02";
-const whitelistActionPrice = "0.005";
+export const requestProfilePrice = "0.02";
+export const minCollectionItemPrice = "0.05";
+export const whitelistActionPrice = "0.005";
 
 export function useCollectionContract() {
   const { client } = useTonClient();

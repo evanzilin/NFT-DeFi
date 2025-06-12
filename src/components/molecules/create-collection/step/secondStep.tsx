@@ -11,6 +11,7 @@ import Help from "@/components/atomics/help";
 import { helpDescription } from "@/data/help";
 import MotionModal from "@/components/atomics/motion-modal";
 import { useSnackbar } from "notistack";
+import { minCollectionItemPrice } from "@/hooks/useCollectionContract";
 
 export default function CreateCollectionSecondStep() {  
     const navigate = useNavigate();
@@ -88,7 +89,7 @@ export default function CreateCollectionSecondStep() {
         const royalty = parseInt(formData['ROYALTY_%']);
         const mintLimit = parseInt(formData['MINT LIMIT']);
         
-        return price >= 0.2 && 
+        return price >= Number(minCollectionItemPrice) && 
                royalty >= 0 && 
                royalty <= 100 && 
                mintLimit >= 0;
