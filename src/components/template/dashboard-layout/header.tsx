@@ -107,6 +107,16 @@ export default function Header() {
         navigate(`/owner/${walletAddress}`);
     };
 
+    const handleCreateCollection = () => {
+        if (!isConnected) {
+            enqueueSnackbar('Please connect your wallet first', { variant: 'warning', autoHideDuration: 1000 });
+            setShowWalletConnectionModal(true);
+            return;
+        }
+        toggleMenu();
+        navigate('/collection/create/1');
+    };
+
     return (
 
         <header className='fixed z-[20] top-0 left-[50%] translate-x-[-50%] max-w-[430px] w-full flex items-center justify-between pt-[20px] pl-[10px] pr-[10px] pb-[10px] sm:p-[20px] gap-[7px] sm:gap-[10px] sl:gap-[20px] bg-black'>
@@ -210,8 +220,7 @@ export default function Header() {
                             </div>
                             <div
                                 onClick={() => {
-                                    toggleMenu();
-                                    navigate('/collection/create')
+                                    handleCreateCollection();
                                 }}
                                 className='hover:cursor-pointer font-silkscreen text-[25px] sl:text-[30px]'
                             >
@@ -241,7 +250,7 @@ export default function Header() {
                                     </div>
                                 ) : null}
                             </div>
-                            <div className='hover:cursor-pointer font-silkscreen text-[25px] sl:text-[30px]'>
+                            {/* <div className='hover:cursor-pointer font-silkscreen text-[25px] sl:text-[30px]'>
                                 <span>DOMAINS</span>
                             </div>
                             <div className='hover:cursor-pointer font-silkscreen text-[25px] sl:text-[30px]'
@@ -260,7 +269,7 @@ export default function Header() {
                             </div>
                             <div className='hover:cursor-pointer font-silkscreen text-[25px] sl:text-[30px]'>
                                 <span>HARVEST</span>
-                            </div>
+                            </div> */}
                             <div className='pt-[50px] pb-[20px] w-full flex items-center justify-center gap-[26px]'>
                                 <a href="https://t.me/SimpleNFT4all" aria-label="Telegram">
                                     <FaTelegramPlane className='text-white w-[33px] h-[28px]' />
