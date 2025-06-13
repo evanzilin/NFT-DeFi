@@ -1,18 +1,13 @@
-import React, { useRef } from "react";
-import { TonConnectButton } from "@tonconnect/ui-react";
+import React from "react";
 
 interface ConnectWalletModalProps {
     className?: string;
     onClose: () => void;
     onClick: (rating: number) => void;
+    onConnect: () => void;
 }
 
-const ConnectWalletModal = ({ className, onClose, onClick }: ConnectWalletModalProps) => {
-    const tonButtonRef = useRef<HTMLDivElement>(null);
-    const handleConnectWallet = () => {
-        tonButtonRef.current?.querySelector('button')?.click();
-    };
-
+const ConnectWalletModal = ({ className, onClose, onClick, onConnect }: ConnectWalletModalProps) => {
     return (
         <div className={className} >
             <div className="relative bg-black">
@@ -45,7 +40,7 @@ const ConnectWalletModal = ({ className, onClose, onClick }: ConnectWalletModalP
                         />
                         <div
                             className="absolute top-0 w-full h-full flex items-center justify-center gap-2"
-                            onClick={handleConnectWallet}
+                            onClick={onConnect}
                         >
                             <span className="text-[20px]">
                                 Connect Wallet
@@ -56,9 +51,6 @@ const ConnectWalletModal = ({ className, onClose, onClick }: ConnectWalletModalP
                                     className="w-[33px] h-[30px]"
 
                                 />
-                                <div ref={tonButtonRef} className="absolute opacity-0 pointer-events-none">
-                                    <TonConnectButton />
-                                </div>
                             </div>
                         </div>
                     </div>

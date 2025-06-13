@@ -23,6 +23,7 @@ import Star from "@/components/atomics/star";
 import { generateBlackSquare } from "@/utils/storage";
 import { GetgemsIcon } from "@/components/atomics/getgems-icon";
 import { useTonConnect } from "@/hooks/useTonConnect";
+import { useTonConnectUI } from "@tonconnect/ui-react";
 import ConnectWalletModal from "@/components/atomics/connect-wallet-modal";
 import { isSystemIOS } from "@/utils/common";
 import LoadingStatus from "@/components/atomics/loading-status";
@@ -72,10 +73,19 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
   const [isLoadingItems, setIsLoadingItems] = useState(false);
   const [previewImage, setPreviewImage] = useState<string>(defaultNftImageUrl);
   const { fetchBalance } = useTonConnect();
+  const [tonConnectUI] = useTonConnectUI();
   const [isIOS, setIsIOS] = useState<boolean>(false);
   const [isVideoLoaded, setIsVideoLoaded] = useState<boolean>(false);
   const [showWalletConnectionModal, setShowWalletConnectionModal] =
     useState(false);
+
+  const handleConnectWallet = async () => {
+    try {
+      await tonConnectUI.openModal();
+    } catch (error) {
+      console.error("Failed to open wallet connection modal:", error);
+    }
+  };
 
   useEffect(() => {
     const userAgent =
@@ -344,6 +354,7 @@ if(!loading.loaded) return (
             <ConnectWalletModal
               onClose={() => setShowWalletConnectionModal(false)}
               onClick={() => setShowWalletConnectionModal(false)}
+              onConnect={handleConnectWallet}
             />
           </MotionModal>
           <MotionModal isOpen={showSuccessMessage}>

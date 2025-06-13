@@ -151,6 +151,7 @@ export default function Header() {
                         <ConnectWalletModal
                             onClose={() => setShowWalletConnectionModal(false)}
                             onClick={() => setShowWalletConnectionModal(false)}
+                            onConnect={handleConnectWallet}
                         />
                     </MotionModal>
                     <div className="absolute top-[20px] left-[10px] sm:left-[20px]">
