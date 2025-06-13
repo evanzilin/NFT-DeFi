@@ -49,6 +49,7 @@ const MintSection = ({
               <img src="/assets/avatar-bg.png" alt="avatar" />
             </div>
           </div>
+          
           <MintButton
             className="w-[60%]"
             isSbt={stats.is_sbt}

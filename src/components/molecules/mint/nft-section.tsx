@@ -5,7 +5,7 @@ import clsx from "clsx";
 import { useNavigate } from "react-router-dom";
 import { NftCard, CollectionStats, ItemInCollection } from "@/types/collection";
 
-interface MintedSectionProps {
+interface NFTSectionProps {
     nftCards: NftCard[];
     isLoadingItems: boolean;
     handleLoadMore: () => void;
@@ -13,7 +13,7 @@ interface MintedSectionProps {
     items: ItemInCollection[];
     previewImage: string;
 }
-const MintedSection = ({ nftCards, isLoadingItems, handleLoadMore, stats, items, previewImage }: MintedSectionProps) => {
+const NFTSection = ({ nftCards, isLoadingItems, handleLoadMore, stats, items, previewImage }: NFTSectionProps) => {
     const navigate = useNavigate();
 
     return (
@@ -49,4 +49,4 @@ const MintedSection = ({ nftCards, isLoadingItems, handleLoadMore, stats, items,
     );
 };
 
-export default MintedSection;
+export default NFTSection;

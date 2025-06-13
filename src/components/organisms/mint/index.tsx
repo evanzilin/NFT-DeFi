@@ -6,7 +6,7 @@ import { useCollectionStats } from "@/hooks/useCollectionStats";
 import LoadingStatus from "@/components/atomics/loading-status";
 import { loadingData } from "@/data/loading-data";
 import HeaderSection from "@/components/molecules/mint/header-section";
-import MintedSection from "@/components/molecules/mint/minted-section";
+import NFTSection from "@/components/molecules/mint/nft-section";
 import InfoSection from "@/components/molecules/mint/info-section";
 import MintSection from "@/components/molecules/mint/mint-section";
 import StatsSection from "@/components/molecules/mint/stats-section";
@@ -90,7 +90,7 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
           collection={collection || ""}
         />
 
-        <MintedSection
+        <NFTSection
           nftCards={nftCards}
           isLoadingItems={isLoadingItems}
           handleLoadMore={handleLoadMore}

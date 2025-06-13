@@ -64,7 +64,7 @@ interface IncomeData {
   ref_comissions: number;
 }
 
-interface UserProfileFullData {
+export interface UserProfileFullData {
   profile_address: string;
   is_whitelisted?: boolean;
   minted_count: number;
