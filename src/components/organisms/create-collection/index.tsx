@@ -13,6 +13,7 @@ import { CollectionDataCache } from "@/types/collection";
 import LoadMoreButton from "@/components/atomics/load-more-button";
 import { useCollection } from "@/context/CollectionContext";
 import MotionModal from "@/components/atomics/motion-modal";
+import { useTonConnectUI } from "@tonconnect/ui-react";
 
 export default function CreateCollection() {
   const displayCount = 4;
@@ -21,6 +22,7 @@ export default function CreateCollection() {
   const navigate = useNavigate();
   const { enqueueSnackbar } = useSnackbar();
   const { isConnected, toggleMenu } = useWallet();
+  const [tonConnectUI] = useTonConnectUI();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [offset, setOffset] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
@@ -31,6 +33,14 @@ export default function CreateCollection() {
 
   const [showWalletConnectionModal, setShowWalletConnectionModal] =
     useState(false);
+
+  const handleConnectWallet = async () => {
+    try {
+      await tonConnectUI.openModal();
+    } catch (error) {
+      console.error("Failed to open wallet connection modal:", error);
+    }
+  };
 
   useEffect(() => {
     initialize();
@@ -111,6 +121,7 @@ export default function CreateCollection() {
         <ConnectWalletModal
           onClose={() => setShowWalletConnectionModal(false)}
           onClick={() => setShowWalletConnectionModal(false)}
+          onConnect={handleConnectWallet}
         />
       </MotionModal>
 

@@ -262,7 +262,7 @@ export default function ThirdStep() {
                         collectionImage={collectionImage || ""}
                         collectionName={formData.collectionName}
                         onClose={() => setShowSuccessMessage(false)}
-                        onClick={() => { navigate(`/collection/${collectionAddress}?image=upload`) }}
+                        onClick={() => { navigate(`/collection/${collectionAddress}`) }}
                     />
                 </MotionModal>
                 <MotionModal isOpen={showErrorMessage}>

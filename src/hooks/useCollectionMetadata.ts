@@ -48,7 +48,7 @@ export function useCollectionMetadata(collectionUrl?: string, itemUrl?: string) 
           collectionRes.json(),
           itemRes.json(),
         ]);
-        console.log(collectionData, itemData, "collectionData, itemData");
+
         setMetadata(collectionData);
         setItemMetadata(itemData);
 

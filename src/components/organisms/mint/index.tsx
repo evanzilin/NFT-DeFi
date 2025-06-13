@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { CollectionDataCache } from "@/types/collection";
 import { useWallet } from "@/context/WalletContext";
 import { useCollectionStats } from "@/hooks/useCollectionStats";
+import { useTonConnectUI } from "@tonconnect/ui-react";
 import LoadingStatus from "@/components/atomics/loading-status";
 import { loadingData } from "@/data/loading-data";
 import HeaderSection from "@/components/molecules/mint/header-section";
@@ -18,6 +19,7 @@ interface MintProps {
 }
 
 export default function Mint({ collection, collectionInfo }: MintProps) {
+  const [tonConnectUI] = useTonConnectUI();
   const [isIOS, setIsIOS] = useState<boolean>(false);
   const { walletAddress } = useWallet();
   const {
@@ -40,6 +42,14 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
     showErrorMessage,
   } = useCollectionStats(collection, collectionInfo);
 
+  const handleConnectWallet = async () => {
+    try {
+      await tonConnectUI.openModal();
+    } catch (error) {
+      console.error("Failed to open wallet connection modal:", error);
+    }
+  };
+
   useEffect(() => {
     const userAgent =
       navigator.userAgent || navigator.vendor || (window as any).opera;
@@ -52,6 +62,7 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
         <LoadingStatus status="loading" text={["Loading..."]} />
       </div>
     );
+
 
   return (
     <>
