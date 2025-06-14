@@ -275,11 +275,11 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
     }));
   }, [items, itemMetadata, metadata]);
 
-if(!loading.loaded) return (
+/* if(!loading.loaded) return (
   <div className="flex flex-col h-screen">
     <LoadingStatus status="loading" text={['Loading...']} />
   </div>
-);
+); */
 
 
   return (
