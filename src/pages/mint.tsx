@@ -46,6 +46,10 @@ export default function NFTMintPage() {
     fetchCollectionData();
   }, [collection]);
 
+  if (!collection) {
+    return <div>Collection not found</div>;
+  }
+
   return (
     <>
       <Header />

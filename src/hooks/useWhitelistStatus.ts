@@ -5,8 +5,8 @@ import { useCollectionContract } from "./useCollectionContract";
 
 interface UseWhitelistStatusProps {
   enabled: boolean;
-  wallet?: string;
-  collection?: string;
+  wallet: string | null;
+  collection: string;
 }
 
 export function useWhitelistStatus({

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useTonConnectUI } from "@tonconnect/ui-react";
 import MotionModal from "@/components/atomics/motion-modal";
 import ConnectWalletModal from "@/components/atomics/connect-wallet-modal";
 import NftSuccessMessage from "@/components/atomics/nft-success-message";
@@ -23,6 +24,15 @@ export default function ModalSection({
   handleModalClose,
 }: ModalSectionProps) {
   const navigate = useNavigate();
+  const [tonConnectUI] = useTonConnectUI();
+
+  const handleConnectWallet = async () => {
+    try {
+      await tonConnectUI.openModal();
+    } catch (error) {
+      console.error("Failed to open wallet connection modal:", error);
+    }
+  };
 
   return (
     <div className="relative">
@@ -30,6 +40,7 @@ export default function ModalSection({
         <ConnectWalletModal
           onClose={handleModalClose}
           onClick={handleModalClose}
+          onConnect={handleConnectWallet}
         />
       </MotionModal>
       <MotionModal isOpen={showSuccessMessage}>

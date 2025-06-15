@@ -4,11 +4,14 @@ import WhitelistButton from "@/components/atomics/whitelist-button";
 import MintButton from "@/components/atomics/mint-button";
 import { CollectionStats, CollectionMediaLoadingState } from "@/types/collection";
 import { useTonPrice } from "@/hooks/useTonPrice";
+import { useWhitelistStatus } from "@/hooks/useWhitelistStatus";
 
 interface MintSectionProps {
   isOwnerView: boolean;
   loading: CollectionMediaLoadingState;
   stats: CollectionStats;
+  walletAddress: string | null;
+  collection: string;
   mintNft: () => void;
   isMinting: boolean;
   isMintingAllowed: boolean;
@@ -17,6 +20,8 @@ const MintSection = ({
   isOwnerView,
   loading,
   stats,
+  walletAddress,
+  collection,
   mintNft,
   isMinting,
   isMintingAllowed,
@@ -24,6 +29,18 @@ const MintSection = ({
   const [isIOS, setIsIOS] = useState<boolean>(false);
   const [isVideoLoaded, setIsVideoLoaded] = useState<boolean>(false);
   const tonPrice = useTonPrice();
+
+  console.log(stats.enable_whitelist);
+
+  const { isWhitelisted, isChecking } = useWhitelistStatus({
+    enabled: stats.enable_whitelist,
+    wallet: walletAddress,
+    collection: collection,
+  });
+
+  console.log(isWhitelisted, isChecking);
+
+
   return (
     <section className="px-[30px]">
       {!isOwnerView ? (

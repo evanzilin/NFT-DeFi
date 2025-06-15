@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { CollectionDataCache } from "@/types/collection";
 import { useWallet } from "@/context/WalletContext";
 import { useCollectionStats } from "@/hooks/useCollectionStats";
-import { useTonConnectUI } from "@tonconnect/ui-react";
+import { useWhitelistStatus } from "@/hooks/useWhitelistStatus";
 import LoadingStatus from "@/components/atomics/loading-status";
 import { loadingData } from "@/data/loading-data";
 import HeaderSection from "@/components/molecules/mint/header-section";
@@ -14,14 +14,14 @@ import StatsSection from "@/components/molecules/mint/stats-section";
 import ModalSection from "@/components/molecules/mint/modal-section";
 
 interface MintProps {
-  collection: string | undefined;
+  collection: string;
   collectionInfo: CollectionDataCache;
 }
 
 export default function Mint({ collection, collectionInfo }: MintProps) {
-  const [tonConnectUI] = useTonConnectUI();
-  const [isIOS, setIsIOS] = useState<boolean>(false);
   const { walletAddress } = useWallet();
+  const [isIOS, setIsIOS] = useState<boolean>(false);
+  
   const {
     stats,
     royaltyPercent,
@@ -42,13 +42,6 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
     showErrorMessage,
   } = useCollectionStats(collection, collectionInfo);
 
-  const handleConnectWallet = async () => {
-    try {
-      await tonConnectUI.openModal();
-    } catch (error) {
-      console.error("Failed to open wallet connection modal:", error);
-    }
-  };
 
   useEffect(() => {
     const userAgent =
@@ -89,6 +82,8 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
           isOwnerView={state.isOwnerView}
           loading={loading}
           stats={stats}
+          walletAddress={walletAddress}
+          collection={collection}
           mintNft={mintNft}
           isMinting={isMinting}
           isMintingAllowed={isMintingAllowed}
@@ -98,7 +93,7 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
 
         <InfoSection
           stats={stats}
-          collection={collection || ""}
+          collection={collection}
         />
 
         <NFTSection
@@ -107,7 +102,7 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
           handleLoadMore={handleLoadMore}
           stats={stats}
           items={items}
-          previewImage={previewImage || ""}
+          previewImage={previewImage}
         />
 
         <ModalSection
