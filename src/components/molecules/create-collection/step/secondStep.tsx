@@ -24,7 +24,7 @@ export default function CreateCollectionSecondStep() {
             ...acc,
             [input.label]: input.value
         }), {}),
-        SBT: true, // false
+        SBT: false, // false
         ...contextFormData
     });
 
