@@ -5,6 +5,10 @@ import MintButton from "@/components/atomics/mint-button";
 import { CollectionStats, CollectionMediaLoadingState } from "@/types/collection";
 import { useTonPrice } from "@/hooks/useTonPrice";
 import { useWhitelistStatus } from "@/hooks/useWhitelistStatus";
+import ConnectWalletModal from "@/components/atomics/connect-wallet-modal";
+import MotionModal from "@/components/atomics/motion-modal";
+import { useTonConnectUI } from "@tonconnect/ui-react";
+import { requestProfilePrice } from "@/hooks/useCollectionContract";
 
 interface MintSectionProps {
   isOwnerView: boolean;
@@ -29,17 +33,25 @@ const MintSection = ({
   const [isIOS, setIsIOS] = useState<boolean>(false);
   const [isVideoLoaded, setIsVideoLoaded] = useState<boolean>(false);
   const tonPrice = useTonPrice();
+  const [tonConnectUI] = useTonConnectUI();
 
-  console.log(stats.enable_whitelist);
-
-  const { isWhitelisted, isChecking } = useWhitelistStatus({
+  const { isWhitelisted, isChecking, showWalletConnectionModal, requestProfile, setShowWalletConnectionModal } = useWhitelistStatus({
     enabled: stats.enable_whitelist,
     wallet: walletAddress,
     collection: collection,
   });
 
-  console.log(isWhitelisted, isChecking);
+  const handleConnectWallet = async () => {
+    try {
+      await tonConnectUI.openModal();
+    } catch (error) {
+      console.error("Failed to open wallet connection modal:", error);
+    }
+  };
 
+  const handleModalClose = () => {
+    setShowWalletConnectionModal(false);
+  };
 
   return (
     <section className="px-[30px]">
@@ -66,24 +78,26 @@ const MintSection = ({
               <img src="/assets/avatar-bg.png" alt="avatar" />
             </div>
           </div>
-          
-          <MintButton
-            className="w-[60%]"
-            isSbt={stats.is_sbt}
-            tonPrice={tonPrice || 0}
-            price={stats.price}
-            onClick={mintNft}
-            isLoading={isMinting}
-            isDisabled={!isMintingAllowed}
-          />
-          {/* <WhitelistButton
-                className="w-[60%]"
-                tonPrice={tonPrice || 0}
-                price={stats.price}
-                onClick={mintNft}
-                isLoading={isMinting}
-                isApplied={true}
-              /> */}
+          {stats.enable_whitelist ? (
+            <WhitelistButton
+              className="w-[60%]"
+              tonPrice={tonPrice || 0}
+              price={Number(requestProfilePrice)}
+              onClick={requestProfile}
+              isLoading={isMinting}
+              isApplied={isWhitelisted ?? false}
+            />
+          ) : (
+            <MintButton
+              className="w-[60%]"
+              isSbt={stats.is_sbt}
+              tonPrice={tonPrice || 0}
+              price={stats.price}
+              onClick={mintNft}
+              isLoading={isMinting}
+              isDisabled={!isMintingAllowed}
+            />
+          )}
         </div>
       ) : (
         <div className="h-[310px] flex flex-col items-center justify-center pt-[183px] opacity-100 transition-all duration-500 ease-in-out">
@@ -92,6 +106,13 @@ const MintSection = ({
           <span className="text-[30px] text-[#0099FE]">TON</span>
         </div>
       )}
+      <MotionModal isOpen={showWalletConnectionModal}>
+        <ConnectWalletModal
+          onClose={handleModalClose}
+          onClick={handleModalClose}
+          onConnect={handleConnectWallet}
+        />
+      </MotionModal>
     </section>
   );
 };
