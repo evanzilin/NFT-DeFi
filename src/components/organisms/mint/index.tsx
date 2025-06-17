@@ -161,7 +161,7 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
       ),
       mint_limit: collectionInfo?.mint_limit || 0,
       mint_time_limit: collectionInfo?.mint_time_limit || 0,
-      is_sbt: collectionInfo?.is_sbt || true, // false
+      is_sbt: collectionInfo?.is_sbt || false, // false
     }),
     [metadata, itemMetadata, collectionInfo]
   );
