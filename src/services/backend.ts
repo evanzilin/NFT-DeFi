@@ -85,6 +85,12 @@ interface CollectionTrackData {
   collection_data: CollectionDataCache;
 }
 
+interface WalletListItem {
+  wallet: string; // TON address
+  profile: string; // TON address
+  is_whitelisted: boolean;
+}
+
 class BackendService {
   private headers: Record<string, string> = {};
 
@@ -506,6 +512,21 @@ class BackendService {
         .catch((e) => {
           console.log(e);
           resolve(null); // Если ошибка — возвращаем null
+        });
+    });
+  }
+
+  public async getCollectionWhitelist (
+    collection: string
+  ): Promise<WalletListItem[]> {
+    return new Promise((resolve) => {
+      this.get(`collection/whitelist/${collection}`)
+        .then((result) => {
+          resolve(result.whitelist);
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve([]); // Если ошибка — возвращаем null
         });
     });
   }
