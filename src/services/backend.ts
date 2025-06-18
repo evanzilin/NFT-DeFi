@@ -322,9 +322,9 @@ class BackendService {
     });
   }
 
-  public async getOwnerData(address: string): Promise<OwnerData | null> {
+  public async getOwnerData(address: string, view: 'owner' | 'user' = 'user'): Promise<OwnerData | null> {
     return new Promise((resolve) => {
-      this.get(`owner/${address}`)
+      this.get(`owner/${address}/${view}`)
         .then((result) => {
           resolve(result);
         })
