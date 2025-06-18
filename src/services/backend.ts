@@ -522,7 +522,7 @@ class BackendService {
     return new Promise((resolve) => {
       this.get(`collection/whitelist/${collection}`)
         .then((result) => {
-          resolve(result.whitelist);
+          resolve(result);
         })
         .catch((e) => {
           console.log(e);
