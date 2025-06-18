@@ -14,7 +14,7 @@ const ActionBar = ({ action, count, onClick }: {
         onClick={onClick}
         className="w-full text-[20px] bg-primary-blue text-center  p-[10px] hover:opacity-80"
       >
-        {label} ({count})
+        {label}
       </button>
     );
   }

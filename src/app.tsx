@@ -25,7 +25,7 @@ import { getUrlFromMiniAppParam, recoverRefParam } from "./utils/telegram";
 import { useTonConnectUI } from "@tonconnect/ui-react";
 import { backend } from "./services/backend";
 import { connector } from "./functions";
-import WhitelistManager from "./components/organisms/owner/whitelist-manager";
+
 
 const sesionStorageVisitKey = "visited_first";
 

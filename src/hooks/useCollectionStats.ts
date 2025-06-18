@@ -6,45 +6,52 @@ import { useWallet } from "@/context/WalletContext";
 import { useTonConnect } from "@/hooks/useTonConnect";
 import { useCollectionContract } from "@/hooks/useCollectionContract";
 import { useSnackbar } from "notistack";
-import 
+
 import {
   CollectionDataCache,
   CollectionStats,
   ItemInCollection,
   NftCard,
 } from "@/types/collection";
+import { WalletListItem } from "@/services/backend";
 
+const INITIAL_DISPLAY_COUNT = 8;
+const defaultNftImageUrl = generateBlackSquare(128, 128, false) as string;
 
 export function useCollectionStats(
   collection?: string,
   collectionInfo?: CollectionDataCache
 ) {
-  const defaultNftImageUrl = generateBlackSquare(128, 128, false) as string;
   const snackbar = useSnackbar();
   const { fetchBalance } = useTonConnect();
   const { metadata, itemMetadata, loading } = useCollectionMetadata(
     collectionInfo?.data_url,
     collectionInfo?.item_data_url
   );
+  
+
+  const [modalStates, setModalStates] = useState({
+    showWalletConnectionModal: false,
+    showSuccessMessage: false,
+    showErrorMessage: false,
+    showStarVote: false,
+  });
+
+
+  const [loadingStates, setLoadingStates] = useState({
+    isMinting: false,
+    isLoadingItems: false,
+  });
+
+
   const [previewImage, setPreviewImage] = useState<string>(defaultNftImageUrl);
-  const [isMinting, setIsMinting] = useState(false);
-  const { isConnected } = useWallet();
-  const [showWalletConnectionModal, setShowWalletConnectionModal] =
-    useState(false);
-
-  const INITIAL_DISPLAY_COUNT = 8;
   const [currentPage, setCurrentPage] = useState(0);
-  const [isLoadingItems, setIsLoadingItems] = useState(false);
-  const { mint } = useCollectionContract();
   const [items, setItems] = useState<ItemInCollection[]>([]);
-
-  const [showSuccessMessage, setShowSuccessMessage] = useState(false);
-  const [showErrorMessage, setShowErrorMessage] = useState(false);
-
-  const [showStarVote, setShowStarVote] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
-
   const [royaltyPercent, setRoyaltyPercent] = useState<number | null>(null);
+
+  const { isConnected } = useWallet();
+  const { mint } = useCollectionContract();
 
   const [state, setState] = useState({
     displayCount: INITIAL_DISPLAY_COUNT,
@@ -52,44 +59,59 @@ export function useCollectionStats(
     isOwnerView: false,
   });
 
-  useEffect(() => {
+
+  const fetchItems = useCallback(async (page: number = 0, reset: boolean = false) => {
     if (!collection) return;
-    const fetchRoyalty = async () => {
-      const royaltyParams = await backend.getCollectionRoyaltyParams(
-        collection
-      );
-      setRoyaltyPercent(
-        ((royaltyParams?.numerator ?? 0) / (royaltyParams?.denominator ?? 1)) *
-          100
-      );
-    };
-
-    fetchRoyalty();
-    fetchItems();
-  }, [collection]);
-
-  useEffect(() => {
-    if (isConnected) {
-      setShowWalletConnectionModal(false);
-    }
-  }, [isConnected]);
-
-  const fetchItems = async () => {
-    setIsLoadingItems(true);
+    
+    setLoadingStates(prev => ({ ...prev, isLoadingItems: true }));
     try {
       const newItems = await backend.getItemsInCollection({
-        collectionAddress: collection!,
-        page: currentPage,
+        collectionAddress: collection,
+        page: page,
         perPage: INITIAL_DISPLAY_COUNT,
       });
-      setItems((prevItems) => [...prevItems, ...newItems]);
-      setCurrentPage((prev) => prev + 1);
+      
+      if (reset) {
+        setItems(newItems);
+        setCurrentPage(1);
+      } else {
+        setItems((prevItems) => [...prevItems, ...newItems]);
+        setCurrentPage(page + 1);
+      }
     } catch (error) {
       console.error("Error loading items:", error);
     } finally {
-      setIsLoadingItems(false);
+      setLoadingStates(prev => ({ ...prev, isLoadingItems: false }));
     }
-  };
+  }, [collection]);
+
+  const fetchRoyalty = useCallback(async () => {
+    if (!collection) return;
+    
+    try {
+      const royaltyParams = await backend.getCollectionRoyaltyParams(collection);
+      setRoyaltyPercent(
+        ((royaltyParams?.numerator ?? 0) / (royaltyParams?.denominator ?? 1)) * 100
+      );
+    } catch (error) {
+      console.error("Error fetching royalty:", error);
+    }
+  }, [collection]);
+
+
+  useEffect(() => {
+    if (!collection) return;
+    
+    fetchRoyalty();
+    fetchItems(0, true); // Reset items and start from page 0
+  }, [collection, fetchRoyalty, fetchItems]);
+
+  useEffect(() => {
+    if (isConnected) {
+      setModalStates(prev => ({ ...prev, showWalletConnectionModal: false }));
+    }
+  }, [isConnected]);
+
 
   const stats = useMemo<CollectionStats>(
     () => ({
@@ -124,25 +146,42 @@ export function useCollectionStats(
     [metadata, itemMetadata, collectionInfo]
   );
 
+
   useEffect(() => {
-    setPreviewImage(stats.nft_image);
-  }, [stats.nft_image]);
+    if (stats.nft_image !== previewImage) {
+      setPreviewImage(stats.nft_image);
+    }
+  }, [stats.nft_image, previewImage]);
 
   const isMintingAllowed = useMemo(() => {
     if (stats.mint_limit && !stats.available) return false;
     if (!stats.mint_time_limit) return true;
     const currentTime = Math.round(Date.now());
     return stats.mint_time_limit > currentTime;
-  }, [stats.mint_time_limit, stats.available]);
+  }, [stats.mint_limit, stats.available, stats.mint_time_limit]);
 
-  const mintNft = async () => {
+  const nftCards = useMemo<NftCard[]>(() => {
+    if (!items.length) return [];
+    
+    const baseImage = itemMetadata?.image || "";
+    const baseName = metadata?.name || "";
+    
+    return items.map((item) => ({
+      id: `#${item.index}`,
+      image: baseImage,
+      name: `${baseName} #${item.index}`,
+      mintedAddress: item.address,
+    }));
+  }, [items, itemMetadata?.image, metadata?.name]);
+
+  const mintNft = useCallback(async () => {
     if (!collection) return;
     if (!isConnected) {
       snackbar.enqueueSnackbar("Please connect your wallet first", {
         variant: "error",
         autoHideDuration: 1000,
       });
-      setShowWalletConnectionModal(true);
+      setModalStates(prev => ({ ...prev, showWalletConnectionModal: true }));
       return;
     }
 
@@ -155,8 +194,10 @@ export function useCollectionStats(
         });
         return;
       }
+      
       const result = await mint(collection);
-      setIsMinting(true);
+      setLoadingStates(prev => ({ ...prev, isMinting: true }));
+      
       if (result && collectionInfo?.next_item_address) {
         const MAX_ATTEMPTS = 24;
         let attempts = 0;
@@ -165,8 +206,8 @@ export function useCollectionStats(
             collectionInfo?.next_item_address
           );
           if (isDeployed) {
-            setIsMinting(false);
-            setShowSuccessMessage(true);
+            setLoadingStates(prev => ({ ...prev, isMinting: false }));
+            setModalStates(prev => ({ ...prev, showSuccessMessage: true }));
             return;
           }
           await new Promise((res) => setTimeout(res, 5000));
@@ -176,35 +217,30 @@ export function useCollectionStats(
       }
       throw new Error("Minting failed");
     } catch (error: any) {
-      setIsMinting(false);
-      setShowErrorMessage(true);
+      setLoadingStates(prev => ({ ...prev, isMinting: false }));
+      setModalStates(prev => ({ ...prev, showErrorMessage: true }));
       setErrorMessage(error?.message || "Transaction error");
     }
-  };
+  }, [collection, isConnected, stats.price, fetchBalance, mint, collectionInfo?.next_item_address, snackbar]);
 
-  const handleModalClose = () => {
-    setShowWalletConnectionModal(false);
-    setShowSuccessMessage(false);
-    setShowErrorMessage(false);
-    setShowStarVote(false);
-  };
+  const handleModalClose = useCallback(() => {
+    setModalStates({
+      showWalletConnectionModal: false,
+      showSuccessMessage: false,
+      showErrorMessage: false,
+      showStarVote: false,
+    });
+  }, []);
+
 
   const handleLoadMore = useCallback(() => {
-    fetchItems();
-  }, [collection, currentPage]);
+    fetchItems(currentPage, false);
+  }, [fetchItems, currentPage]);
+
 
   const handleViewToggle = useCallback(() => {
     setState((prev) => ({ ...prev, isOwnerView: !prev.isOwnerView }));
   }, []);
-
-  const nftCards = useMemo<NftCard[]>(() => {
-    return items.map((item, index) => ({
-      id: `#${item.index}`,
-      image: itemMetadata?.image || "",
-      name: `${metadata?.name || ""} #${item.index}`,
-      mintedAddress: item.address,
-    }));
-  }, [items, itemMetadata, metadata]);
 
   return {
     stats,
@@ -215,16 +251,18 @@ export function useCollectionStats(
     items,
     loading,
     previewImage,
-    isMinting,
-    isLoadingItems,
+    isMinting: loadingStates.isMinting,
+    isLoadingItems: loadingStates.isLoadingItems,
     isMintingAllowed,
     mintNft,
     handleModalClose,
     handleLoadMore,
     handleViewToggle,
     state,
-    showWalletConnectionModal,
-    showSuccessMessage,
-    showErrorMessage,
+    showWalletConnectionModal: modalStates.showWalletConnectionModal,
+    showSuccessMessage: modalStates.showSuccessMessage,
+    showErrorMessage: modalStates.showErrorMessage,
+    showStarVote: modalStates.showStarVote,
+    errorMessage,
   };
 }

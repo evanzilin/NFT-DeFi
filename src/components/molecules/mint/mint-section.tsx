@@ -41,7 +41,7 @@ const MintSection = ({
     collection: collection,
   });
 
-  console.log(userProfile, "userProfile");
+  console.log(userProfile, isWhitelisted, "userProfile");
 
   const handleConnectWallet = async () => {
     try {

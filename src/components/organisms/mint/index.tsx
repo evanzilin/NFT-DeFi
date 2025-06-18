@@ -43,19 +43,18 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
     showErrorMessage,
   } = useCollectionStats(collection, collectionInfo);
 
-
   useEffect(() => {
     const userAgent =
       navigator.userAgent || navigator.vendor || (window as any).opera;
     setIsIOS(/iPad|iPhone|iPod/.test(userAgent));
   }, []);
 
-  if (!loading.loaded)
-    return (
-      <div className="flex flex-col h-screen">
-        <LoadingStatus status="loading" text={["Loading..."]} />
-      </div>
-    );
+  // if (!loading.loaded)
+  //   return (
+  //     <div className="flex flex-col h-screen">
+  //       <LoadingStatus status="loading" text={["Loading..."]} />
+  //     </div>
+  //   );
 
 
   return (
@@ -96,9 +95,9 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
           stats={stats}
           collection={collection}
         />
-        {state.isOwnerView && (
+        {state.isOwnerView && stats.enable_whitelist && (
           <WhitelistSection
-           
+              collection = {collection}
           />
         )}
 

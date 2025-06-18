@@ -85,7 +85,7 @@ interface CollectionTrackData {
   collection_data: CollectionDataCache;
 }
 
-interface WalletListItem {
+export interface WalletListItem {
   wallet: string; // TON address
   profile: string; // TON address
   is_whitelisted: boolean;
