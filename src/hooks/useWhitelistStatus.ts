@@ -17,9 +17,9 @@ export function useWhitelistStatus({
   collection,
 }: UseWhitelistStatusProps) {
   const snackbar = useSnackbar();
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   const { connected, fetchBalance } = useTonConnect();
   const [isWhitelisted, setIsWhitelisted] = useState<boolean | null>(null);
-  const [isChecking, setIsChecking] = useState<boolean>(false);
   const [userProfile, setUserProfile] = useState<UserProfileFullData | null>(null);
   const [showWalletConnectionModal, setShowWalletConnectionModal] = useState<boolean>(false);
   const {
@@ -43,14 +43,11 @@ export function useWhitelistStatus({
         return;
       }
 
-      setIsChecking(true);
-
       try {
         const [status, profile] = await Promise.all([
           backend.getWhitelistStatus(wallet, collection),
           backend.getUserCollectionProfile(wallet, collection),
         ]);
-        console.log(status, profile, "status, profile");
         setIsWhitelisted(status);
         setUserProfile(profile);
       } catch (error) {
@@ -58,7 +55,6 @@ export function useWhitelistStatus({
         setIsWhitelisted(null);
         setUserProfile(null);
       } finally {
-        setIsChecking(false);
       }
     };
 
@@ -84,20 +80,21 @@ export function useWhitelistStatus({
       });
       return;
     }
+    setIsLoading(true);
     const result = await requestProfile(collection);
     console.log(result, "result");
     if (result) {
       const updatedProfile = await backend.getUserCollectionProfile(wallet, collection);
       console.log(updatedProfile, "updatedProfile");
       setUserProfile(updatedProfile);
-      setIsWhitelisted(true);
+      setIsLoading(false);
     }
     return result;
   };
 
   return {
     isWhitelisted,
-    isChecking,
+    isLoading,
     userProfile,
     requestProfile: handleRequestProfile,
     updateWhitelist,

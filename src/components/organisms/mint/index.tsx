@@ -12,6 +12,7 @@ import InfoSection from "@/components/molecules/mint/info-section";
 import MintSection from "@/components/molecules/mint/mint-section";
 import StatsSection from "@/components/molecules/mint/stats-section";
 import ModalSection from "@/components/molecules/mint/modal-section";
+import WhitelistSection from "@/components/molecules/mint/whitelist-section";
 
 interface MintProps {
   collection: string;
@@ -95,6 +96,11 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
           stats={stats}
           collection={collection}
         />
+        {state.isOwnerView && (
+          <WhitelistSection
+           
+          />
+        )}
 
         <NFTSection
           nftCards={nftCards}

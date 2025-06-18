@@ -16,7 +16,13 @@ const mockData: WhitelistEntry[] = new Array(25).fill(0).map((_, i) => ({
   listed: i >= 20,
 }));
 
-export default function WhitelistManager() {
+interface WhitelistSectionProps {
+  
+}
+
+export default function WhitelistSection({
+
+}: WhitelistSectionProps) {
   const [activeTab, setActiveTab] = useState<
     "eligible" | "requests" | "listed"
   >("eligible");
@@ -31,6 +37,8 @@ export default function WhitelistManager() {
       return e.listed;
     })
     .filter((e) => e.address.includes(search));
+
+
 
   return (
     <CollapsibleGroup
@@ -68,7 +76,8 @@ export default function WhitelistManager() {
         {activeTab === "listed" && (
           <>
             <p className="text-[20px] pb-[20px]">
-               Total wallets whitelisted: {whitelist.filter((e) => e.listed).length}
+              Total wallets whitelisted:{" "}
+              {whitelist.filter((e) => e.listed).length}
             </p>
             <ActionBar
               action="remove"
@@ -78,9 +87,7 @@ export default function WhitelistManager() {
           </>
         )}
 
-        <SearchInput 
-          className="mt-[18px] mb-[18px] bg-light-gray border-none"
-        />
+        <SearchInput className="mt-[18px] mb-[18px] bg-light-gray border-none" />
         <WhitelistTable
           whitelist={filtered}
           toggleSelect={toggleSelect}

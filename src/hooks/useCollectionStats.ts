@@ -1,19 +1,19 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { generateBlackSquare } from "@/utils/storage";
-import { useTonPrice } from "@/hooks/useTonPrice";
 import { useCollectionMetadata } from "@/hooks/useCollectionMetadata";
 import { backend } from "@/services/backend";
 import { useWallet } from "@/context/WalletContext";
 import { useTonConnect } from "@/hooks/useTonConnect";
 import { useCollectionContract } from "@/hooks/useCollectionContract";
 import { useSnackbar } from "notistack";
+import 
 import {
   CollectionDataCache,
   CollectionStats,
   ItemInCollection,
   NftCard,
 } from "@/types/collection";
-import { useSearchParams } from "react-router-dom";
+
 
 export function useCollectionStats(
   collection?: string,

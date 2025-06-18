@@ -35,11 +35,13 @@ const MintSection = ({
   const tonPrice = useTonPrice();
   const [tonConnectUI] = useTonConnectUI();
 
-  const { isWhitelisted, isChecking, showWalletConnectionModal, requestProfile, setShowWalletConnectionModal } = useWhitelistStatus({
+  const { isWhitelisted, userProfile, isLoading, showWalletConnectionModal, requestProfile, setShowWalletConnectionModal } = useWhitelistStatus({
     enabled: stats.enable_whitelist,
     wallet: walletAddress,
     collection: collection,
   });
+
+  console.log(userProfile, "userProfile");
 
   const handleConnectWallet = async () => {
     try {
@@ -78,14 +80,14 @@ const MintSection = ({
               <img src="/assets/avatar-bg.png" alt="avatar" />
             </div>
           </div>
-          {stats.enable_whitelist ? (
+          {stats.enable_whitelist && !isWhitelisted  ? (
             <WhitelistButton
               className="w-[60%]"
-              tonPrice={tonPrice || 0}
+              tonPrice={tonPrice ?? 0}
               price={Number(requestProfilePrice)}
               onClick={requestProfile}
-              isLoading={isMinting}
-              isApplied={isWhitelisted ?? false}
+              isLoading={isLoading}
+              isApplied={userProfile?.is_deployed ?? false}
             />
           ) : (
             <MintButton

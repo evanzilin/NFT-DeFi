@@ -5,7 +5,6 @@ import OwnerEditView from "./owner-edit-view";
 import OwnerNft from "./owner-nft";
 import { OwnerData } from "@/types";
 import OwnerReferral from "./owner-referral";
-import WhitelistManager from "@/components/organisms/owner/whitelist-manager";
 
 export default function Owner({ ownerData }: { ownerData: OwnerData | null }) {
   console.log(ownerData);
@@ -13,7 +12,6 @@ export default function Owner({ ownerData }: { ownerData: OwnerData | null }) {
     <OwnerProvider>
       <div className="flex flex-col min-h-screen bg-black w-full overflow-x-hidden">
         <OwnerEditView ownerDatas={ownerData} />
-        <WhitelistManager />
         <OwnerCollection
           collectionData={ownerData?.collections || []}
         />

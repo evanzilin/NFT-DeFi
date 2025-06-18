@@ -65,6 +65,7 @@ interface IncomeData {
 }
 
 export interface UserProfileFullData {
+  is_deployed: boolean;
   profile_address: string;
   is_whitelisted?: boolean;
   minted_count: number;
@@ -484,7 +485,7 @@ class BackendService {
     return new Promise((resolve) => {
       this.get(`profile/${wallet}/${collection}`)
         .then((result) => {
-          resolve(result as UserProfileFullData);
+          resolve(result.profile as UserProfileFullData);
         })
         .catch((e) => {
           console.log(e);
