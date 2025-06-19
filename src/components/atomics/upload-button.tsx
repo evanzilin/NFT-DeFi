@@ -100,10 +100,10 @@ export default function UploadButton({
     const handleCancelClick = (e: React.MouseEvent<HTMLElement>) => {
         e.stopPropagation();
         
-        if (cropImage) {
+        if (cropImage && onRemove) {
             URL.revokeObjectURL(cropImage);
             setCropImage(null);
-            onRemove?.();
+            onRemove();
         }
     };
 
@@ -137,11 +137,13 @@ export default function UploadButton({
                             <div className="absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%]">
                                 <img src="/assets/check-icon.svg" alt="Check Icon" />
                             </div>
-                            <CancelButton 
-                                className="absolute top-[-12px] right-[-12px]"
-                                color="#FF0000"
-                                onClick={(e) => handleCancelClick(e)}
-                            />
+                            {onRemove && (
+                                <CancelButton 
+                                    className="absolute top-[-12px] right-[-12px]"
+                                    color="#FF0000"
+                                    onClick={(e) => handleCancelClick(e)}
+                                />
+                            )}
                         </>
                     ) : (
                         <>

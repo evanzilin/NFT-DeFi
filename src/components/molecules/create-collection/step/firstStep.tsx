@@ -193,7 +193,7 @@ export default function CreateCollectionFirstStep() {
                         enableVideo={item.enableVideo}
                         text={item.text}
                         onUpload={(file) => handleFileUpload(file, item.text)}
-                        onRemove={() => handleRemoveFile(item) }
+                        onRemove={isLoading ? undefined : () => handleRemoveFile(item)}
                     />
                 ))}
             </div>

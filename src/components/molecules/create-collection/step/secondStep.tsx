@@ -26,7 +26,7 @@ export default function CreateCollectionSecondStep() {
             [input.label]: input.value
         }), {}),
         enable_whitelist: false,
-        SBT: true, // false
+        SBT: false, // false
         ...contextFormData
     });
 

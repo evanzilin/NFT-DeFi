@@ -79,24 +79,31 @@ function CropImageModal({ image, title, imageDimensions, onClose, onApply }: Cro
         const scaleX = image.naturalWidth / image.width;
         const scaleY = image.naturalHeight / image.height;
         console.log(scaleX, "scaleX", scaleY, "scaleY", scale, "scale");
-        canvas.width = crop.width ?? 0;
-        canvas.height = crop.height ?? 0;
+        
+        const cropWidth = (crop.width ?? 0) * scaleX;
+        const cropHeight = (crop.height ?? 0) * scaleY;
+        
+        canvas.width = cropWidth;
+        canvas.height = cropHeight;
         const ctx = canvas.getContext('2d');
 
         if (!ctx) {
             throw new Error('No 2d context');
         }
 
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+
         ctx.drawImage(
             image,
             (crop.x ?? 0) * scaleX,
             (crop.y ?? 0) * scaleY,
-            (crop.width ?? 0) * scaleX,
-            (crop.height ?? 0) * scaleY,
+            cropWidth,
+            cropHeight,
             0,
             0,
-            crop.width ?? 0,
-            crop.height ?? 0
+            cropWidth,
+            cropHeight
         );
 
         return new Promise((resolve) => {
@@ -104,7 +111,7 @@ function CropImageModal({ image, title, imageDimensions, onClose, onApply }: Cro
                 if (blob) {
                     resolve(new File([blob], 'cropped-image.jpg', { type: 'image/jpeg' }));
                 }
-            }, 'image/jpeg');
+            }, 'image/jpeg', 1); 
         });
     };
 
