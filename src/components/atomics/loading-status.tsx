@@ -11,6 +11,13 @@ const LoadingStatus = ({ status, text, className }: LoadingStatusProps) => {
     const [currentTextIndex, setCurrentTextIndex] = useState(0);
 
     useEffect(() => {
+        document.body.style.overflow = 'hidden';
+        return () => {
+            document.body.style.overflow = 'unset';
+        };
+    }, []);
+
+    useEffect(() => {
         const interval = setInterval(() => {
             let newIndex = currentTextIndex;
             while (newIndex === currentTextIndex && text.length > 1) {
@@ -23,7 +30,7 @@ const LoadingStatus = ({ status, text, className }: LoadingStatusProps) => {
     }, [currentTextIndex, text]);
 
     return (
-        <div className={`${className} fixed top-0 left-0 w-full h-[100vh] z-[100] flex justify-center items-center`}>
+        <div className={`${className} fixed top-0 left-0 w-full h-[100vh] z-[100] flex justify-center items-center overflow-hidden`}>
             <div className="flex flex-col gap-[30px] max-w-[430px] px-[30px] items-center justify-center">
                 <img 
                     className="w-[77px] h-[77px]"

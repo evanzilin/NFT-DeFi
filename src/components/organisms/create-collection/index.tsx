@@ -14,10 +14,20 @@ import LoadMoreButton from "@/components/atomics/load-more-button";
 import { useCollection } from "@/context/CollectionContext";
 import MotionModal from "@/components/atomics/motion-modal";
 import { useTonConnectUI } from "@tonconnect/ui-react";
+import LoadingStatus from "@/components/atomics/loading-status";
 
 export default function CreateCollection() {
   const displayCount = 4;
-  const pinnedCollectionAddress = process.env.NETWORK == "testnet" ? "EQA0yZd4Hawu-SYs2TXb4cO8Lq5UhpgfGPyzWmXXr8iUzqep" : "EQCtfDFK5RocZWg662Zjvqxqp6Qo4uVNQecw4puW2O9lY_E5";
+  const pinnedCollectionAddresses =
+    process.env.NETWORK == "testnet"
+      ? [
+          "EQA0yZd4Hawu-SYs2TXb4cO8Lq5UhpgfGPyzWmXXr8iUzqep",
+          "EQCjY1BFcWrXR3fGh5qFzCMJX94IDayoM4FPa9H9FIrEXbHX",
+        ]
+      : [
+          "EQCtfDFK5RocZWg662Zjvqxqp6Qo4uVNQecw4puW2O9lY_E5",
+          "EQC-XiX4HaOZLf5DJ82z609lrRVzw5O_xoCXhbTathWHijkf",
+        ];
   const { initialize } = useCollection();
   const navigate = useNavigate();
   const { enqueueSnackbar } = useSnackbar();
@@ -26,10 +36,13 @@ export default function CreateCollection() {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [offset, setOffset] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
+  const [isReady, setIsReady] = useState(false);
   const [lastCollections, setLastCollections] = useState<CollectionDataCache[]>(
     []
   );
-  const [pinnedCollection, setPinnedCollection] = useState<CollectionDataCache | null>(null);
+  const [pinnedCollections, setPinnedCollections] = useState<
+    CollectionDataCache[]
+  >([]);
 
   const [showWalletConnectionModal, setShowWalletConnectionModal] =
     useState(false);
@@ -44,14 +57,19 @@ export default function CreateCollection() {
 
   useEffect(() => {
     initialize();
-    backend
-      .getAllLastCollectionsWithOffset(0, displayCount)
-      .then((collections) => {
-        setLastCollections(collections);
-        setOffset(offset + 1);
-      });
-    backend.getCollectionData(pinnedCollectionAddress).then((collection) => {
-      setPinnedCollection(collection);
+
+    Promise.all([
+      Promise.all(
+        pinnedCollectionAddresses.map((address) =>
+          backend.getCollectionData(address)
+        )
+      ),
+      backend.getAllLastCollectionsWithOffset(0, displayCount),
+    ]).then(([pinned, latest]) => {
+      setPinnedCollections(pinned.filter((collection) => collection !== null));
+      setLastCollections(latest);
+      setOffset(2); // next page
+      setIsReady(true);
     });
   }, []);
 
@@ -115,6 +133,16 @@ export default function CreateCollection() {
 
   console.log(lastCollections, "lastCollections");
 
+  if (!isReady) {
+    return (
+      <LoadingStatus
+        status="loading"
+        text={["Loading..."]}
+        className="bg-black"
+      />
+    );
+  }
+
   return (
     <div className="w-full">
       <MotionModal isOpen={showWalletConnectionModal}>
@@ -174,17 +202,20 @@ export default function CreateCollection() {
           <span className="text-[30px] text-black">FEATURED</span>
         </div>
         <div className="grid grid-cols-2 gap-[10px] transition-all duration-500 ease-in-out">
+          {pinnedCollections.map((collection, index) => (
             <CollectionCard
-                className={`w-full flex-shrink-0 transition-all duration-300 ease-in-out ${
+              key={index}
+              className={`w-full flex-shrink-0 transition-all duration-300 ease-in-out ${
                 isLoading ? "animate-pulse opacity-60" : "opacity-100"
-                }`}
-                onClick={() => navigate(`/collection/${pinnedCollection?.address}`)}
-                data_url={pinnedCollection?.data_url}
-                value={ pinnedCollection?.price ? pinnedCollection?.price / 1000000000 : 0}
-                totalMintCount={pinnedCollection?.mint_limit ?? 0}
-                currentMintedCount={pinnedCollection?.next_item_index ?? 0}
-                mint_time_limit={pinnedCollection?.mint_time_limit}
+              }`}
+              onClick={() => navigate(`/collection/${collection.address}`)}
+              data_url={collection.data_url}
+              value={collection.price ? collection.price / 1000000000 : 0}
+              totalMintCount={collection.mint_limit ?? 0}
+              currentMintedCount={collection.next_item_index ?? 0}
+              mint_time_limit={collection.mint_time_limit}
             />
+          ))}
         </div>
       </div>
       <div className="w-full bg-white pr-[10px] pl-[10px]  pt-[15px] pb-[20px]">
