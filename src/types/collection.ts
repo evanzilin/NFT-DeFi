@@ -92,6 +92,8 @@ export interface CollectionMasterStandardData {
   price: number;
   index_in_collection: number;
   master: string;
+  enable_whitelist?: string;
+  user_item_limit?: number;
 }
 
 export interface MasterStandardData {

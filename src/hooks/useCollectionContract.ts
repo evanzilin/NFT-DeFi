@@ -18,6 +18,7 @@ import {
   getCollectionMasterData,
 } from "../functions/mintCollection";
 import { backend } from "../services/backend";
+import { BuyerProfile } from "@/contracts/SimpleNftMasterV2/tact_BuyerProfile";
 
 export const requestProfilePrice = "0.02";
 export const minCollectionItemPrice = "0.05";
@@ -157,7 +158,7 @@ export function useCollectionContract() {
 
   // Restructuring mint to avoid hooks inside async functions
   // ToDo: !!! Call Mint from profile for whitelisted xollections
-  const mint = async (address: string) => {
+  const mint = async (address: string, profile?: string) => {
     console.log("Mint item called, collection:", address);
     address = address.split("?")[0];
     if (!wallet) {
@@ -177,10 +178,23 @@ export function useCollectionContract() {
       const nextNftAddress = collectionData
         ? collectionData.next_item_address
         : null;
-      await sleep(1101);
-      console.log("Nft address info:", collectionData, nextNftAddress);
 
-      await opened?.send(sender, { value: BigInt(masterData.price) }, "Mint");
+      await sleep(1101);
+      // For collection with profiles
+      const profileCondition = masterData.enable_whitelist || (masterData.user_item_limit && masterData.user_item_limit > 0);
+
+      if (profileCondition) {
+         if (!profile) {
+           return false;
+         }
+         const profileContract = BuyerProfile.fromAddress(Address.parse(profile));
+         const openedProfile = client?.open(profileContract) as OpenedContract<BuyerProfile>;
+         await openedProfile?.send(sender, { value: BigInt(masterData.price) }, "Mint");
+      }
+
+      console.log("Nft address info:", collectionData, nextNftAddress);
+ 
+      if (!profileCondition) await opened?.send(sender, { value: BigInt(masterData.price) }, "Mint");
       await sleep(1101);
       addNft({
         collection: address,
