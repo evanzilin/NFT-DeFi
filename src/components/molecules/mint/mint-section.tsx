@@ -87,7 +87,7 @@ const MintSection = ({
               price={Number(requestProfilePrice)}
               onClick={requestProfile}
               isLoading={isLoading}
-              isApplied={userProfile?.profile_address ? true : false}
+              isApplied={userProfile?.is_deployed ?? false}
             />
           ) : (
             <MintButton
