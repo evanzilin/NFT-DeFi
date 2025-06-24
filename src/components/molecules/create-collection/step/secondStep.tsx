@@ -28,6 +28,11 @@ export default function CreateCollectionSecondStep() {
         ...contextFormData
     });
 
+    const [checkboxStates, setCheckboxStates] = useState({
+        'MINT LIMIT': false,
+        'TIME LIMIT': false
+    });
+
 
     useEffect(() => {
         const areIpfsUrlsValid = ipfsUrls.cover && ipfsUrls.icon && ipfsUrls.nft;
@@ -84,6 +89,22 @@ export default function CreateCollectionSecondStep() {
         }));
     };
 
+    const handleAgreementChange = (label: string, isAgreed: boolean) => {
+        setCheckboxStates(prev => ({
+            ...prev,
+            [label]: isAgreed
+        }));
+    };
+
+    useEffect(() => {
+        const combinedData = {
+            ...formData,
+            'MINT LIMIT_ENABLED': checkboxStates['MINT LIMIT'],
+            'TIME LIMIT_ENABLED': checkboxStates['TIME LIMIT']
+        };
+        setContextFormData(combinedData);
+    }, [formData, checkboxStates, setContextFormData]);
+
     const isPriceValid = () => {
         const price = parseFloat(formData['PRICE IN TON']);
         const royalty = parseInt(formData['ROYALTY_%']);
@@ -130,6 +151,7 @@ export default function CreateCollectionSecondStep() {
                         value={formData[input.label]}
                         includeAgreement={input.label === 'TIME LIMIT' || input.label === 'MINT LIMIT'}
                         onChange={(e) => handleInputChange(input.label, e.target.value)}
+                        onAgreementChange={(isAgreed) => handleAgreementChange(input.label, isAgreed)}
                         onHelpClick={() => {setShowHelp(true); setHelpTitle(input.label)}}
                     />
                 ))}

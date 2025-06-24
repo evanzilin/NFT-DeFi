@@ -8,6 +8,7 @@ interface InputType {
   value?: string;
   onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void;
   onHelpClick?: () => void;
+  onAgreementChange?: (isAgreed: boolean) => void;
   label?: string;
   essential?: boolean;
   type?: string;
@@ -23,6 +24,7 @@ export default function Input({
   value, 
   onChange, 
   onHelpClick,
+  onAgreementChange,
   label, 
   essential, 
   type,
@@ -34,10 +36,12 @@ export default function Input({
   
     const [isAgreed, setIsAgreed] = useState(false);
     const onClick = () => {
-        setIsAgreed(!isAgreed);
+        const newAgreedState = !isAgreed;
+        setIsAgreed(newAgreedState);
+        onAgreementChange?.(newAgreedState);
     };
 
-    // Add this handler to prevent scroll wheel from changing number input
+
     const handleWheel = (e: React.WheelEvent<HTMLInputElement>) => {
         if (type === 'number') {
             e.currentTarget.blur();
