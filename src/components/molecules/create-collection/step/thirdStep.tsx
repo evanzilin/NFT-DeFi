@@ -73,9 +73,9 @@ export default function ThirdStep() {
                 collectionDataUrl: collectionUrl,
                 itemDataUrl: itemUrl,
                 item_price: Number(secondStepFormData['PRICE IN TON']),
-                mint_limit: Number(secondStepFormData['MINT LIMIT']),
+                mint_limit: secondStepFormData['MINT LIMIT_ENABLED'] ? Number(secondStepFormData['MINT LIMIT']) : 0,
                 is_sbt: !!secondStepFormData['SBT'],
-                mint_time_limit: Number(secondStepFormData['TIME LIMIT']) === 0 ? 0 : Math.round(new Date(String(secondStepFormData['TIME LIMIT'])).getTime() / 1000),
+                mint_time_limit: secondStepFormData['TIME LIMIT_ENABLED'] ? Math.round(new Date(String(secondStepFormData['TIME LIMIT'])).getTime() / 1000) : 0,
                 owner_address: wallet,
                 royaltyParams: {
                     numenator: normalizedRoyalty * 10,
@@ -85,6 +85,8 @@ export default function ThirdStep() {
                 enable_whitelist: !!secondStepFormData['enable_whitelist'],
                 user_item_limit: 0
             }
+
+            console.log(dataToSend, 'dataToSend');  
 
             interface MintResult {
                 success: boolean;
