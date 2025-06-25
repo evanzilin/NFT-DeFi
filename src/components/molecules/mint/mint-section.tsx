@@ -16,7 +16,7 @@ interface MintSectionProps {
   stats: CollectionStats;
   walletAddress: string | null;
   collection: string;
-  mintNft: () => void;
+  mintNft: (profileAddress: string | null) => void;
   isMinting: boolean;
   isMintingAllowed: boolean;
 }
@@ -41,8 +41,6 @@ const MintSection = ({
     collection: collection,
   });
 
-  console.log(userProfile, isWhitelisted, "userProfile");
-
   const handleConnectWallet = async () => {
     try {
       await tonConnectUI.openModal();
@@ -54,6 +52,8 @@ const MintSection = ({
   const handleModalClose = () => {
     setShowWalletConnectionModal(false);
   };
+
+  console.log(userProfile, 'userProfile');
 
   return (
     <section className="px-[30px]">
@@ -95,7 +95,7 @@ const MintSection = ({
               isSbt={stats.is_sbt}
               tonPrice={tonPrice || 0}
               price={stats.price}
-              onClick={mintNft}
+              onClick={() => mintNft(userProfile ? userProfile.profile_address : null)}
               isLoading={isMinting}
               isDisabled={!isMintingAllowed}
             />

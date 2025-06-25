@@ -54,8 +54,6 @@ export default function NftPage() {
         };
     }, [id]);
 
-    console.log(itemInfo, nftContent, "itemInfo, nftContent");
-
     return (
         <>
             <Header />

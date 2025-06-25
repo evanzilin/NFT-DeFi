@@ -174,7 +174,7 @@ export function useCollectionStats(
     }));
   }, [items, itemMetadata?.image, metadata?.name]);
 
-  const mintNft = useCallback(async () => {
+  const mintNft = useCallback(async (profileAddress: string | null) => {
     if (!collection) return;
     if (!isConnected) {
       snackbar.enqueueSnackbar("Please connect your wallet first", {
@@ -194,8 +194,8 @@ export function useCollectionStats(
         });
         return;
       }
-      
-      const result = await mint(collection);
+      console.log(profileAddress, 'profileAddress');
+      const result = await mint(collection, profileAddress ?? undefined);
       setLoadingStates(prev => ({ ...prev, isMinting: true }));
       
       if (result && collectionInfo?.next_item_address) {
@@ -254,7 +254,7 @@ export function useCollectionStats(
     isMinting: loadingStates.isMinting,
     isLoadingItems: loadingStates.isLoadingItems,
     isMintingAllowed,
-    mintNft,
+    mintNft: (profileAddress: string | null) => mintNft(profileAddress),
     handleModalClose,
     handleLoadMore,
     handleViewToggle,
