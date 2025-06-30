@@ -43,6 +43,12 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
     showErrorMessage,
   } = useCollectionStats(collection, collectionInfo);
 
+  const whitelistStatus = useWhitelistStatus({
+    enabled: stats.enable_whitelist,
+    wallet: walletAddress,
+    collection: collection,
+  });
+
   useEffect(() => {
     const userAgent =
       navigator.userAgent || navigator.vendor || (window as any).opera;
@@ -59,12 +65,15 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
 
   return (
     <>
-      {isMinting && (
-        <LoadingStatus status="loading" text={loadingData[0].text} />
+      {(isMinting || whitelistStatus.isLoadingProfile) && (
+        <LoadingStatus 
+          status="loading" 
+          text={isMinting ? loadingData[0].text : loadingData[1].text} 
+        />
       )}
       <div
         className={`${
-          isMinting
+          isMinting || whitelistStatus.isLoadingProfile
             ? "opacity-10 pointer-events-none"
             : "pointer-events-auto w-full"
         }`}
@@ -87,6 +96,7 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
           mintNft={mintNft}
           isMinting={isMinting}
           isMintingAllowed={isMintingAllowed}
+          whitelistStatus={whitelistStatus}
         />
 
         <StatsSection stats={stats} />

@@ -72,9 +72,12 @@ export default function WhitelistButton({ className, price, tonPrice, isLoading,
             )}
             <div className="absolute w-full top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center justify-center z-15 text-center">
                 {!isApplied ? (
-                        <div className="flex flex-col items-center justify-center">
+                        <div className="flex flex-col items-center justify-center uppercase">
+                             <span className={`text-[24px]`}>
+                                request to
+                            </span>
                             <span className={`text-[30px] leading-none`}>
-                                 WHITELIST
+                                 whitelist
                             </span>
                             <span className={`text-[24px]`}>
                                 {price} TON
@@ -84,12 +87,12 @@ export default function WhitelistButton({ className, price, tonPrice, isLoading,
                             </span>
                         </div>
                 ) : (
-                    <div className="flex flex-col items-center justify-center text-black">
+                    <div className="flex flex-col items-center justify-center text-black uppercase">
                         <span className='text-[30px]'>
-                            WHITELIST
+                            whitelist
                         </span>
                         <span className='text-[24px]'>
-                            APPLIED
+                            requested
                         </span>
                     </div>
                 )}

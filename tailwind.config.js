@@ -11,6 +11,7 @@ module.exports = {
           'primary-gray': 'var(--primary-gray)',
           'light-gray': 'var(--light-gray)',
           'primary-red': 'var(--primary-red)',
+          'primary-green': 'var(--primary-green)',
         },
       },
       screens: {
