@@ -10,7 +10,7 @@ import {
 import { useAsyncInitialize } from "./useAsyncInitialize";
 import { useTonClient } from "./useTonCLient";
 import { useTonConnect } from "./useTonConnect";
-import { addNft, buildAddressListCell } from "../utils/storage";
+import { addNft, buildAddressListCell, buildAddressListSnakeCell } from "../utils/storage";
 import { sleep } from "../utils/common";
 import { SimpleNftCollectionV2 } from "../contracts/SimpleNftMasterV2/tact_SimpleNftCollectionV2";
 import {
@@ -129,7 +129,7 @@ export function useCollectionContract() {
     const contract = SimpleNftCollectionV2.fromAddress(
       Address.parse(collection)
     );
-    const addressesCell = buildAddressListCell(wallets.map(w => Address.parse(w)));
+    const addressesCell = buildAddressListSnakeCell(wallets.map(w => Address.parse(w)));
     const value = String((Number(whitelistActionPrice) * wallets.length) + 0.05)
     const opened = client?.open(
       contract
