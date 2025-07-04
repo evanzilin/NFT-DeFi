@@ -27,6 +27,7 @@ export default function CreateCollection() {
       : [
           "EQCtfDFK5RocZWg662Zjvqxqp6Qo4uVNQecw4puW2O9lY_E5",
           "EQC-XiX4HaOZLf5DJ82z609lrRVzw5O_xoCXhbTathWHijkf",
+          "EQBRJXLqS6Iqnm_i9eV-pZfQWzgVkGuSStxcwogu9G_zHYM7"
         ];
   const { initialize } = useCollection();
   const navigate = useNavigate();
