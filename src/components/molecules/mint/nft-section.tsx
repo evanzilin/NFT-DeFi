@@ -26,7 +26,7 @@ const NFTSection = ({ nftCards, isLoadingItems, handleLoadMore, stats, items, pr
               <NFTCard
                 key={`nft-${item.id}-${index}`}
                 className={clsx(
-                  "w-full flex-shrink-0 transition-all duration-300 ease-in-out",
+                  "w-full flex-shrink-0 transition-all duration-300 ease-in-out hover:cursor-pointer",
                   isLoadingItems && "animate-pulse opacity-60",
                   !isLoadingItems && "opacity-100"
                 )}

@@ -1,14 +1,18 @@
 import { useCallback, useEffect, useState } from "react";
 import { backend, WalletListItem } from "@/services/backend";
 import { useTonConnect } from "./useTonConnect";
-import { useCollectionContract } from "./useCollectionContract";
+import { useCollectionContract, whitelistActionPrice } from "./useCollectionContract";
+import { useSnackbar } from "notistack";
+import { sleep } from "../utils/common";
+
 
 interface UseOwnerWhitelistProps {
   collection: string;
 }
 
 export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
-  const { connected } = useTonConnect();
+  const { connected, fetchBalance } = useTonConnect();
+  const snackbar = useSnackbar();
   const [whitelistItems, setWhitelistItems] = useState<WalletListItem[]>([]);
   const { updateWhitelistMultiple } = useCollectionContract();
   const [isLoading, setIsLoading] = useState(false);
@@ -31,12 +35,28 @@ export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
 
   const addWhitelist = async (wallets: string[]) => {
     if (!collection) return;
+    const balance = await fetchBalance();
+    const value = (Number(whitelistActionPrice) * wallets.length) + 0.05;
+    if (balance && Number(balance) < value) {
+      snackbar.enqueueSnackbar("Insufficient balance", {
+        variant: "error",
+        autoHideDuration: 1000,
+      });
+      return;
+    }
     console.log(wallets, "wallets");
     try {
-      setIsLoading(true);
       const response = await updateWhitelistMultiple(wallets, collection, true);
+      setIsLoading(true);
       console.log(response, "response");
-      fetchWhitelist();
+      if (response) {
+        snackbar.enqueueSnackbar("Whitelist added successfully", {
+          variant: "success",
+          autoHideDuration: 1000,
+        });
+        await sleep(10000);
+        fetchWhitelist();
+      }
     } catch (error) {
       console.error("Error adding whitelist:", error);
     } finally {
@@ -46,7 +66,15 @@ export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
 
   const removeWhitelist = async (wallets: string[]) => {
     if (!collection) return;
-    console.log(wallets, "wallets");
+    const balance = await fetchBalance();
+    const value = (Number(whitelistActionPrice) * wallets.length) + 0.05;
+    if (balance && Number(balance) < value) {
+      snackbar.enqueueSnackbar("Insufficient balance", {
+        variant: "error",
+        autoHideDuration: 1000,
+      });
+      return;
+    }
     try {
       setIsLoading(true);
       const response = await updateWhitelistMultiple(wallets, collection, false);

@@ -91,7 +91,9 @@ export function useWhitelistStatus({
       console.log(updatedProfile, "updatedProfile");
       setUserProfile(updatedProfile);
       setIsLoadingProfile(false);
-      setShowWhitelistSuccessMessage(true);
+      if (updatedProfile && updatedProfile.is_deployed) {
+        setShowWhitelistSuccessMessage(true);
+      }
       return
     } 
     setIsLoadingProfile(false);

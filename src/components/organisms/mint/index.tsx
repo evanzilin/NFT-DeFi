@@ -4,6 +4,7 @@ import { CollectionDataCache } from "@/types/collection";
 import { useWallet } from "@/context/WalletContext";
 import { useCollectionStats } from "@/hooks/useCollectionStats";
 import { useWhitelistStatus } from "@/hooks/useWhitelistStatus";
+import { useOwnerWhitelist } from "@/hooks/useOwnerWhitelist";
 import LoadingStatus from "@/components/atomics/loading-status";
 import { loadingData } from "@/data/loading-data";
 import HeaderSection from "@/components/molecules/mint/header-section";
@@ -49,6 +50,10 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
     collection: collection,
   });
 
+  const ownerWhitelist = useOwnerWhitelist({
+    collection: collection,
+  });
+
   useEffect(() => {
     const userAgent =
       navigator.userAgent || navigator.vendor || (window as any).opera;
@@ -62,10 +67,12 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
   //     </div>
   //   );
 
+  const isLoading = isMinting || whitelistStatus.isLoadingProfile || ownerWhitelist.isLoading;
+
 
   return (
     <>
-      {(isMinting || whitelistStatus.isLoadingProfile) && (
+      { isLoading && (
         <LoadingStatus 
           status="loading" 
           text={isMinting ? loadingData[0].text : loadingData[1].text} 
@@ -73,7 +80,7 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
       )}
       <div
         className={`${
-          isMinting || whitelistStatus.isLoadingProfile
+          isLoading
             ? "opacity-10 pointer-events-none"
             : "pointer-events-auto w-full"
         }`}
@@ -108,6 +115,7 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
         {state.isOwnerView && stats.enable_whitelist && (
           <WhitelistSection
               collection = {collection}
+              ownerWhitelist={ownerWhitelist}
           />
         )}
 

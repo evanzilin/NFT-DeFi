@@ -205,7 +205,7 @@ export default function CreateCollection() {
           {pinnedCollections.map((collection, index) => (
             <CollectionCard
               key={index}
-              className={`w-full flex-shrink-0 transition-all duration-300 ease-in-out ${
+              className={`w-full flex-shrink-0 transition-all duration-300 ease-in-out hover:cursor-pointer ${
                 isLoading ? "animate-pulse opacity-60" : "opacity-100"
               }`}
               onClick={() => navigate(`/collection/${collection.address}`)}
@@ -226,7 +226,7 @@ export default function CreateCollection() {
           {lastCollections.map((item, index) => (
             <CollectionCard
               key={index}
-              className={`w-full flex-shrink-0 transition-all duration-300 ease-in-out ${
+              className={`w-full flex-shrink-0 transition-all duration-300 ease-in-out hover:cursor-pointer ${
                 isLoading ? "animate-pulse opacity-60" : "opacity-100"
               }`}
               onClick={() => navigate(`/collection/${item.address}`)}

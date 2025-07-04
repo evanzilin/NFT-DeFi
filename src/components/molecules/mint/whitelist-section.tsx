@@ -5,21 +5,34 @@ import TabSwitcher from "@/components/atomics/tab-switcher";
 import WhitelistEligible from "../white-list/eligible";
 import WhitelistRequest from "../white-list/request";
 import WhitelistListed from "../white-list/listed";
+import {  WalletListItem } from "@/services/backend";
 import { useOwnerWhitelist } from "@/hooks/useOwnerWhitelist";
+
+
+
+interface UseOwnerWhitelistProps {
+  isLoading: boolean;
+  whitelistItems: WalletListItem[];
+  addWhitelist: (wallets: string[]) => void;
+  removeWhitelist: (wallets: string[]) => void;
+}
 
 interface WhitelistSectionProps {
   collection: string;
+  ownerWhitelist: UseOwnerWhitelistProps;
 }
 
 export default function WhitelistSection({
   collection,
+  ownerWhitelist,
 }: WhitelistSectionProps) {
   const [activeTab, setActiveTab] = useState<
     "eligible" | "requests" | "listed"
   >("eligible");
   const [search, setSearch] = useState("");
 
-  const { whitelistItems, addWhitelist, removeWhitelist, isLoading } = useOwnerWhitelist({ collection });
+  const { whitelistItems, addWhitelist, removeWhitelist, isLoading } = ownerWhitelist;
+  console.log(whitelistItems, "whitelistItems");
 
 
   return (
