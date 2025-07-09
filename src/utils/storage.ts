@@ -235,3 +235,20 @@ export function buildAddressListSnakeCell(addresses: Address[]): Cell {
     return root.endCell();
 }
 
+export function makeSnakeAddressCellPerOne (addresses: Address[]): Cell {
+    let next: Cell | null = null;
+    console.log("Per one called for:", addresses.map(a => a.toString()));
+    for (let i = addresses.length - 1; i >= 0; i--) {
+        const cell = beginCell();
+        cell.storeAddress(addresses[i]);
+
+        if (next) {
+            cell.storeRef(next);
+        }
+
+        next = cell.endCell();
+    }
+
+    return next ?? beginCell().endCell();
+}
+
