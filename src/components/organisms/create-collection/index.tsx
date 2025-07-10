@@ -79,8 +79,6 @@ export default function CreateCollection() {
     }
   }, [isConnected]);
 
-  console.log(lastCollections, "lastCollections");
-
   const handleCreateCollection = () => {
     if (!isConnected) {
       setShowWalletConnectionModal(true);
@@ -130,8 +128,6 @@ export default function CreateCollection() {
         setIsLoading(false);
       });
   };
-
-  console.log(lastCollections, "lastCollections");
 
   if (!isReady) {
     return (
