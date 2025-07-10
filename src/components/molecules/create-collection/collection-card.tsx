@@ -26,8 +26,6 @@ export default function CollectionCard({className, data_url, value, totalMintCou
     const [isTimeExpired, setIsTimeExpired] = useState(false);
     const [hasMintTimeLimit, setHasMintTimeLimit] = useState(false);
 
-    console.log(mint_time_limit)
-
     useEffect(() => {
         if (data_url) {
             fetchData(data_url).then((data) => {
@@ -102,12 +100,12 @@ export default function CollectionCard({className, data_url, value, totalMintCou
             </div>
             <h1 className='font-silkscreen text-[20px] text-black truncate'>{collectionData?.name}</h1>
             <p className='font-silkscreen text-[20px] --bold text-[#0099FE]'>{value} TON</p>
-            <p className='flex items-center text-[16px] text-black'>
+            <div className='flex items-center text-[16px] text-black'>
                 <span className="text-black">{currentMintedCount}/</span>
                 <span className="text-black">
                     {getMintCount()}
                 </span>
-            </p>
+            </div>
             {isEditView && (
                 <div className="absolute top-0 right-0 bg-black p-2">
                     <ShowIcon className="w-[28px] h-[22px]" onClick={() => {}} />

@@ -29,14 +29,21 @@ export function useTonConnect(): {
       firstProofLoading.current = false;
     }
 
-    const payload = await backend.generatePayload();
-
-    if (payload) {
-      tonConnectUI.setConnectRequestParameters({
-        state: "ready",
-        value: payload,
-      });
-    } else {
+    try {
+      const payload = await backend.generatePayload();
+      if (payload) {
+        tonConnectUI.setConnectRequestParameters({
+          state: "ready",
+          value: payload,
+        });
+      } else {
+        // Allow connection without backend payload for basic wallet connection
+        console.warn("Backend payload unavailable, allowing basic connection");
+        tonConnectUI.setConnectRequestParameters(null);
+      }
+    } catch (error) {
+      console.error("Failed to generate payload:", error);
+      // Allow connection without backend payload for basic wallet connection
       tonConnectUI.setConnectRequestParameters(null);
     }
   }, [tonConnectUI, firstProofLoading]);
@@ -94,16 +101,18 @@ export function useTonConnect(): {
 
         if (!w.connectItems) {
           console.error("Connect items are still undefined after retries.");
-		  const accessToken = LSService.getTonAuthToken();
-		  if (!accessToken) {
-			tonConnectUI.disconnect();
-			return;
-		  }
-		  const checkResult = await backend.checkToken(accessToken);
-		  if (!checkResult) {
-			LSService.deleteTonAuthToken();
-			tonConnectUI.disconnect();
-		  }
+          // Don't disconnect if we don't have a valid token, just log the warning
+          const accessToken = LSService.getTonAuthToken();
+          if (accessToken) {
+            const checkResult = await backend.checkToken(accessToken);
+            if (!checkResult) {
+              console.warn("Invalid token, clearing stored token");
+              LSService.deleteTonAuthToken();
+            }
+          } else {
+            console.warn("No stored auth token found");
+          }
+          // Don't automatically disconnect - let the user remain connected for basic operations
           return;
         }
 
