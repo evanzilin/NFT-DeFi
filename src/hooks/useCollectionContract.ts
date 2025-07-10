@@ -22,7 +22,7 @@ import { BuyerProfile } from "@/contracts/SimpleNftMasterV2/tact_BuyerProfile";
 
 export const requestProfilePrice = "0.025";
 export const minCollectionItemPrice = "0.02";
-export const whitelistActionPrice = "0.01";
+export const whitelistActionPrice = "0.006";
 
 export function useCollectionContract() {
   const { client } = useTonClient();
@@ -53,6 +53,32 @@ export function useCollectionContract() {
   const getNftAddressByIndex = (address: string, index: number) => {
     return customCollection(address)?.getGetNftAddressByIndex(BigInt(index));
   };
+
+  const withdrawEstimate = async (collection: string, addressTo: string) => {
+    const contract = SimpleNftCollectionV2.fromAddress(Address.parse(collection));
+    const opened = client?.open(
+      contract
+    ) as OpenedContract<SimpleNftCollectionV2>;
+    if (!opened) {
+      return false;
+    }
+    try {
+      await opened?.send(
+        sender,
+        {
+          value: toNano(requestProfilePrice),
+        },
+        {
+          $$type:"Withdraw",
+          to: Address.parse(addressTo)
+        }
+      );
+      return true;
+    } catch (e) {
+      console.log(e);
+      return false;
+    }
+  }
 
   const getCollectionData = (address: string) => {
     return customCollection(address)?.getGetCollectionData();
@@ -222,6 +248,7 @@ export function useCollectionContract() {
     requestProfile,
     updateWhitelist,
     updateWhitelistMultiple,
-    mint,
+    withdrawEstimate,
+    mint
   };
 }

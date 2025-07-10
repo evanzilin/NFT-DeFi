@@ -55,6 +55,10 @@ export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
           autoHideDuration: 1000,
         });
         await sleep(10000);
+        await backend.refreshCollectionWhitelist({
+          collection,
+          profiles: wallets
+        });
         fetchWhitelist();
       }
     } catch (error) {

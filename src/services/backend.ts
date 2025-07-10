@@ -29,6 +29,11 @@ export interface RoyaltyParams {
   destination: string;
 }
 
+export interface WhitelistRefreshData {
+  collection: string;
+  profiles: string[];
+}
+
 export interface OwnerFileItem {
   id: number;
   url: string;
@@ -527,6 +532,19 @@ class BackendService {
         .catch((e) => {
           console.log(e);
           resolve([]); // Если ошибка — возвращаем null
+        });
+    });
+  }
+
+  public async refreshCollectionWhitelist (data: WhitelistRefreshData): Promise<WalletListItem[]> {
+    return new Promise((resolve) => {
+      this.post(`/collection/massupdate`, data, "POST")
+        .then((result) => {
+          resolve(result.whitelist || []);
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve([]); // On error null
         });
     });
   }
