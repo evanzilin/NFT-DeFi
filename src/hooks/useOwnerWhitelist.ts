@@ -83,6 +83,10 @@ export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
       setIsLoading(true);
       const response = await updateWhitelistMultiple(wallets, collection, false);
       console.log(response, "response");
+      await backend.refreshCollectionWhitelist({
+          collection,
+          profiles: wallets
+       });
       fetchWhitelist();
     } catch (error) {
       console.error("Error removing whitelist:", error);

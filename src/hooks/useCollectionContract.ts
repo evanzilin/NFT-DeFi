@@ -156,7 +156,7 @@ export function useCollectionContract() {
       Address.parse(collection)
     );
     const addressesCell = makeSnakeAddressCellPerOne (wallets.map(w => Address.parse(w)));
-    const value = String((Number(whitelistActionPrice) * wallets.length) + 1)
+    const value = String((Number(whitelistActionPrice) * wallets.length) + 0.05)
     const opened = client?.open(
       contract
     ) as OpenedContract<SimpleNftCollectionV2>;
