@@ -22,7 +22,7 @@ import { BuyerProfile } from "@/contracts/SimpleNftMasterV2/tact_BuyerProfile";
 
 export const requestProfilePrice = "0.025";
 export const minCollectionItemPrice = "0.02";
-export const whitelistActionPrice = "0.006";
+export const whitelistActionPrice = "0.009";
 
 export function useCollectionContract() {
   const { client } = useTonClient();
@@ -156,7 +156,8 @@ export function useCollectionContract() {
       Address.parse(collection)
     );
     const addressesCell = makeSnakeAddressCellPerOne (wallets.map(w => Address.parse(w)));
-    const value = String((Number(whitelistActionPrice) * wallets.length) + 0.05)
+    const total = (Number(whitelistActionPrice) * wallets.length) + 0.05;
+    const value = total.toFixed(7);
     const opened = client?.open(
       contract
     ) as OpenedContract<SimpleNftCollectionV2>;
