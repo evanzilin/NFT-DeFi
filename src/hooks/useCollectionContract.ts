@@ -22,7 +22,7 @@ import { BuyerProfile } from "@/contracts/SimpleNftMasterV2/tact_BuyerProfile";
 
 export const requestProfilePrice = "0.025";
 export const minCollectionItemPrice = "0.02";
-export const whitelistActionPrice = "0.009";
+export const whitelistActionPrice = "0.006";
 
 export function useCollectionContract() {
   const { client } = useTonClient();

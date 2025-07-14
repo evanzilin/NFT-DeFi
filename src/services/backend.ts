@@ -120,11 +120,33 @@ class BackendService {
     return BackendService.instance;
   }
 
-  private async get(path: string): Promise<any> {
+  private async get(
+    path: string,
+    params?: Record<string, string | number | boolean | number[]>
+  ): Promise<any> {
+    let endpoint = `${BACKEND_URL}${path}`;
+    // attaching params
+    if (params) {
+      const queryParams = new URLSearchParams();
+
+      for (const [key, value] of Object.entries(params)) {
+        if (value === undefined || value === "undefined") {
+          continue;
+        }
+        if (Array.isArray(value)) {
+          value.forEach((item) => {
+            queryParams.append(`${key}[]`, String(item));
+          });
+        } else {
+          queryParams.append(key, String(value));
+        }
+      }
+
+      // add params to URL
+      endpoint += `?${queryParams.toString()}`;
+    }
     return new Promise(async (resolve, reject) => {
       try {
-        const endpoint = `${BACKEND_URL}${path}`;
-
         const res = await fetch(endpoint, {
           method: "GET",
         });
@@ -327,7 +349,10 @@ class BackendService {
     });
   }
 
-  public async getOwnerData(address: string, view: 'owner' | 'user' = 'user'): Promise<OwnerData | null> {
+  public async getOwnerData(
+    address: string,
+    view: "owner" | "user" = "user"
+  ): Promise<OwnerData | null> {
     return new Promise((resolve) => {
       this.get(`owner/${address}/${view}`)
         .then((result) => {
@@ -521,11 +546,13 @@ class BackendService {
     });
   }
 
-  public async getCollectionWhitelist (
-    collection: string
+  public async getCollectionWhitelist(
+    collection: string,
+    limit = 0,
+    offset = 100
   ): Promise<WalletListItem[]> {
     return new Promise((resolve) => {
-      this.get(`collection/whitelist/${collection}`)
+      this.get(`collection/whitelist/${collection}`, { limit, offset })
         .then((result) => {
           resolve(result);
         })
@@ -536,7 +563,9 @@ class BackendService {
     });
   }
 
-  public async refreshCollectionWhitelist (data: WhitelistRefreshData): Promise<WalletListItem[]> {
+  public async refreshCollectionWhitelist(
+    data: WhitelistRefreshData
+  ): Promise<WalletListItem[]> {
     return new Promise((resolve) => {
       this.post(`/collection/massupdate`, data, "POST")
         .then((result) => {
