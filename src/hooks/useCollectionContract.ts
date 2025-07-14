@@ -176,8 +176,17 @@ export function useCollectionContract() {
         }
       );
       return true;
-    } catch (e) {
+    } catch (e: any) {
       console.log(e);
+      // Check for specific error messages that indicate user cancellation
+      if (e?.message?.includes('cancelled') || 
+          e?.message?.includes('rejected') || 
+          e?.message?.includes('denied') ||
+          e?.name === 'UserRejectsError' ||
+          e?.code === 4001) {
+        // User specifically cancelled the transaction
+        throw new Error('Transaction was cancelled by user');
+      }
       return false;
     }
   };

@@ -22,7 +22,6 @@ export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
     
     try {
       const whitelist = await backend.getCollectionWhitelist(collection);
-      console.log(whitelist, "whitelist");
       setWhitelistItems(whitelist);
     } catch (error) {
       console.error("Error fetching whitelist:", error);
@@ -44,25 +43,67 @@ export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
       });
       return;
     }
-    console.log(wallets, "wallets");
+    
+    setIsLoading(true);
+    
     try {
       const response = await updateWhitelistMultiple(wallets, collection, true);
-      setIsLoading(true);
       console.log(response, "response");
+      
       if (response) {
-        snackbar.enqueueSnackbar("Whitelist added successfully", {
-          variant: "success",
-          autoHideDuration: 1000,
+        snackbar.enqueueSnackbar("Transaction sent successfully", {
+          variant: "info",
+          autoHideDuration: 2000,
         });
+        
+        // Wait for transaction to be processed
         await sleep(10000);
-        await backend.refreshCollectionWhitelist({
-          collection,
-          profiles: wallets
+        
+        try {
+          const whitelist = await backend.refreshCollectionWhitelist({
+            collection,
+            profiles: wallets
+          });
+          console.log(whitelist, "whitelist");
+          
+          // Verify the transaction was actually successful by checking if whitelist changed
+          const currentWhitelist = await backend.getCollectionWhitelist(collection);
+          const newWallets = wallets.filter(wallet => 
+            currentWhitelist.some(item => item.wallet === wallet)
+          );
+          
+          if (newWallets.length > 0) {
+            snackbar.enqueueSnackbar("Whitelist updated successfully", {
+              variant: "success",
+              autoHideDuration: 2000,
+            });
+          } else {
+            snackbar.enqueueSnackbar("Transaction may have been cancelled or failed", {
+              variant: "warning",
+              autoHideDuration: 3000,
+            });
+          }
+          
+          fetchWhitelist();
+        } catch (refreshError) {
+          console.error("Error refreshing whitelist:", refreshError);
+          snackbar.enqueueSnackbar("Error verifying transaction. Please refresh manually.", {
+            variant: "warning",
+            autoHideDuration: 3000,
+          });
+        }
+      } else {
+        snackbar.enqueueSnackbar("Transaction failed to send", {
+          variant: "error",
+          autoHideDuration: 2000,
         });
-        fetchWhitelist();
       }
     } catch (error) {
       console.error("Error adding whitelist:", error);
+      snackbar.enqueueSnackbar("Transaction was cancelled or failed", {
+        variant: "error",
+        autoHideDuration: 2000,
+      });
     } finally {
       setIsLoading(false);
     }
@@ -79,8 +120,10 @@ export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
       });
       return;
     }
+    
+    setIsLoading(true);
+    
     try {
-      setIsLoading(true);
       const response = await updateWhitelistMultiple(wallets, collection, false);
       console.log(response, "response");
       await backend.refreshCollectionWhitelist({
@@ -88,8 +131,13 @@ export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
           profiles: wallets
        });
       fetchWhitelist();
+
     } catch (error) {
       console.error("Error removing whitelist:", error);
+      snackbar.enqueueSnackbar("Transaction was cancelled or failed", {
+        variant: "error",
+        autoHideDuration: 2000,
+      });
     } finally {
       setIsLoading(false);
     }

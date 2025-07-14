@@ -58,7 +58,6 @@ export function useCollectionMetadata(collectionUrl?: string, itemUrl?: string) 
           checkIpfsUrl(itemData?.image),
         ]);
 
-        console.log(bgValid, iconValid, nftValid, "bgValid, iconValid, nftValid");
         setLoading({
           background: !bgValid,
           image: !iconValid,

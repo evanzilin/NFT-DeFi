@@ -34,7 +34,6 @@ export default function NFTMintPage() {
 
       try {
         const collectionData = await backend.getCollectionData(cleanCollection);
-        console.log(collectionData);
         setCollectionInfo(collectionData);
       } catch (err) {
         setError(err instanceof Error ? err : new Error("Failed to fetch collection data"));

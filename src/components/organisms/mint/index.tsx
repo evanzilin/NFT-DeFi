@@ -75,7 +75,7 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
       { isLoading && (
         <LoadingStatus 
           status="loading" 
-          text={isMinting ? loadingData[0].text : loadingData[1].text} 
+          text={loadingData[1].text} 
         />
       )}
       <div

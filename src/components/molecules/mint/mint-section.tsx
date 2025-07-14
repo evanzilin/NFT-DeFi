@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { videoPack } from "@/components/utils/videoPack";
 import WhitelistButton from "@/components/atomics/whitelist-button";
 import MintButton from "@/components/atomics/mint-button";
+import ButtonSkeleton from "@/components/atomics/button-skeleton";
 import {
   CollectionStats,
   CollectionMediaLoadingState,
@@ -35,6 +36,7 @@ interface MintSectionProps {
   isMintingAllowed: boolean;
   whitelistStatus: WhitelistStatusReturn;
 }
+
 const MintSection = ({
   isOwnerView,
   loading,
@@ -74,7 +76,50 @@ const MintSection = ({
     setShowWalletConnectionModal(false);
   };
 
-  console.log(userProfile, "userProfile");
+  // Determine which button to show based on whitelist status
+  const renderButton = () => {
+    // Show loading skeleton while whitelist status is being determined
+    if (stats.enable_whitelist && isWhitelisted === null) {
+      return (
+        <div className="w-[60%] opacity-0 animate-fade-in">
+          <ButtonSkeleton className="w-full" />
+        </div>
+      );
+    }
+
+    // Show whitelist button if whitelist is enabled and user is not whitelisted
+    if (stats.enable_whitelist && !isWhitelisted) {
+      return (
+        <div className="w-[60%] opacity-0 animate-fade-in">
+          <WhitelistButton
+            className="w-full"
+            tonPrice={tonPrice ?? 0}
+            price={Number(requestProfilePrice)}
+            onClick={requestProfile}
+            isLoading={isLoadingProfile}
+            isApplied={userProfile?.is_deployed ?? false}
+          />
+        </div>
+      );
+    }
+
+    // Show mint button for all other cases
+    return (
+      <div className="w-[60%] opacity-0 animate-fade-in">
+        <MintButton
+          className="w-full"
+          isSbt={stats.is_sbt}
+          tonPrice={tonPrice || 0}
+          price={stats.price}
+          onClick={() =>
+            mintNft(userProfile ? userProfile.profile_address : null)
+          }
+          isLoading={isMinting}
+          isDisabled={!isMintingAllowed}
+        />
+      </div>
+    );
+  };
 
   return (
     <>
@@ -102,28 +147,7 @@ const MintSection = ({
                 <img src="/assets/avatar-bg.png" alt="avatar" />
               </div>
             </div>
-            {stats.enable_whitelist && !isWhitelisted ? (
-              <WhitelistButton
-                className="w-[60%]"
-                tonPrice={tonPrice ?? 0}
-                price={Number(requestProfilePrice)}
-                onClick={requestProfile}
-                isLoading={isLoadingProfile}
-                isApplied={userProfile?.is_deployed ?? false}
-              />
-            ) : (
-              <MintButton
-                className="w-[60%]"
-                isSbt={stats.is_sbt}
-                tonPrice={tonPrice || 0}
-                price={stats.price}
-                onClick={() =>
-                  mintNft(userProfile ? userProfile.profile_address : null)
-                }
-                isLoading={isMinting}
-                isDisabled={!isMintingAllowed}
-              />
-            )}
+            {renderButton()}
           </div>
         ) : (
           <div className="h-[310px] flex flex-col items-center justify-center pt-[183px] opacity-100 transition-all duration-500 ease-in-out">
