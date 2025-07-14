@@ -76,9 +76,7 @@ const MintSection = ({
     setShowWalletConnectionModal(false);
   };
 
-  // Determine which button to show based on whitelist status
   const renderButton = () => {
-    // Show loading skeleton while whitelist status is being determined
     if (stats.enable_whitelist && isWhitelisted === null) {
       return (
         <div className="w-[60%] opacity-0 animate-fade-in">
@@ -87,7 +85,6 @@ const MintSection = ({
       );
     }
 
-    // Show whitelist button if whitelist is enabled and user is not whitelisted
     if (stats.enable_whitelist && !isWhitelisted) {
       return (
         <div className="w-[60%] opacity-0 animate-fade-in">
@@ -103,7 +100,6 @@ const MintSection = ({
       );
     }
 
-    // Show mint button for all other cases
     return (
       <div className="w-[60%] opacity-0 animate-fade-in">
         <MintButton
