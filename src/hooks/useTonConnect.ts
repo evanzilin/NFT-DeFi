@@ -8,6 +8,7 @@ import { LSService } from "@/services/storage";
 import { TonClient } from '@ton/ton';
 import { fromNano } from '@ton/core';
 import { defaultEndpoint } from "@/config";
+import { sleep } from "../utils/common";
 
 export function useTonConnect(): {
   sender: Sender;
@@ -70,6 +71,9 @@ export function useTonConnect(): {
       });
       const balance = await client.getBalance(Address.parse(wallet.account.address));
       const balanceStr = fromNano(balance).toString();
+      
+      await sleep(500);
+      
       setBalance(balanceStr);
       return balanceStr;
     } catch (error: any) {
