@@ -3,18 +3,13 @@ import { useState } from "react";
 import CollapsibleGroup from "@/components/atomics/collapsible-group";
 import TabSwitcher from "@/components/atomics/tab-switcher";
 import WhitelistEligible from "../white-list/eligible";
-import WhitelistRequest from "../white-list/request";
-import WhitelistListed from "../white-list/listed";
+import WhitelistManager from "../white-list/whitelist-manager";
 import {  WalletListItem } from "@/services/backend";
-import { useOwnerWhitelist } from "@/hooks/useOwnerWhitelist";
-
-
 
 interface UseOwnerWhitelistProps {
   isLoading: boolean;
   whitelistItems: WalletListItem[];
-  addWhitelist: (wallets: string[]) => void;
-  removeWhitelist: (wallets: string[]) => void;
+  manageWhitelist: (wallets: string[], isAdd: boolean) => void;
 }
 
 interface WhitelistSectionProps {
@@ -29,9 +24,8 @@ export default function WhitelistSection({
   const [activeTab, setActiveTab] = useState<
     "eligible" | "requests" | "listed"
   >("eligible");
-  const [search, setSearch] = useState("");
 
-  const { whitelistItems, addWhitelist, removeWhitelist, isLoading } = ownerWhitelist;
+  const { whitelistItems, manageWhitelist, isLoading } = ownerWhitelist;
   console.log(whitelistItems, "whitelistItems");
 
 
@@ -40,11 +34,6 @@ export default function WhitelistSection({
       isEditView={false}
       editTitle={"WHITELIST"}
       viewTitle={"WHITELIST"}
-      className={`${
-        whitelistItems.length > 0
-          ? "pointer-events-auto"
-          : "pointer-events-none"
-      }`}
       extendedViewClassName="w-full px-[30px] py-[15px] text-[30px] bg-black text-white"
       collapsedViewClassName="w-full px-[30px] py-[15px] text-[30px] bg-black text-white"
     >
@@ -57,18 +46,21 @@ export default function WhitelistSection({
         />
       )}
       {activeTab === "requests" && (
-        <WhitelistRequest
+        <WhitelistManager
           whiteListItems={whitelistItems.filter((item) => !item.is_whitelisted)}
           activeTab={activeTab}
-          addWhitelist={addWhitelist}
+          mode="add"
+          onWhitelistAction={manageWhitelist}
         />
       )}
 
       {activeTab === "listed" && (
-        <WhitelistListed
+        <WhitelistManager
           whiteListItems={whitelistItems.filter((item) => item.is_whitelisted)}
           activeTab={activeTab}
-          removeWhitelist={removeWhitelist}
+          mode="remove"
+          onWhitelistAction={manageWhitelist}
+          showTotalCount={true}
         />
       )}
     </CollapsibleGroup>

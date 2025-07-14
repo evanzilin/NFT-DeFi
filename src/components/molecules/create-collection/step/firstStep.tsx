@@ -27,7 +27,6 @@ export default function CreateCollectionFirstStep() {
     content: null,
   });
 
-  console.log(ipfsUrls, "ipfsUrls");
 
   const isAllUploaded = React.useMemo(() => {
     const { cover, icon, nft, content } = uploadedFiles;
@@ -46,8 +45,6 @@ export default function CreateCollectionFirstStep() {
       content: null,
     }
   );
-
-  // console.log("Urls:", ipfsUrl);
 
   const [isLoading, setIsLoading] = React.useState(false);
   const [isUploaded, setIsUploaded] = React.useState(false);
@@ -119,8 +116,6 @@ export default function CreateCollectionFirstStep() {
 
     try {
       const formData = new FormData();
-      // Add files in specific order
-      console.log(uploadedFiles);
       formData.append("cover", uploadedFiles.cover, "collectionBackgroundUrl");
       formData.append("icon", uploadedFiles.icon, "collectionPhotoUrl");
       formData.append("nft", uploadedFiles.nft, "itemPhotoUrl");

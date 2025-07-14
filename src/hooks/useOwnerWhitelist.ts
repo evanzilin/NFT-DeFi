@@ -21,7 +21,7 @@ export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
     if (!collection) return;
     
     try {
-      const whitelist = await backend.getCollectionWhitelist(collection);
+      const whitelist = await backend.getCollectionWhitelist(collection, 1000, 0);
       setWhitelistItems(whitelist);
     } catch (error) {
       console.error("Error fetching whitelist:", error);
@@ -44,10 +44,9 @@ export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
       return;
     }
     
-    setIsLoading(true);
-    
     try {
       const response = await updateWhitelistMultiple(wallets, collection, isAdd);
+      setIsLoading(true);
       console.log(response, "response");
       
       if (response) {
@@ -64,24 +63,6 @@ export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
             profiles: wallets
           });
           console.log(whitelist, "whitelist");
-          
-          const currentWhitelist = await backend.getCollectionWhitelist(collection);
-          const verifiedWallets = wallets.filter(wallet => {
-            const isInWhitelist = currentWhitelist.some(item => item.wallet === wallet);
-            return isAdd ? isInWhitelist : !isInWhitelist;
-          });
-          
-          if (verifiedWallets.length > 0) {
-            snackbar.enqueueSnackbar("Whitelist updated successfully", {
-              variant: "success",
-              autoHideDuration: 2000,
-            });
-          } else {
-            snackbar.enqueueSnackbar("Transaction may have been cancelled or failed", {
-              variant: "warning",
-              autoHideDuration: 3000,
-            });
-          }
           
           fetchWhitelist();
         } catch (refreshError) {
@@ -108,13 +89,8 @@ export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
     }
   };
 
-  const addWhitelist = (wallets: string[]) => manageWhitelist(wallets, true);
-  const removeWhitelist = (wallets: string[]) => manageWhitelist(wallets, false);
-
   return {
     whitelistItems,
-    addWhitelist,
-    removeWhitelist,
     manageWhitelist,
     isLoading,
   };

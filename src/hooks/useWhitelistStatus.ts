@@ -82,13 +82,11 @@ export function useWhitelistStatus({
       });
       return;
     }
-    setIsLoadingProfile(true);
     const result = await requestProfile(collection);
-    console.log(result, "result");
+    setIsLoadingProfile(true);
     if (result) {
       await sleep(10000);
       const updatedProfile = await backend.getUserCollectionProfile(wallet, collection);
-      console.log(updatedProfile, "updatedProfile");
       setUserProfile(updatedProfile);
       setIsLoadingProfile(false);
       if (updatedProfile && updatedProfile.is_deployed) {

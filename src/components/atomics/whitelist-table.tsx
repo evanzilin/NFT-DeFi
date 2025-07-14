@@ -26,7 +26,7 @@ const WhitelistTable = ({
   return (
     <div>
       {whitelist.map((list, index) => (
-        <div key={index} className="flex items-center gap-2 px-1 text-[16px] font-spline-sans-mono py-[10px]">
+        <div key={index} className="flex items-center gap-2 text-[16px] font-spline-sans-mono py-[10px]">
           {showCheckbox && (
             <div
               className={`relative w-[24px] h-[24px] pointer-events-auto cursor-pointer border-2 rounded-sm flex items-center justify-center transition-all duration-200 `}

@@ -86,7 +86,6 @@ export default function ThirdStep() {
                 user_item_limit: 0
             }
 
-            console.log(dataToSend, 'dataToSend');  
 
             interface MintResult {
                 success: boolean;
@@ -96,7 +95,6 @@ export default function ThirdStep() {
             const result = await masterContract.mintCollection(dataToSend) as MintResult;
             setCollectionAddress(result.address || null);
             setIsMinting(true);
-            console.log(result, 'result');
 
             if (result.success && result.address) {
                 const maxAttempts = 24;
@@ -104,7 +102,6 @@ export default function ThirdStep() {
 
                 while (attempts < maxAttempts) {
                     const isDeployed = await backend.getDeployStatus(result.address);
-                    console.log(`Deployment check attempt ${attempts + 1}:`, isDeployed);
 
                     if (isDeployed) {
                        setShowSuccessMessage(true);
