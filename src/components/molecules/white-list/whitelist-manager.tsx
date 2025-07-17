@@ -12,6 +12,7 @@ interface WhitelistManagerProps {
   mode: "add" | "remove";
   onWhitelistAction: (wallets: string[], isAdd: boolean) => void;
   showTotalCount?: boolean;
+  preSelectedWallets?: Set<string>;
 }
 
 const WhitelistManager = ({
@@ -20,13 +21,20 @@ const WhitelistManager = ({
   mode,
   onWhitelistAction,
   showTotalCount,
+  preSelectedWallets,
 }: WhitelistManagerProps) => {
-  const [selectedWallets, setSelectedWallets] = useState<Set<string>>(new Set());
+  const [selectedWallets, setSelectedWallets] = useState<Set<string>>(preSelectedWallets || new Set());
   const [isAllSelected, setIsAllSelected] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [itemsPerPage] = useState(10); 
   const [currentItemsShown, setCurrentItemsShown] = useState(0);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
+
+  useEffect(() => {
+    if (preSelectedWallets) {
+      setSelectedWallets(preSelectedWallets);
+    }
+  }, [preSelectedWallets]);
 
   const filteredWhitelistItems = useMemo(() => {
     let filtered = whiteListItems;

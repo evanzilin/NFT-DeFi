@@ -23,6 +23,12 @@ const WhitelistTable = ({
     console.log("clicked", wallet);
     toggleSelect(wallet);
   };
+
+  const handleRemove = (wallet: string) => {
+    console.log("removing", wallet);
+    toggleSelect(wallet);
+  };
+
   return (
     <div>
       {whitelist.map((list, index) => (
@@ -50,7 +56,8 @@ const WhitelistTable = ({
             <MinusButton 
               className="text-primary-red text-[20px] font-bold hover:cursor-pointer" 
               color="#FF0000"
-              />
+              onClick={() => handleRemove(list.wallet)}
+            />
           )}
         </div>
       ))}

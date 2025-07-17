@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import CollapsibleGroup from "@/components/atomics/collapsible-group";
 import TabSwitcher from "@/components/atomics/tab-switcher";
 import WhitelistEligible from "../white-list/eligible";
@@ -24,10 +24,28 @@ export default function WhitelistSection({
   const [activeTab, setActiveTab] = useState<
     "eligible" | "requests" | "listed"
   >("eligible");
+  const [preSelectedWallets, setPreSelectedWallets] = useState<Set<string>>(new Set());
+  const requestsManagerRef = useRef<{ selectWallets: (wallets: string[]) => void }>();
 
   const { whitelistItems, manageWhitelist, isLoading } = ownerWhitelist;
   console.log(whitelistItems, "whitelistItems");
 
+  useEffect(() => {
+    if (activeTab !== "requests") {
+      setPreSelectedWallets(new Set());
+    }
+  }, [activeTab]);
+
+  const handleSyncWithRequests = (eligibleWallets: string[]) => {
+    const requestItems = whitelistItems.filter(item => !item.is_whitelisted);
+    
+    const matchingWallets = requestItems
+      .filter(item => eligibleWallets.includes(item.wallet))
+      .map(item => item.wallet);
+    
+    setPreSelectedWallets(new Set(matchingWallets));
+    setActiveTab("requests");
+  };
 
   return (
     <CollapsibleGroup
@@ -43,6 +61,7 @@ export default function WhitelistSection({
         <WhitelistEligible
           whiteListItems={whitelistItems.filter((item) => item.is_whitelisted)}
           activeTab={activeTab}
+          onSyncWithRequests={handleSyncWithRequests}
         />
       )}
       {activeTab === "requests" && (
@@ -51,6 +70,7 @@ export default function WhitelistSection({
           activeTab={activeTab}
           mode="add"
           onWhitelistAction={manageWhitelist}
+          preSelectedWallets={preSelectedWallets}
         />
       )}
 
