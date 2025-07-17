@@ -59,7 +59,7 @@ export default function WhitelistSection({
 
       {activeTab === "eligible" && (
         <WhitelistEligible
-          whiteListItems={whitelistItems.filter((item) => item.is_whitelisted)}
+          whiteListItems={ []}
           activeTab={activeTab}
           onSyncWithRequests={handleSyncWithRequests}
         />
