@@ -25,6 +25,7 @@ export default function WhitelistSection({
     "eligible" | "requests" | "listed"
   >("eligible");
   const [preSelectedWallets, setPreSelectedWallets] = useState<Set<string>>(new Set());
+  const [eligibleItems, setEligibleItems] = useState<WalletListItem[]>([]);
   const requestsManagerRef = useRef<{ selectWallets: (wallets: string[]) => void }>();
 
   const { whitelistItems, manageWhitelist, isLoading } = ownerWhitelist;
@@ -35,6 +36,10 @@ export default function WhitelistSection({
       setPreSelectedWallets(new Set());
     }
   }, [activeTab]);
+
+  const handleEligibleItemsChange = (items: WalletListItem[]) => {
+    setEligibleItems(items);
+  };
 
   const handleSyncWithRequests = (eligibleWallets: string[]) => {
     const requestItems = whitelistItems.filter(item => !item.is_whitelisted);
@@ -59,9 +64,10 @@ export default function WhitelistSection({
 
       {activeTab === "eligible" && (
         <WhitelistEligible
-          whiteListItems={ []}
+          whiteListItems={eligibleItems}
           activeTab={activeTab}
           onSyncWithRequests={handleSyncWithRequests}
+          onEligibleItemsChange={handleEligibleItemsChange}
         />
       )}
       {activeTab === "requests" && (

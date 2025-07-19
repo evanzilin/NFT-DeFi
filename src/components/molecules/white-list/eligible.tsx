@@ -8,12 +8,14 @@ interface WhitelistEligibleProps {
   whiteListItems: WalletListItem[];
   activeTab: string;
   onSyncWithRequests?: (eligibleWallets: string[]) => void;
+  onEligibleItemsChange?: (items: WalletListItem[]) => void;
 }
 
 const WhitelistEligible = ({
   whiteListItems,
   activeTab,
   onSyncWithRequests,
+  onEligibleItemsChange,
 }: WhitelistEligibleProps) => {
   const [eligibleItems, setEligibleItems] = useState<WalletListItem[]>(whiteListItems);
   const [searchTerm, setSearchTerm] = useState("");
@@ -26,6 +28,10 @@ const WhitelistEligible = ({
     setEligibleItems(whiteListItems);
     setCurrentItemsShown(Math.min(itemsPerPage, whiteListItems.length));
   }, [whiteListItems, itemsPerPage]);
+
+  useEffect(() => {
+    onEligibleItemsChange?.(eligibleItems);
+  }, [eligibleItems, onEligibleItemsChange]);
 
   const filteredItems = useMemo(() => {
     if (!searchTerm.trim()) {
@@ -54,21 +60,23 @@ const WhitelistEligible = ({
         const wallets = text
           .split('\n')
           .map(line => line.trim())
-          .filter(line => line.length > 0)
+          .filter(line => line.length > 0 && line.match(/^[A-Za-z0-9+/=_-]+$/)) // Basic validation for valid address format
           .map(wallet => ({
             wallet: wallet,
             profile: wallet,
             is_whitelisted: true,
           }));
 
-        const existingWallets = new Set(eligibleItems.map(item => item.wallet));
-        const newWallets = wallets.filter(item => !existingWallets.has(item.wallet));
-        
-        setEligibleItems(prev => [...prev, ...newWallets]);
-        setCurrentItemsShown(Math.min(itemsPerPage, eligibleItems.length + newWallets.length));
+        // Replace existing eligible items with new ones from the uploaded file
+        setEligibleItems(wallets);
+        setCurrentItemsShown(Math.min(itemsPerPage, wallets.length));
       }
     };
     reader.readAsText(file);
+    
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
   };
 
   const handleUploadClick = () => {
@@ -76,10 +84,15 @@ const WhitelistEligible = ({
   };
 
   const handleDeleteItem = (walletToDelete: string) => {
-    setEligibleItems(prev => prev.filter(item => item.wallet !== walletToDelete));
-    const newCount = eligibleItems.filter(item => item.wallet !== walletToDelete).length;
-    setCurrentItemsShown(Math.min(currentItemsShown, newCount));
+    setEligibleItems(prev => {
+      const filteredItems = prev.filter(item => item.wallet !== walletToDelete);
+      const newCount = Math.min(currentItemsShown, filteredItems.length);
+      setCurrentItemsShown(newCount);
+      return filteredItems;
+    });
   };
+
+
 
   const handleSyncWithRequests = () => {
     const eligibleWallets = eligibleItems.map(item => item.wallet);
@@ -105,13 +118,13 @@ const WhitelistEligible = ({
     <div className="w-full px-[30px] pt-[10px] text-center">
       <div className="flex justify-between gap-[18px]">
         <button 
-          className="flex flex-col items-center justify-center bg-primary-blue text-[20px] p-[10px] hover:opacity-80"
+          className="flex flex-col items-center justify-center bg-primary-blue text-[20px] p-[10px] hover:opacity-80 flex-1"
           onClick={handleUploadClick}
         >
           <span>UPLOAD ELIGIBLE LIST</span>
         </button>
         <button 
-          className="flex flex-col items-center justify-center bg-primary-blue text-[20px] p-[10px] hover:opacity-80"
+          className="flex flex-col items-center justify-center bg-primary-blue text-[20px] p-[10px] hover:opacity-80 flex-1"
           onClick={handleSyncWithRequests}
         >
           <span>SYNC WITH REQUESTS</span>
@@ -132,21 +145,35 @@ const WhitelistEligible = ({
         value={searchTerm}
         onChange={handleSearchChange}
       />
-      
-      <WhitelistTable
-        whitelist={displayedItems}
-        toggleSelect={handleDeleteItem}
-        selectedWallets={new Set()}
-        showCheckbox={activeTab !== "eligible"}
-        showRemove={activeTab === "eligible"}
-      />
 
-      {filteredItems.length > itemsPerPage && (
-        <LoadMoreButton 
-          isLoading={isLoadingMore} 
-          hasMore={hasMoreItems} 
-          onLoadMore={handleLoadMore} 
-        />
+      {eligibleItems.length === 0 ? (
+        <div className="text-center py-[40px] text-gray-400">
+          <p>No eligible wallets uploaded</p>
+          <p className="text-sm mt-2">Click "UPLOAD ELIGIBLE LIST" to add wallets from a text file</p>
+        </div>
+      ) : (
+        <>
+          <div className="text-center mb-4 text-gray-400">
+            Total eligible wallets: {eligibleItems.length}
+            {searchTerm && ` (${filteredItems.length} matching search)`}
+          </div>
+          
+          <WhitelistTable
+            whitelist={displayedItems}
+            toggleSelect={handleDeleteItem}
+            selectedWallets={new Set()}
+            showCheckbox={activeTab !== "eligible"}
+            showRemove={activeTab === "eligible"}
+          />
+
+          {filteredItems.length > itemsPerPage && (
+            <LoadMoreButton 
+              isLoading={isLoadingMore} 
+              hasMore={hasMoreItems} 
+              onLoadMore={handleLoadMore} 
+            />
+          )}
+        </>
       )}
     </div>
   );
