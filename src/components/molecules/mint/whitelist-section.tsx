@@ -49,7 +49,6 @@ export default function WhitelistSection({
   console.log(whitelistItems, "whitelistItems");
 
   useEffect(() => {
-    // Clean up invalid selections when whitelist data changes
     const requestWallets = whitelistItems
       .filter(item => !item.is_whitelisted)
       .map(item => item.wallet);
@@ -73,18 +72,17 @@ export default function WhitelistSection({
     });
   }, [whitelistItems]);
 
-  // Auto-switch tabs after successful whitelist operations
   useEffect(() => {
     if (showAddSuccessModal) {
-      // After adding wallets (from requests), switch to listed tab
       setActiveTab("listed");
+      setRequestsSelectedWallets(new Set());
     }
   }, [showAddSuccessModal]);
 
   useEffect(() => {
     if (showRemoveSuccessModal) {
-      // After removing wallets (from listed), switch to requests tab
       setActiveTab("requests");
+      setListedSelectedWallets(new Set());
     }
   }, [showRemoveSuccessModal]);
 
