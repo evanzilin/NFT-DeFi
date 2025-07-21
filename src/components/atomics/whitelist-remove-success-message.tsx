@@ -18,7 +18,7 @@ export default function WhitelistRemoveSuccessMessage({
   onClick,
 }: WhitelistRemoveSuccessMessageProps) {
   const displayText = walletCount === 1 ? (
-    `*${walletAddress}*`
+    `${walletAddress?.slice(0, 4)}...${walletAddress?.slice(-4)}`
   ) : (
     `${walletCount} WALLETS`
   );
