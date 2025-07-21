@@ -13,6 +13,7 @@ interface WhitelistManagerProps {
   onWhitelistAction: (wallets: string[], isAdd: boolean) => void;
   showTotalCount?: boolean;
   preSelectedWallets?: Set<string>;
+  onSelectionChange?: (selectedWallets: Set<string>) => void;
 }
 
 const WhitelistManager = ({
@@ -22,6 +23,7 @@ const WhitelistManager = ({
   onWhitelistAction,
   showTotalCount,
   preSelectedWallets,
+  onSelectionChange,
 }: WhitelistManagerProps) => {
   const [selectedWallets, setSelectedWallets] = useState<Set<string>>(preSelectedWallets || new Set());
   const [isAllSelected, setIsAllSelected] = useState(false);
@@ -35,6 +37,13 @@ const WhitelistManager = ({
       setSelectedWallets(preSelectedWallets);
     }
   }, [preSelectedWallets]);
+
+  // Notify parent component of selection changes
+  useEffect(() => {
+    if (onSelectionChange) {
+      onSelectionChange(selectedWallets);
+    }
+  }, [selectedWallets, onSelectionChange]);
 
   const filteredWhitelistItems = useMemo(() => {
     let filtered = whiteListItems;

@@ -167,8 +167,23 @@ export function useTonConnect(): {
               validUntil: Date.now() + 300000,
             });
             return; // Success, exit the retry loop
-          } catch (error) {
+          } catch (error: any) {
             console.error(`Transaction failed:`, error);
+            
+            // Check if this is a user cancellation
+            if (error?.message?.includes('cancelled') || 
+                error?.message?.includes('rejected') || 
+                error?.message?.includes('denied') ||
+                error?.message?.includes('User rejected') ||
+                error?.name === 'UserRejectsError' ||
+                error?.code === 4001 ||
+                error?.code === 300) {
+              // Re-throw cancellation errors so they can be handled upstream
+              throw new Error('Transaction was cancelled by user');
+            }
+            
+            // Re-throw all other errors as well
+            throw error;
           }
       },
       address: wallet?.account.address

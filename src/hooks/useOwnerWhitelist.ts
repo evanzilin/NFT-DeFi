@@ -16,6 +16,10 @@ export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
   const [whitelistItems, setWhitelistItems] = useState<WalletListItem[]>([]);
   const { updateWhitelistMultiple } = useCollectionContract();
   const [isLoading, setIsLoading] = useState(false);
+  const [showAddSuccessModal, setShowAddSuccessModal] = useState(false);
+  const [showRemoveSuccessModal, setShowRemoveSuccessModal] = useState(false);
+  const [lastProcessedWallets, setLastProcessedWallets] = useState<string[]>([]);
+  const [lastAction, setLastAction] = useState<'add' | 'remove' | null>(null);
 
   const fetchWhitelist = useCallback(async () => {
     if (!collection) return;
@@ -64,6 +68,15 @@ export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
           });
           console.log(whitelist, "whitelist");
           
+          setLastProcessedWallets(wallets);
+          setLastAction(isAdd ? 'add' : 'remove');
+          
+          if (isAdd) {
+            setShowAddSuccessModal(true);
+          } else {
+            setShowRemoveSuccessModal(true);
+          }
+          
           fetchWhitelist();
         } catch (refreshError) {
           console.error("Error refreshing whitelist:", refreshError);
@@ -78,20 +91,45 @@ export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
           autoHideDuration: 2000,
         });
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error(`Error ${isAdd ? 'adding' : 'removing'} whitelist:`, error);
-      snackbar.enqueueSnackbar("Transaction was cancelled or failed", {
-        variant: "error",
-        autoHideDuration: 2000,
-      });
+      
+      if (error?.message?.includes('cancelled by user')) {
+        snackbar.enqueueSnackbar("Transaction was cancelled", {
+          variant: "info",
+          autoHideDuration: 2000,
+        });
+      } else {
+        snackbar.enqueueSnackbar("Transaction failed", {
+          variant: "error",
+          autoHideDuration: 2000,
+        });
+      }
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const closeAddSuccessModal = () => {
+    setShowAddSuccessModal(false);
+    setLastProcessedWallets([]);
+    setLastAction(null);
+  };
+
+  const closeRemoveSuccessModal = () => {
+    setShowRemoveSuccessModal(false);
+    setLastProcessedWallets([]);
+    setLastAction(null);
   };
 
   return {
     whitelistItems,
     manageWhitelist,
     isLoading,
+    showAddSuccessModal,
+    showRemoveSuccessModal,
+    lastProcessedWallets,
+    closeAddSuccessModal,
+    closeRemoveSuccessModal,
   };
 }

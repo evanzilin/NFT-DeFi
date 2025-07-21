@@ -23,7 +23,7 @@ export default function SearchInput({className, placeholder, value, onChange}: S
                 placeholder={placeholder}
                 value={value || ""}
                 onChange={handleChange}
-                className='text-[#4E4E4E] placeholder-[#4E4E4E] text-[12px] bg-transparent outline-none font-archivo' 
+                className='w-full text-[#4E4E4E] placeholder-[#4E4E4E] text-[12px] bg-transparent outline-none font-archivo' 
             /> 
         </div>
     )
