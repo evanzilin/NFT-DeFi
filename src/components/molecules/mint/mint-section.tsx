@@ -77,7 +77,7 @@ const MintSection = ({
   };
 
   const renderButton = () => {
-    if (stats.enable_whitelist && isWhitelisted === null) {
+    if (stats.enable_whitelist && walletAddress && isWhitelisted === null) {
       return (
         <div className="w-[60%] opacity-0 animate-fade-in">
           <ButtonSkeleton className="w-full" />
@@ -85,7 +85,7 @@ const MintSection = ({
       );
     }
 
-    if (stats.enable_whitelist && !isWhitelisted) {
+    if (stats.enable_whitelist && walletAddress && !isWhitelisted) {
       return (
         <div className="w-[60%] opacity-0 animate-fade-in">
           <WhitelistButton
