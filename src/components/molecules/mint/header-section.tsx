@@ -4,6 +4,16 @@ import OwnerView from "@/components/atomics/owner-view";
 import ShareUrl from "@/components/atomics/share-url";
 import { CollectionStats, CollectionMediaLoadingState } from "@/types/collection";
 
+const formatRoyaltyPercentage = (royaltyPercent: number): string => {
+  const rounded = Math.round(royaltyPercent * 100) / 100;
+  
+  if (rounded === Math.floor(rounded)) {
+    return rounded.toString();
+  }
+  
+  return rounded.toFixed(2).replace(/\.?0+$/, '');
+};
+
 interface HeaderSectionProps {
   walletAddress: string;
   stats: CollectionStats;
@@ -60,7 +70,7 @@ const HeaderSection = ({
             </span>
           </div>
           <div className="text-[24px] text-[#6D6D6D]">
-            <span>ROYALTY: {royaltyPercent}%</span>
+            <span>ROYALTY: {formatRoyaltyPercentage(royaltyPercent)}%</span>
           </div>
         </div>
          {/* <div 

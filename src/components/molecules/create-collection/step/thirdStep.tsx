@@ -260,7 +260,10 @@ export default function ThirdStep() {
                         className="w-full bg-black"
                         collectionImage={collectionImage || ""}
                         collectionName={formData.collectionName}
-                        onClose={() => setShowSuccessMessage(false)}
+                        onClose={() => { 
+                            setShowSuccessMessage(false);
+                            navigate('/');
+                        }}
                         onClick={() => { navigate(`/collection/${collectionAddress}`) }}
                     />
                 </MotionModal>

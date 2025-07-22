@@ -90,9 +90,11 @@ export function useCollectionStats(
     
     try {
       const royaltyParams = await backend.getCollectionRoyaltyParams(collection);
-      setRoyaltyPercent(
-        ((royaltyParams?.numerator ?? 0) / (royaltyParams?.denominator ?? 1)) * 100
-      );
+      const numerator = royaltyParams?.numerator ?? 0;
+      const denominator = royaltyParams?.denominator ?? 1;
+      
+      const percentage = Math.round((numerator * 10000) / denominator) / 100;
+      setRoyaltyPercent(percentage);
     } catch (error) {
       console.error("Error fetching royalty:", error);
     }

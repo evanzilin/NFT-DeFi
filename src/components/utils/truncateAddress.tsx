@@ -12,7 +12,7 @@ const TruncateAddress = ({ address, className }: TruncateAddressProps) => {
     return(
         <div className={`flex ${className}`}>
             <div className="truncate">{firstPart}</div>
-            <div className="">{lastPart}</div>
+            <div>{lastPart}</div>
         </div>
     )
 }

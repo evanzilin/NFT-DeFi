@@ -17,11 +17,6 @@ export default function WhitelistRemoveSuccessMessage({
   onClose,
   onClick,
 }: WhitelistRemoveSuccessMessageProps) {
-  const displayText = walletCount === 1 ? (
-    `${walletAddress?.slice(0, 4)}...${walletAddress?.slice(-4)}`
-  ) : (
-    `${walletCount} WALLETS`
-  );
 
   return (
     <div className={`${className}`}>
@@ -41,13 +36,24 @@ export default function WhitelistRemoveSuccessMessage({
           <h1 className="text-[28px] text-white mb-[20px]">
             REMOVING FROM WHITELIST
           </h1>
-          <p className="text-[24px] text-white leading-[1.2] break-words break-all">
-            YOU HAVE <span className="text-[#FF0000]">REMOVED </span>
-            <span className="text-[#FF0000]">
-              {displayText}
-            </span> FROM
-            THE WHITELIST!
-          </p>
+          {walletCount === 1 ? (
+            <div className="max-w-[100%] text-[24px] text-white leading-[1.2]">
+              <p>YOU HAVE <span className="text-[#FF0000]">REMOVED</span></p>
+              <TruncateAddress 
+                address={walletAddress ?? ""} 
+                className={`truncate flex-1 text-[#FF0000]`} 
+              />   
+              <p>FROM THE WHITELIST!</p>
+            </div>
+          ) : (
+            <p className="text-[24px] text-white leading-[1.2] break-words break-all w-full">
+              YOU HAVE <span className="text-[#FF0000]">REMOVED </span>
+              <span className="text-[#FF0000]">
+                <br /> {walletCount} WALLETS <br />
+              </span> FROM
+              THE WHITELIST!
+            </p>
+          )}
           <div className="pt-[30px] w-full">
             <Button
               className="w-full custom-aspect-320-63 text-[24px] hover:cursor-pointer hover:scale-105 transition-transform duration-300 ease-in-out"
