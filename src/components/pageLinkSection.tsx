@@ -15,7 +15,7 @@ const PageLinkSection = (props: UrlItem) => {
         </div>
         {props.description ? (
           <div className="blockInnerItem">
-            <p>{props.description}</p>
+            <p className="whitespace-pre-wrap">{props.description}</p>
           </div>
         ) : null}
       </div>

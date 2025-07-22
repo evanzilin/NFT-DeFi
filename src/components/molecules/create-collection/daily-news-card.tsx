@@ -13,7 +13,7 @@ export default function DailyNewsCard({ title, description, image, className }: 
                 <img src={image} alt={title} />
             </div>
             <h1 className='font-silkscreen pt-[10px] text-[14px] text-white'>{title}</h1>
-            <p className='pt-[20px] font-spline-sans-mono text-[10px] text-[#757575]'>{description}</p>
+            <p className='pt-[20px] font-spline-sans-mono text-[10px] text-[#757575] whitespace-pre-wrap'>{description}</p>
         </div>
     )
 }

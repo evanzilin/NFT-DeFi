@@ -56,7 +56,7 @@ export const ConfirmModal = ({ onClose, onApply, item, title }: ConfirmModalProp
                     videoPack(isIOS, metaData.image, setIsVideoLoaded)
                 }
                 <div className="flex flex-col w-full text-[15px] p-[20px] text-white">
-                    <p>{metaData.description ? linkify(metaData.description) : ''}</p>
+                    <p className="whitespace-pre-wrap">{metaData.description ? linkify(metaData.description) : ''}</p>
                 </div>
 
                 <div className="flex justify-center items-center pb-[50px]">

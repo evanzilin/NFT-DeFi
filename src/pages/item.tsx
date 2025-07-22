@@ -87,7 +87,7 @@ const SingleItemPage = () => {
         <div className="snftContent">
           <Section>
             <h2>{nftContent?.name}</h2>
-            <p>{nftContent?.description}</p>
+            <p className="whitespace-pre-wrap">{nftContent?.description}</p>
             <p>Collection: {itemInfo?.collection_address}</p>
             <img src={nftContent?.image} />
           </Section>

@@ -50,7 +50,7 @@ export function useCollectionStats(
   const [errorMessage, setErrorMessage] = useState("");
   const [royaltyPercent, setRoyaltyPercent] = useState<number | null>(null);
 
-  const { isConnected } = useWallet();
+  const { isConnected, walletAddress } = useWallet();
   const { mint } = useCollectionContract();
 
   const [state, setState] = useState({
@@ -112,6 +112,16 @@ export function useCollectionStats(
     }
   }, [isConnected]);
 
+  // Set default owner view if user is the owner of the collection
+  useEffect(() => {
+    if (walletAddress && collectionInfo?.owner) {
+      const isOwner = walletAddress === collectionInfo.owner;
+      setState(prev => ({ 
+        ...prev, 
+        isOwnerView: isOwner 
+      }));
+    }
+  }, [walletAddress, collectionInfo?.owner]);
 
   const stats = useMemo<CollectionStats>(
     () => ({
