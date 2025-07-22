@@ -549,10 +549,18 @@ class BackendService {
   public async getCollectionWhitelist(
     collection: string,
     limit = 0,
-    offset = 100
+    offset = 100,
+    whitelisted?: boolean
   ): Promise<WalletListItem[]> {
     return new Promise((resolve) => {
-      this.get(`collection/whitelist/${collection}`, { limit, offset })
+      let query: { limit: number; offset: number; whitelisted?: string } = {
+        limit,
+        offset,
+      };
+      if (whitelisted !== undefined) {
+        query = { ...query, whitelisted: String(whitelisted) };
+      }
+      this.get(`collection/whitelist/${collection}`, query)
         .then((result) => {
           resolve(result);
         })
