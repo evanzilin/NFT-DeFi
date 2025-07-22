@@ -86,7 +86,18 @@ export function useWhitelistStatus({
     setIsLoadingProfile(true);
     if (result) {
       await sleep(10000);
-      const updatedProfile = await backend.getUserCollectionProfile(wallet, collection);
+      let updatedProfile = await backend.getUserCollectionProfile(wallet, collection);
+      console.log("1st updation:", updatedProfile);
+      if (!updatedProfile || updatedProfile.is_deployed === false) {
+         await sleep(10000);
+         updatedProfile = await backend.getUserCollectionProfile(wallet, collection);
+          console.log("2nd updation:", updatedProfile);
+      }
+      if (!updatedProfile || updatedProfile.is_deployed === false) {
+         await sleep(10000);
+         updatedProfile = await backend.getUserCollectionProfile(wallet, collection);
+          console.log("3rd updation:", updatedProfile);
+      }
       setUserProfile(updatedProfile);
       setIsLoadingProfile(false);
       if (updatedProfile && updatedProfile.is_deployed) {
