@@ -43,7 +43,7 @@ const InfoSection = ({ stats, collection }: InfoSectionProps) => {
 
       <div className="flex flex-col">
         <span className="text-[24px]">DESCRIPTION:</span>
-        <p className="font-spline-sans-mono text-[13px] text-[#757575] whitespace-pre-wrap">
+        <p className="font-spline-sans-mono text-[13px] text-[#757575]  break-words whitespace-pre-wrap">
           {linkify(stats.description)}
         </p>
       </div>
