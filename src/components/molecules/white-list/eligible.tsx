@@ -21,13 +21,17 @@ const WhitelistEligible = ({
   const [searchTerm, setSearchTerm] = useState("");
   const [itemsPerPage] = useState(10);
   const [currentItemsShown, setCurrentItemsShown] = useState(Math.min(itemsPerPage, whiteListItems.length));
+  const [hasInitialized, setHasInitialized] = useState(false);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    setEligibleItems(whiteListItems);
-    setCurrentItemsShown(Math.min(itemsPerPage, whiteListItems.length));
-  }, [whiteListItems, itemsPerPage]);
+    if (!hasInitialized) {
+      setEligibleItems(whiteListItems);
+      setCurrentItemsShown(Math.min(itemsPerPage, whiteListItems.length));
+      setHasInitialized(true);
+    }
+  }, [whiteListItems, itemsPerPage, hasInitialized]);
 
   useEffect(() => {
     onEligibleItemsChange?.(eligibleItems);
@@ -49,6 +53,19 @@ const WhitelistEligible = ({
     return filteredItems.slice(0, currentItemsShown);
   }, [filteredItems, currentItemsShown]);
 
+  useEffect(() => {
+    setCurrentItemsShown(prev => {
+      const maxItems = filteredItems.length;
+      if (prev > maxItems && maxItems > 0) {
+        return maxItems;
+      }
+      if (maxItems === 0) {
+        return itemsPerPage;
+      }
+      return prev;
+    });
+  }, [filteredItems.length, itemsPerPage]);
+
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -69,6 +86,7 @@ const WhitelistEligible = ({
 
         setEligibleItems(wallets);
         setCurrentItemsShown(Math.min(itemsPerPage, wallets.length));
+        setHasInitialized(true);
       }
     };
     reader.readAsText(file);
@@ -83,20 +101,7 @@ const WhitelistEligible = ({
   };
 
   const handleDeleteItem = (walletToDelete: string) => {
-    setEligibleItems(prev => {
-      const filteredItems = prev.filter(item => item.wallet !== walletToDelete);
-      
-      const newFilteredCount = searchTerm ? 
-        filteredItems.filter(item => 
-          item.wallet.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          item.profile.toLowerCase().includes(searchTerm.toLowerCase())
-        ).length : 
-        filteredItems.length;
-      
-      setCurrentItemsShown(prev => Math.min(prev, newFilteredCount));
-      
-      return filteredItems;
-    });
+    setEligibleItems(prev => prev.filter(item => item.wallet !== walletToDelete));
   };
 
 
