@@ -2,12 +2,12 @@ export const whitelistItem = [
     {
         wallet: "EQDPloN-EVBCwF7RFsa8wzMDlyQH-46mjtVAk3U6s3Sc_Xw4",
         profile: "EQDPloN-EVBCwF7RFsa8wzMDlyQH-46mjtVAk3U6s3Sc_Xw4",
-        is_whitelisted: true,
+        is_whitelisted: false,
     },
     {
         wallet: "EQDPloN-EVBCwF7RFsa8wzMDlyQH-46mjtVAk3U6s3Sc_Xw1",
         profile: "EQDPloN-EVBCwF7RFsa8wzMDlyQH-46mjtVAk3U6s3Sc_Xw4",
-        is_whitelisted: true,
+        is_whitelisted: false,
     },
     {
         wallet: "EQDPloN-EVBCwF7RFsa8wzMDlyQH-46mjtVAk3U6s3Sc_Xw2",
@@ -22,7 +22,7 @@ export const whitelistItem = [
     {
         wallet: "EQDPloN-EVBCwF7RFsa8wzMDlyQH-46mjtVAk3U6s3Sc_Xw5",
         profile: "EQDPloN-EVBCwF7RFsa8wzMDlyQH-46mjtVAk3U6s3Sc_Xw4",
-        is_whitelisted: true,
+        is_whitelisted: false,
     },
     {
         wallet: "EQDPloN-EVBCwF7RFsa8wzMDlyQH-46mjtVAk3U6s3Sc_Xw6",

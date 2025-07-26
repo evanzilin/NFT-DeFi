@@ -6,6 +6,7 @@ import LoadMoreButton from "@/components/atomics/load-more-button";
 import { WalletListItem } from "@/services/backend";
 import CheckIcon from "@/components/atomics/check-icon";
 
+
 interface WhitelistManagerProps {
   whiteListItems: WalletListItem[];
   activeTab: string;
@@ -38,7 +39,6 @@ const WhitelistManager = ({
     }
   }, [preSelectedWallets]);
 
-  // Notify parent component of selection changes
   useEffect(() => {
     if (onSelectionChange) {
       onSelectionChange(selectedWallets);
@@ -56,20 +56,14 @@ const WhitelistManager = ({
       );
     }
     
-    return filtered.slice(0, currentItemsShown);
-  }, [whiteListItems, searchTerm, currentItemsShown]);
-
-  const totalFilteredItems = useMemo(() => {
-    if (!searchTerm.trim()) {
-      return whiteListItems;
-    }
-    
-    const searchLower = searchTerm.toLowerCase();
-    return whiteListItems.filter(item => 
-      item.wallet.toLowerCase().includes(searchLower) ||
-      item.profile.toLowerCase().includes(searchLower)
-    );
+    return filtered;
   }, [whiteListItems, searchTerm]);
+
+  const displayedItems = useMemo(() => {
+    return filteredWhitelistItems.slice(0, currentItemsShown);
+  }, [filteredWhitelistItems, currentItemsShown]);
+
+  const totalFilteredItems = filteredWhitelistItems;
 
   useEffect(() => {
     if (filteredWhitelistItems.length === 0) {
@@ -126,17 +120,19 @@ const WhitelistManager = ({
     setIsLoadingMore(true);
     setTimeout(() => {
       if (hasMoreItems) {
-        setCurrentItemsShown(prev => prev + itemsPerPage);
+        // Load more items
+        setCurrentItemsShown(prev => Math.min(prev + itemsPerPage, filteredWhitelistItems.length));
       } else {
+        // Show less items - reset to initial page size
         setCurrentItemsShown(itemsPerPage);
       }
       setIsLoadingMore(false);
     }, 500);
   };
 
-  const hasMoreItems = currentItemsShown < totalFilteredItems.length;
+  const hasMoreItems = currentItemsShown < filteredWhitelistItems.length;
 
-  const tableData = mode === "remove" ? filteredWhitelistItems : whiteListItems;
+  const tableData = mode === "remove" ? displayedItems : displayedItems;
 
   return (
     <div className="w-full px-[30px] pt-[10px] text-center pb-[10px]">

@@ -67,7 +67,6 @@ const WhitelistEligible = ({
             is_whitelisted: true,
           }));
 
-        // Replace existing eligible items with new ones from the uploaded file
         setEligibleItems(wallets);
         setCurrentItemsShown(Math.min(itemsPerPage, wallets.length));
       }
@@ -86,8 +85,16 @@ const WhitelistEligible = ({
   const handleDeleteItem = (walletToDelete: string) => {
     setEligibleItems(prev => {
       const filteredItems = prev.filter(item => item.wallet !== walletToDelete);
-      const newCount = Math.min(currentItemsShown, filteredItems.length);
-      setCurrentItemsShown(newCount);
+      
+      const newFilteredCount = searchTerm ? 
+        filteredItems.filter(item => 
+          item.wallet.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          item.profile.toLowerCase().includes(searchTerm.toLowerCase())
+        ).length : 
+        filteredItems.length;
+      
+      setCurrentItemsShown(prev => Math.min(prev, newFilteredCount));
+      
       return filteredItems;
     });
   };
@@ -107,7 +114,11 @@ const WhitelistEligible = ({
   const handleLoadMore = () => {
     setIsLoadingMore(true);
     setTimeout(() => {
-      setCurrentItemsShown(prev => Math.min(prev + itemsPerPage, filteredItems.length));
+      if (hasMoreItems) {
+        setCurrentItemsShown(prev => Math.min(prev + itemsPerPage, filteredItems.length));
+      } else {
+        setCurrentItemsShown(itemsPerPage);
+      }
       setIsLoadingMore(false);
     }, 300);
   };
