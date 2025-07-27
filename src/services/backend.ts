@@ -650,10 +650,11 @@ class BackendService {
 
   public async getAllLastCollectionsWithOffset(
     offset = 0,
-    limit = 10
+    limit = 10,
+    featured?: boolean
   ): Promise<CollectionDataCache[]> {
     return new Promise((resolve) => {
-      this.get(`home/lastcollections/${offset}/${limit}`)
+      this.get(`home/lastcollections/${offset}/${limit}`, { featured: !!featured })
         .then((result) => {
           resolve(result.collections);
         })
