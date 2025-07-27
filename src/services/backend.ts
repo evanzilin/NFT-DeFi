@@ -654,7 +654,7 @@ class BackendService {
     featured?: boolean
   ): Promise<CollectionDataCache[]> {
     return new Promise((resolve) => {
-      this.get(`home/lastcollections/${offset}/${limit}`, { featured: !!featured })
+      this.get(`home/lastcollections/${offset}/${limit}`, featured ? { featured: !!featured } : undefined)
         .then((result) => {
           resolve(result.collections);
         })
