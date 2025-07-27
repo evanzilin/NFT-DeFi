@@ -19,6 +19,7 @@ import {
 } from "../functions/mintCollection";
 import { backend } from "../services/backend";
 import { BuyerProfile } from "@/contracts/SimpleNftMasterV2/tact_BuyerProfile";
+import { sendGtag } from "@/utils/stats";
 
 export const requestProfilePrice = "0.025";
 export const minCollectionItemPrice = "0.02";
@@ -56,6 +57,9 @@ export function useCollectionContract() {
 
   const withdrawEstimate = async (collection: string, addressTo: string) => {
     const contract = SimpleNftCollectionV2.fromAddress(Address.parse(collection));
+    sendGtag("request_withdraw", {
+      collection
+    });
     const opened = client?.open(
       contract
     ) as OpenedContract<SimpleNftCollectionV2>;
@@ -99,6 +103,10 @@ export function useCollectionContract() {
     if (!opened) {
       return false;
     }
+    sendGtag("request_whitelist", {
+      collection: address,
+      wallet: sender.address
+    });
     try {
       await opened?.send(
         sender,
@@ -164,6 +172,9 @@ export function useCollectionContract() {
     if (!opened) {
       return false;
     }
+    sendGtag("mass_whitelist", {
+      collection
+    });
     try {
       await opened?.send(
         sender,
@@ -200,7 +211,10 @@ export function useCollectionContract() {
     if (!wallet) {
       return false;
     }
-
+    sendGtag("mint_nft", {
+      collection: address,
+      wallet: sender.address 
+    });
     try {
       const contract = SimpleNftCollectionV2.fromAddress(
         Address.parse(address)

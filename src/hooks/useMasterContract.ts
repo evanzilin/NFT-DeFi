@@ -14,26 +14,31 @@ import { useAsyncInitialize } from "./useAsyncInitialize";
 import { useTonClient } from "./useTonCLient";
 import { creationTonPrice, masterTonContract } from "../config";
 import { useTonConnect } from "./useTonConnect";
-import { getWrappedRoyaltyParams, makeCellForLink, UnwrappedRoyaltyParams } from "../utils/mint";
+import {
+  getWrappedRoyaltyParams,
+  makeCellForLink,
+  UnwrappedRoyaltyParams,
+} from "../utils/mint";
 import { addCollection } from "../utils/storage";
 import { backend } from "@/services/backend";
+import { sendGtag } from "@/utils/stats";
 
-const rquestPause = 2101 // in ms
+const rquestPause = 2101; // in ms
 
 const sleep = (time: number = rquestPause) =>
   new Promise((resolve) => setTimeout(resolve, time));
 
 export interface CollectionMintData {
-   collectionDataUrl: string;
-   itemDataUrl: string;
-   item_price: number;
-   mint_limit: number;
-   owner_address: string;
-   royaltyParams: UnwrappedRoyaltyParams;
-   mint_time_limit: number;
-   is_sbt: boolean;
-   enable_whitelist?: boolean;
-   user_item_limit: number;
+  collectionDataUrl: string;
+  itemDataUrl: string;
+  item_price: number;
+  mint_limit: number;
+  owner_address: string;
+  royaltyParams: UnwrappedRoyaltyParams;
+  mint_time_limit: number;
+  is_sbt: boolean;
+  enable_whitelist?: boolean;
+  user_item_limit: number;
 }
 
 export function useMasterContract() {
@@ -57,13 +62,15 @@ export function useMasterContract() {
       const index = await masterContract?.getGetNextCollectionIndex();
       await sleep(2101);
       console.log("Found index: ", index);
-      const address = await masterContract?.getGetCollectionAddressByIndex(index || 0n);
+      const address = await masterContract?.getGetCollectionAddressByIndex(
+        index || 0n
+      );
       await sleep(2101);
       const strAddress = address?.toString();
       const result = {
         index,
-        address: strAddress
-      }
+        address: strAddress,
+      };
       return result;
     },
     mintCollection: async (data: CollectionMintData) => {
@@ -72,22 +79,29 @@ export function useMasterContract() {
           reject(new Error("Wallet not connected"));
           return;
         }
+        sendGtag("mint_collection", {
+          wallet: sender.address,
+        });
         try {
           if (data.item_price < 0.05) {
-            throw new Error("Min price for item in collection is 0.2 TON")
+            throw new Error("Min price for item in collection is 0.05 TON");
           }
           const collectionContentCell = makeCellForLink(data.collectionDataUrl);
           const itemContentCell = makeCellForLink(data.itemDataUrl);
-          const wrappedRoyaltyParams = getWrappedRoyaltyParams(data.royaltyParams)
+          const wrappedRoyaltyParams = getWrappedRoyaltyParams(
+            data.royaltyParams
+          );
           const index = await masterContract?.getGetNextCollectionIndex();
           await sleep();
-          const address = await masterContract?.getGetCollectionAddressByIndex(index || 0n);
+          const address = await masterContract?.getGetCollectionAddressByIndex(
+            index || 0n
+          );
           await sleep();
 
           const mintCollectionDataObject = {
             $$type: "CollectionMintParams" as "CollectionMintParams",
-            queryId: 0n, 
-            owner_address: Address.parse(data.owner_address), 
+            queryId: 0n,
+            owner_address: Address.parse(data.owner_address),
             collection_content: collectionContentCell,
             nft_individual_content_url: itemContentCell,
             nft_price: toNano(String(data.item_price)),
@@ -95,10 +109,14 @@ export function useMasterContract() {
             mint_time_limit: BigInt(data.mint_time_limit),
             is_sbt: data.is_sbt ? 1n : 0n,
             royalty_params: wrappedRoyaltyParams,
-            user_item_limit: data.user_item_limit ? BigInt(data.user_item_limit) : 0n,
+            user_item_limit: data.user_item_limit
+              ? BigInt(data.user_item_limit)
+              : 0n,
             enable_whitelist: data.enable_whitelist || false,
-            enable_profile: !!(data.enable_whitelist || data.user_item_limit > 0)
-          }
+            enable_profile: !!(
+              data.enable_whitelist || data.user_item_limit > 0
+            ),
+          };
 
           const result = await masterContract?.send(
             sender,
@@ -111,11 +129,15 @@ export function useMasterContract() {
           if (address) {
             addCollection(address.toString());
             try {
-              backend.getCollectionData(address.toString())
+              backend.getCollectionData(address.toString());
             } catch (e) {
-              console.log(e)
+              console.log(e);
             }
-            resolve({ success: true, address: address.toString(), transaction: result });
+            resolve({
+              success: true,
+              address: address.toString(),
+              transaction: result,
+            });
           } else {
             reject(new Error("Failed to get collection address"));
           }

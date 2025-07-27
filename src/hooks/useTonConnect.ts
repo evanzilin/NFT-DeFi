@@ -9,6 +9,7 @@ import { TonClient } from '@ton/ton';
 import { fromNano } from '@ton/core';
 import { defaultEndpoint } from "@/config";
 import { sleep } from "../utils/common";
+import { sendGtag } from "@/utils/stats";
 
 export function useTonConnect(): {
   sender: Sender;
@@ -96,6 +97,10 @@ export function useTonConnect(): {
         }
         // const payload = await backend.generatePayload()
         console.log("Items:", w.connectItems);
+
+        sendGtag("wallet_connect", {
+          wallet: w.account.address
+        });
 
         let retryCount = 0;
         while (!w.connectItems && retryCount < 5) {
