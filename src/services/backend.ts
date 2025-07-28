@@ -566,7 +566,27 @@ class BackendService {
         })
         .catch((e) => {
           console.log(e);
-          resolve([]); // Если ошибка — возвращаем null
+          resolve([]); 
+        });
+    });
+  }
+
+  public async getCollectionWhitelistCount(
+    collection: string,
+    whitelisted?: boolean
+  ): Promise<number> {
+    return new Promise((resolve) => {
+      let query: { whitelisted?: string } = {};
+      if (whitelisted !== undefined) {
+        query = { whitelisted: String(whitelisted) };
+      }
+      this.get(`collection/whitelistcount/${collection}`, query)
+        .then((result) => {
+          resolve(result?.count || 0);
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve(0);
         });
     });
   }
@@ -654,7 +674,10 @@ class BackendService {
     featured?: boolean
   ): Promise<CollectionDataCache[]> {
     return new Promise((resolve) => {
-      this.get(`home/lastcollections/${offset}/${limit}`, featured ? { featured: !!featured } : undefined)
+      this.get(
+        `home/lastcollections/${offset}/${limit}`,
+        featured ? { featured: !!featured } : undefined
+      )
         .then((result) => {
           resolve(result.collections);
         })
