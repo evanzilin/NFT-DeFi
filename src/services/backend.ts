@@ -546,39 +546,58 @@ class BackendService {
     });
   }
 
-  public async getCollectionWhitelist(
-    collection: string,
-    limit = 0,
-    offset = 100,
-    whitelisted?: boolean
-  ): Promise<WalletListItem[]> {
-    return new Promise((resolve) => {
-      let query: { limit: number; offset: number; whitelisted?: string } = {
-        limit,
-        offset,
-      };
-      if (whitelisted !== undefined) {
-        query = { ...query, whitelisted: String(whitelisted) };
-      }
-      this.get(`collection/whitelist/${collection}`, query)
-        .then((result) => {
-          resolve(result);
-        })
-        .catch((e) => {
-          console.log(e);
-          resolve([]); 
-        });
-    });
+  public async getCollectionWhitelist(filters: {
+    collection: string;
+    limit?: number;
+    offset?: number;
+    whitelisted?: boolean;
+    search?: string;
+  }): Promise<WalletListItem[]> {
+    const {
+      collection,
+      limit = 100,
+      offset = 0,
+      whitelisted,
+      search,
+    } = filters;
+
+    const query: Record<string, string | number> = {
+      limit,
+      offset,
+    };
+
+    if (whitelisted !== undefined) {
+      query.whitelisted = String(whitelisted);
+    }
+
+    if (search !== undefined) {
+      query.search = search;
+    }
+
+    try {
+      const result = await this.get(
+        `collection/whitelist/${collection}`,
+        query
+      );
+      return result;
+    } catch (e) {
+      console.error(e);
+      return [];
+    }
   }
 
   public async getCollectionWhitelistCount(
     collection: string,
-    whitelisted?: boolean
+    whitelisted?: boolean,
+    search?: string
   ): Promise<number> {
     return new Promise((resolve) => {
-      let query: { whitelisted?: string } = {};
+      let query: { whitelisted?: string; search?: string } = {};
       if (whitelisted !== undefined) {
         query = { whitelisted: String(whitelisted) };
+      }
+      if (search !== undefined) {
+        query = { ...query, search };
       }
       this.get(`collection/whitelistcount/${collection}`, query)
         .then((result) => {

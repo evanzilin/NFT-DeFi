@@ -33,12 +33,12 @@ export function useOwnerWhitelist({ collection, initialPage = 1, initialTab }: U
     if (!collection) return [];
 
     try {
-      const whitelist = await backend.getCollectionWhitelist(
+      const whitelist = await backend.getCollectionWhitelist({
         collection,
         limit,
         offset,
         whitelisted
-      );
+      });
       return whitelist;
     } catch (error) {
       console.error("Error fetching whitelist:", error);
