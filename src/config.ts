@@ -1,4 +1,4 @@
-export const app_version = "1.13.88";
+export const app_version = "1.13.89";
 export const OFFCHAIN_CONTENT_PREFIX = 0x01;
 export const BACKEND_URL = process.env.BACKEND_URL;
 export const defaultEndpoint = `https://${process.env.NETWORK === "testnet" ? "testnet." : ""
@@ -11,4 +11,4 @@ export const masterTonContract = process.env.MASTER_CONTRACT || ""; // "EQBC2lmY
 export const ta_appname = process.env.TA_APPNAME;
 export const ta_token = process.env.TA_TOKEN;
 
-
+ 

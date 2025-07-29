@@ -27,7 +27,8 @@ export default function CreateCollection() {
       : [
           "EQCtfDFK5RocZWg662Zjvqxqp6Qo4uVNQecw4puW2O9lY_E5",
           "EQC-XiX4HaOZLf5DJ82z609lrRVzw5O_xoCXhbTathWHijkf",
-          "EQBRJXLqS6Iqnm_i9eV-pZfQWzgVkGuSStxcwogu9G_zHYM7"
+          "EQBRJXLqS6Iqnm_i9eV-pZfQWzgVkGuSStxcwogu9G_zHYM7",
+          "EQDfLvABns7Rn6A9E3qG_gD9oM8BGnWBNlF9I2IAMFHy80dl"
         ];
   const { initialize } = useCollection();
   const navigate = useNavigate();
