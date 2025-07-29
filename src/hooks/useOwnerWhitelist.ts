@@ -10,12 +10,16 @@ import { sleep } from "../utils/common";
 
 interface UseOwnerWhitelistProps {
   collection: string;
+  initialPage?: number;
+  initialTab?: "requests" | "listed";
 }
 
-export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
+export function useOwnerWhitelist({ collection, initialPage = 1, initialTab }: UseOwnerWhitelistProps) {
   const { connected, fetchBalance } = useTonConnect();
   const snackbar = useSnackbar();
   const [whitelistItems, setWhitelistItems] = useState<WalletListItem[]>([]);
+  const [requestItems, setRequestItems] = useState<WalletListItem[]>([]);
+  const [listedItems, setListedItems] = useState<WalletListItem[]>([]);
   const { updateWhitelistMultiple } = useCollectionContract();
   const [isLoading, setIsLoading] = useState(false);
   const [showAddSuccessModal, setShowAddSuccessModal] = useState(false);
@@ -25,24 +29,62 @@ export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
   );
   const [lastAction, setLastAction] = useState<"add" | "remove" | null>(null);
 
-  const fetchWhitelist = useCallback(async () => {
-    if (!collection) return;
+  const fetchWhitelistData = useCallback(async (whitelisted?: boolean, limit = 50, offset = 0) => {
+    if (!collection) return [];
 
     try {
       const whitelist = await backend.getCollectionWhitelist(
         collection,
-        1000,
-        0
+        limit,
+        offset,
+        whitelisted
       );
-      setWhitelistItems(whitelist);
+      return whitelist;
     } catch (error) {
       console.error("Error fetching whitelist:", error);
+      return [];
     }
   }, [collection]);
 
+  const fetchAllWhitelistData = useCallback(async (page: number = 1) => {
+    if (!collection) return;
+
+    try {
+      const [requests, listed] = await Promise.all([
+        fetchWhitelistData(false, 50, 0),
+        fetchWhitelistData(true, 50, 0)
+      ]);
+      
+      setRequestItems(requests);
+      setListedItems(listed);
+      
+      setWhitelistItems([...requests, ...listed]);
+    } catch (error) {
+      console.error("Error fetching whitelist data:", error);
+    }
+  }, [collection, fetchWhitelistData]);
+
+  const fetchWhitelist = fetchAllWhitelistData;
+
   useEffect(() => {
-    fetchWhitelist();
+    fetchWhitelist(1);
   }, [fetchWhitelist]);
+
+  const loadMoreRequests = useCallback(async (offset: number) => {
+    const moreRequests = await fetchWhitelistData(false, 50, offset);
+    setRequestItems(moreRequests);
+    return moreRequests.length;
+  }, [fetchWhitelistData]);
+
+  const loadMoreListed = useCallback(async (offset: number) => {
+    const moreListed = await fetchWhitelistData(true, 50, offset);
+    setListedItems(moreListed);
+    return moreListed.length;
+  }, [fetchWhitelistData]);
+
+  const refreshWhitelistData = useCallback(async (page: number = 1) => {
+    await fetchAllWhitelistData(page);
+  }, [fetchAllWhitelistData]);
 
   const manageWhitelist = async (wallets: string[], isAdd: boolean) => {
     if (!collection) return;
@@ -140,16 +182,20 @@ export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
     setShowAddSuccessModal(false);
     setLastProcessedWallets([]);
     setLastAction(null);
+    refreshWhitelistData(1);
   };
 
   const closeRemoveSuccessModal = () => {
     setShowRemoveSuccessModal(false);
     setLastProcessedWallets([]);
     setLastAction(null);
+    refreshWhitelistData(1);
   };
 
   return {
     whitelistItems,
+    requestItems,
+    listedItems,
     manageWhitelist,
     isLoading,
     showAddSuccessModal,
@@ -157,5 +203,9 @@ export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
     lastProcessedWallets,
     closeAddSuccessModal,
     closeRemoveSuccessModal,
+    loadMoreRequests,
+    loadMoreListed,
+    refreshWhitelistData,
+    fetchWhitelistData,
   };
 }

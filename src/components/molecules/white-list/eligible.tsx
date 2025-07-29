@@ -9,6 +9,8 @@ interface WhitelistEligibleProps {
   activeTab: string;
   onSyncWithRequests?: (eligibleWallets: string[]) => void;
   onEligibleItemsChange?: (items: WalletListItem[]) => void;
+  currentPage?: number;
+  onPageChange?: (page: number) => void;
 }
 
 const WhitelistEligible = ({
@@ -16,10 +18,12 @@ const WhitelistEligible = ({
   activeTab,
   onSyncWithRequests,
   onEligibleItemsChange,
+  currentPage = 1,
+  onPageChange,
 }: WhitelistEligibleProps) => {
   const [eligibleItems, setEligibleItems] = useState<WalletListItem[]>(whiteListItems);
   const [searchTerm, setSearchTerm] = useState("");
-  const [itemsPerPage] = useState(10);
+  const [itemsPerPage] = useState(50);
   const [currentItemsShown, setCurrentItemsShown] = useState(Math.min(itemsPerPage, whiteListItems.length));
   const [hasInitialized, setHasInitialized] = useState(false);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
@@ -36,6 +40,14 @@ const WhitelistEligible = ({
   useEffect(() => {
     onEligibleItemsChange?.(eligibleItems);
   }, [eligibleItems, onEligibleItemsChange]);
+
+  // Handle URL page changes
+  useEffect(() => {
+    if (currentPage && eligibleItems.length > 0) {
+      const calculatedItemsShown = Math.min(currentPage * itemsPerPage, eligibleItems.length);
+      setCurrentItemsShown(calculatedItemsShown);
+    }
+  }, [currentPage, itemsPerPage, eligibleItems.length]);
 
   const filteredItems = useMemo(() => {
     if (!searchTerm.trim()) {
@@ -114,6 +126,10 @@ const WhitelistEligible = ({
   const handleSearchChange = (value: string) => {
     setSearchTerm(value);
     setCurrentItemsShown(itemsPerPage);
+    // Reset to page 1 when searching
+    if (onPageChange) {
+      onPageChange(1);
+    }
   };
 
   const handleLoadMore = () => {
@@ -121,8 +137,17 @@ const WhitelistEligible = ({
     setTimeout(() => {
       if (hasMoreItems) {
         setCurrentItemsShown(prev => Math.min(prev + itemsPerPage, filteredItems.length));
+        // Update URL parameters if onPageChange is provided
+        if (onPageChange) {
+          const nextPage = Math.ceil((currentItemsShown + itemsPerPage) / itemsPerPage);
+          onPageChange(nextPage);
+        }
       } else {
         setCurrentItemsShown(itemsPerPage);
+        // Reset to page 1 when cycling back
+        if (onPageChange) {
+          onPageChange(1);
+        }
       }
       setIsLoadingMore(false);
     }, 300);

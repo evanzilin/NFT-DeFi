@@ -1,5 +1,6 @@
 import * as React from "react";
 import { useState, useEffect } from "react";
+import { useSearchParams, useNavigate } from "react-router-dom";
 import CollapsibleGroup from "@/components/atomics/collapsible-group";
 import TabSwitcher from "@/components/atomics/tab-switcher";
 import WhitelistEligible from "../white-list/eligible";
@@ -12,12 +13,18 @@ import {  WalletListItem } from "@/services/backend";
 interface UseOwnerWhitelistProps {
   isLoading: boolean;
   whitelistItems: WalletListItem[];
+  requestItems: WalletListItem[];
+  listedItems: WalletListItem[];
   manageWhitelist: (wallets: string[], isAdd: boolean) => void;
   showAddSuccessModal: boolean;
   showRemoveSuccessModal: boolean;
   lastProcessedWallets: string[];
   closeAddSuccessModal: () => void;
   closeRemoveSuccessModal: () => void;
+  loadMoreRequests: (offset: number) => Promise<number>;
+  loadMoreListed: (offset: number) => Promise<number>;
+  refreshWhitelistData: (page?: number) => Promise<void>;
+  fetchWhitelistData: (whitelisted?: boolean, limit?: number, offset?: number) => Promise<WalletListItem[]>;
 }
 
 interface WhitelistSectionProps {
@@ -29,33 +36,42 @@ export default function WhitelistSection({
   collection,
   ownerWhitelist,
 }: WhitelistSectionProps) {
-  const [activeTab, setActiveTab] = useState<
-    "eligible" | "requests" | "listed"
-  >("eligible");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
+  
+  // Initialize state from URL parameters
+  const getInitialTab = (): "eligible" | "requests" | "listed" => {
+    const tabParam = searchParams.get("tab");
+    if (tabParam === "requests" || tabParam === "listed" || tabParam === "eligible") {
+      return tabParam;
+    }
+    return "eligible";
+  };
+  
+  const [activeTab, setActiveTab] = useState<"eligible" | "requests" | "listed">(getInitialTab());
+  const [currentPage, setCurrentPage] = useState<number>(parseInt(searchParams.get("page") || "1"));
   const [requestsSelectedWallets, setRequestsSelectedWallets] = useState<Set<string>>(new Set());
   const [listedSelectedWallets, setListedSelectedWallets] = useState<Set<string>>(new Set());
   const [eligibleItems, setEligibleItems] = useState<WalletListItem[]>([]);
 
   const { 
-    whitelistItems, 
+    requestItems,
+    listedItems,
     manageWhitelist, 
     isLoading,
     showAddSuccessModal,
     showRemoveSuccessModal,
     lastProcessedWallets,
     closeAddSuccessModal,
-    closeRemoveSuccessModal
+    closeRemoveSuccessModal,
+    loadMoreRequests,
+    loadMoreListed,
   } = ownerWhitelist;
-  console.log(whitelistItems, "whitelistItems");
+  console.log(requestItems, "whitelistItems");
 
   useEffect(() => {
-    const requestWallets = whitelistItems
-      .filter(item => !item.is_whitelisted)
-      .map(item => item.wallet);
-    
-    const listedWallets = whitelistItems
-      .filter(item => item.is_whitelisted)
-      .map(item => item.wallet);
+    const requestWallets = requestItems.map(item => item.wallet);
+    const listedWallets = listedItems.map(item => item.wallet);
     
     setRequestsSelectedWallets(prev => {
       const validSelections = Array.from(prev).filter(wallet => 
@@ -70,35 +86,68 @@ export default function WhitelistSection({
       );
       return new Set(validSelections);
     });
-  }, [whitelistItems]);
+  }, [requestItems, listedItems]);
 
   useEffect(() => {
     if (showAddSuccessModal) {
-      setActiveTab("listed");
+      handleTabChange("listed");
       setRequestsSelectedWallets(new Set());
     }
   }, [showAddSuccessModal]);
 
   useEffect(() => {
     if (showRemoveSuccessModal) {
-      setActiveTab("requests");
+      handleTabChange("requests");
       setListedSelectedWallets(new Set());
     }
   }, [showRemoveSuccessModal]);
+
+  useEffect(() => {
+    const urlTab = getInitialTab();
+    const urlPage = parseInt(searchParams.get("page") || "1");
+    
+    if (urlTab !== activeTab) {
+      setActiveTab(urlTab);
+    }
+    if (urlPage !== currentPage) {
+      setCurrentPage(urlPage);
+    }
+  }, [searchParams]);
 
   const handleEligibleItemsChange = (items: WalletListItem[]) => {
     setEligibleItems(items);
   };
 
+  const updateURL = (tab: string, page: number = 1) => {
+    const newSearchParams = new URLSearchParams(searchParams);
+    newSearchParams.set("tab", tab);
+    newSearchParams.set("page", page.toString());
+    if (page > 1) {
+      newSearchParams.set("offset", ((page - 1) * 50).toString());
+    } else {
+      newSearchParams.delete("offset");
+    }
+    setSearchParams(newSearchParams);
+  };
+
+  const handleTabChange = (tab: "eligible" | "requests" | "listed") => {
+    setActiveTab(tab);
+    setCurrentPage(1);
+    updateURL(tab, 1);
+  };
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+    updateURL(activeTab, page);
+  };
+
   const handleSyncWithRequests = (eligibleWallets: string[]) => {
-    const requestItems = whitelistItems.filter(item => !item.is_whitelisted);
-    
     const matchingWallets = requestItems
       .filter(item => eligibleWallets.includes(item.wallet))
       .map(item => item.wallet);
     
     setRequestsSelectedWallets(new Set(matchingWallets));
-    setActiveTab("requests");
+    handleTabChange("requests");
   };
 
   return (
@@ -110,7 +159,7 @@ export default function WhitelistSection({
         extendedViewClassName="w-full px-[30px] py-[15px] text-[30px] bg-black text-white"
         collapsedViewClassName="w-full px-[30px] py-[15px] text-[30px] bg-black text-white"
       >
-        <TabSwitcher active={activeTab} onChange={setActiveTab} />
+        <TabSwitcher active={activeTab} onChange={handleTabChange} />
 
         {activeTab === "eligible" && (
           <WhitelistEligible
@@ -118,28 +167,36 @@ export default function WhitelistSection({
             activeTab={activeTab}
             onSyncWithRequests={handleSyncWithRequests}
             onEligibleItemsChange={handleEligibleItemsChange}
+            currentPage={currentPage}
+            onPageChange={handlePageChange}
           />
         )}
         {activeTab === "requests" && (
           <WhitelistManager
-            whiteListItems={whitelistItems.filter((item) => !item.is_whitelisted)}
+            whiteListItems={requestItems}
             activeTab={activeTab}
             mode="add"
             onWhitelistAction={manageWhitelist}
             preSelectedWallets={requestsSelectedWallets}
             onSelectionChange={setRequestsSelectedWallets}
+            loadMoreData={loadMoreRequests}
+            currentPage={currentPage}
+            onPageChange={handlePageChange}
           />
         )}
 
         {activeTab === "listed" && (
           <WhitelistManager
-            whiteListItems={whitelistItems.filter((item) => item.is_whitelisted)}
+            whiteListItems={listedItems}
             activeTab={activeTab}
             mode="remove"
             onWhitelistAction={manageWhitelist}
             preSelectedWallets={listedSelectedWallets}
             onSelectionChange={setListedSelectedWallets}
             showTotalCount={true}
+            loadMoreData={loadMoreListed}
+            currentPage={currentPage}
+            onPageChange={handlePageChange}
           />
         )}
       </CollapsibleGroup>
