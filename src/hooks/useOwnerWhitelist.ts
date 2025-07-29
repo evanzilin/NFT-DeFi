@@ -28,8 +28,9 @@ export function useOwnerWhitelist({ collection, initialPage = 1, initialTab }: U
     []
   );
   const [lastAction, setLastAction] = useState<"add" | "remove" | null>(null);
+  const [searchTerm, setSearchTerm] = useState("");
 
-  const fetchWhitelistData = useCallback(async (whitelisted?: boolean, limit = 50, offset = 0) => {
+  const fetchWhitelistData = useCallback(async (whitelisted?: boolean, limit = 50, offset = 0, search?: string) => {
     if (!collection) return [];
 
     try {
@@ -37,7 +38,8 @@ export function useOwnerWhitelist({ collection, initialPage = 1, initialTab }: U
         collection,
         limit,
         offset,
-        whitelisted
+        whitelisted,
+        ...(search?.trim() && { search: search.trim() })
       });
       return whitelist;
     } catch (error) {
@@ -46,13 +48,13 @@ export function useOwnerWhitelist({ collection, initialPage = 1, initialTab }: U
     }
   }, [collection]);
 
-  const fetchAllWhitelistData = useCallback(async (page: number = 1) => {
+  const fetchAllWhitelistData = useCallback(async (page: number = 1, search?: string) => {
     if (!collection) return;
 
     try {
       const [requests, listed] = await Promise.all([
-        fetchWhitelistData(false, 50, 0),
-        fetchWhitelistData(true, 50, 0)
+        fetchWhitelistData(false, 50, 0, search),
+        fetchWhitelistData(true, 50, 0, search)
       ]);
       
       setRequestItems(requests);
@@ -67,24 +69,32 @@ export function useOwnerWhitelist({ collection, initialPage = 1, initialTab }: U
   const fetchWhitelist = fetchAllWhitelistData;
 
   useEffect(() => {
-    fetchWhitelist(1);
-  }, [fetchWhitelist]);
+    fetchWhitelist(1, searchTerm);
+  }, [fetchWhitelist, searchTerm]);
 
   const loadMoreRequests = useCallback(async (offset: number) => {
+    if (searchTerm.trim()) {
+      return 0;
+    }
+    
     const moreRequests = await fetchWhitelistData(false, 50, offset);
     setRequestItems(moreRequests);
     return moreRequests.length;
-  }, [fetchWhitelistData]);
+  }, [fetchWhitelistData, searchTerm]);
 
   const loadMoreListed = useCallback(async (offset: number) => {
+    if (searchTerm.trim()) {
+      return 0;
+    }
+    
     const moreListed = await fetchWhitelistData(true, 50, offset);
     setListedItems(moreListed);
     return moreListed.length;
-  }, [fetchWhitelistData]);
+  }, [fetchWhitelistData, searchTerm]);
 
   const refreshWhitelistData = useCallback(async (page: number = 1) => {
-    await fetchAllWhitelistData(page);
-  }, [fetchAllWhitelistData]);
+    await fetchAllWhitelistData(page, searchTerm);
+  }, [fetchAllWhitelistData, searchTerm]);
 
   const manageWhitelist = async (wallets: string[], isAdd: boolean) => {
     if (!collection) return;
@@ -207,5 +217,7 @@ export function useOwnerWhitelist({ collection, initialPage = 1, initialTab }: U
     loadMoreListed,
     refreshWhitelistData,
     fetchWhitelistData,
+    searchTerm,
+    setSearchTerm,
   };
 }

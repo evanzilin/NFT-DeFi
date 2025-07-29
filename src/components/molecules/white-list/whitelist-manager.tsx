@@ -19,6 +19,7 @@ interface WhitelistManagerProps {
   loadMoreData?: (offset: number) => Promise<number>;
   currentPage?: number;
   onPageChange?: (page: number) => void;
+  onSearchChange?: (searchTerm: string) => void;
 }
 
 const WhitelistManager = ({
@@ -32,6 +33,7 @@ const WhitelistManager = ({
   loadMoreData,
   currentPage = 1,
   onPageChange,
+  onSearchChange,
 }: WhitelistManagerProps) => {
   const [selectedWallets, setSelectedWallets] = useState<Set<string>>(preSelectedWallets || new Set());
   const [isAllSelected, setIsAllSelected] = useState(false);
@@ -52,25 +54,7 @@ const WhitelistManager = ({
     }
   }, [selectedWallets, onSelectionChange]);
 
-  const filteredWhitelistItems = useMemo(() => {
-    let filtered = whiteListItems;
-    
-    if (searchTerm.trim()) {
-      const searchLower = searchTerm.toLowerCase();
-      filtered = whiteListItems.filter(item => 
-        item.wallet.toLowerCase().includes(searchLower) ||
-        item.profile.toLowerCase().includes(searchLower)
-      );
-    }
-    
-    return filtered;
-  }, [whiteListItems, searchTerm]);
-
-  const displayedItems = useMemo(() => {
-    return filteredWhitelistItems;
-  }, [filteredWhitelistItems]);
-
-  const totalFilteredItems = filteredWhitelistItems;
+  const displayedItems = whiteListItems;
   
   const potentiallyHasMore = whiteListItems.length % itemsPerPage === 0 && whiteListItems.length >= itemsPerPage;
 
@@ -124,6 +108,9 @@ const WhitelistManager = ({
 
   const handleSearchChange = (value: string) => {
     setSearchTerm(value);
+    if (onSearchChange) {
+      onSearchChange(value);
+    }
   };
 
   const handleLoadMore = async () => {
@@ -160,7 +147,7 @@ const WhitelistManager = ({
     <div className="w-full px-[30px] pt-[10px] text-center pb-[10px]">
       {showTotalCount && (
         <p className="text-[20px] pb-[20px] text-uppercase">
-          Total wallets whitelisted: {totalFilteredItems.length}
+          Total wallets whitelisted: {displayedItems.length}
         </p>
       )}
       

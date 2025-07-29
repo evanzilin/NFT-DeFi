@@ -25,6 +25,8 @@ interface UseOwnerWhitelistProps {
   loadMoreListed: (offset: number) => Promise<number>;
   refreshWhitelistData: (page?: number) => Promise<void>;
   fetchWhitelistData: (whitelisted?: boolean, limit?: number, offset?: number) => Promise<WalletListItem[]>;
+  searchTerm: string;
+  setSearchTerm: (term: string) => void;
 }
 
 interface WhitelistSectionProps {
@@ -39,7 +41,6 @@ export default function WhitelistSection({
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   
-  // Initialize state from URL parameters
   const getInitialTab = (): "eligible" | "requests" | "listed" => {
     const tabParam = searchParams.get("tab");
     if (tabParam === "requests" || tabParam === "listed" || tabParam === "eligible") {
@@ -66,6 +67,8 @@ export default function WhitelistSection({
     closeRemoveSuccessModal,
     loadMoreRequests,
     loadMoreListed,
+    searchTerm,
+    setSearchTerm,
   } = ownerWhitelist;
   console.log(requestItems, "whitelistItems");
 
@@ -182,6 +185,7 @@ export default function WhitelistSection({
             loadMoreData={loadMoreRequests}
             currentPage={currentPage}
             onPageChange={handlePageChange}
+            onSearchChange={setSearchTerm}
           />
         )}
 
@@ -197,6 +201,7 @@ export default function WhitelistSection({
             loadMoreData={loadMoreListed}
             currentPage={currentPage}
             onPageChange={handlePageChange}
+            onSearchChange={setSearchTerm}
           />
         )}
       </CollapsibleGroup>
