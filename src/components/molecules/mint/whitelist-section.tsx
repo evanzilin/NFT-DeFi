@@ -14,6 +14,8 @@ interface UseOwnerWhitelistProps {
   whitelistItems: WalletListItem[];
   requestItems: WalletListItem[];
   listedItems: WalletListItem[];
+  totalRequestsCount: number;
+  totalListedCount: number;
   manageWhitelist: (wallets: string[], isAdd: boolean) => void;
   showAddSuccessModal: boolean;
   showRemoveSuccessModal: boolean;
@@ -53,6 +55,8 @@ export default function WhitelistSection({
   const { 
     requestItems,
     listedItems,
+    totalRequestsCount,
+    totalListedCount,
     requestsCanLoadMore,
     listedCanLoadMore,
     requestsCanShowLess,
@@ -140,6 +144,11 @@ export default function WhitelistSection({
         <TabSwitcher
           active={activeTab}
           onChange={handleTabChange}
+          counts={{
+            eligible: eligibleItems.length,
+            requests: totalRequestsCount,
+            listed: totalListedCount,
+          }}
         />
 
         {activeTab === "eligible" && (

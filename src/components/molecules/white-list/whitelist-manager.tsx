@@ -162,13 +162,7 @@ const WhitelistManager = ({
 
   return (
     <>
-      <div className="w-full px-[30px] pt-[10px] text-center pb-[10px]">      
-        {showTotalCount && (
-          <p className="text-[20px] pb-[20px] text-uppercase">
-            Total wallets whitelisted: {whiteListItems.length}
-          </p>
-        )}
-        
+      <div className="w-full px-[30px] pt-[10px] text-center pb-[10px]">              
         <ActionBar
           action={mode}
           count={selectedWallets.size}
@@ -196,13 +190,7 @@ const WhitelistManager = ({
             onChange={handleSearchChange}
           />
         </div>
-        
-        {displayedItems.length > 0 && (
-          <div className="text-[12px] text-gray-500 mb-[8px] text-left px-[2px]">
-            Showing {displayedItems.length} wallets • {selectedWallets.size} selected
-          </div>
-        )}
-        
+                
         <WhitelistTable
           whitelist={tableData}
           toggleSelect={toggleSelect}

@@ -22,6 +22,8 @@ export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
   const [listedLoaded, setListedLoaded] = useState(0);
   const [requestsDisplayed, setRequestsDisplayed] = useState(25);
   const [listedDisplayed, setListedDisplayed] = useState(25);
+  const [totalRequestsCount, setTotalRequestsCount] = useState(0);
+  const [totalListedCount, setTotalListedCount] = useState(0);
   const { updateWhitelistMultiple } = useCollectionContract();
   const [isLoading, setIsLoading] = useState(false);
   const [showAddSuccessModal, setShowAddSuccessModal] = useState(false);
@@ -50,6 +52,22 @@ export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
     }
   }, [collection]);
 
+  const fetchTotalCounts = useCallback(async (search?: string) => {
+    if (!collection) return;
+
+    try {
+      const [requestsCount, listedCount] = await Promise.all([
+        backend.getCollectionWhitelistCount(collection, false, search),
+        backend.getCollectionWhitelistCount(collection, true, search)
+      ]);
+      
+      setTotalRequestsCount(requestsCount);
+      setTotalListedCount(listedCount);
+    } catch (error) {
+      console.error("Error fetching total counts:", error);
+    }
+  }, [collection]);
+
   const fetchAllWhitelistData = useCallback(async (search?: string) => {
     if (!collection) return;
 
@@ -67,10 +85,13 @@ export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
       setListedDisplayed(Math.min(25, listed.length));
       
       setWhitelistItems([...requests, ...listed]);
+      
+      // Fetch total counts separately
+      await fetchTotalCounts(search);
     } catch (error) {
       console.error("Error fetching whitelist data:", error);
     }
-  }, [collection, fetchWhitelistData]);
+  }, [collection, fetchWhitelistData, fetchTotalCounts]);
 
   const fetchWhitelist = fetchAllWhitelistData;
 
@@ -240,6 +261,8 @@ export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
     whitelistItems,
     requestItems: requestItems.slice(0, requestsDisplayed),
     listedItems: listedItems.slice(0, listedDisplayed),
+    totalRequestsCount,
+    totalListedCount,
     requestsCanLoadMore: requestsDisplayed < requestItems.length || (requestItems.length % 25 === 0 && requestItems.length >= 25),
     listedCanLoadMore: listedDisplayed < listedItems.length || (listedItems.length % 25 === 0 && listedItems.length >= 25),
     requestsCanShowLess: requestsDisplayed > 25,

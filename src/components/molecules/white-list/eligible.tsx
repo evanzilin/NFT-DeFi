@@ -23,7 +23,7 @@ const WhitelistEligible = ({
 }: WhitelistEligibleProps) => {
   const [eligibleItems, setEligibleItems] = useState<WalletListItem[]>(whiteListItems);
   const [searchTerm, setSearchTerm] = useState("");
-  const [itemsPerPage] = useState(50);
+  const [itemsPerPage] = useState(25);
   const [currentItemsShown, setCurrentItemsShown] = useState(Math.min(itemsPerPage, whiteListItems.length));
   const [hasInitialized, setHasInitialized] = useState(false);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
@@ -41,7 +41,6 @@ const WhitelistEligible = ({
     onEligibleItemsChange?.(eligibleItems);
   }, [eligibleItems, onEligibleItemsChange]);
 
-  // Handle URL page changes
   useEffect(() => {
     if (currentPage && eligibleItems.length > 0) {
       const calculatedItemsShown = Math.min(currentPage * itemsPerPage, eligibleItems.length);
@@ -126,7 +125,6 @@ const WhitelistEligible = ({
   const handleSearchChange = (value: string) => {
     setSearchTerm(value);
     setCurrentItemsShown(itemsPerPage);
-    // Reset to page 1 when searching
     if (onPageChange) {
       onPageChange(1);
     }
@@ -137,14 +135,12 @@ const WhitelistEligible = ({
     setTimeout(() => {
       if (hasMoreItems) {
         setCurrentItemsShown(prev => Math.min(prev + itemsPerPage, filteredItems.length));
-        // Update URL parameters if onPageChange is provided
         if (onPageChange) {
           const nextPage = Math.ceil((currentItemsShown + itemsPerPage) / itemsPerPage);
           onPageChange(nextPage);
         }
       } else {
         setCurrentItemsShown(itemsPerPage);
-        // Reset to page 1 when cycling back
         if (onPageChange) {
           onPageChange(1);
         }
@@ -188,17 +184,12 @@ const WhitelistEligible = ({
       />
 
       {eligibleItems.length === 0 ? (
-        <div className="text-center py-[40px] text-gray-400">
+        <div className="text-center py-[40px] text-gray-400 text-uppercase">
           <p>No eligible wallets uploaded</p>
-          <p className="text-sm mt-2">Click "UPLOAD ELIGIBLE LIST" to add wallets from a text file</p>
+          <p className="text-sm mt-2">Click "UPLOAD ELIGIBLE LIST" to add wallets from a text file, each wallet on its own line.</p>
         </div>
       ) : (
-        <>
-          <div className="text-center mb-4 text-gray-400">
-            Total eligible wallets: {eligibleItems.length}
-            {searchTerm && ` (${filteredItems.length} matching search)`}
-          </div>
-          
+        <>          
           <WhitelistTable
             whitelist={displayedItems}
             toggleSelect={handleDeleteItem}
