@@ -5,7 +5,9 @@ import WhitelistTable from "@/components/atomics/whitelist-table";
 import LoadMoreButton from "@/components/atomics/load-more-button";
 import { WalletListItem } from "@/services/backend";
 import CheckIcon from "@/components/atomics/check-icon";
+import WalletLimitWarning from "@/components/atomics/wallet-limit-warning";
 import { useSnackbar } from "notistack";
+import MotionModal from "@/components/atomics/motion-modal";
 
 
 interface WhitelistManagerProps {
@@ -45,7 +47,10 @@ const WhitelistManager = ({
   const [isAllSelected, setIsAllSelected] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [showWalletLimitWarning, setShowWalletLimitWarning] = useState(false);
   const { enqueueSnackbar } = useSnackbar();
+  
+  const WALLET_LIMIT = 70;
 
   useEffect(() => {
     if (preSelectedWallets) {
@@ -75,8 +80,19 @@ const WhitelistManager = ({
   const handleSelectAll = () => {
     if (!isAllSelected) {
       const newSelectedWallets = new Set(selectedWallets);
-      displayedItems.forEach(item => newSelectedWallets.add(item.wallet));
-      setSelectedWallets(newSelectedWallets);
+      
+      const walletsToAdd = displayedItems.map(item => item.wallet);
+      const combinedWallets = [...Array.from(selectedWallets), ...walletsToAdd];
+      const uniqueWallets = [...new Set(combinedWallets)];
+      
+      if (uniqueWallets.length > WALLET_LIMIT) {
+        const limitedWallets = uniqueWallets.slice(0, WALLET_LIMIT);
+        setSelectedWallets(new Set(limitedWallets));
+        setShowWalletLimitWarning(true);
+      } else {
+        displayedItems.forEach(item => newSelectedWallets.add(item.wallet));
+        setSelectedWallets(newSelectedWallets);
+      }
     } else {
       const newSelectedWallets = new Set(selectedWallets);
       displayedItems.forEach(item => newSelectedWallets.delete(item.wallet));
@@ -89,6 +105,10 @@ const WhitelistManager = ({
     if (newSelectedWallets.has(wallet)) {
       newSelectedWallets.delete(wallet);
     } else {
+      if (newSelectedWallets.size >= WALLET_LIMIT) {
+        setShowWalletLimitWarning(true);
+        return;
+      }
       newSelectedWallets.add(wallet);
     }
     setSelectedWallets(newSelectedWallets);
@@ -118,13 +138,11 @@ const WhitelistManager = ({
     setIsLoadingMore(true);
     try {
       if (canLoadMore) {
-        // Load more items
         if (loadMoreData) {
           const offset = whiteListItems.length;
           await loadMoreData(offset);
         }
       } else {
-        // Show less items
         if (showLessData) {
           showLessData();
         }
@@ -138,64 +156,79 @@ const WhitelistManager = ({
 
   const tableData = displayedItems;
 
-  return (
-    <div className="w-full px-[30px] pt-[10px] text-center pb-[10px]">
-      {showTotalCount && (
-        <p className="text-[20px] pb-[20px] text-uppercase">
-          Total wallets whitelisted: {whiteListItems.length}
-        </p>
-      )}
-      
-      <ActionBar
-        action={mode}
-        count={selectedWallets.size}
-        onClick={handleWhitelistAction}
-      />
-      
-      <div className="flex items-center justify-between gap-4 mt-[18px] mb-[10px]">
-        <div 
-          className="flex items-center gap-3 cursor-pointer group"
-          onClick={() => {handleSelectAll()}}
-        >
-          <div className={`relative w-[24px] h-[24px] pointer-events-auto border-2 rounded-sm flex items-center justify-center transition-all duration-200`}>
-            {isAllSelected && (
-              <CheckIcon
-                className="absolute left-[0px] top-[-7px] w-[31px] h-[28px]"
-                color="#FF0000"
-              />  
-            )}
-          </div>
-        </div>
-        <SearchInput 
-          className="flex-1 bg-light-gray border-none" 
-          placeholder="Search by wallet address..."
-          value={searchTerm}
-          onChange={handleSearchChange}
-        />
-      </div>
-      
-      {displayedItems.length > 0 && (
-        <div className="text-[12px] text-gray-500 mb-[8px] text-left px-[2px]">
-          Showing {displayedItems.length} wallets • {selectedWallets.size} selected
-        </div>
-      )}
-      
-      <WhitelistTable
-        whitelist={tableData}
-        toggleSelect={toggleSelect}
-        selectedWallets={selectedWallets}
-        showCheckbox={activeTab !== "eligible"}
-        showRemove={activeTab === "eligible"}
-      />
+  const closeWalletLimitWarning = () => {
+    setShowWalletLimitWarning(false);
+  };
 
-      {(canLoadMore || canShowLess) && (
-        <LoadMoreButton 
-          isLoading={isLoadingMore} 
-          hasMore={canLoadMore} 
-          onLoadMore={handleLoadMoreOrShowLess} 
+  return (
+    <>
+      <div className="w-full px-[30px] pt-[10px] text-center pb-[10px]">      
+        {showTotalCount && (
+          <p className="text-[20px] pb-[20px] text-uppercase">
+            Total wallets whitelisted: {whiteListItems.length}
+          </p>
+        )}
+        
+        <ActionBar
+          action={mode}
+          count={selectedWallets.size}
+          onClick={handleWhitelistAction}
         />
-      )}
-    </div>
+        
+        <div className="flex items-center justify-between gap-4 mt-[18px] mb-[10px]">
+          <div 
+            className="flex items-center gap-3 cursor-pointer group"
+            onClick={() => {handleSelectAll()}}
+          >
+            <div className={`relative w-[24px] h-[24px] pointer-events-auto border-2 rounded-sm flex items-center justify-center transition-all duration-200`}>
+              {isAllSelected && (
+                <CheckIcon
+                  className="absolute left-[0px] top-[-7px] w-[31px] h-[28px]"
+                  color="#FF0000"
+                />  
+              )}
+            </div>
+          </div>
+          <SearchInput 
+            className="flex-1 bg-light-gray border-none" 
+            placeholder="Search by wallet address..."
+            value={searchTerm}
+            onChange={handleSearchChange}
+          />
+        </div>
+        
+        {displayedItems.length > 0 && (
+          <div className="text-[12px] text-gray-500 mb-[8px] text-left px-[2px]">
+            Showing {displayedItems.length} wallets • {selectedWallets.size} selected
+          </div>
+        )}
+        
+        <WhitelistTable
+          whitelist={tableData}
+          toggleSelect={toggleSelect}
+          selectedWallets={selectedWallets}
+          showCheckbox={activeTab !== "eligible"}
+          showRemove={activeTab === "eligible"}
+        />
+
+        {(canLoadMore || canShowLess) && (
+          <LoadMoreButton 
+            isLoading={isLoadingMore} 
+            hasMore={canLoadMore} 
+            onLoadMore={handleLoadMoreOrShowLess} 
+          />
+        )}
+      </div>
+      <MotionModal
+        isOpen={showWalletLimitWarning}
+      >
+        <WalletLimitWarning
+          className="w-full"
+          onClose={closeWalletLimitWarning}
+          onClick={closeWalletLimitWarning}
+        />
+      </MotionModal>
+    </>
   );
 };
 

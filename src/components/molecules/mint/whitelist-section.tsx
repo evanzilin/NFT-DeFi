@@ -134,7 +134,8 @@ export default function WhitelistSection({
         isEditView={false}
         editTitle={"WHITELIST"}
         viewTitle={"WHITELIST"}
-        className="bg-dark"
+        extendedViewClassName="w-full px-[30px] py-[15px] text-[30px] bg-black text-white"
+        collapsedViewClassName="w-full px-[30px] py-[15px] text-[30px] bg-black text-white"
       >
         <TabSwitcher
           active={activeTab}
