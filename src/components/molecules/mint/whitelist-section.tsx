@@ -1,6 +1,5 @@
 import * as React from "react";
 import { useState, useEffect } from "react";
-import { useSearchParams, useNavigate } from "react-router-dom";
 import CollapsibleGroup from "@/components/atomics/collapsible-group";
 import TabSwitcher from "@/components/atomics/tab-switcher";
 import WhitelistEligible from "../white-list/eligible";
@@ -23,10 +22,16 @@ interface UseOwnerWhitelistProps {
   closeRemoveSuccessModal: () => void;
   loadMoreRequests: (offset: number) => Promise<number>;
   loadMoreListed: (offset: number) => Promise<number>;
+  showLessRequests: () => void;
+  showLessListed: () => void;
   refreshWhitelistData: (page?: number) => Promise<void>;
   fetchWhitelistData: (whitelisted?: boolean, limit?: number, offset?: number) => Promise<WalletListItem[]>;
   searchTerm: string;
   setSearchTerm: (term: string) => void;
+  requestsCanLoadMore: boolean;
+  listedCanLoadMore: boolean;
+  requestsCanShowLess: boolean;
+  listedCanShowLess: boolean;
 }
 
 interface WhitelistSectionProps {
@@ -38,19 +43,9 @@ export default function WhitelistSection({
   collection,
   ownerWhitelist,
 }: WhitelistSectionProps) {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const navigate = useNavigate();
   
-  const getInitialTab = (): "eligible" | "requests" | "listed" => {
-    const tabParam = searchParams.get("tab");
-    if (tabParam === "requests" || tabParam === "listed" || tabParam === "eligible") {
-      return tabParam;
-    }
-    return "eligible";
-  };
-  
-  const [activeTab, setActiveTab] = useState<"eligible" | "requests" | "listed">(getInitialTab());
-  const [currentPage, setCurrentPage] = useState<number>(parseInt(searchParams.get("page") || "1"));
+  const [activeTab, setActiveTab] = useState<"eligible" | "requests" | "listed">("eligible");
+  const [currentPage, setCurrentPage] = useState<number>(1);
   const [requestsSelectedWallets, setRequestsSelectedWallets] = useState<Set<string>>(new Set());
   const [listedSelectedWallets, setListedSelectedWallets] = useState<Set<string>>(new Set());
   const [eligibleItems, setEligibleItems] = useState<WalletListItem[]>([]);
@@ -58,6 +53,10 @@ export default function WhitelistSection({
   const { 
     requestItems,
     listedItems,
+    requestsCanLoadMore,
+    listedCanLoadMore,
+    requestsCanShowLess,
+    listedCanShowLess,
     manageWhitelist, 
     isLoading,
     showAddSuccessModal,
@@ -67,6 +66,8 @@ export default function WhitelistSection({
     closeRemoveSuccessModal,
     loadMoreRequests,
     loadMoreListed,
+    showLessRequests,
+    showLessListed,
     searchTerm,
     setSearchTerm,
   } = ownerWhitelist;
@@ -105,43 +106,17 @@ export default function WhitelistSection({
     }
   }, [showRemoveSuccessModal]);
 
-  useEffect(() => {
-    const urlTab = getInitialTab();
-    const urlPage = parseInt(searchParams.get("page") || "1");
-    
-    if (urlTab !== activeTab) {
-      setActiveTab(urlTab);
-    }
-    if (urlPage !== currentPage) {
-      setCurrentPage(urlPage);
-    }
-  }, [searchParams]);
-
   const handleEligibleItemsChange = (items: WalletListItem[]) => {
     setEligibleItems(items);
-  };
-
-  const updateURL = (tab: string, page: number = 1) => {
-    const newSearchParams = new URLSearchParams(searchParams);
-    newSearchParams.set("tab", tab);
-    newSearchParams.set("page", page.toString());
-    if (page > 1) {
-      newSearchParams.set("offset", ((page - 1) * 50).toString());
-    } else {
-      newSearchParams.delete("offset");
-    }
-    setSearchParams(newSearchParams);
   };
 
   const handleTabChange = (tab: "eligible" | "requests" | "listed") => {
     setActiveTab(tab);
     setCurrentPage(1);
-    updateURL(tab, 1);
   };
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
-    updateURL(activeTab, page);
   };
 
   const handleSyncWithRequests = (eligibleWallets: string[]) => {
@@ -159,10 +134,12 @@ export default function WhitelistSection({
         isEditView={false}
         editTitle={"WHITELIST"}
         viewTitle={"WHITELIST"}
-        extendedViewClassName="w-full px-[30px] py-[15px] text-[30px] bg-black text-white"
-        collapsedViewClassName="w-full px-[30px] py-[15px] text-[30px] bg-black text-white"
+        className="bg-dark"
       >
-        <TabSwitcher active={activeTab} onChange={handleTabChange} />
+        <TabSwitcher
+          active={activeTab}
+          onChange={handleTabChange}
+        />
 
         {activeTab === "eligible" && (
           <WhitelistEligible
@@ -174,6 +151,7 @@ export default function WhitelistSection({
             onPageChange={handlePageChange}
           />
         )}
+
         {activeTab === "requests" && (
           <WhitelistManager
             whiteListItems={requestItems}
@@ -183,6 +161,9 @@ export default function WhitelistSection({
             preSelectedWallets={requestsSelectedWallets}
             onSelectionChange={setRequestsSelectedWallets}
             loadMoreData={loadMoreRequests}
+            showLessData={showLessRequests}
+            canLoadMore={requestsCanLoadMore}
+            canShowLess={requestsCanShowLess}
             currentPage={currentPage}
             onPageChange={handlePageChange}
             onSearchChange={setSearchTerm}
@@ -199,6 +180,9 @@ export default function WhitelistSection({
             onSelectionChange={setListedSelectedWallets}
             showTotalCount={true}
             loadMoreData={loadMoreListed}
+            showLessData={showLessListed}
+            canLoadMore={listedCanLoadMore}
+            canShowLess={listedCanShowLess}
             currentPage={currentPage}
             onPageChange={handlePageChange}
             onSearchChange={setSearchTerm}

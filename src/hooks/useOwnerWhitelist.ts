@@ -10,16 +10,18 @@ import { sleep } from "../utils/common";
 
 interface UseOwnerWhitelistProps {
   collection: string;
-  initialPage?: number;
-  initialTab?: "requests" | "listed";
 }
 
-export function useOwnerWhitelist({ collection, initialPage = 1, initialTab }: UseOwnerWhitelistProps) {
+export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
   const { connected, fetchBalance } = useTonConnect();
   const snackbar = useSnackbar();
   const [whitelistItems, setWhitelistItems] = useState<WalletListItem[]>([]);
   const [requestItems, setRequestItems] = useState<WalletListItem[]>([]);
   const [listedItems, setListedItems] = useState<WalletListItem[]>([]);
+  const [requestsLoaded, setRequestsLoaded] = useState(0);
+  const [listedLoaded, setListedLoaded] = useState(0);
+  const [requestsDisplayed, setRequestsDisplayed] = useState(25);
+  const [listedDisplayed, setListedDisplayed] = useState(25);
   const { updateWhitelistMultiple } = useCollectionContract();
   const [isLoading, setIsLoading] = useState(false);
   const [showAddSuccessModal, setShowAddSuccessModal] = useState(false);
@@ -30,7 +32,7 @@ export function useOwnerWhitelist({ collection, initialPage = 1, initialTab }: U
   const [lastAction, setLastAction] = useState<"add" | "remove" | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
 
-  const fetchWhitelistData = useCallback(async (whitelisted?: boolean, limit = 50, offset = 0, search?: string) => {
+  const fetchWhitelistData = useCallback(async (whitelisted?: boolean, limit = 25, offset = 0, search?: string) => {
     if (!collection) return [];
 
     try {
@@ -48,17 +50,21 @@ export function useOwnerWhitelist({ collection, initialPage = 1, initialTab }: U
     }
   }, [collection]);
 
-  const fetchAllWhitelistData = useCallback(async (page: number = 1, search?: string) => {
+  const fetchAllWhitelistData = useCallback(async (search?: string) => {
     if (!collection) return;
 
     try {
       const [requests, listed] = await Promise.all([
-        fetchWhitelistData(false, 50, 0, search),
-        fetchWhitelistData(true, 50, 0, search)
+        fetchWhitelistData(false, 25, 0, search),
+        fetchWhitelistData(true, 25, 0, search)
       ]);
       
       setRequestItems(requests);
       setListedItems(listed);
+      setRequestsLoaded(requests.length);
+      setListedLoaded(listed.length);
+      setRequestsDisplayed(Math.min(25, requests.length));
+      setListedDisplayed(Math.min(25, listed.length));
       
       setWhitelistItems([...requests, ...listed]);
     } catch (error) {
@@ -69,7 +75,7 @@ export function useOwnerWhitelist({ collection, initialPage = 1, initialTab }: U
   const fetchWhitelist = fetchAllWhitelistData;
 
   useEffect(() => {
-    fetchWhitelist(1, searchTerm);
+    fetchWhitelist(searchTerm);
   }, [fetchWhitelist, searchTerm]);
 
   const loadMoreRequests = useCallback(async (offset: number) => {
@@ -77,23 +83,51 @@ export function useOwnerWhitelist({ collection, initialPage = 1, initialTab }: U
       return 0;
     }
     
-    const moreRequests = await fetchWhitelistData(false, 50, offset);
-    setRequestItems(moreRequests);
+    if (requestsDisplayed < requestItems.length) {
+      const newDisplayed = Math.min(requestsDisplayed + 25, requestItems.length);
+      setRequestsDisplayed(newDisplayed);
+      return newDisplayed - requestsDisplayed;
+    }
+    
+    const moreRequests = await fetchWhitelistData(false, 25, offset);
+    if (moreRequests.length > 0) {
+      setRequestItems(prev => [...prev, ...moreRequests]);
+      setRequestsLoaded(prev => prev + moreRequests.length);
+      setRequestsDisplayed(prev => prev + moreRequests.length);
+    }
     return moreRequests.length;
-  }, [fetchWhitelistData, searchTerm]);
+  }, [fetchWhitelistData, searchTerm, requestsDisplayed, requestItems.length]);
 
   const loadMoreListed = useCallback(async (offset: number) => {
     if (searchTerm.trim()) {
       return 0;
     }
     
-    const moreListed = await fetchWhitelistData(true, 50, offset);
-    setListedItems(moreListed);
+    if (listedDisplayed < listedItems.length) {
+      const newDisplayed = Math.min(listedDisplayed + 25, listedItems.length);
+      setListedDisplayed(newDisplayed);
+      return newDisplayed - listedDisplayed;
+    }
+    
+    const moreListed = await fetchWhitelistData(true, 25, offset);
+    if (moreListed.length > 0) {
+      setListedItems(prev => [...prev, ...moreListed]);
+      setListedLoaded(prev => prev + moreListed.length);
+      setListedDisplayed(prev => prev + moreListed.length);
+    }
     return moreListed.length;
-  }, [fetchWhitelistData, searchTerm]);
+  }, [fetchWhitelistData, searchTerm, listedDisplayed, listedItems.length]);
 
-  const refreshWhitelistData = useCallback(async (page: number = 1) => {
-    await fetchAllWhitelistData(page, searchTerm);
+  const showLessRequests = useCallback(() => {
+    setRequestsDisplayed(25);
+  }, []);
+
+  const showLessListed = useCallback(() => {
+    setListedDisplayed(25);
+  }, []);
+
+  const refreshWhitelistData = useCallback(async () => {
+    await fetchAllWhitelistData(searchTerm);
   }, [fetchAllWhitelistData, searchTerm]);
 
   const manageWhitelist = async (wallets: string[], isAdd: boolean) => {
@@ -192,20 +226,24 @@ export function useOwnerWhitelist({ collection, initialPage = 1, initialTab }: U
     setShowAddSuccessModal(false);
     setLastProcessedWallets([]);
     setLastAction(null);
-    refreshWhitelistData(1);
+    refreshWhitelistData();
   };
 
   const closeRemoveSuccessModal = () => {
     setShowRemoveSuccessModal(false);
     setLastProcessedWallets([]);
     setLastAction(null);
-    refreshWhitelistData(1);
+    refreshWhitelistData();
   };
 
   return {
     whitelistItems,
-    requestItems,
-    listedItems,
+    requestItems: requestItems.slice(0, requestsDisplayed),
+    listedItems: listedItems.slice(0, listedDisplayed),
+    requestsCanLoadMore: requestsDisplayed < requestItems.length || (requestItems.length % 25 === 0 && requestItems.length >= 25),
+    listedCanLoadMore: listedDisplayed < listedItems.length || (listedItems.length % 25 === 0 && listedItems.length >= 25),
+    requestsCanShowLess: requestsDisplayed > 25,
+    listedCanShowLess: listedDisplayed > 25,
     manageWhitelist,
     isLoading,
     showAddSuccessModal,
@@ -215,6 +253,8 @@ export function useOwnerWhitelist({ collection, initialPage = 1, initialTab }: U
     closeRemoveSuccessModal,
     loadMoreRequests,
     loadMoreListed,
+    showLessRequests,
+    showLessListed,
     refreshWhitelistData,
     fetchWhitelistData,
     searchTerm,

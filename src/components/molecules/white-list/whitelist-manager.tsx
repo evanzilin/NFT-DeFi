@@ -17,6 +17,9 @@ interface WhitelistManagerProps {
   preSelectedWallets?: Set<string>;
   onSelectionChange?: (selectedWallets: Set<string>) => void;
   loadMoreData?: (offset: number) => Promise<number>;
+  showLessData?: () => void;
+  canLoadMore?: boolean;
+  canShowLess?: boolean;
   currentPage?: number;
   onPageChange?: (page: number) => void;
   onSearchChange?: (searchTerm: string) => void;
@@ -31,6 +34,9 @@ const WhitelistManager = ({
   preSelectedWallets,
   onSelectionChange,
   loadMoreData,
+  showLessData,
+  canLoadMore = false,
+  canShowLess = false,
   currentPage = 1,
   onPageChange,
   onSearchChange,
@@ -38,7 +44,6 @@ const WhitelistManager = ({
   const [selectedWallets, setSelectedWallets] = useState<Set<string>>(preSelectedWallets || new Set());
   const [isAllSelected, setIsAllSelected] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
-  const [itemsPerPage] = useState(50); 
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const { enqueueSnackbar } = useSnackbar();
 
@@ -55,8 +60,6 @@ const WhitelistManager = ({
   }, [selectedWallets, onSelectionChange]);
 
   const displayedItems = whiteListItems;
-  
-  const potentiallyHasMore = whiteListItems.length % itemsPerPage === 0 && whiteListItems.length >= itemsPerPage;
 
   useEffect(() => {
     if (displayedItems.length === 0) {
@@ -68,8 +71,6 @@ const WhitelistManager = ({
       setIsAllSelected(allDisplayedSelected);
     }
   }, [displayedItems, selectedWallets]);
-
-
 
   const handleSelectAll = () => {
     if (!isAllSelected) {
@@ -113,41 +114,35 @@ const WhitelistManager = ({
     }
   };
 
-  const handleLoadMore = async () => {
-    if (!loadMoreData || !onPageChange) {
-      return;
-    }
-
+  const handleLoadMoreOrShowLess = async () => {
     setIsLoadingMore(true);
     try {
-      if ((currentPage === 1 || !currentPage) && potentiallyHasMore) {
-        const nextPage = (currentPage || 1) + 1;
-        const offset = (nextPage - 1) * itemsPerPage;
-        const newItemsCount = await loadMoreData(offset);
-        if (newItemsCount > 0) {
-          onPageChange(nextPage);
+      if (canLoadMore) {
+        // Load more items
+        if (loadMoreData) {
+          const offset = whiteListItems.length;
+          await loadMoreData(offset);
         }
       } else {
-        onPageChange(1);
-        await loadMoreData(0);
+        // Show less items
+        if (showLessData) {
+          showLessData();
+        }
       }
     } catch (error) {
-      console.error("Error loading more data:", error);
+      console.error("Error in load more/show less:", error);
     } finally {
       setIsLoadingMore(false);
     }
   };
 
-
-  const hasMoreItems = (currentPage === 1 || !currentPage) && Boolean(loadMoreData && potentiallyHasMore);
-
-  const tableData = mode === "remove" ? displayedItems : displayedItems;
+  const tableData = displayedItems;
 
   return (
     <div className="w-full px-[30px] pt-[10px] text-center pb-[10px]">
       {showTotalCount && (
         <p className="text-[20px] pb-[20px] text-uppercase">
-          Total wallets whitelisted: {displayedItems.length}
+          Total wallets whitelisted: {whiteListItems.length}
         </p>
       )}
       
@@ -181,7 +176,7 @@ const WhitelistManager = ({
       
       {displayedItems.length > 0 && (
         <div className="text-[12px] text-gray-500 mb-[8px] text-left px-[2px]">
-          {selectedWallets.size} wallet{selectedWallets.size !== 1 ? 's' : ''} selected
+          Showing {displayedItems.length} wallets • {selectedWallets.size} selected
         </div>
       )}
       
@@ -193,11 +188,11 @@ const WhitelistManager = ({
         showRemove={activeTab === "eligible"}
       />
 
-      {loadMoreData && (potentiallyHasMore || (currentPage && currentPage > 1)) && (
+      {(canLoadMore || canShowLess) && (
         <LoadMoreButton 
           isLoading={isLoadingMore} 
-          hasMore={hasMoreItems} 
-          onLoadMore={handleLoadMore} 
+          hasMore={canLoadMore} 
+          onLoadMore={handleLoadMoreOrShowLess} 
         />
       )}
     </div>

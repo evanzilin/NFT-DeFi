@@ -24,19 +24,6 @@ interface MintProps {
 export default function Mint({ collection, collectionInfo }: MintProps) {
   const { walletAddress } = useWallet();
   const [isIOS, setIsIOS] = useState<boolean>(false);
-  const [searchParams] = useSearchParams();
-  
-  // Get initial whitelist state from URL
-  const getInitialWhitelistTab = (): "requests" | "listed" | undefined => {
-    const tabParam = searchParams.get("tab");
-    if (tabParam === "requests" || tabParam === "listed") {
-      return tabParam;
-    }
-    return undefined;
-  };
-  
-  const initialPage = parseInt(searchParams.get("page") || "1");
-  const initialTab = getInitialWhitelistTab();
   
   const {
     stats,
@@ -66,8 +53,6 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
 
   const ownerWhitelist = useOwnerWhitelist({
     collection: collection,
-    initialPage: initialPage,
-    initialTab: initialTab,
   });
 
   useEffect(() => {
