@@ -626,6 +626,19 @@ class BackendService {
     });    
   }
 
+  public async getCollectionUserItemIndexes (collection: string, wallet: string): Promise<number[]> {
+    return new Promise((resolve) => {
+      this.get(`/collectionownernumbers/${collection}/${wallet}`)
+        .then((result) => {
+          resolve(result?.numbers || []);
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve([]);
+        });
+    });     
+  }
+
   public async refreshCollectionWhitelist(
     data: WhitelistRefreshData
   ): Promise<WalletListItem[]> {
