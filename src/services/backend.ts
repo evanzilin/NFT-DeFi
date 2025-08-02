@@ -610,6 +610,35 @@ class BackendService {
     });
   }
 
+  public async getCollectionItemOwners (collection: string, pagination?: {
+    limit: number;
+    offset: number;
+  }): Promise<string[]> {
+    return new Promise((resolve) => {
+      this.get(`collectionowners/${collection}`, pagination)
+        .then((result) => {
+          resolve(result?.wallets || []);
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve([]);
+        });
+    });    
+  }
+
+  public async getCollectionUserItemIndexes (collection: string, wallet: string): Promise<number[]> {
+    return new Promise((resolve) => {
+      this.get(`/collectionownernumbers/${collection}/${wallet}`)
+        .then((result) => {
+          resolve(result?.numbers || []);
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve([]);
+        });
+    });     
+  }
+
   public async refreshCollectionWhitelist(
     data: WhitelistRefreshData
   ): Promise<WalletListItem[]> {
