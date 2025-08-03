@@ -24,7 +24,7 @@ export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
   const [listedDisplayed, setListedDisplayed] = useState(25);
   const [totalRequestsCount, setTotalRequestsCount] = useState(0);
   const [totalListedCount, setTotalListedCount] = useState(0);
-  const { updateWhitelistMultiple } = useCollectionContract();
+  const { updateWhitelistMultiple, updateWhitelist } = useCollectionContract();
   const [isLoading, setIsLoading] = useState(false);
   const [showAddSuccessModal, setShowAddSuccessModal] = useState(false);
   const [showRemoveSuccessModal, setShowRemoveSuccessModal] = useState(false);
@@ -164,11 +164,11 @@ export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
     }
 
     try {
-      const response = await updateWhitelistMultiple(
+      const response = wallets.length > 1 ? await updateWhitelistMultiple(
         wallets,
         collection,
         isAdd
-      );
+      ) : await updateWhitelist(wallets[0], collection, isAdd);
       setIsLoading(true);
       console.log(response, "response");
 
