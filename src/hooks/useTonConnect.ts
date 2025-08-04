@@ -1,12 +1,12 @@
 import { CHAIN } from "@tonconnect/sdk";
 import { useTonConnectUI, useTonWallet } from "@tonconnect/ui-react";
 import { Address, Sender, SenderArguments } from "@ton/core";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { RefObject, useCallback, useEffect, useRef, useState } from "react";
 import { backend } from "@/services/backend";
 import useInterval from "./useInterval";
 import { LSService } from "@/services/storage";
-import { TonClient } from '@ton/ton';
-import { fromNano } from '@ton/core';
+import { TonClient } from "@ton/ton";
+import { fromNano } from "@ton/core";
 import { defaultEndpoint } from "@/config";
 import { sleep } from "../utils/common";
 import { sendGtag } from "@/utils/stats";
@@ -24,6 +24,8 @@ export function useTonConnect(): {
   const firstProofLoading = useRef<boolean>(true);
   const [authorized, setAuthorized] = useState(false);
   const [balance, setBalance] = useState<string | null>(null);
+  const isBalanceRequestPending = useRef<boolean>(false);
+  const [balanceLastRequestDate, setBLRD] = useState<number | null>(null);
 
   const recreateProofPayload = useCallback(async () => {
     if (firstProofLoading.current) {
@@ -65,22 +67,49 @@ export function useTonConnect(): {
       setBalance(null);
       return null;
     }
+    if (isBalanceRequestPending.current) {
+      console.log("SKIP: already fetching");
+      return null;
+    }
+    isBalanceRequestPending.current = true;
+    const date = Date.now();
+    /* console.log(
+      "Request dates:",
+      balanceLastRequestDate,
+      balanceLastRequestDate && balanceLastRequestDate - date,
+      date
+    );
+    console.log("Pending:", isBalanceRequestPending); */
+    if (isBalanceRequestPending.current) {
+      return null;
+    }
+    if (balanceLastRequestDate !== null) {
+      if (balanceLastRequestDate - date < 10000) {
+        return balance;
+      }
+    }
 
     try {
       const client = new TonClient({
-        endpoint: defaultEndpoint
+        endpoint: defaultEndpoint,
       });
-      const balance = await client.getBalance(Address.parse(wallet.account.address));
-      const balanceStr = fromNano(balance).toString();
-      
       await sleep(500);
-      
+      const balance = await client.getBalance(
+        Address.parse(wallet.account.address)
+      );
+      const balanceStr = fromNano(balance).toString();
+
+      await sleep(500);
+
       setBalance(balanceStr);
+      setBLRD(date);
       return balanceStr;
     } catch (error: any) {
-      console.error('Error fetching balance:', error);
+      console.error("Error fetching balance:", error);
       setBalance(null);
       return null;
+    } finally {
+      isBalanceRequestPending.current = false;
     }
   }, [wallet?.account.address]);
 
@@ -99,7 +128,7 @@ export function useTonConnect(): {
         console.log("Items:", w.connectItems);
 
         sendGtag("wallet_connect", {
-          wallet: w.account.address
+          wallet: w.account.address,
         });
 
         let retryCount = 0;
@@ -129,18 +158,15 @@ export function useTonConnect(): {
 
         if (w.connectItems?.tonProof && "proof" in w.connectItems.tonProof) {
           backend
-            .checkWalletRights(
-              w.connectItems.tonProof.proof,
-              w.account
-            )
+            .checkWalletRights(w.connectItems.tonProof.proof, w.account)
             .then((res) => {
               console.log(res);
-			  if (res) {
-				LSService.setTonAuthToken(res)
-			  }
-			  backend.checkToken().then((res) => {
-				console.log(res)
-			  })
+              if (res) {
+                LSService.setTonAuthToken(res);
+              }
+              backend.checkToken().then((res) => {
+                console.log(res);
+              });
             });
           // await TonProofDemoApi.checkProof(w.connectItems.tonProof.proof, w.account);
         }
@@ -156,40 +182,41 @@ export function useTonConnect(): {
     [tonConnectUI]
   );
 
-
   return {
     sender: {
       send: async (args: SenderArguments) => {
-          try {
-            await tonConnectUI.sendTransaction({
-              messages: [
-                {
-                  address: args.to.toString(),
-                  amount: args.value.toString(),
-                  payload: args.body?.toBoc().toString("base64"),
-                },
-              ],
-              validUntil: Date.now() + 300000,
-            });
-            return; // Success, exit the retry loop
-          } catch (error: any) {
-            console.error(`Transaction failed:`, error);
-            
-            // Check if this is a user cancellation
-            if (error?.message?.includes('cancelled') || 
-                error?.message?.includes('rejected') || 
-                error?.message?.includes('denied') ||
-                error?.message?.includes('User rejected') ||
-                error?.name === 'UserRejectsError' ||
-                error?.code === 4001 ||
-                error?.code === 300) {
-              // Re-throw cancellation errors so they can be handled upstream
-              throw new Error('Transaction was cancelled by user');
-            }
-            
-            // Re-throw all other errors as well
-            throw error;
+        try {
+          await tonConnectUI.sendTransaction({
+            messages: [
+              {
+                address: args.to.toString(),
+                amount: args.value.toString(),
+                payload: args.body?.toBoc().toString("base64"),
+              },
+            ],
+            validUntil: Date.now() + 300000,
+          });
+          return; // Success, exit the retry loop
+        } catch (error: any) {
+          console.error(`Transaction failed:`, error);
+
+          // Check if this is a user cancellation
+          if (
+            error?.message?.includes("cancelled") ||
+            error?.message?.includes("rejected") ||
+            error?.message?.includes("denied") ||
+            error?.message?.includes("User rejected") ||
+            error?.name === "UserRejectsError" ||
+            error?.code === 4001 ||
+            error?.code === 300
+          ) {
+            // Re-throw cancellation errors so they can be handled upstream
+            throw new Error("Transaction was cancelled by user");
           }
+
+          // Re-throw all other errors as well
+          throw error;
+        }
       },
       address: wallet?.account.address
         ? Address.parse(wallet?.account.address as string)
