@@ -191,13 +191,29 @@ const WhitelistManager = ({
           />
         </div>
                 
-        <WhitelistTable
-          whitelist={tableData}
-          toggleSelect={toggleSelect}
-          selectedWallets={selectedWallets}
-          showCheckbox={activeTab !== "eligible"}
-          showRemove={activeTab === "eligible"}
-        />
+{tableData.length === 0 ? (
+          <div className="text-center py-[40px] text-gray-400 text-uppercase">
+            {activeTab === "listed" ? (
+              <>
+                <p>No listed wallets</p>
+                <p className="text-sm mt-2">First, go to Requests, choose wallets, then press ‘Add Selected to Whitelist’</p>
+              </>
+            ) : (
+             <>
+                 <p >you have No requests</p>
+                 <p className="text-sm mt-2">Share the collection page link so users can submit their requests</p>
+             </>
+            )}
+          </div>
+        ) : (
+          <WhitelistTable
+            whitelist={tableData}
+            toggleSelect={toggleSelect}
+            selectedWallets={selectedWallets}
+            showCheckbox={activeTab !== "eligible"}
+            showRemove={activeTab === "eligible"}
+          />
+        )}
 
         {(canLoadMore || canShowLess) && (
           <LoadMoreButton 
