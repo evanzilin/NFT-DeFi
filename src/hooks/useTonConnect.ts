@@ -81,7 +81,7 @@ export function useTonConnect(): {
     );
     console.log("Pending:", isBalanceRequestPending); */
     if (isBalanceRequestPending.current) {
-      return null;
+      return balance;
     }
     if (balanceLastRequestDate !== null) {
       if (balanceLastRequestDate - date < 10000) {
