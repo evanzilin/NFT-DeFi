@@ -22,7 +22,7 @@ export const actionNames = {
 
 export const actions = {
     SelectItem: createAction<string>(actionNames.selectItem),
-    setBalance: createAction<string>(actionNames.balance),
+    setBalance: createAction<string | null>(actionNames.balance),
     setBalanceAge: createAction<number>(actionNames.balanceRequestAge)
 }
 

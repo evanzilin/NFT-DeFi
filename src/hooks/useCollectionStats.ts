@@ -14,6 +14,8 @@ import {
   NftCard,
 } from "@/types/collection";
 import { WalletListItem } from "@/services/backend";
+import { useSelector } from "react-redux";
+import { RootState } from "@/state/reducer";
 
 const INITIAL_DISPLAY_COUNT = 8;
 const defaultNftImageUrl = generateBlackSquare(128, 128, false) as string;
@@ -23,7 +25,7 @@ export function useCollectionStats(
   collectionInfo?: CollectionDataCache
 ) {
   const snackbar = useSnackbar();
-  const { fetchBalance } = useTonConnect();
+  const { balance } = useSelector((state: RootState) => state);
   const { metadata, itemMetadata, loading } = useCollectionMetadata(
     collectionInfo?.data_url,
     collectionInfo?.item_data_url
@@ -198,7 +200,6 @@ export function useCollectionStats(
     }
 
     try {
-      const balance = await fetchBalance();
       if (!balance || Number(balance) < stats.price) {
         snackbar.enqueueSnackbar("Insufficient balance", {
           variant: "error",
@@ -233,7 +234,7 @@ export function useCollectionStats(
       setModalStates(prev => ({ ...prev, showErrorMessage: true }));
       setErrorMessage(error?.message || "Transaction error");
     }
-  }, [collection, isConnected, stats.price, fetchBalance, mint, collectionInfo?.next_item_address, snackbar]);
+  }, [collection, isConnected, stats.price, mint, balance, collectionInfo?.next_item_address, snackbar]);
 
   const handleModalClose = useCallback(() => {
     setModalStates({

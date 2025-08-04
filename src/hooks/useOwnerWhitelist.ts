@@ -7,13 +7,14 @@ import {
 } from "./useCollectionContract";
 import { useSnackbar } from "notistack";
 import { sleep } from "../utils/common";
+import { RootState } from "@/state/reducer";
+import { useSelector } from "react-redux";
 
 interface UseOwnerWhitelistProps {
   collection: string;
 }
 
 export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
-  const { connected, fetchBalance } = useTonConnect();
   const snackbar = useSnackbar();
   const [whitelistItems, setWhitelistItems] = useState<WalletListItem[]>([]);
   const [requestItems, setRequestItems] = useState<WalletListItem[]>([]);
@@ -153,7 +154,7 @@ export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
 
   const manageWhitelist = async (wallets: string[], isAdd: boolean) => {
     if (!collection) return;
-    const balance = await fetchBalance();
+    const {  balance } = useSelector((state: RootState) => state);
     const value = Number(whitelistActionPrice) * wallets.length + 0.05;
     if (balance && Number(balance) < value) {
       snackbar.enqueueSnackbar("Insufficient balance", {

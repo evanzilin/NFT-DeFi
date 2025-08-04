@@ -6,6 +6,9 @@ import { useTonConnect } from "./useTonConnect";
 import { requestProfilePrice } from "./useCollectionContract";
 import { sleep } from "../utils/common";
 import { useSnackbar } from "notistack";
+import { useSelector } from "react-redux";
+import { RootState } from "@/state/reducer";
+
 interface UseWhitelistStatusProps {
   enabled: boolean;
   wallet: string | null;
@@ -18,9 +21,10 @@ export function useWhitelistStatus({
   collection,
 }: UseWhitelistStatusProps) {
   const snackbar = useSnackbar();
+  const { balance } = useSelector((state: RootState) => state);
   const [isLoadingProfile, setIsLoadingProfile] = useState<boolean>(false);
   const [showWhitelistSuccessMessage, setShowWhitelistSuccessMessage] = useState<boolean>(false);
-  const { connected, fetchBalance } = useTonConnect();
+  const { connected } = useTonConnect();
   const [isWhitelisted, setIsWhitelisted] = useState<boolean | null>(null);
   const [userProfile, setUserProfile] = useState<UserProfileFullData | null>(null);
   const [showWalletConnectionModal, setShowWalletConnectionModal] = useState<boolean>(false);
@@ -74,7 +78,6 @@ export function useWhitelistStatus({
       return;
     }
     if (!collection) return false;
-    const balance = await fetchBalance();
     if (balance && Number(balance) < Number(requestProfilePrice)) {
       snackbar.enqueueSnackbar("Insufficient balance", {
         variant: "error",

@@ -10,6 +10,8 @@ import { fromNano } from "@ton/core";
 import { defaultEndpoint } from "@/config";
 import { sleep } from "../utils/common";
 import { sendGtag } from "@/utils/stats";
+import { useDispatch, useSelector } from "react-redux";
+import { actions, RootState } from "@/state/reducer";
 
 export function useTonConnect(): {
   sender: Sender;
@@ -23,9 +25,10 @@ export function useTonConnect(): {
   const wallet = useTonWallet();
   const firstProofLoading = useRef<boolean>(true);
   const [authorized, setAuthorized] = useState(false);
-  const [balance, setBalance] = useState<string | null>(null);
+
   const isBalanceRequestPending = useRef<boolean>(false);
-  const [balanceLastRequestDate, setBLRD] = useState<number | null>(null);
+  const { balance, balanceAge } = useSelector((state: RootState) => state);
+  const dispatch = useDispatch()
 
   const recreateProofPayload = useCallback(async () => {
     if (firstProofLoading.current) {
@@ -64,13 +67,16 @@ export function useTonConnect(): {
 
   const fetchBalance = useCallback(async () => {
     if (!wallet?.account.address) {
-      setBalance(null);
+      console.log("No account")
+      // dispatch(actions.setBalance(null))
       return null;
     }
     if (isBalanceRequestPending.current) {
       console.log("SKIP: already fetching");
       return null;
     }
+    
+    console.log("Not pending, fetching new")
     isBalanceRequestPending.current = true;
     const date = Date.now();
     /* console.log(
@@ -80,14 +86,12 @@ export function useTonConnect(): {
       date
     );
     console.log("Pending:", isBalanceRequestPending); */
-    if (isBalanceRequestPending.current) {
-      return balance;
-    }
-    if (balanceLastRequestDate !== null) {
-      if (balanceLastRequestDate - date < 10000) {
+
+    /* if (balanceAge && balanceAge > 0) {
+      if (date - balanceAge < 10000) {
         return balance;
       }
-    }
+    } */
 
     try {
       const client = new TonClient({
@@ -98,23 +102,26 @@ export function useTonConnect(): {
         Address.parse(wallet.account.address)
       );
       const balanceStr = fromNano(balance).toString();
-
+      console.log("Received balance:", balanceStr)
       await sleep(500);
-
-      setBalance(balanceStr);
-      setBLRD(date);
+      dispatch(actions.setBalance(balanceStr));
+      dispatch(actions.setBalanceAge(date));
       return balanceStr;
     } catch (error: any) {
       console.error("Error fetching balance:", error);
-      setBalance(null);
-      return null;
+      // dispatch(actions.setBalance(null));
+      return balance;
     } finally {
       isBalanceRequestPending.current = false;
     }
   }, [wallet?.account.address]);
 
   useEffect(() => {
-    fetchBalance();
+    console.log("Fetching balance")
+    fetchBalance().then((res) => {
+      console.log("Fetching balance again")
+      if (!res) fetchBalance();
+    });
   }, [wallet?.account.address]);
 
   useEffect(

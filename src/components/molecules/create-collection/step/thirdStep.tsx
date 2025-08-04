@@ -25,6 +25,8 @@ import Agreement from "@/components/atomics/agreement";
 import LoadingStatus from "@/components/atomics/loading-status";
 import { loadingData } from "@/data/loading-data";
 import { creationTonPrice } from "@/config";
+import { RootState } from "@/state/reducer";
+import { useSelector } from "react-redux";
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -35,7 +37,7 @@ export default function ThirdStep() {
     const { ipfsUrls, formData: secondStepFormData, collectionIcon, initialize } = useCollection();
     const [collectionImage, setCollectionImage] = useState<string | null>(collectionIcon || null);
     const masterContract = useMasterContract()
-    const { wallet, fetchBalance } = useTonConnect();
+    const { wallet } = useTonConnect();
     const [isLoading, setIsLoading] = useState(false);
     const [isMinting, setIsMinting] = useState(false);
     const [showHelp, setShowHelp] = useState(false);
@@ -44,6 +46,7 @@ export default function ThirdStep() {
     const [showSuccessMessage, setShowSuccessMessage] = useState(false);
     const [showErrorMessage, setShowErrorMessage] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
+    const { balance } = useSelector((state: RootState) => state);
 
     useEffect(() => {
         const areIpfsUrlsValid = ipfsUrls.cover && ipfsUrls.icon && ipfsUrls.nft;
@@ -60,7 +63,6 @@ export default function ThirdStep() {
                 return;
             }
 
-            const balance = await fetchBalance();
             if (!balance || Number(balance) < Number(creationTonPrice)) {
                 snackbar.enqueueSnackbar("Insufficient balance. Creation fee is 0.25 TON", { variant: "error", autoHideDuration: 1000 });
                 return;
