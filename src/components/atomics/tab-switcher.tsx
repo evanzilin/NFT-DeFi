@@ -17,9 +17,8 @@ const TabSwitcher = ({ active, onChange, counts }: {
   return (
     <div className="flex justify-between mb-2">
       {tabs.map((tab) => (
-        <div className="flex flex-col items-center w-full ">
+        <div key={tab} className="flex flex-col items-center w-full ">
           <button
-            key={tab}
             onClick={() => onChange(tab)}
             className={`w-full flex-1 py-[10px] text-[22px] leading-none uppercase flex flex-col items-center gap-1  ${ (tab === 'eligible' ? 'bg-primary-blue' : tab === 'listed' ? 'bg-green-500' : 'bg-primary-gray') }
             `}

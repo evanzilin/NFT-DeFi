@@ -8,6 +8,9 @@ import MotionModal from "@/components/atomics/motion-modal";
 import WhitelistAddSuccessMessage from "@/components/atomics/whitelist-add-success-message";
 import WhitelistRemoveSuccessMessage from "@/components/atomics/whitelist-remove-success-message";
 import {  WalletListItem } from "@/services/backend";
+import Guide from "@/components/molecules/guide/guide";
+import { whiteListGuideData } from "@/data/guide";
+import InfoIcon from "@/components/atomics/info-icon";
 
 interface UseOwnerWhitelistProps {
   isLoading: boolean;
@@ -51,6 +54,7 @@ export default function WhitelistSection({
   const [requestsSelectedWallets, setRequestsSelectedWallets] = useState<Set<string>>(new Set());
   const [listedSelectedWallets, setListedSelectedWallets] = useState<Set<string>>(new Set());
   const [eligibleItems, setEligibleItems] = useState<WalletListItem[]>([]);
+  const [showWhitelistGuideModal, setShowWhitelistGuideModal] = useState<boolean>(false);
 
   const { 
     requestItems,
@@ -75,7 +79,7 @@ export default function WhitelistSection({
     searchTerm,
     setSearchTerm,
   } = ownerWhitelist;
-  console.log(requestItems, "whitelistItems");
+
 
   useEffect(() => {
     const requestWallets = requestItems.map(item => item.wallet);
@@ -132,8 +136,16 @@ export default function WhitelistSection({
     handleTabChange("requests");
   };
 
+  const handleOpenWhitelistGuideModal = () => {
+    setShowWhitelistGuideModal(true);
+  };
+
+  const handleCloseWhitelistGuideModal = () => {
+    setShowWhitelistGuideModal(false);
+  };
+
   return (
-    <>
+    <div className="relative">
       <CollapsibleGroup
         isEditView={false}
         editTitle={"WHITELIST"}
@@ -141,6 +153,11 @@ export default function WhitelistSection({
         extendedViewClassName="w-full px-[30px] py-[15px] text-[30px] bg-black text-white"
         collapsedViewClassName="w-full px-[30px] py-[15px] text-[30px] bg-black text-white"
       >
+        <InfoIcon 
+        className="absolute top-[23px] left-[216px] size-8 hover:cursor-pointer" 
+          onClick={handleOpenWhitelistGuideModal}
+        /> 
+
         <TabSwitcher
           active={activeTab}
           onChange={handleTabChange}
@@ -199,6 +216,13 @@ export default function WhitelistSection({
           />
         )}
       </CollapsibleGroup>
+      
+      <MotionModal
+        isOpen={showWhitelistGuideModal}
+      >
+        <Guide guideData={whiteListGuideData} onClose={handleCloseWhitelistGuideModal}/>
+      </MotionModal>
+
 
       <MotionModal isOpen={showAddSuccessModal}>
         <WhitelistAddSuccessMessage
@@ -219,6 +243,6 @@ export default function WhitelistSection({
           onClick={closeRemoveSuccessModal}
         />
       </MotionModal>
-    </>
+    </div>
   );
 }
