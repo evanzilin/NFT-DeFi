@@ -31,6 +31,7 @@
     --light-gray: #C5C5C5;
     --primary-red: #FF0000;
     --primary-green: #00FF44;
+    --primary-orange: #FE9400;
   }
   
   @media (prefers-color-scheme: dark) {
@@ -207,5 +208,6 @@
     transform: translateY(-2px);
     box-shadow: 0 10px 20px rgba(0, 153, 254, 0.2);
   }
-  
+
+
   

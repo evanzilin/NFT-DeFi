@@ -3,6 +3,14 @@ module.exports = {
     content: [ "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
       "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
       "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
+      "./src/data/**/*.{js,ts,jsx,tsx,mdx}",
+    ],
+    safelist: [
+      'text-primary-orange',
+      'text-primary-blue', 
+      'text-primary-red',
+      'text-primary-green',
+      'text-primary-gray'
     ],
     theme: {
       extend: {
@@ -12,6 +20,7 @@ module.exports = {
           'light-gray': 'var(--light-gray)',
           'primary-red': 'var(--primary-red)',
           'primary-green': 'var(--primary-green)',
+          'primary-orange': 'var(--primary-orange)',
         },
       },
       screens: {
