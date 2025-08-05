@@ -152,9 +152,10 @@ export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
     await fetchAllWhitelistData(searchTerm);
   }, [fetchAllWhitelistData, searchTerm]);
 
+  const {  balance } = useSelector((state: RootState) => state);
+
   const manageWhitelist = async (wallets: string[], isAdd: boolean) => {
     if (!collection) return;
-    const {  balance } = useSelector((state: RootState) => state);
     const value = Number(whitelistActionPrice) * wallets.length + 0.05;
     if (balance && Number(balance) < value) {
       snackbar.enqueueSnackbar("Insufficient balance", {

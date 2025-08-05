@@ -24,6 +24,7 @@ import { sendGtag } from "@/utils/stats";
 export const requestProfilePrice = "0.025";
 export const minCollectionItemPrice = "0.02";
 export const whitelistActionPrice = "0.007";
+export const whitelistWalletTransactionReserve = "0.005"
 
 export function useCollectionContract() {
   const { client } = useTonClient();
@@ -133,7 +134,7 @@ export function useCollectionContract() {
     const opened = client?.open(
       contract
     ) as OpenedContract<SimpleNftCollectionV2>;
-    const sendingvalue = Number(whitelistActionPrice) + 0.003
+    const sendingvalue = Number(whitelistActionPrice) + Number(whitelistWalletTransactionReserve)
     if (!opened) {
       return false;
     }
@@ -165,7 +166,7 @@ export function useCollectionContract() {
       Address.parse(collection)
     );
     const addressesCell = makeSnakeAddressCellPerOne (wallets.map(w => Address.parse(w)));
-    const total = (Number(whitelistActionPrice) * wallets.length) + 0.1;
+    const total = ((Number(whitelistActionPrice) + Number(whitelistWalletTransactionReserve)) * wallets.length) + 0.6;
     const value = total.toFixed(7);
     const opened = client?.open(
       contract
@@ -185,7 +186,8 @@ export function useCollectionContract() {
         {
           $$type: "MassUpdateWhiteList",
           addresses: addressesCell,
-          add: whitelist
+          add: whitelist,
+          spendPerAddress: toNano(whitelistActionPrice)
         }
       );
       return true;
