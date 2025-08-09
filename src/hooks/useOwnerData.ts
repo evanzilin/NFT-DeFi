@@ -43,14 +43,14 @@ export const useOwnerData = (address: string | undefined, ownerDatas: any) => {
       try {
         setIsLoading(true);
         setError(null);
-
+        console.log(BACKGROUND_SKIN_COLLECTION, NFT_SKIN_COLLECTION,address,"BACKGROUND_SKIN_COLLECTION, NFT_SKIN_COLLECTION");
         const [photos, description, socials, username, backgroundSkinId, nftSkinId] = await Promise.all([
           backend.getOwnerPhotos(address),
           backend.getWalletDescription(address),
           backend.getUserSocials(address),
           backend.getUserDisplayName(address),
-          backend.getCollectionUserItemIndexes(address, BACKGROUND_SKIN_COLLECTION),
-          backend.getCollectionUserItemIndexes(address, NFT_SKIN_COLLECTION)
+          backend.getCollectionUserItemIndexes(BACKGROUND_SKIN_COLLECTION, address),
+          backend.getCollectionUserItemIndexes(NFT_SKIN_COLLECTION, address)
         ]);
         console.log(backgroundSkinId, nftSkinId,"backgroundSkinId, nftSkinId");
 
