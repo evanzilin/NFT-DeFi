@@ -1,5 +1,8 @@
 import { OwnerState } from '../types/owner-edit';
 
+export const BACKGROUND_SKIN_COLLECTION = process.env.NETWORK == "testnet" ? "EQD9m4-MjGQmw-4mAAGPdoLCE96voCx_DJe1orPx7bB0ER_U" : "";
+export const NFT_SKIN_COLLECTION = process.env.NETWORK == "testnet" ? "EQAi3lbAUs60vE7IZFi_oEuRuQTcgLh0rtIcZViUosnIP_NN" : "";
+
 export const OWNER_EDIT_CONSTANTS = {
   MAX_USERNAME_LENGTH: 50,
   MAX_INFO_LENGTH: 700,
@@ -29,8 +32,10 @@ export const DEFAULT_OWNER_STATE: OwnerState = {
   username: '',
   avatar: '',
   avatarId: -1,
+  skinAvatarId: -1,
   background: '',
   backgroundId: -1,
+  skinBackgroundId: -1,
   info: '',
   stats: [
     { title: STAT_TYPES.CREATED, subtitle: 'COLLECTIONS', value: 0, isVisible: true },

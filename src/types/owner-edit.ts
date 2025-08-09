@@ -14,8 +14,10 @@ export interface OwnerSocial {
     username: string;
     avatar: string;
     avatarId: number;
+    skinAvatarId: number;
     background: string;
     backgroundId: number;
+    skinBackgroundId: number;
     info: string;
     stats: OwnerStat[];
     socials: OwnerSocial[];

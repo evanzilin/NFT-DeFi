@@ -46,6 +46,11 @@ const OwnerHeader: React.FC<OwnerHeaderProps> = ({
 
   return (
     <div className="relative w-full custom-aspect-430-180">
+      {ownerData.skinBackgroundId !== -1 && (
+        <div className="absolute top-0 left-0 bg-[#000000] opacity-50 px-[10px]  text-[12px] font-silkscreen text-white">
+           #{ownerData.skinBackgroundId}
+        </div>
+      )}
       <img 
         src={ownerData.background} 
         className={`${viewState.isEditView ? 'opacity-40' : ''}`} 
@@ -84,6 +89,11 @@ const OwnerHeader: React.FC<OwnerHeaderProps> = ({
 
       <div className="w-full absolute left-[50%] translate-x-[-50%] translate-y-[-80px] flex flex-col items-center justify-center">
         <div className="relative">
+          {ownerData.skinAvatarId !== -1 && (
+            <div className="absolute bottom-[2px] left-[50%] translate-x-[-50%] bg-blue-950 opacity-80 z-10 px-[10px] text-[12px] font-silkscreen text-white">
+               #{ownerData.skinAvatarId}
+            </div>
+          )}
           <OwnerAvatar
             className={`${viewState.isEditView ? 'opacity-40' : ''} w-[143px]`}
             image={ownerData.avatar}

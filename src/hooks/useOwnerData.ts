@@ -3,12 +3,15 @@ import { backend } from '@/services/backend';
 import { OwnerState, OwnerStats } from '@/types/owner-edit';
 import { DEFAULT_OWNER_STATE, OWNER_EDIT_CONSTANTS } from '@/constants/owner-edit';
 import { infoDeafaultData } from '@/data/info';
+import { BACKGROUND_SKIN_COLLECTION, NFT_SKIN_COLLECTION } from '@/constants/owner-edit';
 
 export const useOwnerData = (address: string | undefined, ownerDatas: any) => {
   const [ownerData, setOwnerData] = useState<OwnerState>(DEFAULT_OWNER_STATE);
   const [originalOwnerData, setOriginalOwnerData] = useState<OwnerState>(DEFAULT_OWNER_STATE);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  
+  
 
   // Calculate stats from owner data
   const stats: OwnerStats = {
@@ -41,12 +44,15 @@ export const useOwnerData = (address: string | undefined, ownerDatas: any) => {
         setIsLoading(true);
         setError(null);
 
-        const [photos, description, socials, username] = await Promise.all([
+        const [photos, description, socials, username, backgroundSkinId, nftSkinId] = await Promise.all([
           backend.getOwnerPhotos(address),
           backend.getWalletDescription(address),
           backend.getUserSocials(address),
-          backend.getUserDisplayName(address)
+          backend.getUserDisplayName(address),
+          backend.getCollectionUserItemIndexes(address, BACKGROUND_SKIN_COLLECTION),
+          backend.getCollectionUserItemIndexes(address, NFT_SKIN_COLLECTION)
         ]);
+        console.log(backgroundSkinId, nftSkinId,"backgroundSkinId, nftSkinId");
 
         const avatarPhotos = photos.filter((p: any) => p.category === 'avatar');
         const latestAvatar = avatarPhotos.length > 0
@@ -69,6 +75,8 @@ export const useOwnerData = (address: string | undefined, ownerDatas: any) => {
         }));
 
         const initialState: OwnerState = {
+          skinAvatarId: nftSkinId[0] || -1,
+          skinBackgroundId: backgroundSkinId[0] || -1,
           username: username || '',
           avatar: latestAvatar.url || OWNER_EDIT_CONSTANTS.DEFAULT_AVATAR,
           avatarId: latestAvatar.id,
