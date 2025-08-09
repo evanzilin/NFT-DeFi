@@ -15,7 +15,6 @@ import CreateCollectionStepPage from "./pages/create-collection-step";
 import NFTSMintPage from "./pages/mint";
 import OwnerPage from "./pages/owner";
 import NftPage from "./pages/nft";
-import ReferalPage from "./pages/referal";
 import LeaderBoardPage from "./pages/leaderBoard";
 import { SnackbarProvider, enqueueSnackbar } from "notistack";
 import { useWallet, WalletProvider } from "@/context/WalletContext";
@@ -122,7 +121,6 @@ const App = () => {
               />
               <Route path="/nft/:id" element={<NftPage />} />
               <Route path="/walletconfirm" element={<ConfirmWalletPage />} />
-              <Route path="/referal/:address" element={<ReferalPage />} />
               <Route path="/leaderboard" element={<LeaderBoardPage />} />
               {/* <Route path="/owner/:address" element={<AccountPage />}/> */}
               {/* <Route path="/collection/create" element={<CollectionCreatePage />}/> */}
