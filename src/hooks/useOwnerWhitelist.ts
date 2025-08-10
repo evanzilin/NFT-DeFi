@@ -3,7 +3,6 @@ import { backend, WalletListItem } from "@/services/backend";
 import { useTonConnect } from "./useTonConnect";
 import {
   useCollectionContract,
-  whitelistActionPrice,
 } from "./useCollectionContract";
 import { useSnackbar } from "notistack";
 import { sleep } from "../utils/common";
@@ -25,7 +24,7 @@ export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
   const [listedDisplayed, setListedDisplayed] = useState(25);
   const [totalRequestsCount, setTotalRequestsCount] = useState(0);
   const [totalListedCount, setTotalListedCount] = useState(0);
-  const { updateWhitelistMultiple, updateWhitelist } = useCollectionContract();
+  const { updateWhitelistMultiple, updateWhitelist, calcMassUpdateValue } = useCollectionContract();
   const [isLoading, setIsLoading] = useState(false);
   const [showAddSuccessModal, setShowAddSuccessModal] = useState(false);
   const [showRemoveSuccessModal, setShowRemoveSuccessModal] = useState(false);
@@ -156,7 +155,8 @@ export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
 
   const manageWhitelist = async (wallets: string[], isAdd: boolean) => {
     if (!collection) return;
-    const value = Number(whitelistActionPrice) * wallets.length + 0.05;
+    const value = Number(calcMassUpdateValue(wallets.length, isAdd));
+    console.log("Check balance value:", value);
     if (balance && Number(balance) < value) {
       snackbar.enqueueSnackbar("Insufficient balance", {
         variant: "error",

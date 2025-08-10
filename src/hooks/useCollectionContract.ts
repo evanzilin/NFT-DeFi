@@ -23,7 +23,8 @@ import { sendGtag } from "@/utils/stats";
 
 export const requestProfilePrice = "0.025";
 export const minCollectionItemPrice = "0.02";
-export const whitelistActionPrice = "0.007";
+export const whitelistActionPriceAdd = "0.004";
+export const whitelistActionPriceRemove = "0.005";
 export const whitelistWalletTransactionReserve = "0.005"
 
 export function useCollectionContract() {
@@ -134,7 +135,8 @@ export function useCollectionContract() {
     const opened = client?.open(
       contract
     ) as OpenedContract<SimpleNftCollectionV2>;
-    const sendingvalue = Number(whitelistActionPrice) + Number(whitelistWalletTransactionReserve)
+    const actionValue = whitelist ? whitelistActionPriceAdd : whitelistActionPriceRemove;
+    const sendingvalue = Number(actionValue) + Number(whitelistWalletTransactionReserve)
     if (!opened) {
       return false;
     }
@@ -157,6 +159,12 @@ export function useCollectionContract() {
     }
   };
 
+  const calcMassUpdateValue = (count: number, isAdd: boolean) => {
+    const actionValue = isAdd ? whitelistActionPriceAdd : whitelistActionPriceRemove;
+    const total = ((Number(actionValue) + Number(whitelistWalletTransactionReserve)) * count) + 0.2;
+    return total.toFixed(7);
+  }
+
   const updateWhitelistMultiple = async (
     wallets: string[],
     collection: string,
@@ -166,8 +174,8 @@ export function useCollectionContract() {
       Address.parse(collection)
     );
     const addressesCell = makeSnakeAddressCellPerOne (wallets.map(w => Address.parse(w)));
-    const total = ((Number(whitelistActionPrice) + Number(whitelistWalletTransactionReserve)) * wallets.length) + 0.6;
-    const value = total.toFixed(7);
+    const actionValue = whitelist ? whitelistActionPriceAdd : whitelistActionPriceRemove;
+    const value = calcMassUpdateValue(wallets.length, whitelist);
     const opened = client?.open(
       contract
     ) as OpenedContract<SimpleNftCollectionV2>;
@@ -187,7 +195,7 @@ export function useCollectionContract() {
           $$type: "MassUpdateWhiteList",
           addresses: addressesCell,
           add: whitelist,
-          spendPerAddress: toNano(whitelistActionPrice)
+          spendPerAddress: toNano(actionValue)
         }
       );
       return true;
@@ -274,6 +282,7 @@ export function useCollectionContract() {
     getCollectionData,
     requestProfile,
     updateWhitelist,
+    calcMassUpdateValue,
     updateWhitelistMultiple,
     withdrawEstimate,
     mint
