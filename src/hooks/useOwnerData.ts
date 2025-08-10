@@ -43,7 +43,6 @@ export const useOwnerData = (address: string | undefined, ownerDatas: any) => {
       try {
         setIsLoading(true);
         setError(null);
-        console.log(BACKGROUND_SKIN_COLLECTION, NFT_SKIN_COLLECTION,address,"BACKGROUND_SKIN_COLLECTION, NFT_SKIN_COLLECTION");
         const [photos, description, socials, username, backgroundSkinId, nftSkinId] = await Promise.all([
           backend.getOwnerPhotos(address),
           backend.getWalletDescription(address),
@@ -52,8 +51,6 @@ export const useOwnerData = (address: string | undefined, ownerDatas: any) => {
           backend.getCollectionUserItemIndexes(BACKGROUND_SKIN_COLLECTION, address),
           backend.getCollectionUserItemIndexes(NFT_SKIN_COLLECTION, address)
         ]);
-        console.log(backgroundSkinId, nftSkinId,"backgroundSkinId, nftSkinId");
-
         const avatarPhotos = photos.filter((p: any) => p.category === 'avatar');
         const latestAvatar = avatarPhotos.length > 0
           ? avatarPhotos.reduce((prev: any, curr: any) => prev.id > curr.id ? prev : curr)
@@ -75,8 +72,8 @@ export const useOwnerData = (address: string | undefined, ownerDatas: any) => {
         }));
 
         const initialState: OwnerState = {
-          skinAvatarId: nftSkinId[0] || -1,
-          skinBackgroundId: backgroundSkinId[0] || -1,
+          skinAvatarId: nftSkinId[0] ?? -1,
+          skinBackgroundId: backgroundSkinId[0] ?? -1,
           username: username || '',
           avatar: latestAvatar.url || OWNER_EDIT_CONSTANTS.DEFAULT_AVATAR,
           avatarId: latestAvatar.id,

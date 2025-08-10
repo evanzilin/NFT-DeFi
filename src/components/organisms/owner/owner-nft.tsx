@@ -22,7 +22,6 @@ export default function OwnerNft({ itemsData }: OwnerNftType) {
     const [isLoading, setIsLoading] = useState(false);
     const [showOwnerView, setShowOwnerView] = useState(false);
 
-    console.log(displayCount)
     useEffect(() => {
         setDisplayCount(Math.min(limit_count, itemsData.length))
     }, [itemsData])

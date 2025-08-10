@@ -23,8 +23,6 @@ export default function OwnerCollection({ collectionData }: OwnerCollectionProps
     const { walletAddress } = useWallet();
     const { address } = useParams();
 
-    console.log(displayCount)
-
     useEffect(() => {
         setDisplayCount(Math.min(limit_count, collectionData.length))
     }, [collectionData])
