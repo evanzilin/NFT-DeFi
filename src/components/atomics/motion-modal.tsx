@@ -92,16 +92,6 @@ export default function MotionModal({ isOpen, children, className = '' }: Motion
         <AnimatePresence>
             {isOpen && (
                 <>
-                    {/* Backdrop overlay */}
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.3 }}
-                        className="fixed inset-0 bg-black bg-opacity-50 z-[9998]"
-                    />
-                    
-                    {/* Modal content */}
                     <motion.div
                         initial={{ opacity: 1, y: '100%' }}
                         animate={{ opacity: 1, y: '0%' }}
