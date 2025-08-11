@@ -15,6 +15,7 @@ interface UseOwnerWhitelistProps {
 
 export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
   const snackbar = useSnackbar();
+  const { fetchBalance } = useTonConnect();
   const [whitelistItems, setWhitelistItems] = useState<WalletListItem[]>([]);
   const [requestItems, setRequestItems] = useState<WalletListItem[]>([]);
   const [listedItems, setListedItems] = useState<WalletListItem[]>([]);
@@ -151,13 +152,16 @@ export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
     await fetchAllWhitelistData(searchTerm);
   }, [fetchAllWhitelistData, searchTerm]);
 
-  const {  balance } = useSelector((state: RootState) => state);
+  const balance = useSelector((state: RootState) => state.balance);
 
   const manageWhitelist = async (wallets: string[], isAdd: boolean) => {
     if (!collection) return;
     const value = Number(calcMassUpdateValue(wallets.length, isAdd));
     console.log("Check balance value:", value);
-    if (balance && Number(balance) < value) {
+    
+    // Fetch fresh balance before checking
+    const currentBalance = await fetchBalance();
+    if (!currentBalance || Number(currentBalance) < value) {
       snackbar.enqueueSnackbar("Insufficient balance", {
         variant: "error",
         autoHideDuration: 1000,

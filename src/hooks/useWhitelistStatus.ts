@@ -21,10 +21,10 @@ export function useWhitelistStatus({
   collection,
 }: UseWhitelistStatusProps) {
   const snackbar = useSnackbar();
-  const { balance } = useSelector((state: RootState) => state);
+  const balance = useSelector((state: RootState) => state.balance);
   const [isLoadingProfile, setIsLoadingProfile] = useState<boolean>(false);
   const [showWhitelistSuccessMessage, setShowWhitelistSuccessMessage] = useState<boolean>(false);
-  const { connected } = useTonConnect();
+  const { connected, fetchBalance } = useTonConnect();
   const [isWhitelisted, setIsWhitelisted] = useState<boolean | null>(null);
   const [userProfile, setUserProfile] = useState<UserProfileFullData | null>(null);
   const [showWalletConnectionModal, setShowWalletConnectionModal] = useState<boolean>(false);
@@ -78,7 +78,10 @@ export function useWhitelistStatus({
       return;
     }
     if (!collection) return false;
-    if (balance && Number(balance) < Number(requestProfilePrice)) {
+    
+    // Fetch fresh balance before checking
+    const currentBalance = await fetchBalance();
+    if (!currentBalance || Number(currentBalance) < Number(requestProfilePrice)) {
       snackbar.enqueueSnackbar("Insufficient balance", {
         variant: "error",
         autoHideDuration: 1000,

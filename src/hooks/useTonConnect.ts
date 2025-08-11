@@ -13,6 +13,9 @@ import { sendGtag } from "@/utils/stats";
 import { useDispatch, useSelector } from "react-redux";
 import { actions, RootState } from "@/state/reducer";
 
+// Global state to prevent multiple concurrent balance fetches across all hook instances
+let globalBalanceFetchInProgress = false;
+
 export function useTonConnect(): {
   sender: Sender;
   connected: boolean;
@@ -27,7 +30,8 @@ export function useTonConnect(): {
   const [authorized, setAuthorized] = useState(false);
 
   const isBalanceRequestPending = useRef<boolean>(false);
-  const { balance, balanceAge } = useSelector((state: RootState) => state);
+  const balance = useSelector((state: RootState) => state.balance);
+  const balanceAge = useSelector((state: RootState) => state.balanceAge);
   const dispatch = useDispatch()
 
   const recreateProofPayload = useCallback(async () => {
@@ -68,61 +72,52 @@ export function useTonConnect(): {
   const fetchBalance = useCallback(async () => {
     if (!wallet?.account.address) {
       console.log("No account")
-      // dispatch(actions.setBalance(null))
-      return null;
-    }
-    if (isBalanceRequestPending.current) {
-      console.log("SKIP: already fetching");
       return null;
     }
     
-    console.log("Not pending, fetching new")
-    isBalanceRequestPending.current = true;
+    if (globalBalanceFetchInProgress || isBalanceRequestPending.current) {
+      return balance; 
+    }
+    
     const date = Date.now();
-    /* console.log(
-      "Request dates:",
-      balanceLastRequestDate,
-      balanceLastRequestDate && balanceLastRequestDate - date,
-      date
-    );
-    console.log("Pending:", isBalanceRequestPending); */
-
-    /* if (balanceAge && balanceAge > 0) {
+    if (balanceAge && balanceAge > 0) {
       if (date - balanceAge < 10000) {
+        console.log("Using cached balance (age:", date - balanceAge, "ms)");
         return balance;
       }
-    } */
+    }
+    
+    console.log("Fetching new balance for address:", wallet.account.address)
+    globalBalanceFetchInProgress = true;
+    isBalanceRequestPending.current = true;
 
     try {
       const client = new TonClient({
         endpoint: defaultEndpoint,
       });
       await sleep(500);
-      const balance = await client.getBalance(
+      const balanceResult = await client.getBalance(
         Address.parse(wallet.account.address)
       );
-      const balanceStr = fromNano(balance).toString();
-      console.log("Received balance:", balanceStr)
+      const balanceStr = fromNano(balanceResult).toString();
       await sleep(500);
       dispatch(actions.setBalance(balanceStr));
       dispatch(actions.setBalanceAge(date));
       return balanceStr;
     } catch (error: any) {
       console.error("Error fetching balance:", error);
-      // dispatch(actions.setBalance(null));
-      return balance;
+      return balance; 
     } finally {
+      globalBalanceFetchInProgress = false;
       isBalanceRequestPending.current = false;
     }
-  }, [wallet?.account.address]);
+  }, [wallet?.account.address, balance, balanceAge, dispatch]);
 
   useEffect(() => {
-    console.log("Fetching balance")
-    fetchBalance().then((res) => {
-      console.log("Fetching balance again")
-      if (!res) fetchBalance();
-    });
-  }, [wallet?.account.address]);
+    if (wallet?.account.address) {
+      fetchBalance();
+    }
+  }, [wallet?.account.address, fetchBalance]);
 
   useEffect(
     () =>

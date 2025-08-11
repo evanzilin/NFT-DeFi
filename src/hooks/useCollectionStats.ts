@@ -25,7 +25,7 @@ export function useCollectionStats(
   collectionInfo?: CollectionDataCache
 ) {
   const snackbar = useSnackbar();
-  const { balance } = useSelector((state: RootState) => state);
+  const balance = useSelector((state: RootState) => state.balance);
   const { metadata, itemMetadata, loading } = useCollectionMetadata(
     collectionInfo?.data_url,
     collectionInfo?.item_data_url
@@ -53,6 +53,7 @@ export function useCollectionStats(
   const [royaltyPercent, setRoyaltyPercent] = useState<number | null>(null);
 
   const { isConnected, walletAddress } = useWallet();
+  const { fetchBalance } = useTonConnect();
   const { mint } = useCollectionContract();
 
   const [state, setState] = useState({
@@ -200,7 +201,9 @@ export function useCollectionStats(
     }
 
     try {
-      if (!balance || Number(balance) < stats.price) {
+      // Fetch fresh balance before checking
+      const currentBalance = await fetchBalance();
+      if (!currentBalance || Number(currentBalance) < stats.price) {
         snackbar.enqueueSnackbar("Insufficient balance", {
           variant: "error",
           autoHideDuration: 1000,

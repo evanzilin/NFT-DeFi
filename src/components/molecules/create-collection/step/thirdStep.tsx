@@ -37,7 +37,7 @@ export default function ThirdStep() {
     const { ipfsUrls, formData: secondStepFormData, collectionIcon, initialize } = useCollection();
     const [collectionImage, setCollectionImage] = useState<string | null>(collectionIcon || null);
     const masterContract = useMasterContract()
-    const { wallet } = useTonConnect();
+    const { wallet, fetchBalance } = useTonConnect();
     const [isLoading, setIsLoading] = useState(false);
     const [isMinting, setIsMinting] = useState(false);
     const [showHelp, setShowHelp] = useState(false);
@@ -46,7 +46,7 @@ export default function ThirdStep() {
     const [showSuccessMessage, setShowSuccessMessage] = useState(false);
     const [showErrorMessage, setShowErrorMessage] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
-    const { balance } = useSelector((state: RootState) => state);
+    const balance = useSelector((state: RootState) => state.balance);
 
     useEffect(() => {
         const areIpfsUrlsValid = ipfsUrls.cover && ipfsUrls.icon && ipfsUrls.nft;
@@ -63,7 +63,9 @@ export default function ThirdStep() {
                 return;
             }
 
-            if (!balance || Number(balance) < Number(creationTonPrice)) {
+            // Fetch fresh balance before checking
+            const currentBalance = await fetchBalance();
+            if (!currentBalance || Number(currentBalance) < Number(creationTonPrice)) {
                 snackbar.enqueueSnackbar("Insufficient balance. Creation fee is 0.25 TON", { variant: "error", autoHideDuration: 1000 });
                 return;
             }
