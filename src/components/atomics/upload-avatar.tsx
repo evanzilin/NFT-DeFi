@@ -23,6 +23,7 @@ export default function UploadAvatar({ title, onAvatarChange, onClose }: UploadA
     const fileInputRef = React.useRef<HTMLInputElement>(null);
     const [selectedImage, setSelectedImage] = React.useState<string | null>(null);
     const [selectedSkin, setSelectedSkin] = React.useState<CollectionDataCache>();
+    const [selectedSkinNftAddress, setSelectedSkinNftAddress] = React.useState<string>();
     const [showCropModal, setShowCropModal] = React.useState(false);
     const [showConfirmModal, setShowConfirmModal] = React.useState(false);
     const [isLoading, setIsLoading] = React.useState(false);
@@ -51,10 +52,11 @@ export default function UploadAvatar({ title, onAvatarChange, onClose }: UploadA
                 }
                 setMySkins(availableSkins);
             });
+           
         }
     }, []);
     
-
+    console.log(mySkins, "mySkins");
     const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (file) {
@@ -84,24 +86,22 @@ export default function UploadAvatar({ title, onAvatarChange, onClose }: UploadA
             reader.readAsDataURL(file);
         }
     };
-    console.log(imageDimensions, "imageDimensions");
 
     const handleApplyConfirm = async () => {
         setShowConfirmModal(false);
+        backend.selectUserSkin(selectedSkinNftAddress!).then((res) => {
+            console.log(res, "res");
+        });
         const dataUrl = selectedSkin?.item_data_url;
         if (dataUrl) {
             try {
                 const data = await fetchData(dataUrl);
                 const response = await fetch(data.image);
                 const contentType = data.content_type;
-
-                console.log(data, "data");
-                console.log(contentType, "contentType");
     
                 if (contentType?.startsWith('image/')) {
                     const blob = await response.blob();
                     const extension = contentType.split('/')[1];
-                    console.log(extension, "extension");
                     const file = new File([blob], `skin-image.${extension}`, { type: contentType });
                     onAvatarChange(file);
                 } else {
@@ -185,6 +185,7 @@ export default function UploadAvatar({ title, onAvatarChange, onClose }: UploadA
                                         item={item.collection_data}
                                         onClick={() => {
                                             setSelectedSkin(item.collection_data);
+                                            setSelectedSkinNftAddress(item?.item?.address);
                                             setShowConfirmModal(true);
                                         }}
                                     />
@@ -204,6 +205,7 @@ export default function UploadAvatar({ title, onAvatarChange, onClose }: UploadA
                                         title={title}
                                         item={item.collection_data}
                                         onClick={() => {
+                                            setSelectedSkinNftAddress(item?.item?.address);
                                             setSelectedSkin(item.collection_data);
                                             setShowConfirmModal(true);
                                         }}

@@ -105,6 +105,9 @@ interface CollectionTrackData {
   address: string;
   category_id: number;
   collection_data: CollectionDataCache;
+  item?: {
+    address: string;
+}
 }
 
 export interface WalletListItem {

@@ -111,6 +111,9 @@ export interface SkinData {
   address: string;
   category_id: number;
   collection_data: CollectionDataCache;
+  item?: {
+    address: string;
+}
 }
 
 
