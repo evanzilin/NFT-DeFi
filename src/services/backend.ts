@@ -48,6 +48,7 @@ export interface HideCollectionRequestData {
 
 export interface ProfileExtendedInfo {
   id: number;
+  referral_count?: number;
   display_name: string;
   date_created: string; 
   referral_address: string | null;
