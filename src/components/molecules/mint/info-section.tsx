@@ -29,7 +29,9 @@ const InfoSection = ({ stats, collection }: InfoSectionProps) => {
         length={8}
         text="CONTRACT"
         address={stats.contract_address}
-        onClick={() => {}}
+        onClick={() => {
+          window.open(`https://tonviewer.com/${stats.contract_address}`, "_blank");
+        }}
       />
       <ContractCard
         className="w-full py-[10px]"

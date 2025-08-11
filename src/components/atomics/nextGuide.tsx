@@ -23,7 +23,7 @@ const NextGuide = ({ title, data, className, onFinish, onCancelClick }: NextGuid
     return (
         <div>
             <Header title={title} onCancelClick={onCancelClick} />
-            <div className="px-[24px] pt-[28px] pb-[30px] sl:pb-[50px]">
+            <div className="min-h-[515px] px-[24px] pt-[28px] pb-[20px] sl:pb-[50px]">
                 <div className="font-spline-sans-mono text-[21px]">
                     <h3 className="font-bold pb-[10px]" dangerouslySetInnerHTML={{ __html: data[currentIndex].subTitle }} />
                     {data[currentIndex].subContent.map((item, index) => (
