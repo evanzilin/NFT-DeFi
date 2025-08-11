@@ -6,8 +6,8 @@ const ActionBar = ({ action, count, onClick }: {
     onClick: () => void;
   }) => {
     const label = action === 'add'
-      ? 'ADD SELECTED TO WHITELIST'
-      : 'REMOVE SELECTED FROM WHITELIST';
+      ? `ADD ${count} SELECTED TO WHITELIST`
+      : `REMOVE ${count} SELECTED FROM WHITELIST`;
   
     return (
       <button
