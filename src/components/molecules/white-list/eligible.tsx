@@ -3,6 +3,7 @@ import SearchInput from "@/components/atomics/search-input";
 import WhitelistTable from "@/components/atomics/whitelist-table";
 import LoadMoreButton from "@/components/atomics/load-more-button";
 import { WalletListItem } from "@/services/backend";
+import { useSnackbar } from "notistack";
 
 interface WhitelistEligibleProps {
   whiteListItems: WalletListItem[];
@@ -28,6 +29,7 @@ const WhitelistEligible = ({
   const [hasInitialized, setHasInitialized] = useState(false);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { enqueueSnackbar } = useSnackbar();
 
   useEffect(() => {
     if (!hasInitialized) {
@@ -118,6 +120,13 @@ const WhitelistEligible = ({
 
 
   const handleSyncWithRequests = () => {
+    if (eligibleItems.length === 0) {
+      enqueueSnackbar("No eligible wallets uploaded. Please upload an eligible list first.", {
+        variant: "error",
+        autoHideDuration: 3000,
+      });
+      return;
+    }
     const eligibleWallets = eligibleItems.map(item => item.wallet);
     onSyncWithRequests?.(eligibleWallets);
   };

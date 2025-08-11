@@ -52,13 +52,13 @@ export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
     }
   }, [collection]);
 
-  const fetchTotalCounts = useCallback(async (search?: string) => {
+  const fetchTotalCounts = useCallback(async () => {
     if (!collection) return;
 
     try {
       const [requestsCount, listedCount] = await Promise.all([
-        backend.getCollectionWhitelistCount(collection, false, search),
-        backend.getCollectionWhitelistCount(collection, true, search)
+        backend.getCollectionWhitelistCount(collection, false),
+        backend.getCollectionWhitelistCount(collection, true)
       ]);
       
       setTotalRequestsCount(requestsCount);
@@ -86,8 +86,8 @@ export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
       
       setWhitelistItems([...requests, ...listed]);
       
-      // Fetch total counts separately
-      await fetchTotalCounts(search);
+      // Fetch total counts separately (without search filter)
+      await fetchTotalCounts();
     } catch (error) {
       console.error("Error fetching whitelist data:", error);
     }

@@ -12,7 +12,7 @@ const ActionBar = ({ action, count, onClick }: {
     return (
       <button
         onClick={onClick}
-        className="w-full text-[20px] bg-primary-blue text-center  p-[10px] hover:opacity-80"
+        className="w-full text-[20px] bg-primary-blue text-center  py-[10px] px-[15px] hover:opacity-80"
       >
         {label}
       </button>

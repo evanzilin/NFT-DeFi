@@ -81,25 +81,7 @@ export default function WhitelistSection({
   } = ownerWhitelist;
 
 
-  useEffect(() => {
-    const requestWallets = requestItems.map(item => item.wallet);
-    const listedWallets = listedItems.map(item => item.wallet);
-    
-    setRequestsSelectedWallets(prev => {
-      const validSelections = Array.from(prev).filter(wallet => 
-        requestWallets.includes(wallet)
-      );
-      return new Set(validSelections);
-    });
-
-    setListedSelectedWallets(prev => {
-      const validSelections = Array.from(prev).filter(wallet => 
-        listedWallets.includes(wallet)
-      );
-      return new Set(validSelections);
-    });
-  }, [requestItems, listedItems]);
-
+  // Clear selections only after successful operations, not during search
   useEffect(() => {
     if (showAddSuccessModal) {
       handleTabChange("listed");
@@ -113,6 +95,9 @@ export default function WhitelistSection({
       setListedSelectedWallets(new Set());
     }
   }, [showRemoveSuccessModal]);
+
+  // Note: Selection validation removed - selections should persist across all search operations
+  // They will only be cleared by explicit user actions or successful whitelist operations
 
   const handleEligibleItemsChange = (items: WalletListItem[]) => {
     setEligibleItems(items);

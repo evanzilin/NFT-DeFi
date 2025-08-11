@@ -73,7 +73,9 @@ const WhitelistManager = ({
       const allDisplayedSelected = displayedItems.every(item => 
         selectedWallets.has(item.wallet)
       );
-      setIsAllSelected(allDisplayedSelected);
+      // If we've hit the wallet limit, consider "select all" as selected
+      const hasHitLimit = selectedWallets.size >= WALLET_LIMIT;
+      setIsAllSelected((allDisplayedSelected && displayedItems.length > 0) || hasHitLimit);
     }
   }, [displayedItems, selectedWallets]);
 
@@ -81,14 +83,18 @@ const WhitelistManager = ({
     if (!isAllSelected) {
       const newSelectedWallets = new Set(selectedWallets);
       
-      const walletsToAdd = displayedItems.map(item => item.wallet);
-      const combinedWallets = [...Array.from(selectedWallets), ...walletsToAdd];
-      const uniqueWallets = [...new Set(combinedWallets)];
+      const walletsToAdd = displayedItems
+        .filter(item => !selectedWallets.has(item.wallet))
+        .map(item => item.wallet);
       
-      if (uniqueWallets.length > WALLET_LIMIT) {
-        const limitedWallets = uniqueWallets.slice(0, WALLET_LIMIT);
+      const combinedWallets = [...Array.from(selectedWallets), ...walletsToAdd];
+      
+      if (combinedWallets.length > WALLET_LIMIT) {
+        const limitedWallets = combinedWallets.slice(0, WALLET_LIMIT);
         setSelectedWallets(new Set(limitedWallets));
         setShowWalletLimitWarning(true);
+        // Set isAllSelected to true since we hit the limit
+        setIsAllSelected(true);
       } else {
         displayedItems.forEach(item => newSelectedWallets.add(item.wallet));
         setSelectedWallets(newSelectedWallets);
