@@ -46,6 +46,22 @@ export interface HideCollectionRequestData {
   hide?: boolean;
 }
 
+export interface ProfileExtendedInfo {
+  id: number;
+  display_name: string;
+  date_created: string; 
+  referral_address: string | null;
+  avatar_address: string | null;
+  avatar_data_url: string | null;
+  avatar_index_in: number | null;
+  avatar_saved_at: string | null;
+  background_address: string | null;
+  background_data_url: string | null;
+  background_index_in: number | null;
+  background_saved_at: string | null;
+}
+
+
 interface ReferralStats {
   referrals: number;
   collections: number;
@@ -1012,6 +1028,19 @@ class BackendService {
           resolve(false);
         });
     });
+  }
+
+  public async getUserExtendedProfile(addesss: string): Promise<ProfileExtendedInfo | null> {
+    return new Promise((resolve) => {
+      this.get(`profilefull/${addesss}`)
+        .then((res) => {
+          resolve(res.profile || null);
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve(null);
+        });
+    });    
   }
 }
 
