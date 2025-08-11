@@ -239,10 +239,10 @@ export default function CreateCollectionFirstStep() {
       <StepLoad currentIndex={0} totalIndex={3} />
       <div className="w-full relative flex justify-center items-center mt-[14px] ">
         <span
-          className={`text-[${
+          className={`${
             ipfsUrls.cover && ipfsUrls.nft && ipfsUrls.icon
-              ? "#0099FE"
-              : "#2B2B2B"
+              ? "text-[#0099FE] hover:cursor-pointer"
+              : "text-[#2B2B2B]"
           }] text-[32px]`}
           onClick={() =>
             ipfsUrls.cover &&
@@ -254,7 +254,11 @@ export default function CreateCollectionFirstStep() {
           NEXT
         </span>
         <div
-          className="absolute top-[50%] right-[60px] translate-y-[-50%] w-[17px] h-[29px] text-[#0099FE]"
+          className={`absolute top-[50%] right-[60px] translate-y-[-50%] w-[17px] h-[29px] text-[#0099FE] ${
+            ipfsUrls.cover && ipfsUrls.nft && ipfsUrls.icon
+              ? "hover:cursor-pointer"
+              : "hover:cursor-not-allowed"
+          }`}
           onClick={() =>
             ipfsUrls.cover &&
             ipfsUrls.nft &&

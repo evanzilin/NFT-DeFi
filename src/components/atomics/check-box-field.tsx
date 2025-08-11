@@ -6,9 +6,10 @@ interface CheckBoxFieldProps {
   checked: boolean;
   isBeta: boolean
   onChange: (checked: boolean) => void;
+  onHelpClick?: () => void;
 }
 
-const CheckBoxField = ({ label, checked, onChange, isBeta }: CheckBoxFieldProps) => {
+const CheckBoxField = ({ label, checked, onChange, isBeta, onHelpClick }: CheckBoxFieldProps) => {
   return (
     <div
       className={`${
@@ -38,7 +39,7 @@ const CheckBoxField = ({ label, checked, onChange, isBeta }: CheckBoxFieldProps)
         )
       }
 
-      <div className="absolute right-0 top-0">
+      <div className="absolute right-0 top-0 hover:cursor-pointer" onClick={onHelpClick}>
         <span className="text-[#0099FE]">?</span>
       </div>
     </div>

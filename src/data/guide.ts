@@ -14,7 +14,7 @@ export const  whiteListGuideData = [
             },
             {
                 popupTitle: "Select up to 70 lucky ones and add them to the whitelist!",
-                subTitle: "HOW TO ADD USERS TO THE WHITELIST: <span class='text-primary-orange'>STEP 1</span>",
+                subTitle: "HOW TO ADD USERS TO THE WHITELIST: <span class='text-primary-orange'>STEP 2</span>",
                 subContent: ["In the “<span class='text-primary-orange'>Requests</span>” tab, select up to <span class='text-primary-red'>70</span> wallets and click “<span class='text-primary-orange'>Add Selected to Whitelist</span>”."]
             },
             {

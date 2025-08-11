@@ -13,6 +13,8 @@ import MotionModal from "@/components/atomics/motion-modal";
 import CheckBoxField from "@/components/atomics/check-box-field";
 import { useSnackbar } from "notistack";
 import { minCollectionItemPrice } from "@/hooks/useCollectionContract";
+import Guide from "@/components/molecules/guide/guide";
+import { whiteListGuideData } from "@/data/guide";
 
 export default function CreateCollectionSecondStep() {  
     const navigate = useNavigate();
@@ -20,6 +22,7 @@ export default function CreateCollectionSecondStep() {
     const { formData: contextFormData, setFormData: setContextFormData, ipfsUrls } = useCollection();
     const [showHelp, setShowHelp] = useState(false);
     const [helpTitle, setHelpTitle] = useState("");
+    const [showWhitelistGuide, setShowWhitelistGuide] = useState(false);
     const [formData, setFormData] = useState({
         ...inputData.reduce((acc, input) => ({
             ...acc,
@@ -135,6 +138,14 @@ export default function CreateCollectionSecondStep() {
                     description={helpDescription[helpTitle]}
                 />
             </MotionModal>
+            <MotionModal
+                isOpen={showWhitelistGuide}
+            >
+                <Guide 
+                    guideData={whiteListGuideData} 
+                    onClose={() => setShowWhitelistGuide(false)}
+                />
+            </MotionModal>
             <header className="flex flex-col justify-center text-[32px] text-center">
                 <div className="relative">
                     <span>STEP_2</span>
@@ -173,6 +184,7 @@ export default function CreateCollectionSecondStep() {
                         label="WHITELIST" 
                         checked={formData.enable_whitelist} 
                         onChange={(value) => handleInputChange("enable_whitelist", value)} 
+                        onHelpClick={() => {setShowWhitelistGuide(!showWhitelistGuide)}}
                         isBeta={true} 
                     />
                 </div> 
@@ -180,11 +192,11 @@ export default function CreateCollectionSecondStep() {
             <StepLoad currentIndex={1} totalIndex={3} />
             <div className="w-full relative flex justify-center mt-[14px]">
                 <span 
-                    className={`text-[32px] ${isPriceValid() ? 'text-[#0099FE]' : 'text-[#2B2B2B]'}`}
+                    className={`text-[32px] ${isPriceValid() ? 'text-[#0099FE] hover:cursor-pointer' : 'text-[#2B2B2B] hover:cursor-not-allowed'}`}
                     onClick={() => {isPriceValid() && navigate('/collection/create/3')}}
                     > NEXT </span>
                 <div 
-                    className={`absolute top-[50%] right-[60px] translate-y-[-50%] w-[17px] h-[29px] ${isPriceValid() ? 'text-[#0099FE]' : 'text-[#484848]'}` }
+                    className={`absolute top-[50%] right-[60px] translate-y-[-50%] w-[17px] h-[29px] ${isPriceValid() ? 'text-[#0099FE] hover:cursor-pointer' : 'text-[#484848] hover:cursor-not-allowed'}` }
                     onClick={() => {isPriceValid() && navigate('/collection/create/3')}}
                 >
                     <Direction 
