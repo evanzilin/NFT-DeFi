@@ -29,6 +29,7 @@ export const STAT_TYPES = {
 } as const;
 
 export const DEFAULT_OWNER_STATE: OwnerState = {
+  extendInfo: null,
   username: '',
   avatar: '',
   avatarId: -1,

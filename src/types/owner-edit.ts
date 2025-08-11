@@ -1,3 +1,5 @@
+import { ProfileExtendedInfo } from "@/services/backend";
+
 export interface OwnerSocial {
     name: string;
     link: string;
@@ -11,6 +13,7 @@ export interface OwnerSocial {
   }
   
   export interface OwnerState {
+    extendInfo: ProfileExtendedInfo | null;
     username: string;
     avatar: string;
     avatarId: number;
