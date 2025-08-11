@@ -51,7 +51,7 @@ export const ConfirmModal = ({ onClose, onApply, item, title }: ConfirmModalProp
             </div>
             <div className="flex flex-col w-full h-full overflow-y-auto mt-[60px] text-[33px] text-white">
                 <span className="text-[26px] p-[20px] text-white">{metaData.name}</span>
-                {metaData.content_type?.startsWith('image') && <img src={metaData.image} alt="nft-image" className="max-w-[430px] max-h-[430px] object-contain" />}
+                {!(metaData.content_type?.startsWith('video')) && <img src={metaData.image} alt="nft-image" className="max-w-[430px] max-h-[430px] object-contain" />}
                 {metaData.content_type?.startsWith('video') &&
                     videoPack(isIOS, metaData.image, setIsVideoLoaded)
                 }

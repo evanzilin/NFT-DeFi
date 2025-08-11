@@ -261,8 +261,12 @@ export function useCollectionContract() {
         collection: address,
         address: nextNftAddress?.toString() || "",
       });
+
       try {
-        if (nextNftAddress) backend.getItemData(nextNftAddress.toString());
+        console.log("Set timer to reindex") 
+        if (nextNftAddress) setTimeout(() => {
+           backend.getItemData(nextNftAddress.toString());
+        }, 30000)
       } catch (e) {
         console.log(e);
       }
