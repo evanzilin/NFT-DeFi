@@ -29,7 +29,7 @@ export const InfoModal = ({ onClose, ownerData, address }: InfoModalProps) => {
         />
       </div>
 
-      <div className="flex flex-col w-full h-full overflow-y-auto mt-[20px] p-[20px] text-white">
+      <div className="flex flex-col w-full overflow-y-auto mt-[20px] p-[20px] text-white">
         <div className="flex flex-col  text-[24px]">
           {/* <div className="flex justify-between">
             <span>LEVEL:</span>
