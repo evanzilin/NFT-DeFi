@@ -16,6 +16,7 @@ import { useOwnerValidation } from '@/hooks/useOwnerValidation';
 import { useOwnerSave } from '@/hooks/useOwnerSave';
 import { ownerEditUtils } from '@/utils/owner-edit';
 import { OWNER_EDIT_CONSTANTS } from '@/constants/owner-edit';
+import { backend } from '@/services/backend';
 
 const OwnerEditView: React.FC<OwnerEditViewProps> = ({ 
   className, 
@@ -54,31 +55,33 @@ const OwnerEditView: React.FC<OwnerEditViewProps> = ({
     setOwnerData(prev => ({ ...prev, ...data }));
   };
 
-  const handleUpdateAvatar = (file: File) => {
+  const handleUpdateAvatar = (file: File, nftNumber: string | null) => {
     if (file) {
-      updateFile('avatar', file);
+      updateFile('avatar', file, nftNumber);
+      console.log(nftNumber, "nftNumber");
       setOwnerData(prev => ({
         ...prev,
-        avatar: ownerEditUtils.createFilePreviewUrl(file)
+        avatar: ownerEditUtils.createFilePreviewUrl(file),
       }));
     }
   };
 
-  const handleUpdateBackground = (file: File) => {
+  const handleUpdateBackground = (file: File, nftNumber: string | null) => {
     if (file) {
-      updateFile('background', file);
+      updateFile('background', file, nftNumber);
       setOwnerData(prev => ({
         ...prev,
-        background: ownerEditUtils.createFilePreviewUrl(file)
+        background: ownerEditUtils.createFilePreviewUrl(file),
       }));
     }
   };
 
   const handleRemoveAvatar = () => {
+    updateFile('avatar', null, null);
     setOwnerData(prev => ({
       ...prev,
       avatar: OWNER_EDIT_CONSTANTS.DEFAULT_AVATAR,
-      avatarId: -1
+      avatarId: -1,
     }));
   };
 
@@ -122,9 +125,9 @@ const OwnerEditView: React.FC<OwnerEditViewProps> = ({
       );
 
       if (result.success) {
+        exitEdit();
         setOriginalOwnerData(ownerData);
         resetFiles();
-        exitEdit();
       } else {
         setOwnerData(originalOwnerData);
         result.errors.forEach(error => {

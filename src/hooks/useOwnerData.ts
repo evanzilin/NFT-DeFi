@@ -11,6 +11,7 @@ export const useOwnerData = (address: string | undefined, ownerDatas: any) => {
   const [error, setError] = useState<string | null>(null);
   
   
+  
 
   // Calculate stats from owner data
   const stats: OwnerStats = {

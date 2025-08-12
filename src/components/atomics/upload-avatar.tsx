@@ -14,7 +14,7 @@ import CropImageModal from "./cropImage";
 import { useSnackbar } from "notistack";
 interface UploadAvatarProps {
     title: string,
-    onAvatarChange: (file: File) => void;
+    onAvatarChange: (file: File, nftNumber: string | null) => void;
     onClose?: () => void;
 }
 
@@ -89,9 +89,6 @@ export default function UploadAvatar({ title, onAvatarChange, onClose }: UploadA
 
     const handleApplyConfirm = async () => {
         setShowConfirmModal(false);
-        backend.selectUserSkin(selectedSkinNftAddress!).then((res) => {
-            console.log(res, "res");
-        });
         const dataUrl = selectedSkin?.item_data_url;
         if (dataUrl) {
             try {
@@ -103,7 +100,7 @@ export default function UploadAvatar({ title, onAvatarChange, onClose }: UploadA
                     const blob = await response.blob();
                     const extension = contentType.split('/')[1];
                     const file = new File([blob], `skin-image.${extension}`, { type: contentType });
-                    onAvatarChange(file);
+                    onAvatarChange(file, selectedSkinNftAddress!);
                 } else {
                     console.warn('Unsupported media type:', contentType);
                 }
@@ -114,7 +111,7 @@ export default function UploadAvatar({ title, onAvatarChange, onClose }: UploadA
     };
 
     const handleCropComplete = (croppedFile: File) => {
-        onAvatarChange(croppedFile);
+        onAvatarChange(croppedFile, null);
         setShowCropModal(false);
         setSelectedImage(null);
     };

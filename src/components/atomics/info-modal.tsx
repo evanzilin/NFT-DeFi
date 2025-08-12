@@ -52,7 +52,7 @@ export const InfoModal = ({ onClose, ownerData, address }: InfoModalProps) => {
               <span className="font-spline-sans-mono">Custom</span>
             </div>
           )}
-          {ownerData.extendInfo?.avatar_data_url ? (
+          {ownerData.extendInfo?.avatar_data_url !== null ? (
             <>
               <div className="flex gap-[10px]">
                 <span>AVATAR:</span>

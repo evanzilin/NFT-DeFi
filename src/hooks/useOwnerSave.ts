@@ -163,6 +163,11 @@ export const useOwnerSave = () => {
       // Handle file uploads
       if (files.avatar) {
         const success = await saveAvatar(files.avatar, address);
+        if(files.avatarNftNumber){
+          await backend.selectUserSkin(files.avatarNftNumber);
+        }else{
+          await backend.deSelectUserSkin("avatar");
+        }
         if (!success) {
           errors.push('Avatar upload failed');
         }
@@ -170,6 +175,11 @@ export const useOwnerSave = () => {
 
       if (files.background) {
         const success = await saveBackground(files.background, address);
+        if(files.backgroundNftNumber){
+          await backend.selectUserSkin(files.backgroundNftNumber);
+        }else{
+          await backend.deSelectUserSkin("background");
+        }
         if (!success) {
           errors.push('Background upload failed');
         }

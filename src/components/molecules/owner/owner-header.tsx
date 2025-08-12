@@ -17,8 +17,8 @@ interface OwnerHeaderProps {
   address: string;
   walletAddress: string | null;
   onUpdateOwnerData: (data: Partial<OwnerState>) => void;
-  onUpdateBackground: (file: File) => void;
-  onUpdateAvatar: (file: File) => void;
+  onUpdateBackground: (file: File, nftNumber: string | null) => void;
+  onUpdateAvatar: (file: File, nftNumber: string | null) => void;
   onRemoveAvatar: () => void;
   onShowEdit: () => void;
   onShowBackgroundModal: () => void;
@@ -43,6 +43,15 @@ const OwnerHeader: React.FC<OwnerHeaderProps> = ({
   const handleUsernameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     onUpdateOwnerData({ username: e.target.value });
   };
+
+  // Wrapper functions to match ImageUploadButton interface
+  const handleBackgroundUpdate = (file: File | null) => {
+    if (file) onUpdateBackground(file, null);
+  };
+
+  const handleAvatarUpdate = (file: File | null) => {
+    if (file) onUpdateAvatar(file, null);
+  };
   console.log(ownerData.extendInfo?.background_index_in, ownerData.extendInfo?.avatar_index_in);
   return (
     <div className="relative w-full custom-aspect-430-180">
@@ -62,7 +71,7 @@ const OwnerHeader: React.FC<OwnerHeaderProps> = ({
           className="absolute top-[24px] right-[24px]"
           maxResolution={OWNER_EDIT_CONSTANTS.BACKGROUND_MAX_RESOLUTION}
           maxFileSize={OWNER_EDIT_CONSTANTS.MAX_BACKGROUND_SIZE_MB}
-          onFileSelect={onUpdateBackground}
+          onFileSelect={handleBackgroundUpdate}
           onClick={onShowBackgroundModal}
         />
       )}
@@ -105,7 +114,7 @@ const OwnerHeader: React.FC<OwnerHeaderProps> = ({
                 className="absolute z-[10] top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%]"
                 maxResolution={OWNER_EDIT_CONSTANTS.AVATAR_MAX_RESOLUTION}
                 maxFileSize={OWNER_EDIT_CONSTANTS.MAX_AVATAR_SIZE_MB}
-                onFileSelect={onUpdateAvatar}
+                onFileSelect={handleAvatarUpdate}
                 onClick={onShowAvatarModal}
               />
               {!ownerEditUtils.isDefaultAvatar(ownerData.avatar) && (
