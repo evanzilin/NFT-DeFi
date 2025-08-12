@@ -50,16 +50,16 @@ export interface ProfileExtendedInfo {
   id: number;
   referral_count?: number;
   display_name: string;
-  date_created: string; 
+  date_created: Date; 
   referral_address: string | null;
   avatar_address: string | null;
   avatar_data_url: string | null;
   avatar_index_in: number | null;
-  avatar_saved_at: string | null;
+  avatar_saved_at: Date | null;
   background_address: string | null;
   background_data_url: string | null;
   background_index_in: number | null;
-  background_saved_at: string | null;
+  background_saved_at: Date | null;
 }
 
 

@@ -43,7 +43,7 @@ const OwnerHeader: React.FC<OwnerHeaderProps> = ({
   const handleUsernameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     onUpdateOwnerData({ username: e.target.value });
   };
-
+  console.log(ownerData.extendInfo?.background_index_in, ownerData.extendInfo?.avatar_index_in);
   return (
     <div className="relative w-full custom-aspect-430-180">
       {ownerData.extendInfo?.background_index_in && (
@@ -75,10 +75,10 @@ const OwnerHeader: React.FC<OwnerHeaderProps> = ({
         />
       )}
 
-      {/* <ReportButton
+      <ReportButton
         className={`${viewState.isEditView ? 'opacity-40' : ''} w-[31px] h-[31px] absolute bottom-[-52px] right-[75px] z-[1] hover:cursor-pointer`}
-        handleInfo={onShowReportModal}
-      /> */}
+        onClick={onShowReportModal}
+      />
 
       <ShareUrl
         className={`${viewState.isEditView ? 'opacity-40 pointer-events-none' : ''} absolute bottom-[-49px] right-[28px] z-[1] hover:cursor-pointer`}
