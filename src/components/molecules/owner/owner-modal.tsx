@@ -4,6 +4,7 @@ import UploadAvatar from '@/components/atomics/upload-avatar';
 import { InfoModal } from '@/components/atomics/info-modal';
 import { ModalState, OwnerState } from '@/types/owner-edit';
 
+
 interface OwnerModalsProps {
   modalState: ModalState;
   ownerData: OwnerState;

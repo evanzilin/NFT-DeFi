@@ -72,7 +72,7 @@ export const useOwnerData = (address: string | undefined, ownerDatas: any) => {
         }));
 
         const initialState: OwnerState = {
-          extendInfo: null,
+          extendInfo: extendInfo,
           username: username || '',
           avatar: latestAvatar.url || OWNER_EDIT_CONSTANTS.DEFAULT_AVATAR,
           avatarId: latestAvatar.id,
