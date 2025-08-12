@@ -50,7 +50,7 @@ export interface ProfileExtendedInfo {
   id: number;
   referral_count?: number;
   display_name: string;
-  date_created: string; 
+  date_created: string;
   referral_address: string | null;
   avatar_address: string | null;
   avatar_data_url: string | null;
@@ -61,7 +61,6 @@ export interface ProfileExtendedInfo {
   background_index_in: number | null;
   background_saved_at: string | null;
 }
-
 
 interface ReferralStats {
   referrals: number;
@@ -107,7 +106,7 @@ interface CollectionTrackData {
   collection_data: CollectionDataCache;
   item?: {
     address: string;
-}
+  };
 }
 
 export interface WalletListItem {
@@ -630,10 +629,13 @@ class BackendService {
     });
   }
 
-  public async getCollectionItemOwners (collection: string, pagination?: {
-    limit: number;
-    offset: number;
-  }): Promise<string[]> {
+  public async getCollectionItemOwners(
+    collection: string,
+    pagination?: {
+      limit: number;
+      offset: number;
+    }
+  ): Promise<string[]> {
     return new Promise((resolve) => {
       this.get(`collectionowners/${collection}`, pagination)
         .then((result) => {
@@ -643,10 +645,13 @@ class BackendService {
           console.log(e);
           resolve([]);
         });
-    });    
+    });
   }
 
-  public async getCollectionUserItemIndexes (collection: string, wallet: string): Promise<number[]> {
+  public async getCollectionUserItemIndexes(
+    collection: string,
+    wallet: string
+  ): Promise<number[]> {
     return new Promise((resolve) => {
       this.get(`/collectionownernumbers/${collection}/${wallet}`)
         .then((result) => {
@@ -656,7 +661,7 @@ class BackendService {
           console.log(e);
           resolve([]);
         });
-    });     
+    });
   }
 
   public async refreshCollectionWhitelist(
@@ -1034,7 +1039,28 @@ class BackendService {
     });
   }
 
-  public async getUserExtendedProfile(addesss: string): Promise<ProfileExtendedInfo | null> {
+  public async deSelectUserSkin(
+    category: "avatar" | "background"
+  ): Promise<boolean> {
+    return new Promise((resolve) => {
+      this.post(
+        "/userskin/deselect",
+        { category_id: category === "background" ? 1 : 2 },
+        "POST"
+      )
+        .then((res) => {
+          resolve(!!res.success);
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve(false);
+        });
+    });
+  }
+
+  public async getUserExtendedProfile(
+    addesss: string
+  ): Promise<ProfileExtendedInfo | null> {
     return new Promise((resolve) => {
       this.get(`profilefull/${addesss}`)
         .then((res) => {
@@ -1044,7 +1070,7 @@ class BackendService {
           console.log(e);
           resolve(null);
         });
-    });    
+    });
   }
 }
 
