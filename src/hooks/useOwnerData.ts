@@ -3,7 +3,6 @@ import { backend } from '@/services/backend';
 import { OwnerState, OwnerStats } from '@/types/owner-edit';
 import { DEFAULT_OWNER_STATE, OWNER_EDIT_CONSTANTS } from '@/constants/owner-edit';
 import { infoDeafaultData } from '@/data/info';
-import { BACKGROUND_SKIN_COLLECTION, NFT_SKIN_COLLECTION } from '@/constants/owner-edit';
 
 export const useOwnerData = (address: string | undefined, ownerDatas: any) => {
   const [ownerData, setOwnerData] = useState<OwnerState>(DEFAULT_OWNER_STATE);
@@ -43,14 +42,12 @@ export const useOwnerData = (address: string | undefined, ownerDatas: any) => {
       try {
         setIsLoading(true);
         setError(null);
-        const [extendInfo, photos, description, socials, username, backgroundSkinId, nftSkinId] = await Promise.all([
+        const [extendInfo, photos, description, socials, username] = await Promise.all([
           backend.getUserExtendedProfile(address),
           backend.getOwnerPhotos(address),
           backend.getWalletDescription(address),
           backend.getUserSocials(address),
           backend.getUserDisplayName(address),
-          backend.getCollectionUserItemIndexes(BACKGROUND_SKIN_COLLECTION, address),
-          backend.getCollectionUserItemIndexes(NFT_SKIN_COLLECTION, address)
         ]);
 
         console.log('extendInfo', extendInfo);
@@ -76,8 +73,6 @@ export const useOwnerData = (address: string | undefined, ownerDatas: any) => {
 
         const initialState: OwnerState = {
           extendInfo: null,
-          skinAvatarId: nftSkinId[0] ?? -1,
-          skinBackgroundId: backgroundSkinId[0] ?? -1,
           username: username || '',
           avatar: latestAvatar.url || OWNER_EDIT_CONSTANTS.DEFAULT_AVATAR,
           avatarId: latestAvatar.id,

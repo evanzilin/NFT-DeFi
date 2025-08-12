@@ -33,10 +33,8 @@ export const DEFAULT_OWNER_STATE: OwnerState = {
   username: '',
   avatar: '',
   avatarId: -1,
-  skinAvatarId: -1,
   background: '',
   backgroundId: -1,
-  skinBackgroundId: -1,
   info: '',
   stats: [
     { title: STAT_TYPES.CREATED, subtitle: 'COLLECTIONS', value: 0, isVisible: true },
