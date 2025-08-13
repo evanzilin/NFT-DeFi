@@ -34,7 +34,7 @@ const HeaderSection = ({
   collection,
 }: HeaderSectionProps) => {
   return (
-    <header className="w-full">
+    <header className="w-full relative">
       {walletAddress === stats.owner_address && (
         <OwnerView
           isOwnerView={isOwnerView}

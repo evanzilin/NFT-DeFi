@@ -54,6 +54,7 @@ export default function ThirdStep() {
             navigate('/collection/create/1');
         }
     }, []);
+
     
     const mintAction = async (collectionUrl: string, itemUrl: string) => {
         
@@ -69,7 +70,7 @@ export default function ThirdStep() {
                 snackbar.enqueueSnackbar("Insufficient balance. Creation fee is 0.25 TON", { variant: "error", autoHideDuration: 1000 });
                 return;
             }
-            console.log(balance, "balance");
+
             const royaltyPercent = Number(secondStepFormData['ROYALTY_%']) || 0;
             const normalizedRoyalty = Math.min(Math.max(royaltyPercent, 0), 1000);
 

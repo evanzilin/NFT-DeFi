@@ -193,7 +193,7 @@ export default function CreateCollectionSecondStep() {
                             isBeta={true} 
                         />
                     </div> 
-                    <div className="flex flex-col gap-[10px] mt-[70px]">
+                    <div className="flex flex-col gap-[10px] mt-[10px]">
                         <CheckBoxField 
                             label="1 MINT PER WALLET" 
                             checked={formData.enable_mintlimit_perWallet} 

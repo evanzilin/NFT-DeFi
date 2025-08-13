@@ -71,7 +71,6 @@ export function useTonConnect(): {
 
   const fetchBalance = useCallback(async () => {
     if (!wallet?.account.address) {
-      console.log("No account")
       return null;
     }
     
@@ -82,12 +81,10 @@ export function useTonConnect(): {
     const date = Date.now();
     if (balanceAge && balanceAge > 0) {
       if (date - balanceAge < 10000) {
-        console.log("Using cached balance (age:", date - balanceAge, "ms)");
         return balance;
       }
     }
     
-    console.log("Fetching new balance for address:", wallet.account.address)
     globalBalanceFetchInProgress = true;
     isBalanceRequestPending.current = true;
 
