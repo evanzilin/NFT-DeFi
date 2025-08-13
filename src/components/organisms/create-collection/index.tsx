@@ -26,7 +26,7 @@ export default function CreateCollection() {
         ]
       : [
           "EQCtfDFK5RocZWg662Zjvqxqp6Qo4uVNQecw4puW2O9lY_E5",
-          "EQBRJXLqS6Iqnm_i9eV-pZfQWzgVkGuSStxcwogu9G_zHYM7",
+          "EQBksTyEQKJXpzXFkXb33uVC_E2oJnSFhByKK1o8i6dd-MKc",
           "EQDfLvABns7Rn6A9E3qG_gD9oM8BGnWBNlF9I2IAMFHy80dl",
           "EQAMPYiHGX7t6x0fsWyuHvHRwDGLSDjCQdHW-VIuM6ocYHet"
         ];
