@@ -29,6 +29,7 @@ export default function CreateCollectionSecondStep() {
             [input.label]: input.value
         }), {}),
         enable_whitelist: false,
+        enable_mintlimit_perWallet: false,
         SBT: false, // false
         ...contextFormData
     });
@@ -89,6 +90,10 @@ export default function CreateCollectionSecondStep() {
         }
 
         if (label === 'enable_whitelist') {
+            processedValue = value;
+        }
+
+        if (label === 'enable_mintlimit_perWallet') {
             processedValue = value;
         }
 
@@ -179,15 +184,24 @@ export default function CreateCollectionSecondStep() {
                     onChange={(e) => handleInputChange("SBT", e)}
                     onHelpClick={() => {setShowHelp(true); setHelpTitle('SBT')}}
                 />
-                <div className="flex flex-col gap-[10px] mt-[70px]">
-                    <CheckBoxField 
-                        label="WHITELIST" 
-                        checked={formData.enable_whitelist} 
-                        onChange={(value) => handleInputChange("enable_whitelist", value)} 
-                        onHelpClick={() => {setShowWhitelistGuide(!showWhitelistGuide)}}
-                        isBeta={true} 
-                    />
-                </div> 
+                    <div className="flex flex-col gap-[10px] mt-[70px]">
+                        <CheckBoxField 
+                            label="WHITELIST" 
+                            checked={formData.enable_whitelist} 
+                            onChange={(value) => handleInputChange("enable_whitelist", value)} 
+                            onHelpClick={() => {setShowWhitelistGuide(!showWhitelistGuide)}}
+                            isBeta={true} 
+                        />
+                    </div> 
+                    <div className="flex flex-col gap-[10px] mt-[70px]">
+                        <CheckBoxField 
+                            label="1 MINT PER WALLET" 
+                            checked={formData.enable_mintlimit_perWallet} 
+                            onChange={(value) => handleInputChange("enable_mintlimit_perWallet", value)} 
+                            onHelpClick={() => {setShowHelp(true); setHelpTitle('MINT LIMIT PER WALLET')}}
+                            isBeta={true} 
+                        />
+                    </div>
             </div>
             <StepLoad currentIndex={1} totalIndex={3} />
             <div className="w-full relative flex justify-center mt-[14px]">
