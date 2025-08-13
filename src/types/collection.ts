@@ -113,7 +113,11 @@ export interface SkinData {
   collection_data: CollectionDataCache;
   item?: {
     address: string;
-}
+  }
+  items?: {
+    address: string;
+    index: number;
+  }[]
 }
 
 

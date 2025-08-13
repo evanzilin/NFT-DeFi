@@ -36,6 +36,7 @@ export default function UploadAvatar({ title, onAvatarChange, onClose }: UploadA
 
     React.useEffect(() => {
         backend.getTrackingCollcetions().then((allSkins) => {
+            console.log(allSkins, "allSkins");
             if (title === 'BACKGROUND') {
                 allSkins = allSkins.filter((skin) => skin.category_id === 1);
             } else {
@@ -45,6 +46,7 @@ export default function UploadAvatar({ title, onAvatarChange, onClose }: UploadA
         });
         if (walletAddress) {
             backend.getAvailableTrackingCollcetions(walletAddress).then((availableSkins) => {
+                console.log(availableSkins, "availableSkins");
                 if (title === 'BACKGROUND') {
                     availableSkins = availableSkins.filter((skin) => skin.category_id === 1);
                 } else {

@@ -107,6 +107,10 @@ interface CollectionTrackData {
   item?: {
     address: string;
   };
+  items?: {
+    address: string;
+    index: number;
+  }[]
 }
 
 export interface WalletListItem {

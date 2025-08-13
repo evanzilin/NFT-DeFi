@@ -125,9 +125,22 @@ module.exports = (env, { mode }) => {
     devtool: isProduction ? "source-map" : "inline-source-map",
 
     devServer: {
-      host: "localhost",
+      host: "0.0.0.0",
       port: 3000,
       historyApiFallback: true,
+      hot: true,
+      liveReload: true,
+      open: true,
+      compress: true,
+      static: {
+        directory: path.join(__dirname, "public"),
+      },
+      watchFiles: {
+        paths: ["src/**/*"],
+        options: {
+          usePolling: true,
+        },
+      },
     },
   };
 };
