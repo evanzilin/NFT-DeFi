@@ -21,6 +21,7 @@ export interface CollectionDataCache {
   mint_time_limit?: number;
   is_hidden_by_owner?: boolean;
   enable_whitelist?: boolean | null;
+  user_item_limit?: number;
 }
 
 export interface OwnerData {
@@ -141,6 +142,7 @@ export interface CollectionStats {
   mint_time_limit: number;
   is_sbt: boolean;
   enable_whitelist: boolean;
+  user_item_limit: number;
 }
 
 export interface CollectionMediaLoadingState {

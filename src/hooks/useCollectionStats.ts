@@ -16,6 +16,7 @@ import {
 import { WalletListItem } from "@/services/backend";
 import { useSelector } from "react-redux";
 import { RootState } from "@/state/reducer";
+import { useWhitelistStatus } from "./useWhitelistStatus";
 
 const INITIAL_DISPLAY_COUNT = 8;
 const defaultNftImageUrl = generateBlackSquare(128, 128, false) as string;
@@ -51,7 +52,7 @@ export function useCollectionStats(
   const [items, setItems] = useState<ItemInCollection[]>([]);
   const [errorMessage, setErrorMessage] = useState("");
   const [royaltyPercent, setRoyaltyPercent] = useState<number | null>(null);
-
+  
   const { isConnected, walletAddress } = useWallet();
   const { fetchBalance } = useTonConnect();
   const { mint } = useCollectionContract();
@@ -157,9 +158,16 @@ export function useCollectionStats(
       mint_time_limit: collectionInfo?.mint_time_limit || 0,
       is_sbt: collectionInfo?.is_sbt ?? true,
       enable_whitelist: collectionInfo?.enable_whitelist || false,
+      user_item_limit: collectionInfo?.user_item_limit || 0
     }),
     [metadata, itemMetadata, collectionInfo]
   );
+
+  const { userProfile } = useWhitelistStatus({
+    enabled: stats.enable_whitelist,
+    wallet: walletAddress,
+    collection: collection || ""
+  });
 
 
   useEffect(() => {
@@ -169,11 +177,18 @@ export function useCollectionStats(
   }, [stats.nft_image, previewImage]);
 
   const isMintingAllowed = useMemo(() => {
+    console.log("Collection  stats:", stats); // ToDo
+    console.log("Collection count: ", userProfile?.minted_count)
     if (stats.mint_limit && !stats.available) return false;
+    if (stats.user_item_limit && stats.user_item_limit > 0) {
+       if (userProfile && userProfile?.minted_count >= stats.user_item_limit) {
+         return false;
+       }
+    }
     if (!stats.mint_time_limit) return true;
     const currentTime = Math.round(Date.now());
     return stats.mint_time_limit > currentTime;
-  }, [stats.mint_limit, stats.available, stats.mint_time_limit]);
+  }, [stats.mint_limit, stats.available, stats.mint_time_limit, userProfile]);
 
   const nftCards = useMemo<NftCard[]>(() => {
     if (!items.length) return [];

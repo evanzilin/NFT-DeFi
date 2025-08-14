@@ -83,8 +83,10 @@ export function useMasterContract() {
           wallet: sender.address,
         });
         try {
-          if (data.item_price < 0.05) {
-            throw new Error("Min price for item in collection is 0.05 TON");
+          if (data.item_price < 0.05 || data.enable_whitelist && data.item_price < 0.1) {
+            throw new Error(`Min price for item in collection is ${data.enable_whitelist  ? 
+              "0.1 TON with whitelist" :
+              "0.05 TON"}`);
           }
           const collectionContentCell = makeCellForLink(data.collectionDataUrl);
           const itemContentCell = makeCellForLink(data.itemDataUrl);

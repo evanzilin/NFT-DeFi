@@ -16,6 +16,7 @@ interface InputType {
   inputMode?: 'none' | 'text' | 'decimal' | 'numeric' | 'tel' | 'search' | 'email' | 'url';
   pattern?: string;
   includeAgreement?: boolean;
+  hint?: string;
 }
 
 export default function Input({ 
@@ -31,7 +32,8 @@ export default function Input({
   inputMode,
   pattern,
   isLoading,
-  includeAgreement
+  includeAgreement,
+  hint
 }: InputType) {
   
     const [isAgreed, setIsAgreed] = useState(false);
@@ -78,6 +80,7 @@ export default function Input({
                     pattern={pattern}
                     type={type}
                 />
+                {hint && <div className="relative text-[24px] text-center pb-[10px]">{hint}</div>}
              </div>      
         ) : (
             <div className={className}>
@@ -101,6 +104,7 @@ export default function Input({
                     pattern={pattern}
                     type={type}
                 />
+                {hint && <div className="relative text-[12px] text-left pb-[10px]">{hint}</div>}
              </div>      
         )
     )

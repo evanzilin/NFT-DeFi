@@ -170,11 +170,11 @@ export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
     }
 
     try {
-      const response = wallets.length > 1 ? await updateWhitelistMultiple(
+      const response = await updateWhitelistMultiple(
         wallets,
         collection,
         isAdd
-      ) : await updateWhitelist(wallets[0], collection, isAdd);
+      );
       setIsLoading(true);
       console.log(response, "response");
 
