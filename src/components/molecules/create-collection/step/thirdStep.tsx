@@ -88,7 +88,7 @@ export default function ThirdStep() {
                     destination: wallet
                 },
                 enable_whitelist: !!secondStepFormData['enable_whitelist'],
-                user_item_limit: secondStepFormData['enable_mintlimit_perWallet'] ? 1 : 0
+                user_item_limit: secondStepFormData['enable_mintlimit_perWallet'] ? BigInt(1) : BigInt(0)
             }
 
 

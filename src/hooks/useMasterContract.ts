@@ -38,7 +38,7 @@ export interface CollectionMintData {
   mint_time_limit: number;
   is_sbt: boolean;
   enable_whitelist?: boolean;
-  user_item_limit: number;
+  user_item_limit: bigint;
 }
 
 export function useMasterContract() {
