@@ -84,14 +84,12 @@ export default function WhitelistSection({
   // Clear selections only after successful operations, not during search
   useEffect(() => {
     if (showAddSuccessModal) {
-      handleTabChange("listed");
       setRequestsSelectedWallets(new Set());
     }
   }, [showAddSuccessModal]);
 
   useEffect(() => {
     if (showRemoveSuccessModal) {
-      handleTabChange("requests");
       setListedSelectedWallets(new Set());
     }
   }, [showRemoveSuccessModal]);
