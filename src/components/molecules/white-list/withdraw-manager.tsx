@@ -5,6 +5,7 @@ import { useTonConnect } from "@/hooks/useTonConnect";
 import BalanceBar from "@/components/atomics/balance-bar";
 import { useTonClient } from "@/hooks/useTonCLient";
 import { backend } from "@/services/backend";
+import { WITHDRAW_LIMIT_BALANCE } from "@/constants/owner-edit";
 
 interface WithdrawManagerProps {
   collection: string;
@@ -65,7 +66,7 @@ const WithdrawManager: React.FC<WithdrawManagerProps> = ({
   <BalanceBar
     count={displayBalance}
     onClick={handleWithdraw}
-    isDisabled={displayBalance <= 0}
+    isDisabled={displayBalance < WITHDRAW_LIMIT_BALANCE}
   />
   );
 };

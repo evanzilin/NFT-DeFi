@@ -2,6 +2,7 @@ import { OwnerState } from '../types/owner-edit';
 
 export const BACKGROUND_SKIN_COLLECTION = process.env.NETWORK == "testnet" ? "EQD9m4-MjGQmw-4mAAGPdoLCE96voCx_DJe1orPx7bB0ER_U" : "";
 export const NFT_SKIN_COLLECTION = process.env.NETWORK == "testnet" ? "EQAi3lbAUs60vE7IZFi_oEuRuQTcgLh0rtIcZViUosnIP_NN" : "";
+export const WITHDRAW_LIMIT_BALANCE = 0.7;
 
 export const OWNER_EDIT_CONSTANTS = {
   MAX_USERNAME_LENGTH: 50,
