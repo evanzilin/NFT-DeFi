@@ -206,9 +206,8 @@ export default function WhitelistSection({
             onSearchChange={setSearchTerm}
           />
         )}
-        <WithdrawManager />
       </CollapsibleGroup>
-      
+      <WithdrawManager />  
       <MotionModal
         isOpen={showWhitelistGuideModal}
       >
