@@ -13,7 +13,6 @@ import { whiteListGuideData } from "@/data/guide";
 import InfoIcon from "@/components/atomics/info-icon";
 import { useSelector } from "react-redux";
 import { RootState } from "@/state/reducer";
-import WithdrawManager from "../white-list/withdraw-manager";
 
 interface UseOwnerWhitelistProps {
   isLoading: boolean;
@@ -207,7 +206,6 @@ export default function WhitelistSection({
           />
         )}
       </CollapsibleGroup>
-      <WithdrawManager />  
       <MotionModal
         isOpen={showWhitelistGuideModal}
       >

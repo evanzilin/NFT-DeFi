@@ -15,6 +15,7 @@ import MintSection from "@/components/molecules/mint/mint-section";
 import StatsSection from "@/components/molecules/mint/stats-section";
 import ModalSection from "@/components/molecules/mint/modal-section";
 import WhitelistSection from "@/components/molecules/mint/whitelist-section";
+import WithdrawManager from "@/components/molecules/white-list/withdraw-manager";
 import { useSelector } from "react-redux";
 import { RootState } from "@/state/reducer";
 
@@ -116,10 +117,16 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
           collection={collection}
         />
         {state.isOwnerView && stats.enable_whitelist && (
-          <WhitelistSection
-              collection = {collection}
-              ownerWhitelist={ownerWhitelist}
-          />
+          <>
+            <WhitelistSection
+                collection = {collection}
+                ownerWhitelist={ownerWhitelist}
+            />
+            <WithdrawManager 
+              collection={collection}
+              walletAddress={walletAddress!}
+            />
+          </>
         )}
 
         <NFTSection

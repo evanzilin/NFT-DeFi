@@ -5,13 +5,17 @@ import { useTonConnect } from "@/hooks/useTonConnect";
 import BalanceBar from "@/components/atomics/balance-bar";
 
 interface WithdrawManagerProps {
-  refreshDelay?: number; 
+  collection: string;
+  walletAddress: string;
+  refreshDelay?: number;
 }
 
-const WithdrawManager: React.FC<WithdrawManagerProps> = ({ refreshDelay = 20000 }) => {
-  const { collection } = useParams();
+const WithdrawManager: React.FC<WithdrawManagerProps> = ({
+  collection,
+  walletAddress,
+  refreshDelay = 20000,
+}) => {
   const { withdrawEstimate, getAddressBalance } = useCollectionContract();
-  const { wallet } = useTonConnect();
 
   const [displayBalance, setDisplayBalance] = useState(0);
   const [updateTrigger, setUpdateTrigger] = useState(false);
@@ -19,7 +23,7 @@ const WithdrawManager: React.FC<WithdrawManagerProps> = ({ refreshDelay = 20000 
   useEffect(() => {
     if (collection) {
       getAddressBalance(collection)
-        .then(balance => {
+        .then((balance) => {
           if (balance) {
             setDisplayBalance(Number(balance) / 1e9);
           }
@@ -29,20 +33,23 @@ const WithdrawManager: React.FC<WithdrawManagerProps> = ({ refreshDelay = 20000 
   }, [collection, updateTrigger]);
 
   const handleWithdraw = async () => {
-    if (!collection || !wallet) return;
     try {
-      await withdrawEstimate(collection, wallet);
+      await withdrawEstimate(collection, walletAddress);
       setTimeout(() => {
-        setUpdateTrigger(prev => !prev);
+        setUpdateTrigger((prev) => !prev);
       }, refreshDelay);
     } catch (e) {
       console.error(e);
     }
   };
 
-  if (displayBalance <= 0) return null;
-
-  return <BalanceBar count={displayBalance} onClick={handleWithdraw} />;
+  return (
+  <BalanceBar
+    count={displayBalance}
+    onClick={handleWithdraw}
+    isDisabled={displayBalance <= 0}
+  />
+  );
 };
 
 export default WithdrawManager;
