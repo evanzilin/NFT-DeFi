@@ -8,6 +8,11 @@ import CheckIcon from "@/components/atomics/check-icon";
 import WalletLimitWarning from "@/components/atomics/wallet-limit-warning";
 import { useSnackbar } from "notistack";
 import MotionModal from "@/components/atomics/motion-modal";
+import { useCollectionContract } from "@/hooks/useCollectionContract";
+import { useParams } from "react-router-dom";
+import { useTonClient } from "@/hooks/useTonCLient";
+import { useTonConnect } from "@/hooks/useTonConnect";
+import BalanceBar from "@/components/atomics/balance-bar";
 
 
 interface WhitelistManagerProps {
@@ -165,6 +170,10 @@ const WhitelistManager = ({
   const closeWalletLimitWarning = () => {
     setShowWalletLimitWarning(false);
   };
+
+  const handleWithdraw = async () => {
+
+  }
 
   return (
     <>

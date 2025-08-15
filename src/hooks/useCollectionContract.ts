@@ -47,6 +47,11 @@ export function useCollectionContract() {
     }, [client, wallet]);
   };
 
+  const getAddressBalance = async (walletAddress: string) => {
+    const balance = await client?.getBalance(Address.parse(walletAddress));
+    return balance ? Number(balance) : undefined; // bigint в нанотонах
+  }
+
   const getMasterData = async (address: string) => {
     try {
       const data = await customCollection(address)?.getGetMasterData();
@@ -287,6 +292,7 @@ export function useCollectionContract() {
   return {
     balance,
     getMasterData,
+    getAddressBalance,
     getNftAddressByIndex,
     getNftContent,
     getCollectionData,
