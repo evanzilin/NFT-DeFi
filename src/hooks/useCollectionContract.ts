@@ -20,6 +20,7 @@ import {
 import { backend } from "../services/backend";
 import { BuyerProfile } from "@/contracts/SimpleNftMasterV2/tact_BuyerProfile";
 import { sendGtag } from "@/utils/stats";
+import { useOwnerWhitelist } from "./useOwnerWhitelist";
 
 export const requestProfilePrice = "0.025";
 export const minCollectionItemPrice = "0.05";
@@ -99,7 +100,7 @@ export function useCollectionContract() {
     );
   };
 
-  const requestProfile = async (address: string) => {
+  const requestProfile = async (address: string, callback?:() => void) => {
     const contract = SimpleNftCollectionV2.fromAddress(Address.parse(address));
     const opened = client?.open(
       contract
@@ -119,6 +120,9 @@ export function useCollectionContract() {
         },
         "RequestWhitelist"
       );
+      setTimeout(() => {
+         if (callback) callback();
+      }, 20000)
       return true;
     } catch (e) {
       console.log(e);

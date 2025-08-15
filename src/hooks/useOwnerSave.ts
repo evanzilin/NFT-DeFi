@@ -172,7 +172,7 @@ export const useOwnerSave = () => {
           errors.push('Avatar upload failed');
         }
       }
-
+      console.log("Files:", files, files.background, files.backgroundNftNumber);
       if (files.background) {
         const success = await saveBackground(files.background, address);
         if(files.backgroundNftNumber){

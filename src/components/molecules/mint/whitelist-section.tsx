@@ -11,6 +11,8 @@ import {  WalletListItem } from "@/services/backend";
 import Guide from "@/components/molecules/guide/guide";
 import { whiteListGuideData } from "@/data/guide";
 import InfoIcon from "@/components/atomics/info-icon";
+import { useSelector } from "react-redux";
+import { RootState } from "@/state/reducer";
 
 interface UseOwnerWhitelistProps {
   isLoading: boolean;
@@ -54,6 +56,7 @@ export default function WhitelistSection({
   const [requestsSelectedWallets, setRequestsSelectedWallets] = useState<Set<string>>(new Set());
   const [listedSelectedWallets, setListedSelectedWallets] = useState<Set<string>>(new Set());
   const [eligibleItems, setEligibleItems] = useState<WalletListItem[]>([]);
+  const { whitelistTrigger } = useSelector((state: RootState) => state);
   const [showWhitelistGuideModal, setShowWhitelistGuideModal] = useState<boolean>(false);
 
   const { 
@@ -88,6 +91,10 @@ export default function WhitelistSection({
       setRequestsSelectedWallets(new Set());
     }
   }, [showAddSuccessModal]);
+
+  useEffect(() => {
+     showLessRequests();
+  }, [whitelistTrigger])
 
   useEffect(() => {
     if (showRemoveSuccessModal) {

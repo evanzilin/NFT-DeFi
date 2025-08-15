@@ -6,8 +6,9 @@ import { useTonConnect } from "./useTonConnect";
 import { requestProfilePrice } from "./useCollectionContract";
 import { sleep } from "../utils/common";
 import { useSnackbar } from "notistack";
-import { useSelector } from "react-redux";
-import { RootState } from "@/state/reducer";
+import { useDispatch, useSelector } from "react-redux";
+import { actions, RootState } from "@/state/reducer";
+import { useOwnerWhitelist } from "./useOwnerWhitelist";
 
 interface UseWhitelistStatusProps {
   enabled: boolean;
@@ -25,8 +26,10 @@ export function useWhitelistStatus({
   const [isLoadingProfile, setIsLoadingProfile] = useState<boolean>(false);
   const [showWhitelistSuccessMessage, setShowWhitelistSuccessMessage] = useState<boolean>(false);
   const { connected, fetchBalance } = useTonConnect();
+  const dispatch = useDispatch();
   const [isWhitelisted, setIsWhitelisted] = useState<boolean | null>(null);
   const [userProfile, setUserProfile] = useState<UserProfileFullData | null>(null);
+  const { whitelistTrigger } = useSelector((state: RootState) => state)
   const [showWalletConnectionModal, setShowWalletConnectionModal] = useState<boolean>(false);
   const {
     requestProfile,
@@ -66,7 +69,7 @@ export function useWhitelistStatus({
 
     fetchWhitelistData();
 
-  }, [enabled, wallet, collection]);
+  }, [enabled, wallet, collection, whitelistTrigger]);
 
   const handleRequestProfile = async () => {
     if (!wallet) {
@@ -88,7 +91,7 @@ export function useWhitelistStatus({
       });
       return;
     }
-    const result = await requestProfile(collection);
+    const result = await requestProfile(collection, () => dispatch(actions.whitelistTrigger(wallet)));
     setIsLoadingProfile(true);
     if (result) {
       await sleep(10000);

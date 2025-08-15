@@ -1031,6 +1031,7 @@ class BackendService {
   }
 
   public async selectUserSkin(nftAddress: string): Promise<boolean> {
+    console.log("Register slkin called for:", nftAddress);
     return new Promise((resolve) => {
       this.post("userskin/register", { item: nftAddress }, "POST")
         .then((res) => {

@@ -17,13 +17,15 @@ export const actionNames = {
     updateList: "UPDATE_LIST",
     selectWallet: "SELECT_WALLET",
     balance: "BALANCE",
-    balanceRequestAge: "BALANCE_REQUEST_AGE"
+    balanceRequestAge: "BALANCE_REQUEST_AGE",
+    whitelistTrigger: "WHITELIST_TRIGGER"
 }
 
 export const actions = {
     SelectItem: createAction<string>(actionNames.selectItem),
     setBalance: createAction<string | null>(actionNames.balance),
-    setBalanceAge: createAction<number>(actionNames.balanceRequestAge)
+    setBalanceAge: createAction<number>(actionNames.balanceRequestAge),
+    whitelistTrigger: createAction<string>(actionNames.whitelistTrigger)
 }
 
 const ItemSelector = (state = selectedItem, action: stringAction) => {
@@ -44,11 +46,18 @@ const updateBalanceAge = (state = 0, action: numberAction) => {
     return newState
 }
 
+const whitelistTrigger = (state = "", action: stringAction) => {
+    const newState = (action.type === actionNames.whitelistTrigger) ? 
+    action.payload : state
+    return newState    
+}
+
 
 export const RootReducer = combineReducers ({
     selectedItem: ItemSelector,
     balance: updateBalance,
-    balanceAge: updateBalanceAge
+    balanceAge: updateBalanceAge,
+    whitelistTrigger: whitelistTrigger
 })
 
 export type RootState = ReturnType<typeof RootReducer>

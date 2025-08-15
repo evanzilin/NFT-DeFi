@@ -15,6 +15,8 @@ import MintSection from "@/components/molecules/mint/mint-section";
 import StatsSection from "@/components/molecules/mint/stats-section";
 import ModalSection from "@/components/molecules/mint/modal-section";
 import WhitelistSection from "@/components/molecules/mint/whitelist-section";
+import { useSelector } from "react-redux";
+import { RootState } from "@/state/reducer";
 
 interface MintProps {
   collection: string;

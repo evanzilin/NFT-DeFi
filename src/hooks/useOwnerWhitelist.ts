@@ -21,6 +21,7 @@ export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
   const [listedItems, setListedItems] = useState<WalletListItem[]>([]);
   const [requestsLoaded, setRequestsLoaded] = useState(0);
   const [listedLoaded, setListedLoaded] = useState(0);
+  const {whitelistTrigger } = useSelector((state: RootState) => state)
   const [requestsDisplayed, setRequestsDisplayed] = useState(25);
   const [listedDisplayed, setListedDisplayed] = useState(25);
   const [totalRequestsCount, setTotalRequestsCount] = useState(0);
@@ -150,7 +151,7 @@ export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
 
   const refreshWhitelistData = useCallback(async () => {
     await fetchAllWhitelistData(searchTerm);
-  }, [fetchAllWhitelistData, searchTerm]);
+  }, [fetchAllWhitelistData, searchTerm, whitelistTrigger]);
 
   const balance = useSelector((state: RootState) => state.balance);
 

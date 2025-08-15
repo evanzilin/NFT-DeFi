@@ -1,15 +1,16 @@
-import React from 'react';
-import OwnerAvatar from '@/components/molecules/owner/owner-avatar';
-import ContractCard from '@/components/atomics/contract-card';
-import ImageUploadButton from '@/components/atomics/image-upload-button';
-import EditButton from '@/components/atomics/edit-button';
-import ReportButton from '@/components/atomics/report-button';
-import ShareUrl from '@/components/atomics/share-url';
-import CancelButton from '@/components/atomics/cancel-button';
-import Input from '@/components/atomics/Input';
-import { ViewState, OwnerState } from '@/types/owner-edit';
-import { OWNER_EDIT_CONSTANTS } from '@/constants/owner-edit';
-import { ownerEditUtils } from '@/utils/owner-edit';
+import React from "react";
+import OwnerAvatar from "@/components/molecules/owner/owner-avatar";
+import ContractCard from "@/components/atomics/contract-card";
+import ImageUploadButton from "@/components/atomics/image-upload-button";
+import EditButton from "@/components/atomics/edit-button";
+import ReportButton from "@/components/atomics/report-button";
+import ShareUrl from "@/components/atomics/share-url";
+import CancelButton from "@/components/atomics/cancel-button";
+import Input from "@/components/atomics/Input";
+import { ViewState, OwnerState } from "@/types/owner-edit";
+import { OWNER_EDIT_CONSTANTS } from "@/constants/owner-edit";
+import { ownerEditUtils } from "@/utils/owner-edit";
+import { NftIndexCounter } from "@/components/atomics/index-counter";
 
 interface OwnerHeaderProps {
   ownerData: OwnerState;
@@ -38,7 +39,7 @@ const OwnerHeader: React.FC<OwnerHeaderProps> = ({
   onShowEdit,
   onShowBackgroundModal,
   onShowAvatarModal,
-  onShowReportModal
+  onShowReportModal,
 }) => {
   const handleUsernameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     onUpdateOwnerData({ username: e.target.value });
@@ -52,20 +53,22 @@ const OwnerHeader: React.FC<OwnerHeaderProps> = ({
   const handleAvatarUpdate = (file: File | null) => {
     if (file) onUpdateAvatar(file, null);
   };
-  console.log(ownerData.extendInfo?.background_index_in, ownerData.extendInfo?.avatar_index_in);
+  console.log(
+    ownerData.extendInfo?.background_index_in,
+    ownerData.extendInfo?.avatar_index_in
+  );
   return (
     <div className="relative w-full custom-aspect-430-180">
-      {ownerData.extendInfo?.background_index_in && (
-        <div className="absolute top-0 left-0 bg-[#000000] opacity-50 px-[10px]  text-[12px] font-silkscreen text-white">
-           #{ownerData.extendInfo?.background_index_in}
-        </div>
-      )}
-      <img 
-        src={ownerData.background} 
-        className={`${viewState.isEditView ? 'opacity-40' : ''}`} 
-        alt="background" 
+      {ownerData.extendInfo?.background_index_in !== null &&
+        ownerData.extendInfo?.background_index_in !== undefined && (
+          <NftIndexCounter index={ownerData.extendInfo.background_index_in} />
+        )}
+      <img
+        src={ownerData.background}
+        className={`${viewState.isEditView ? "opacity-40" : ""}`}
+        alt="background"
       />
-      
+
       {viewState.isEditView && (
         <ImageUploadButton
           className="absolute top-[24px] right-[24px]"
@@ -78,20 +81,26 @@ const OwnerHeader: React.FC<OwnerHeaderProps> = ({
 
       {viewState.isOwnerView && viewState.showOwnerView && (
         <EditButton
-          className={`${viewState.isEditView ? 'opacity-40' : ''} absolute bottom-[-52px] left-[40px] z-[1] hover:cursor-pointer`}
-          color={`${viewState.isEditView ? 'white' : '#0099FE'}`}
+          className={`${
+            viewState.isEditView ? "opacity-40" : ""
+          } absolute bottom-[-52px] left-[40px] z-[1] hover:cursor-pointer`}
+          color={`${viewState.isEditView ? "white" : "#0099FE"}`}
           onClick={onShowEdit}
         />
       )}
 
       <ReportButton
-        className={`${viewState.isEditView ? 'opacity-40' : ''} w-[31px] h-[31px] absolute bottom-[-52px] right-[75px] z-[1] hover:cursor-pointer`}
+        className={`${
+          viewState.isEditView ? "opacity-40" : ""
+        } w-[31px] h-[31px] absolute bottom-[-52px] right-[75px] z-[1] hover:cursor-pointer`}
         onClick={onShowReportModal}
       />
 
       <ShareUrl
-        className={`${viewState.isEditView ? 'opacity-40 pointer-events-none' : ''} absolute bottom-[-49px] right-[28px] z-[1] hover:cursor-pointer`}
-        buttonColor={`${viewState.isEditView ? 'white' : '#0099FE'}`}
+        className={`${
+          viewState.isEditView ? "opacity-40 pointer-events-none" : ""
+        } absolute bottom-[-49px] right-[28px] z-[1] hover:cursor-pointer`}
+        buttonColor={`${viewState.isEditView ? "white" : "#0099FE"}`}
         path={`owner/${address}`}
         walletAddress={walletAddress}
       />
@@ -100,14 +109,14 @@ const OwnerHeader: React.FC<OwnerHeaderProps> = ({
         <div className="relative">
           {ownerData.extendInfo?.avatar_index_in && (
             <div className="absolute bottom-[2px] left-[50%] translate-x-[-50%] bg-blue-950 opacity-80 z-10 px-[10px] text-[12px] font-silkscreen text-white">
-               #{ownerData.extendInfo?.avatar_index_in}
+              #{ownerData.extendInfo?.avatar_index_in}
             </div>
           )}
           <OwnerAvatar
-            className={`${viewState.isEditView ? 'opacity-40' : ''} w-[143px]`}
+            className={`${viewState.isEditView ? "opacity-40" : ""} w-[143px]`}
             image={ownerData.avatar}
           />
-          
+
           {viewState.isEditView && (
             <>
               <ImageUploadButton
@@ -128,7 +137,9 @@ const OwnerHeader: React.FC<OwnerHeaderProps> = ({
           )}
         </div>
 
-        <div className={`${viewState.isEditView ? 'opacity-100' : ''} text-[32px]`}>
+        <div
+          className={`${viewState.isEditView ? "opacity-100" : ""} text-[32px]`}
+        >
           {!viewState.isEditView ? (
             <span>{ownerData.username}</span>
           ) : (
@@ -141,7 +152,9 @@ const OwnerHeader: React.FC<OwnerHeaderProps> = ({
         </div>
 
         <ContractCard
-          className={`${viewState.isEditView ? 'opacity-40 pointer-events-none' : ''} pt-[10px] pb-[10px] w-[calc(100vw-61px)] max-w-[374px]`}
+          className={`${
+            viewState.isEditView ? "opacity-40 pointer-events-none" : ""
+          } pt-[10px] pb-[10px] w-[calc(100vw-61px)] max-w-[374px]`}
           length={12}
           text="WALLET"
           address={address}
@@ -151,4 +164,4 @@ const OwnerHeader: React.FC<OwnerHeaderProps> = ({
   );
 };
 
-export default OwnerHeader; 
+export default OwnerHeader;
