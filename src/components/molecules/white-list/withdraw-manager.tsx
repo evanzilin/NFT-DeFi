@@ -3,6 +3,8 @@ import { useParams } from "react-router-dom";
 import { useCollectionContract } from "@/hooks/useCollectionContract";
 import { useTonConnect } from "@/hooks/useTonConnect";
 import BalanceBar from "@/components/atomics/balance-bar";
+import { useTonClient } from "@/hooks/useTonCLient";
+import { backend } from "@/services/backend";
 
 interface WithdrawManagerProps {
   collection: string;
@@ -16,21 +18,32 @@ const WithdrawManager: React.FC<WithdrawManagerProps> = ({
   refreshDelay = 20000,
 }) => {
   const { withdrawEstimate, getAddressBalance } = useCollectionContract();
-
+  const { client } = useTonClient();
   const [displayBalance, setDisplayBalance] = useState(0);
   const [updateTrigger, setUpdateTrigger] = useState(false);
+  const [collectionMaster, setCollectionMaster] = useState<string | null>(null);
+  const activeMaster = process.env.MASTER_CONTRACT;
 
   useEffect(() => {
-    if (collection) {
+     backend.getCollectionMasterData(collection).then((res) => {
+        if (res && res.master) {
+          setCollectionMaster(res.master);
+        }
+     }).catch(console.error)
+  }, [collection])
+
+  useEffect(() => {
+    if (collection && client) {
       getAddressBalance(collection)
         .then((balance) => {
+          console.log("Balance:", balance)
           if (balance) {
             setDisplayBalance(Number(balance) / 1e9);
           }
         })
         .catch(console.error);
     }
-  }, [collection, updateTrigger]);
+  }, [collection, updateTrigger, client]);
 
   const handleWithdraw = async () => {
     try {
@@ -42,6 +55,11 @@ const WithdrawManager: React.FC<WithdrawManagerProps> = ({
       console.error(e);
     }
   };
+  // console.log("Display balance:", displayBalance);
+  console.log("Masters:", collectionMaster, activeMaster, collectionMaster === activeMaster)
+  if (!collectionMaster || collectionMaster !== activeMaster || displayBalance < 0.7) {
+    return null;
+  }
 
   return (
   <BalanceBar

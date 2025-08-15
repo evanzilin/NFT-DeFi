@@ -28,7 +28,7 @@ export const minCollectionItemPriceWhitelist = "0.1";
 export const whitelistActionPriceAdd = "0.004";
 export const whitelistActionPriceRemove = "0.005";
 export const whitelistWalletTransactionReserve = "0.005"
-export const whitelistWalletTransactionReserveSingle = "0.006";
+export const whitelistWalletTransactionReserveSingle = "0.02";
 
 export function useCollectionContract() {
   const { client } = useTonClient();
@@ -48,7 +48,9 @@ export function useCollectionContract() {
   };
 
   const getAddressBalance = async (walletAddress: string) => {
+    console.log("Client:", client)
     const balance = await client?.getBalance(Address.parse(walletAddress));
+    console.log("Taken balance:", balance)
     return balance ? Number(balance) : undefined; // bigint в нанотонах
   }
 
