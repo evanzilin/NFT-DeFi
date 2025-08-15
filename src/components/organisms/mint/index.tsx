@@ -117,16 +117,18 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
           collection={collection}
         />
         {state.isOwnerView && stats.enable_whitelist && (
-          <>
             <WhitelistSection
                 collection = {collection}
                 ownerWhitelist={ownerWhitelist}
             />
-            <WithdrawManager 
-              collection={collection}
-              walletAddress={walletAddress!}
-            />
-          </>
+
+        )}
+
+        {state.isOwnerView && (
+          <WithdrawManager 
+            collection={collection}
+            walletAddress={walletAddress!}
+          />
         )}
 
         <NFTSection
