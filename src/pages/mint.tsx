@@ -2,7 +2,7 @@ import * as React from "react";
 import Mint from "@/components/organisms/mint";
 import Header from "@/components/template/dashboard-layout/header";
 import Footer from "@/components/template/dashboard-layout/footer";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { CollectionDataCache } from "@/types/collection";
 import { backend } from "@/services/backend";
@@ -13,6 +13,7 @@ import { loadingData } from "@/data/loading-data";
 export default function NFTMintPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
+  const [searchParams] = useSearchParams();
   
   const [collectionInfo, setCollectionInfo] = useState<CollectionDataCache | null>(null);
   const { collection } = useParams();
@@ -43,7 +44,7 @@ export default function NFTMintPage() {
     };
 
     fetchCollectionData();
-  }, [collection]);
+  }, [cleanCollection, searchParams.get('view')]); 
 
   if (!collection) {
     return <div>Collection not found</div>;

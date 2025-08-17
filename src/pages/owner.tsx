@@ -2,14 +2,16 @@ import * as React from "react";
 import Header from "@/components/template/dashboard-layout/header";
 import Footer from "@/components/template/dashboard-layout/footer";
 import Owner from "@/components/organisms/owner";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import { backend } from "@/services/backend";
 import { useEffect, useState } from "react";
 import { OwnerData } from "@/types";
 
 export default function OwnerPage() {
     const { address } = useParams();
+    const [searchParams] = useSearchParams();
     const [ownerData, setOwnerData] = useState<OwnerData | null>(null);
+    
     useEffect(() => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
         const fetchOwnerData = async () => {
@@ -18,7 +20,8 @@ export default function OwnerPage() {
             setOwnerData(ownerData);
         };
         fetchOwnerData();
-    }, [address]);
+    }, [address, searchParams.get('view')]); // Refetch when view changes
+    
     return (
         <>
             <Header />

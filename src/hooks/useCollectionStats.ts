@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { generateBlackSquare } from "@/utils/storage";
 import { useCollectionMetadata } from "@/hooks/useCollectionMetadata";
 import { backend } from "@/services/backend";
@@ -25,6 +26,7 @@ export function useCollectionStats(
   collection?: string,
   collectionInfo?: CollectionDataCache
 ) {
+  const [searchParams, setSearchParams] = useSearchParams();
   const snackbar = useSnackbar();
   const balance = useSelector((state: RootState) => state.balance);
   const { metadata, itemMetadata, loading } = useCollectionMetadata(
@@ -109,7 +111,7 @@ export function useCollectionStats(
     if (!collection) return;
     
     fetchRoyalty();
-    fetchItems(0, true); // Reset items and start from page 0
+    fetchItems(0, true);
   }, [collection, fetchRoyalty, fetchItems]);
 
   useEffect(() => {
@@ -118,16 +120,29 @@ export function useCollectionStats(
     }
   }, [isConnected]);
 
-  // Set default owner view if user is the owner of the collection
   useEffect(() => {
     if (walletAddress && collectionInfo?.owner) {
       const isOwner = walletAddress === collectionInfo.owner;
+      const viewFromParams = searchParams.get('view');
+      
+      let initialView = isOwner;
+      
+      if (viewFromParams && isOwner) {
+        initialView = viewFromParams === 'owner';
+      }
+      
       setState(prev => ({ 
         ...prev, 
-        isOwnerView: isOwner 
+        isOwnerView: initialView 
       }));
+      
+      if (isOwner) {
+        const newParams = new URLSearchParams(searchParams);
+        newParams.set('view', initialView ? 'owner' : 'user');
+        setSearchParams(newParams, { replace: true });
+      }
     }
-  }, [walletAddress, collectionInfo?.owner]);
+  }, [walletAddress, collectionInfo?.owner, searchParams, setSearchParams]);
 
   const stats = useMemo<CollectionStats>(
     () => ({
@@ -216,7 +231,6 @@ export function useCollectionStats(
     }
 
     try {
-      // Fetch fresh balance before checking
       const currentBalance = await fetchBalance();
       if (!currentBalance || Number(currentBalance) < stats.price) {
         snackbar.enqueueSnackbar("Insufficient balance", {
@@ -270,8 +284,15 @@ export function useCollectionStats(
 
 
   const handleViewToggle = useCallback(() => {
-    setState((prev) => ({ ...prev, isOwnerView: !prev.isOwnerView }));
-  }, []);
+    const newOwnerView = !state.isOwnerView;
+    setState((prev) => ({ ...prev, isOwnerView: newOwnerView }));
+    
+    if (walletAddress && collectionInfo?.owner && walletAddress === collectionInfo.owner) {
+      const newParams = new URLSearchParams(searchParams);
+      newParams.set('view', newOwnerView ? 'owner' : 'user');
+      setSearchParams(newParams, { replace: true });
+    }
+  }, [state.isOwnerView, walletAddress, collectionInfo?.owner, searchParams, setSearchParams]);
 
   return {
     stats,
