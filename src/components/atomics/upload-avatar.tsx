@@ -12,6 +12,7 @@ import { useWallet } from "@/context/WalletContext";
 import { fetchData } from "@/types/collection";
 import CropImageModal from "./cropImage";
 import { useSnackbar } from "notistack";
+import ColectionSelectSkinList from "./skin-list";
 interface UploadAvatarProps {
   title: string;
   onAvatarChange: (file: File, nftNumber: string | null) => void;
@@ -145,6 +146,15 @@ export default function UploadAvatar({
     }, 300);
   };
 
+  const onSkinSelectHandler = (
+    collection: CollectionDataCache,
+    nftAddress: string
+  ) => {
+    setSelectedSkin(collection);
+    setSelectedSkinNftAddress(nftAddress);
+    setShowConfirmModal(true);
+  };
+
   return (
     <div className="flex flex-col w-full items-center text-[28px] text-white">
       <div className="fixed top-0 left-0 right-0 z-30 flex justify-between items-center px-[20px] py-[10px] pointer-events-none bg-[#0099FE] max-w-[430px] mx-auto">
@@ -195,37 +205,8 @@ export default function UploadAvatar({
             <div className="flex flex-col items-center justify-center">
               <span className="py-4">MY SKINS</span>
               <div className="grid gap-4 w-full grid-cols-2">
-                {mySkins.map((item) => {
-                  if (item.items) {
-                    return item.items.map((nft) => (
-                      <CollectionSkinCard
-                        className="aspect-square text-[16px] text-[#747474]"
-                        key={item.address}
-                        title={title}
-                        item={item.collection_data}
-                        index={nft.index}
-                        onClick={() => {
-                          setSelectedSkin(item.collection_data);
-                          setSelectedSkinNftAddress(nft.address);
-                          setShowConfirmModal(true);
-                        }}
-                      />
-                    ));
-                  } else {
-                    return (
-                      <CollectionSkinCard
-                        className="aspect-square text-[16px] text-[#747474]"
-                        key={item.address}
-                        title={title}
-                        item={item.collection_data}
-                        onClick={() => {
-                          setSelectedSkin(item.collection_data);
-                          setSelectedSkinNftAddress(item?.item?.address);
-                          setShowConfirmModal(true);
-                        }}
-                      />
-                    );
-                  }
+                {mySkins.map((item, index) => {
+                  return <ColectionSelectSkinList key={index} data={item} onItemClick={onSkinSelectHandler} />
                 })}
               </div>
             </div>
@@ -235,37 +216,8 @@ export default function UploadAvatar({
             <div className="flex flex-col items-center justify-center">
               <span className="py-4">MY SKINS</span>
               <div className="grid gap-4 w-full grid-cols-1">
-                {mySkins.map((item) => {
-                  if (item.items) {
-                    return item.items.map((nft) => (
-                      <CollectionSkinCard
-                        className="aspect-square text-[16px] text-[#747474]"
-                        key={item.address}
-                        title={title}
-                        item={item.collection_data}
-                        index={nft.index}
-                        onClick={() => {
-                          setSelectedSkin(item.collection_data);
-                          setSelectedSkinNftAddress(nft.address);
-                          setShowConfirmModal(true);
-                        }}
-                      />
-                    ));
-                  } else {
-                    return (
-                      <CollectionSkinCard
-                        className="aspect-square text-[16px] text-[#747474]"
-                        key={item.address}
-                        title={title}
-                        item={item.collection_data}
-                        onClick={() => {
-                          setSelectedSkin(item.collection_data);
-                          setSelectedSkinNftAddress(item?.item?.address);
-                          setShowConfirmModal(true);
-                        }}
-                      />
-                    );
-                  }
+                {mySkins.map((item, index) => {
+                  return <ColectionSelectSkinList key={index} data={item} onItemClick={onSkinSelectHandler} />
                 })}
               </div>
             </div>
@@ -278,14 +230,8 @@ export default function UploadAvatar({
                 title === "AVATAR" ? "2" : "1"
               }`}
             >
-              {allSkins.slice(0, displayCount).map((item) => (
-                <CollectionSkinCard
-                  className="text-[16px] text-[#747474]"
-                  key={item.address}
-                  title={title}
-                  item={item.collection_data}
-                  onClick={() => navigate(`/collection/${item.address}`)}
-                />
+              {allSkins.slice(0, displayCount).map((item, index) => (
+                <ColectionSelectSkinList key={index} data={item} onItemClick={() => navigate(`/collection/${item.address}`)} />
               ))}
             </div>
           </div>

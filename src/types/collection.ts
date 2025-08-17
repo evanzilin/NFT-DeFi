@@ -118,6 +118,10 @@ export interface SkinData {
   items?: {
     address: string;
     index: number;
+    metadata?: {
+      key: string;
+      value: string;
+    }[]
   }[]
 }
 
