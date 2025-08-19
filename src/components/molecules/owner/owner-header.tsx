@@ -56,13 +56,12 @@ const OwnerHeader: React.FC<OwnerHeaderProps> = ({
   // May be 0 index
   const avatarIndex = ownerData.extendInfo?.avatar_index_in
   const backgroundIndex = ownerData.extendInfo?.background_index_in
-  console.log( "Indexes:", avatarIndex, backgroundIndex  );
 
   return (
     <div className="relative w-full custom-aspect-430-180">
-      {ownerData.extendInfo?.background_index_in !== null &&
-        ownerData.extendInfo?.background_index_in !== undefined && (
-          <NftIndexCounter index={ownerData.extendInfo.background_index_in} />
+      {backgroundIndex !== null &&
+        backgroundIndex !== undefined && (
+          <NftIndexCounter index={backgroundIndex} />
         )}
       <img
         src={ownerData.background}
@@ -108,9 +107,9 @@ const OwnerHeader: React.FC<OwnerHeaderProps> = ({
 
       <div className="w-full absolute left-[50%] translate-x-[-50%] translate-y-[-80px] flex flex-col items-center justify-center">
         <div className="relative">
-          {avatarIndex !== undefined && (
+          {avatarIndex !== null && avatarIndex !== undefined && (
             <div className="absolute bottom-[2px] left-[50%] translate-x-[-50%] bg-blue-950 opacity-80 z-10 px-[10px] text-[12px] font-silkscreen text-white">
-              #{ownerData.extendInfo?.avatar_index_in}
+              #{avatarIndex}
             </div>
           )}
           <OwnerAvatar

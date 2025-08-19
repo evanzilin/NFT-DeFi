@@ -3,6 +3,22 @@ import { backend } from '@/services/backend';
 import { OwnerState, OwnerStats } from '@/types/owner-edit';
 import { DEFAULT_OWNER_STATE, OWNER_EDIT_CONSTANTS } from '@/constants/owner-edit';
 import { infoDeafaultData } from '@/data/info';
+import { ItemFileData } from '@/types/collection';
+
+
+const fetchMetadata = async (url: string): Promise<ItemFileData | null> => {
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`Failed to fetch metadata: ${response.status}`);
+    }
+    const metadata = await response.json();
+    return metadata;
+  } catch (error) {
+    console.error('Error fetching metadata:', error);
+    return null;
+  }
+};
 
 export const useOwnerData = (address: string | undefined, ownerDatas: any) => {
   const [ownerData, setOwnerData] = useState<OwnerState>(DEFAULT_OWNER_STATE);
@@ -52,6 +68,25 @@ export const useOwnerData = (address: string | undefined, ownerDatas: any) => {
         ]);
 
         console.log('extendInfo', extendInfo);
+        
+        // Fetch metadata from extendInfo if available
+        let avatarFromMetadata = '';
+        let backgroundFromMetadata = '';
+        
+        if (extendInfo?.avatar_data_url) {
+          const avatarMetadata = await fetchMetadata(extendInfo.avatar_data_url);
+          if (avatarMetadata?.image) {
+            avatarFromMetadata = avatarMetadata.image;
+          }
+        }
+        
+        if (extendInfo?.background_data_url) {
+          const backgroundMetadata = await fetchMetadata(extendInfo.background_data_url);
+          if (backgroundMetadata?.image) {
+            backgroundFromMetadata = backgroundMetadata.image;
+          }
+        }
+
         const avatarPhotos = photos.filter((p: any) => p.category === 'avatar');
         const latestAvatar = avatarPhotos.length > 0
           ? avatarPhotos.reduce((prev: any, curr: any) => prev.id > curr.id ? prev : curr)
@@ -75,9 +110,9 @@ export const useOwnerData = (address: string | undefined, ownerDatas: any) => {
         const initialState: OwnerState = {
           extendInfo: extendInfo,
           username: username || '',
-          avatar: latestAvatar.url || OWNER_EDIT_CONSTANTS.DEFAULT_AVATAR,
+          avatar: avatarFromMetadata || latestAvatar.url || OWNER_EDIT_CONSTANTS.DEFAULT_AVATAR,
           avatarId: latestAvatar.id,
-          background: latestBackground.url || OWNER_EDIT_CONSTANTS.DEFAULT_BACKGROUND,
+          background: backgroundFromMetadata || latestBackground.url || OWNER_EDIT_CONSTANTS.DEFAULT_BACKGROUND,
           backgroundId: latestBackground.id,
           info: description || infoDeafaultData[Math.floor(Math.random() * infoDeafaultData.length)],
           socials: updatedSocials,

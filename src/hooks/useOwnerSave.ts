@@ -32,7 +32,6 @@ export const useOwnerSave = () => {
         return false;
       }
     } catch (error) {
-      console.error('Error updating username:', error);
       showErrorMessage('Username update failed');
       return false;
     }
@@ -49,7 +48,6 @@ export const useOwnerSave = () => {
         return false;
       }
     } catch (error) {
-      console.error('Error uploading avatar:', error);
       showErrorMessage('Avatar upload failed');
       return false;
     }
@@ -86,7 +84,6 @@ export const useOwnerSave = () => {
         return false;
       }
     } catch (error) {
-      console.error('Error updating description:', error);
       showErrorMessage('Description update failed');
       return false;
     }
@@ -106,7 +103,6 @@ export const useOwnerSave = () => {
         return false;
       }
     } catch (error) {
-      console.error('Error updating socials:', error);
       showErrorMessage('Socials update failed');
       return false;
     }
@@ -123,7 +119,6 @@ export const useOwnerSave = () => {
         return false;
       }
     } catch (error) {
-      console.error('Error deleting avatar:', error);
       showErrorMessage('Avatar delete failed');
       return false;
     }
@@ -162,26 +157,31 @@ export const useOwnerSave = () => {
 
       // Handle file uploads
       if (files.avatar) {
-        const success = await saveAvatar(files.avatar, address);
         if(files.avatarNftNumber){
-          await backend.selectUserSkin(files.avatarNftNumber);
+          const success = await backend.selectUserSkin(files.avatarNftNumber);
+          if (!success) {
+            errors.push('Avatar upload failed');
+          }
         }else{
+          const success = await saveAvatar(files.avatar, address);
           await backend.deSelectUserSkin("avatar");
-        }
-        if (!success) {
-          errors.push('Avatar upload failed');
+          if (!success) {
+            errors.push('Avatar upload failed');
+          }
         }
       }
-      console.log("Files:", files, files.background, files.backgroundNftNumber);
       if (files.background) {
-        const success = await saveBackground(files.background, address);
         if(files.backgroundNftNumber){
-          await backend.selectUserSkin(files.backgroundNftNumber);
+          const success = await backend.selectUserSkin(files.backgroundNftNumber);
+          if (!success) {
+            errors.push('Background upload failed');
+          }
         }else{
+          const success = await saveBackground(files.background, address);
           await backend.deSelectUserSkin("background");
-        }
-        if (!success) {
-          errors.push('Background upload failed');
+          if (!success) {
+            errors.push('Background upload failed');
+          }
         }
       }
 
@@ -209,7 +209,6 @@ export const useOwnerSave = () => {
       };
 
     } catch (error) {
-      console.error('Error saving owner data:', error);
       showErrorMessage('Error saving data');
       return {
         success: false,
