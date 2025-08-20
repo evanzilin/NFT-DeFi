@@ -64,21 +64,24 @@ export const InfoModal = ({ onClose, ownerData, address }: InfoModalProps) => {
                 <span>BACKGROUND:</span>
                 <span className="font-spline-sans-mono">NFT</span>
               </div>
-              <div className="flex gap-[10px] text-[12px] text-gray-400">
+              <div className="flex gap-[10px] text-[14px] text-gray-400">
                 <span className="font-spline-sans-mono">Number:</span>
                 <span className="font-spline-sans-mono">
                   #{ownerData.extendInfo?.background_index_in}
                 </span>
               </div>
-              {itemDataBackground &&
-                itemDataBackground.attributes.map((item, index) => {
-                  return (
-                    <div
-                      className="text-[12px]"
-                      key={index}
-                    >{`${item.trait_type}: ${item.value}`}</div>
-                  );
-                })}
+              {itemDataBackground && (
+                <div className="text-[14px] text-gray-400">
+                  {itemDataBackground.attributes.map((item, index) => {
+                    return (
+                      <div
+                        className="font-spline-sans-mono"
+                        key={index}
+                      >{`${item.trait_type}: ${item.value}`}</div>
+                    );
+                  })}
+                </div>
+              )}
             </>
           ) : (
             <div className="flex gap-[10px]">
@@ -92,21 +95,25 @@ export const InfoModal = ({ onClose, ownerData, address }: InfoModalProps) => {
                 <span>AVATAR:</span>
                 <span className="font-spline-sans-mono">NFT</span>
               </div>
-              <div className="flex gap-[10px] text-[12px] text-gray-400">
+              <div className="flex gap-[10px] text-[14px] text-gray-400">
                 <span className="font-spline-sans-mono">Number:</span>
                 <span className="font-spline-sans-mono">
                   #{ownerData.extendInfo?.avatar_index_in}
                 </span>
               </div>
-              {itemDataAvatar &&
-                itemDataAvatar.attributes.map((item, index) => {
-                  return (
-                    <div
-                      className="text-[12px]"
-                      key={index}
-                    >{`${item.trait_type}: ${item.value}`}</div>
-                  );
-                })}
+
+              {itemDataAvatar && (
+                <div className="text-[12px] text-gray-400">
+                  {itemDataAvatar.attributes.map((item, index) => {
+                    return (
+                      <div
+                        className="font-spline-sans-mono"
+                        key={index}
+                      >{`${item.trait_type}: ${item.value}`}</div>
+                    );
+                  })}
+                </div>
+              )}
             </>
           ) : (
             <div className="flex gap-[10px]">
