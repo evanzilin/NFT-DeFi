@@ -24,8 +24,10 @@ export const useOwnerEditView = (walletAddress: string | null, address: string |
   const [files, setFiles] = useState<OwnerFiles>({
     avatar: null,
     avatarNftNumber: null,
+    avatarIndex: null,
     background: null,
-    backgroundNftNumber: null
+    backgroundNftNumber: null,
+    backgroundIndex: null
   });
 
   // Update view state when context changes
@@ -85,11 +87,12 @@ export const useOwnerEditView = (walletAddress: string | null, address: string |
     }));
   };
 
-  const updateFile = (type: keyof OwnerFiles, file: File | null, nftNumber: string | null) => {
+  const updateFile = (type: keyof OwnerFiles, file: File | null, nftNumber: string | null, index?: number) => {
     setFiles(prev => ({
       ...prev,
       [type]: file,
-      [type + 'NftNumber']: nftNumber
+      [type + 'NftNumber']: nftNumber,
+      [type + 'Index']: index
     }));
   };
 
@@ -97,8 +100,10 @@ export const useOwnerEditView = (walletAddress: string | null, address: string |
     setFiles({
       avatar: null,
       avatarNftNumber: null,
+      avatarIndex: null,
       background: null,
-      backgroundNftNumber: null
+      backgroundNftNumber: null,
+      backgroundIndex: null
     });
   };
 

@@ -14,7 +14,10 @@ export const ownerEditUtils = {
   /**
    * Create object URL for file preview
    */
-  createFilePreviewUrl: (file: File): string => {
+  createFilePreviewUrl: (file: File | string): string => {
+    if (typeof file === 'string') {
+      return file;
+    }
     return URL.createObjectURL(file);
   },
 

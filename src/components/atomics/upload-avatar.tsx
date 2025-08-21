@@ -15,7 +15,7 @@ import { useSnackbar } from "notistack";
 import ColectionSelectSkinList from "./skin-list";
 interface UploadAvatarProps {
   title: string;
-  onAvatarChange: (file: File, nftNumber: string | null) => void;
+  onAvatarChange: (file: File | string, nftNumber: string | null, index?: number) => void;
   onClose?: () => void;
 }
 
@@ -30,6 +30,7 @@ export default function UploadAvatar({
   const [selectedSkin, setSelectedSkin] = React.useState<CollectionDataCache>();
   const [selectedSkinNftAddress, setSelectedSkinNftAddress] =
     React.useState<string>();
+  const [selectedSkinIndex, setSelectedSkinIndex] = React.useState<number>();
   const [showCropModal, setShowCropModal] = React.useState(false);
   const [showConfirmModal, setShowConfirmModal] = React.useState(false);
   const [isLoading, setIsLoading] = React.useState(false);
@@ -104,32 +105,22 @@ export default function UploadAvatar({
   };
 
   const handleApplyConfirm = async () => {
+    console.log(selectedSkinIndex, "selectedSkinIndex");
     setShowConfirmModal(false);
     const dataUrl = selectedSkin?.item_data_url;
     if (dataUrl) {
       try {
         const data = await fetchData(dataUrl);
-        const response = await fetch(data.image);
-        const contentType = data.content_type;
-
-        if (contentType?.startsWith("image/")) {
-          const blob = await response.blob();
-          const extension = contentType.split("/")[1];
-          const file = new File([blob], `skin-image.${extension}`, {
-            type: contentType,
-          });
-          onAvatarChange(file, selectedSkinNftAddress!);
-        } else {
-          console.warn("Unsupported media type:", contentType);
-        }
+        onAvatarChange(data.image!, selectedSkinNftAddress!, selectedSkinIndex);
       } catch (error) {
         console.error("Error loading skin image:", error);
       }
     }
+      
   };
 
   const handleCropComplete = (croppedFile: File) => {
-    onAvatarChange(croppedFile, null);
+    onAvatarChange(croppedFile, null, undefined);
     setShowCropModal(false);
     setSelectedImage(null);
   };
@@ -148,10 +139,12 @@ export default function UploadAvatar({
 
   const onSkinSelectHandler = (
     collection: CollectionDataCache,
-    nftAddress: string
+    nftAddress: string,
+    index?: number
   ) => {
     setSelectedSkin(collection);
     setSelectedSkinNftAddress(nftAddress);
+    setSelectedSkinIndex(index);
     setShowConfirmModal(true);
   };
 
@@ -245,7 +238,12 @@ export default function UploadAvatar({
               }`}
             >
               {allSkins.slice(0, displayCount).map((item, index) => (
-                <ColectionSelectSkinList key={index} data={item} onItemClick={() => navigate(`/collection/${item.address}`)} title={title} />
+                <ColectionSelectSkinList
+                  key={index}
+                  data={item}
+                  onItemClick={() => navigate(`/collection/${item.address}`)}
+                  title={title}
+                />
               ))}
             </div>
           </div>

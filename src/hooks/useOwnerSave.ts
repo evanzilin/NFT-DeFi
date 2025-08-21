@@ -159,29 +159,29 @@ export const useOwnerSave = () => {
       if (files.avatar) {
         if(files.avatarNftNumber){
           const success = await backend.selectUserSkin(files.avatarNftNumber);
-          if (!success) {
-            errors.push('Avatar upload failed');
+          if  (success){
+            showSuccessMessage('Avatar upload successful');
+          } else {
+            showErrorMessage('Avatar upload failed');
           }
         }else{
-          const success = await saveAvatar(files.avatar, address);
+          await saveAvatar(files.avatar, address);
           await backend.deSelectUserSkin("avatar");
-          if (!success) {
-            errors.push('Avatar upload failed');
-          }
+
         }
       }
       if (files.background) {
         if(files.backgroundNftNumber){
           const success = await backend.selectUserSkin(files.backgroundNftNumber);
-          if (!success) {
-            errors.push('Background upload failed');
+          if  (success){
+            showSuccessMessage('Background upload successful');
+          } else {
+            showErrorMessage('Background upload failed');
           }
         }else{
-          const success = await saveBackground(files.background, address);
+          await saveBackground(files.background, address);
           await backend.deSelectUserSkin("background");
-          if (!success) {
-            errors.push('Background upload failed');
-          }
+         
         }
       }
 

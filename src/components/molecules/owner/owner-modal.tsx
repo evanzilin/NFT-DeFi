@@ -9,8 +9,8 @@ interface OwnerModalsProps {
   modalState: ModalState;
   ownerData: OwnerState;
   address: string;
-  onUpdateAvatar: (file: File, nftNumber: string | null) => void;
-  onUpdateBackground: (file: File, nftNumber: string | null) => void;
+  onUpdateAvatar: (file: File | string, nftNumber: string | null, index?: number) => void;
+  onUpdateBackground: (file: File | string, nftNumber: string | null, index?: number) => void;
   onCloseAvatarModal: () => void;
   onCloseBackgroundModal: () => void;
   onCloseReportModal: () => void;
@@ -35,8 +35,8 @@ const OwnerModals: React.FC<OwnerModalsProps> = ({
       >
         <UploadAvatar
           title="AVATAR"
-          onAvatarChange={(file, nftNumber) => {
-            onUpdateAvatar(file, nftNumber);
+          onAvatarChange={(file, nftNumber, index) => {
+            onUpdateAvatar(file, nftNumber, index);
             onCloseAvatarModal();
           }}
           onClose={onCloseAvatarModal}
@@ -49,8 +49,8 @@ const OwnerModals: React.FC<OwnerModalsProps> = ({
       >
         <UploadAvatar
           title="BACKGROUND"
-          onAvatarChange={(file, nftNumber) => {
-            onUpdateBackground(file, nftNumber);
+          onAvatarChange={(file, nftNumber, index) => {
+            onUpdateBackground(file, nftNumber, index);
             onCloseBackgroundModal();
           }}
           onClose={onCloseBackgroundModal}

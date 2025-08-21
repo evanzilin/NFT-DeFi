@@ -55,23 +55,33 @@ const OwnerEditView: React.FC<OwnerEditViewProps> = ({
     setOwnerData(prev => ({ ...prev, ...data }));
   };
 
-  const handleUpdateAvatar = (file: File, nftNumber: string | null) => {
+  const handleUpdateAvatar = (file: File, nftNumber: string | null, index?: number) => {
     if (file) {
-      updateFile('avatar', file, nftNumber);
-      console.log(nftNumber, "nftNumber");
+      updateFile('avatar', file, nftNumber, index);
+      console.log(nftNumber, "nftNumber", index, "index");
       setOwnerData(prev => ({
         ...prev,
         avatar: ownerEditUtils.createFilePreviewUrl(file),
+        extendInfo: prev.extendInfo ? {
+          ...prev.extendInfo,
+          avatar_index_in: index ?? null,
+        } : null
       }));
     }
   };
 
-  const handleUpdateBackground = (file: File, nftNumber: string | null) => {
+  const handleUpdateBackground = (file: File, nftNumber: string | null, index?: number) => {
     if (file) {
-      updateFile('background', file, nftNumber);
+      updateFile('background', file, nftNumber, index);
+      console.log(nftNumber, "nftNumber", index, "index");
       setOwnerData(prev => ({
         ...prev,
         background: ownerEditUtils.createFilePreviewUrl(file),
+        backgroundIndex: index,
+        extendInfo: prev.extendInfo ? {
+          ...prev.extendInfo,
+          background_index_in: index ?? null,
+        } : null
       }));
     }
   };
@@ -82,6 +92,10 @@ const OwnerEditView: React.FC<OwnerEditViewProps> = ({
       ...prev,
       avatar: OWNER_EDIT_CONSTANTS.DEFAULT_AVATAR,
       avatarId: -1,
+      extendInfo: prev.extendInfo ? {
+        ...prev.extendInfo,
+        avatar_index_in: null,
+      } : null
     }));
   };
 

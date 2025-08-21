@@ -27,8 +27,10 @@ export interface OwnerSocial {
   export interface OwnerFiles {
     avatar: File | null;
     avatarNftNumber: string | null;
+    avatarIndex: number | null;
     background: File | null;
     backgroundNftNumber: string | null;
+    backgroundIndex: number | null;
   }
   
   export interface ViewState {
