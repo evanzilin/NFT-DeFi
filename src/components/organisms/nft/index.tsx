@@ -98,7 +98,7 @@ export default function Nft({
 
 
 
-  const renderMetadata = () => {
+   const renderMetadata = () => {
       if (!nftContent?.attributes?.length) return null;
       
       return nftContent.attributes.map((item, index) => (

@@ -9,7 +9,7 @@ import LoadMoreButton from "./load-more-button";
 import { ConfirmModal } from "./confirm-modal";
 import MotionModal from "./motion-modal";
 import { useWallet } from "@/context/WalletContext";
-import { fetchData } from "@/types/collection";
+import { fetchData, ItemFileData } from "@/types/collection";
 import CropImageModal from "./cropImage";
 import { useSnackbar } from "notistack";
 import ColectionSelectSkinList from "./skin-list";
@@ -27,7 +27,7 @@ export default function UploadAvatar({
   const navigate = useNavigate();
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const [selectedImage, setSelectedImage] = React.useState<string | null>(null);
-  const [selectedSkin, setSelectedSkin] = React.useState<CollectionDataCache>();
+  const [selectedSkin, setSelectedSkin] = React.useState<ItemFileData>();
   const [selectedSkinNftAddress, setSelectedSkinNftAddress] =
     React.useState<string>();
   const [selectedSkinIndex, setSelectedSkinIndex] = React.useState<number>();
@@ -107,7 +107,7 @@ export default function UploadAvatar({
   const handleApplyConfirm = async () => {
     console.log(selectedSkinIndex, "selectedSkinIndex");
     setShowConfirmModal(false);
-    const dataUrl = selectedSkin?.item_data_url;
+    const dataUrl = selectedSkin?.image;
     if (dataUrl) {
       try {
         const data = await fetchData(dataUrl);
@@ -138,11 +138,11 @@ export default function UploadAvatar({
   };
 
   const onSkinSelectHandler = (
-    collection: CollectionDataCache,
+    itemData: ItemFileData,
     nftAddress: string,
     index?: number
   ) => {
-    setSelectedSkin(collection);
+    setSelectedSkin(itemData);
     setSelectedSkinNftAddress(nftAddress);
     setSelectedSkinIndex(index);
     setShowConfirmModal(true);

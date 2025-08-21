@@ -10,35 +10,13 @@ import LoadingStatus from './loading-status';
 interface ConfirmModalProps {
     onClose: () => void;
     onApply?: () => void;
-    item: any;
+    item: ItemFileData;
     title: string;
 }
 
 export const ConfirmModal = ({ onClose, onApply, item, title }: ConfirmModalProps) => {
     const [isIOS, setIsIOS] = useState<boolean>(false);
     const [isVideoLoaded, setIsVideoLoaded] = useState<boolean>(false);
-    const [metaData, setMetaData] = useState<ItemFileData>();
-
-    useEffect(() => {
-        const fetchNFTData = async () => {
-            try {
-                const [metadataData] = await Promise.all([
-                    fetchData(item.item_data_url),
-                ]);
-                setMetaData(metadataData);
-            } catch (error) {
-                console.error('Error fetching NFT data:', error);
-            }
-        };
-
-        fetchNFTData();
-    }, [item]);
-
-    if (!metaData) return (
-        <div className="flex flex-col h-screen">
-            <LoadingStatus status="loading" text={['Loading...']} />
-        </div>
-    );
 
 
     return (
@@ -50,14 +28,30 @@ export const ConfirmModal = ({ onClose, onApply, item, title }: ConfirmModalProp
                 />
             </div>
             <div className="flex flex-col w-full h-full overflow-y-auto mt-[60px] text-[33px] text-white">
-                <span className="text-[26px] p-[20px] text-white">{metaData.name}</span>
-                {!(metaData.content_type?.startsWith('video')) && <img src={metaData.image} alt="nft-image" className="max-w-[430px] max-h-[430px] object-contain" />}
-                {metaData.content_type?.startsWith('video') &&
-                    videoPack(isIOS, metaData.image, setIsVideoLoaded)
+                <span className="text-[26px] p-[20px] text-white">{item.name}</span>
+                {!(item.content_type?.startsWith('video')) && <img src={item.image} alt="nft-image" className="max-w-[430px] max-h-[430px] object-contain" />}
+                {item.content_type?.startsWith('video') &&
+                    videoPack(isIOS, item.image, setIsVideoLoaded)
                 }
                 <div className="flex flex-col w-full text-[15px] p-[20px] text-white">
-                    <p className="whitespace-pre-wrap">{metaData.description ? linkify(metaData.description) : ''}</p>
+                    <p className="whitespace-pre-wrap">{item.description ? linkify(item.description) : ''}</p>
+                    <div className="py-[20px]">
+                        {item.attributes?.map((item, index) => (
+                            <div 
+                                key={`metadata-${index}`} 
+                                className="border-b-2 border-[#757575] border-solid flex justify-between pt-[5px]"
+                            >
+                                <p className="w-[50%] text-[13px] text-[#757575] font-spline-sans-mono">
+                                    {item.trait_type}
+                                </p>
+                                <p className="w-[50%] text-[13px] text-[#757575] font-spline-sans-mono">
+                                    {item.value}
+                                </p>
+                            </div>
+                        ))}
+                    </div>
                 </div>
+    
 
                 <div className="flex justify-center items-center pb-[50px]">
                     <Button

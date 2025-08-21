@@ -5,7 +5,7 @@ import CollectionSkinCard from "./collection-skin-card";
 interface SkinListProps {
   data: SkinData;
   title: string;
-  onItemClick: (collection: CollectionDataCache, itemAddress: string, index?: number) => void;
+  onItemClick: (itemData: ItemFileData, itemAddress: string, index?: number) => void;
 }
 
 export default function ColectionSelectSkinList({ 
@@ -37,7 +37,7 @@ export default function ColectionSelectSkinList({
             title={title}
             item={itemData}
             index={nft.index}
-            onClick={() => onItemClick(data.collection_data, nft.address, nft.index)}
+            onClick={() => onItemClick(itemData!, nft.address, nft.index)}
           />
         ))
       ) : (
@@ -46,7 +46,7 @@ export default function ColectionSelectSkinList({
           key={data.address}
           title={title}
           item={itemData}
-          onClick={() => onItemClick(data.collection_data, data?.item?.address ?? "")}
+          onClick={() => onItemClick(itemData!, data?.item?.address ?? "")}
         />
       )}
     </>
