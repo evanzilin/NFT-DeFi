@@ -43,7 +43,7 @@ export const ConfirmModal = ({ onClose, onApply, item, title }: ConfirmModalProp
 
     return (
         <div className="flex flex-col h-screen">
-            <div className="max-w-[430px] fixed top-0 flex justify-between items-center p-[20px] bg-[#0099FE] w-full">
+            <div className="max-w-[430px] fixed top-0 flex justify-between items-center pt-[33px] pb-[20px] bg-[#0099FE] w-full">
                 <span className='text-[24px]'>CONFIRM</span>
                 <CancelButton
                     onClick={onClose}

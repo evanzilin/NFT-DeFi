@@ -4,11 +4,13 @@ import CollectionSkinCard from "./collection-skin-card";
 
 interface SkinListProps {
   data: SkinData;
+  title: string;
   onItemClick: (collection: CollectionDataCache, itemAddress: string) => void;
 }
 
 export default function ColectionSelectSkinList({ 
   data,
+  title,
   onItemClick
 }: SkinListProps) {
   const [itemData, setItemData] = React.useState<ItemFileData | null>(null);
@@ -27,30 +29,23 @@ export default function ColectionSelectSkinList({
 
   return (
     <>
-      {itemData && itemData.attributes && <div>
-        {itemData.attributes.map((item, index) => {
-            return(
-                <div className="text-[12px]" key={index}>{`${item.trait_type}: ${item.value}`}</div>
-            )
-        })}
-        </div>}
       {data.items ? (
         data.items.map((nft) => (
           <CollectionSkinCard
-            className="aspect-square text-[16px] text-[#747474]"
+            className="text-[16px] text-[#747474]"
             key={nft.address}
-            title={itemData?.name ?? "Unnamed"}
-            item={data.collection_data}
+            title={title}
+            item={itemData}
             index={nft.index}
             onClick={() => onItemClick(data.collection_data, nft.address)}
           />
         ))
       ) : (
         <CollectionSkinCard
-          className="aspect-square text-[16px] text-[#747474]"
+          className="text-[16px] text-[#747474]"
           key={data.address}
-          title={itemData?.name ?? "Unnamed"}
-          item={data.collection_data}
+          title={title}
+          item={itemData}
           onClick={() => onItemClick(data.collection_data, data?.item?.address ?? "")}
         />
       )}

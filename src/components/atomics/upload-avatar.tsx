@@ -206,7 +206,14 @@ export default function UploadAvatar({
               <span className="py-4">MY SKINS</span>
               <div className="grid gap-4 w-full grid-cols-2">
                 {mySkins.map((item, index) => {
-                  return <ColectionSelectSkinList key={index} data={item} onItemClick={onSkinSelectHandler} />
+                  return (
+                    <ColectionSelectSkinList
+                      title={title}
+                      key={index}
+                      data={item}
+                      onItemClick={onSkinSelectHandler}
+                    />
+                  );
                 })}
               </div>
             </div>
@@ -217,7 +224,14 @@ export default function UploadAvatar({
               <span className="py-4">MY SKINS</span>
               <div className="grid gap-4 w-full grid-cols-1">
                 {mySkins.map((item, index) => {
-                  return <ColectionSelectSkinList key={index} data={item} onItemClick={onSkinSelectHandler} />
+                  return (
+                    <ColectionSelectSkinList
+                      title={title}
+                      key={index}
+                      data={item}
+                      onItemClick={onSkinSelectHandler}
+                    />
+                  );
                 })}
               </div>
             </div>
@@ -231,7 +245,7 @@ export default function UploadAvatar({
               }`}
             >
               {allSkins.slice(0, displayCount).map((item, index) => (
-                <ColectionSelectSkinList key={index} data={item} onItemClick={() => navigate(`/collection/${item.address}`)} />
+                <ColectionSelectSkinList key={index} data={item} onItemClick={() => navigate(`/collection/${item.address}`)} title={title} />
               ))}
             </div>
           </div>
