@@ -193,7 +193,19 @@ export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
             profiles: wallets,
           });
           console.log(whitelist, "whitelist");
-          const reindexTest =
+          let reindexTest =
+            whitelist[whitelist.length - 1].is_whitelisted === isAdd;
+          console.log("Reindex test:", reindexTest);
+
+          if (!reindexTest) {
+            await sleep(10000);
+            whitelist = await backend.refreshCollectionWhitelist({
+              collection,
+              profiles: wallets,
+            });
+          }
+          // Try #2
+          reindexTest =
             whitelist[whitelist.length - 1].is_whitelisted === isAdd;
           console.log("Reindex test:", reindexTest);
 

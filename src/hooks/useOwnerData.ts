@@ -134,6 +134,7 @@ export const useOwnerData = (address: string | undefined, ownerDatas: any) => {
 
   // Check if data has changed
   const hasChanges = () => {
+    return true;
     return ownerData.username !== originalOwnerData.username ||
            ownerData.info !== originalOwnerData.info ||
            ownerData.avatar !== originalOwnerData.avatar ||

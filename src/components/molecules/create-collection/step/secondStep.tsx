@@ -103,8 +103,14 @@ export default function CreateCollectionSecondStep() {
 
     if (label === "enable_whitelist") {
       // Require to setup new min price
-      if (value && Number(formData["PRICE IN TON"]) < Number(minCollectionItemPriceWhitelist)) {
-        newPrice = Number(minCollectionItemPriceWhitelist)
+      const currentTonPrice = Number(formData["PRICE IN TON"]);
+      const whitelistPrice = Number(minCollectionItemPriceWhitelist);
+      if (value && currentTonPrice < Number(minCollectionItemPriceWhitelist)) {
+        newPrice = whitelistPrice
+      }
+      // If whitelist disabled, return min price
+      if (!value && currentTonPrice === whitelistPrice) {
+        newPrice = Number(minCollectionItemPrice)
       }
       processedValue = value;
     }
