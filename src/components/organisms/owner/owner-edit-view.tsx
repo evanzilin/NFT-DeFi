@@ -87,7 +87,12 @@ const OwnerEditView: React.FC<OwnerEditViewProps> = ({
   };
 
   const handleRemoveAvatar = () => {
-    updateFile('avatar', null, null);
+    const nftAvatar = ownerData.extendInfo?.avatar_address;
+    if (nftAvatar) {
+      backend.deSelectUserSkin("avatar")
+    } else {
+      updateFile('avatar', null, null);
+    }
     setOwnerData(prev => ({
       ...prev,
       avatar: OWNER_EDIT_CONSTANTS.DEFAULT_AVATAR,

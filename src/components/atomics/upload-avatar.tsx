@@ -44,6 +44,8 @@ export default function UploadAvatar({
     height: number;
   } | null>(null);
 
+  console.log("Avatar upload")
+
   React.useEffect(() => {
     backend.getTrackingCollcetions().then((allSkins) => {
       console.log(allSkins, "allSkins");
@@ -108,10 +110,11 @@ export default function UploadAvatar({
     console.log(selectedSkinIndex, "selectedSkinIndex");
     setShowConfirmModal(false);
     const dataUrl = selectedSkin?.image;
+    console.log("Image data url:", dataUrl);
     if (dataUrl) {
       try {
-        const data = await fetchData(dataUrl);
-        onAvatarChange(data.image!, selectedSkinNftAddress!, selectedSkinIndex);
+        // const data = await fetchData(dataUrl);
+        onAvatarChange(dataUrl, selectedSkinNftAddress!, selectedSkinIndex);
       } catch (error) {
         console.error("Error loading skin image:", error);
       }

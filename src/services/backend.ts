@@ -291,7 +291,7 @@ class BackendService {
   public async deleteOwnerPhoto(photoIds: number[]): Promise<boolean> {
     return new Promise((resolve) => {
       this.post(
-        "/files/delete",
+        "files/delete",
         {
           deletions: photoIds,
         },

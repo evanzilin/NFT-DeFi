@@ -179,3 +179,19 @@ export async function fetchData(dataUrl: string): Promise<any | null> {
       return null;
   }
 }
+
+export async function fetchFile(fileUrl: string, fileName?: string): Promise<File | null> {
+  try {
+    const response = await fetch(fileUrl);
+    if (!response.ok) {
+      throw new Error(`Failed to fetch file: ${response.statusText}`);
+    }
+
+    const blob = await response.blob();
+    const name = fileName ?? fileUrl.split('/').pop() ?? 'downloaded-file';
+    return new File([blob], name, { type: blob.type });
+  } catch (error) {
+    console.error('Error fetching file:', error);
+    return null;
+  }
+}
