@@ -29,6 +29,7 @@ export default function CreateCollection() {
           "EQC-XiX4HaOZLf5DJ82z609lrRVzw5O_xoCXhbTathWHijkf",
         ];
   const { initialize } = useCollection();
+  const [featuredCollections, setFeaturedCollections] = useState<string[]>([]);
   const navigate = useNavigate();
   const { enqueueSnackbar } = useSnackbar();
   const { isConnected, toggleMenu } = useWallet();
@@ -59,15 +60,16 @@ export default function CreateCollection() {
     initialize();
 
     Promise.all([
-      Promise.all(
+      /* Promise.all(
         pinnedCollectionAddresses.map((address) =>
           backend.getCollectionData(address)
         )
-      ),
+      ), */
       backend.getAllLastCollectionsWithOffset(0, displayCount),
-    ]).then(([pinned, latest]) => {
-      setPinnedCollections(pinned.filter((collection) => collection !== null));
+      backend.getAllLastCollectionsWithOffset(0, displayCount, true) // featured
+    ]).then(([latest, pinned]) => {
       setLastCollections(latest);
+      setPinnedCollections(pinned);
       setOffset(2); // next page
       setIsReady(true);
     });
