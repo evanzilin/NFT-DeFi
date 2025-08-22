@@ -161,14 +161,14 @@ export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
     console.log("Check balance value:", value);
     
     // Fetch fresh balance before checking
-    const currentBalance = await fetchBalance();
+    /* const currentBalance = await fetchBalance();
     if (!currentBalance || Number(currentBalance) < value) {
       snackbar.enqueueSnackbar("Insufficient balance", {
         variant: "error",
         autoHideDuration: 1000,
       });
       return;
-    }
+    } */
 
     try {
       const response = wallets.length > 1 ? await updateWhitelistMultiple(

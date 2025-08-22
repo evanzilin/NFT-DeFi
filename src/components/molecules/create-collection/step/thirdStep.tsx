@@ -65,11 +65,11 @@ export default function ThirdStep() {
             }
 
             // Fetch fresh balance before checking
-            const currentBalance = await fetchBalance();
-            if (!currentBalance || Number(currentBalance) < Number(creationTonPrice)) {
+            // const currentBalance = await fetchBalance();
+            /* if (!currentBalance || Number(currentBalance) < Number(creationTonPrice)) {
                 snackbar.enqueueSnackbar("Insufficient balance. Creation fee is 0.25 TON", { variant: "error", autoHideDuration: 1000 });
                 return;
-            }
+            } */
 
             const royaltyPercent = Number(secondStepFormData['ROYALTY_%']) || 0;
             const normalizedRoyalty = Math.min(Math.max(royaltyPercent, 0), 1000);

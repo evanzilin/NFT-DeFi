@@ -83,14 +83,14 @@ export function useWhitelistStatus({
     if (!collection) return false;
     
     // Fetch fresh balance before checking
-    const currentBalance = await fetchBalance();
+    /* const currentBalance = await fetchBalance();
     if (!currentBalance || Number(currentBalance) < Number(requestProfilePrice)) {
       snackbar.enqueueSnackbar("Insufficient balance", {
         variant: "error",
         autoHideDuration: 1000,
       });
       return;
-    }
+    } */
     const result = await requestProfile(collection, () => dispatch(actions.whitelistTrigger(wallet)));
     setIsLoadingProfile(true);
     if (result) {
