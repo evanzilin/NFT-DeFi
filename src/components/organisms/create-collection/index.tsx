@@ -18,18 +18,7 @@ import LoadingStatus from "@/components/atomics/loading-status";
 
 export default function CreateCollection() {
   const displayCount = 4;
-  const pinnedCollectionAddresses =
-    process.env.NETWORK == "testnet"
-      ? [
-          "EQA0yZd4Hawu-SYs2TXb4cO8Lq5UhpgfGPyzWmXXr8iUzqep",
-          "EQCjY1BFcWrXR3fGh5qFzCMJX94IDayoM4FPa9H9FIrEXbHX",
-        ]
-      : [
-          "EQCtfDFK5RocZWg662Zjvqxqp6Qo4uVNQecw4puW2O9lY_E5",
-          "EQC-XiX4HaOZLf5DJ82z609lrRVzw5O_xoCXhbTathWHijkf",
-        ];
   const { initialize } = useCollection();
-  const [featuredCollections, setFeaturedCollections] = useState<string[]>([]);
   const navigate = useNavigate();
   const { enqueueSnackbar } = useSnackbar();
   const { isConnected, toggleMenu } = useWallet();
