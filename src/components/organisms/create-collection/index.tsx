@@ -55,7 +55,7 @@ export default function CreateCollection() {
         )
       ), */
       backend.getAllLastCollectionsWithOffset(0, displayCount),
-      backend.getAllLastCollectionsWithOffset(0, displayCount, true) // featured
+      backend.getAllLastCollectionsWithOffset(0, displayCount + 2, true) // featured
     ]).then(([latest, pinned]) => {
       setLastCollections(latest);
       setPinnedCollections(pinned);

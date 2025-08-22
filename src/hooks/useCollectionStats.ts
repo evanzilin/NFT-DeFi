@@ -231,14 +231,14 @@ export function useCollectionStats(
     }
 
     try {
-      const currentBalance = await fetchBalance();
-      if (!currentBalance || Number(currentBalance) < stats.price) {
+      // const currentBalance = await fetchBalance();
+      /* if (!currentBalance || Number(currentBalance) < stats.price) {
         snackbar.enqueueSnackbar("Insufficient balance", {
           variant: "error",
           autoHideDuration: 1000,
         });
         return;
-      }
+      } */
       console.log(profileAddress, 'profileAddress');
       const result = await mint(collection, profileAddress ?? undefined);
       setLoadingStates(prev => ({ ...prev, isMinting: true }));
