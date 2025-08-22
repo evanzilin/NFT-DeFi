@@ -1,5 +1,7 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import * as React from 'react';
+import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 
 interface MotionModalProps {
     isOpen: boolean;
@@ -8,19 +10,77 @@ interface MotionModalProps {
 }
 
 export default function MotionModal({ isOpen, children, className = '' }: MotionModalProps) {
-    return (
+    useEffect(() => {
+        if (isOpen) {
+            const scrollY = window.scrollY;
+            document.body.setAttribute('data-scroll-position', scrollY.toString());
+            
+            document.body.style.overflow = 'hidden';
+            // document.body.style.position = 'fixed';
+            document.body.style.top = `-${scrollY}px`;
+            document.body.style.width = '100%';
+            
+            const rootElement = document.getElementById('root');
+            if (rootElement) {
+                const childElements = Array.from(rootElement.children);
+                childElements.forEach((child) => {
+                    if (child instanceof HTMLElement) {
+                        const computedStyle = window.getComputedStyle(child);
+                        if (computedStyle.position !== 'fixed') {
+                            child.style.filter = 'blur(4px)';
+                            child.style.transition = 'filter 0.3s ease-in-out';
+                            child.style.pointerEvents = 'none';
+                            child.style.userSelect = 'none';
+                        } 
+                    }
+                });
+            }
+
+        } else {
+            const scrollY = document.body.getAttribute('data-scroll-position');
+            
+            document.body.style.overflow = '';
+            document.body.style.position = '';
+            document.body.style.top = '';
+            document.body.style.width = '';
+            document.body.removeAttribute('data-scroll-position');
+            
+            const rootElement = document.getElementById('root');
+            if (rootElement) {
+                const childElements = Array.from(rootElement.children);
+                childElements.forEach((child) => {
+                    if (child instanceof HTMLElement) {
+                        child.style.filter = '';
+                        child.style.transition = '';
+                        child.style.pointerEvents = '';
+                        child.style.userSelect = '';
+                    }
+                });
+            }
+            
+            if (scrollY) {
+                window.scrollTo(0, parseInt(scrollY));
+            }
+        }
+
+    }, [isOpen]);
+
+    return createPortal(
         <AnimatePresence>
             {isOpen && (
-                <motion.div
-                    initial={{ opacity: 1, y: '100%' }}
-                    animate={{ opacity: 1, y: '0%' }}
-                    exit={{ opacity: 1, y: '100%' }}
-                    transition={{ type: "spring", damping: 25, stiffness: 200 }}
-                    className={`fixed z-[10] bottom-0 w-full max-w-[430px] ${className}`}
-                >
-                    {children}
-                </motion.div>
+                <>
+                    <motion.div
+                        initial={{ opacity: 1, y: '100%' }}
+                        animate={{ opacity: 1, y: '0%' }}
+                        exit={{ opacity: 1, y: '100%' }}
+                        transition={{ type: "spring", damping: 25, stiffness: 200 }}
+                        className={`fixed z-[9999] bottom-0 w-full max-w-[430px] ${className}`}
+                    >
+                        {children}
+                    </motion.div>
+                </>
             )}
-        </AnimatePresence>
+        </AnimatePresence>,
+        document.body
     );
 }

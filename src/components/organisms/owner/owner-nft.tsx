@@ -22,7 +22,6 @@ export default function OwnerNft({ itemsData }: OwnerNftType) {
     const [isLoading, setIsLoading] = useState(false);
     const [showOwnerView, setShowOwnerView] = useState(false);
 
-    console.log(displayCount)
     useEffect(() => {
         setDisplayCount(Math.min(limit_count, itemsData.length))
     }, [itemsData])
@@ -64,7 +63,7 @@ export default function OwnerNft({ itemsData }: OwnerNftType) {
                     {itemsData.slice(0, displayCount).map((item, index) => (
                         <OwnerNFTCard
                             key={index}
-                            className={`w-full flex-shrink-0 transition-all duration-300 ease-in-out ${isLoading ? 'animate-pulse opacity-60' : 'opacity-100'
+                            className={`w-full flex-shrink-0 transition-all duration-300 ease-in-out hover:cursor-pointer ${isLoading ? 'animate-pulse opacity-60' : 'opacity-100'
                                 }`}
                             onClick={() => navigate(`/nft/${item.address}`)}
                             item={item}

@@ -4,7 +4,7 @@ import { useTonConnectUI } from "@tonconnect/ui-react";
 import { useCollectionContract } from "../hooks/useCollectionContract";
 import { useParams } from "react-router-dom";
 
-const MintItemBtn = (props: { collection: string }) => {
+const MintItemBtn = (props: { collection: string, profile?: string }) => {
   const [pending, Pending] = useState(false);
   const [tonConnectUI, setOptions] = useTonConnectUI();
   const { mint } =

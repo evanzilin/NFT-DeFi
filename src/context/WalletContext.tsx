@@ -47,16 +47,12 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     useEffect(() => {
         const checkReferral = async () => {
             if (wallet) {
-                // console.log("Init data:", window.Telegram?.WebApp?.initData)
                 try {
                     if(isInTelegram() && window.Telegram?.WebApp?.initData) {
                         const result = await backend.saveTelegram(window.Telegram.WebApp.initData, walletAddress!);
-                        // console.log(result);
                     }
                     //.replace('%3F', '?')
-                    console.log("Path:", document.location.pathname, "Search:", document.location.search);
                     const ref = recoverRefParam(document.location.pathname);
-                    console.log("Found ref:", ref)
                     const urlParams = new URLSearchParams(window.location.search);
                     const refAddress = urlParams.get('ref');
                     

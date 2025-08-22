@@ -1,4 +1,4 @@
-import { Address, beginCell } from "@ton/core";
+import { Address, beginCell, Cell } from "@ton/core";
 import { LocalUserData, NftInfo } from "../types";
 
 export const localStorageItemName = "USER_HISTORY";
@@ -212,5 +212,43 @@ export function buildAddressListCell(addresses: Address[]) {
         cell.storeAddress(address);
     }
     return cell.endCell();
+}
+
+export function buildAddressListSnakeCell(addresses: Address[]): Cell {
+    const root = beginCell();
+    let currentCell = root;
+    let i = 0;
+
+    while (i < addresses.length) {
+        // Cell per addresses
+        for (let j = 0; j < 3 && i < addresses.length; j++, i++) {
+            currentCell.storeAddress(addresses[i]);
+        }
+
+        if (i < addresses.length) {
+            const nextCell = beginCell();
+            currentCell.storeRef(nextCell);
+            currentCell = nextCell;
+        }
+    }
+
+    return root.endCell();
+}
+
+export function makeSnakeAddressCellPerOne (addresses: Address[]): Cell {
+    let next: Cell | null = null;
+    console.log("Per one called for:", addresses.map(a => a.toString()));
+    for (let i = addresses.length - 1; i >= 0; i--) {
+        const cell = beginCell();
+        cell.storeAddress(addresses[i]);
+
+        if (next) {
+            cell.storeRef(next);
+        }
+
+        next = cell.endCell();
+    }
+
+    return next ?? beginCell().endCell();
 }
 

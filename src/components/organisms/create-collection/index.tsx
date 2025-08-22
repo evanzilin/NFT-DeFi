@@ -18,19 +18,6 @@ import LoadingStatus from "@/components/atomics/loading-status";
 
 export default function CreateCollection() {
   const displayCount = 4;
-  const pinnedCollectionAddresses =
-    process.env.NETWORK == "testnet"
-      ? [
-          "EQA0yZd4Hawu-SYs2TXb4cO8Lq5UhpgfGPyzWmXXr8iUzqep",
-          "EQCjY1BFcWrXR3fGh5qFzCMJX94IDayoM4FPa9H9FIrEXbHX",
-        ]
-      : [
-          "EQCtfDFK5RocZWg662Zjvqxqp6Qo4uVNQecw4puW2O9lY_E5",
-          "EQBksTyEQKJXpzXFkXb33uVC_E2oJnSFhByKK1o8i6dd-MKc",
-          "EQDfLvABns7Rn6A9E3qG_gD9oM8BGnWBNlF9I2IAMFHy80dl",
-          "EQAMPYiHGX7t6x0fsWyuHvHRwDGLSDjCQdHW-VIuM6ocYHet",
-          "EQAcJ_r7ZV0VrO1wCYTrQ7bmvKlkbWvZyYrWMBLL_4ipFW9S"
-        ];
   const { initialize } = useCollection();
   const navigate = useNavigate();
   const { enqueueSnackbar } = useSnackbar();
@@ -62,15 +49,16 @@ export default function CreateCollection() {
     initialize();
 
     Promise.all([
-      Promise.all(
+      /* Promise.all(
         pinnedCollectionAddresses.map((address) =>
           backend.getCollectionData(address)
         )
-      ),
+      ), */
       backend.getAllLastCollectionsWithOffset(0, displayCount),
-    ]).then(([pinned, latest]) => {
-      setPinnedCollections(pinned.filter((collection) => collection !== null));
+      backend.getAllLastCollectionsWithOffset(0, displayCount, true) // featured
+    ]).then(([latest, pinned]) => {
       setLastCollections(latest);
+      setPinnedCollections(pinned);
       setOffset(2); // next page
       setIsReady(true);
     });
@@ -81,8 +69,6 @@ export default function CreateCollection() {
       setShowWalletConnectionModal(false);
     }
   }, [isConnected]);
-
-  console.log(lastCollections, "lastCollections");
 
   const handleCreateCollection = () => {
     if (!isConnected) {
@@ -133,8 +119,6 @@ export default function CreateCollection() {
         setIsLoading(false);
       });
   };
-
-  console.log(lastCollections, "lastCollections");
 
   if (!isReady) {
     return (
@@ -208,7 +192,7 @@ export default function CreateCollection() {
           {pinnedCollections.map((collection, index) => (
             <CollectionCard
               key={index}
-              className={`w-full flex-shrink-0 transition-all duration-300 ease-in-out ${
+              className={`w-full flex-shrink-0 transition-all duration-300 ease-in-out hover:cursor-pointer ${
                 isLoading ? "animate-pulse opacity-60" : "opacity-100"
               }`}
               onClick={() => navigate(`/collection/${collection.address}`)}
@@ -229,7 +213,7 @@ export default function CreateCollection() {
           {lastCollections.map((item, index) => (
             <CollectionCard
               key={index}
-              className={`w-full flex-shrink-0 transition-all duration-300 ease-in-out ${
+              className={`w-full flex-shrink-0 transition-all duration-300 ease-in-out hover:cursor-pointer ${
                 isLoading ? "animate-pulse opacity-60" : "opacity-100"
               }`}
               onClick={() => navigate(`/collection/${item.address}`)}

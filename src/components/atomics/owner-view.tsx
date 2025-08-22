@@ -10,7 +10,7 @@ interface OwnerViewProps {
 export default function OwnerView({ isOwnerView, handleViewToggle, className = '' }: OwnerViewProps) {
     return (
         <div
-            className={`fixed z-[1] bg-black top-[90px] left-[50%] w-[190px] translate-x-[-50%] flex items-center justify-center gap-[10px] px-[14px] py-[6px] cursor-pointer ${className}`}
+            className={`absolute z-[1] bg-black top-[0px] left-[50%] w-[190px] translate-x-[-50%] flex items-center justify-center gap-[10px] px-[14px] py-[6px] cursor-pointer ${className}`}
             onClick={handleViewToggle}
         >
             <div

@@ -392,17 +392,15 @@ export function storeSimpleNftCollectionV2$Data(src: SimpleNftCollectionV2$Data)
         if (src.royalty_params !== null && src.royalty_params !== undefined) { b_1.storeBit(true); b_1.store(storeRoyaltyParams(src.royalty_params)); } else { b_1.storeBit(false); }
         if (src.collection_content !== null && src.collection_content !== undefined) { b_1.storeBit(true).storeRef(src.collection_content); } else { b_1.storeBit(false); }
         if (src.individual_content_url !== null && src.individual_content_url !== undefined) { b_1.storeBit(true).storeRef(src.individual_content_url); } else { b_1.storeBit(false); }
+        b_1.storeUint(src.mint_limit, 32);
         let b_2 = new Builder();
-        b_2.storeInt(src.mint_limit, 257);
         b_2.storeInt(src.price, 257);
         b_2.storeBit(src.is_setup);
         b_2.storeInt(src.is_sbt, 257);
-        let b_3 = new Builder();
-        b_3.storeInt(src.mint_time_limit, 257);
-        b_3.storeBit(src.enable_profile);
-        b_3.storeInt(src.user_item_limit, 257);
-        b_3.storeBit(src.enable_whitelist);
-        b_2.storeRef(b_3.endCell());
+        b_2.storeUint(src.mint_time_limit, 32);
+        b_2.storeBit(src.enable_profile);
+        b_2.storeUint(src.user_item_limit, 8);
+        b_2.storeBit(src.enable_whitelist);
         b_1.storeRef(b_2.endCell());
         b_0.storeRef(b_1.endCell());
     };
@@ -418,16 +416,15 @@ export function loadSimpleNftCollectionV2$Data(slice: Slice) {
     let _royalty_params = sc_1.loadBit() ? loadRoyaltyParams(sc_1) : null;
     let _collection_content = sc_1.loadBit() ? sc_1.loadRef() : null;
     let _individual_content_url = sc_1.loadBit() ? sc_1.loadRef() : null;
+    let _mint_limit = sc_1.loadUintBig(32);
     let sc_2 = sc_1.loadRef().beginParse();
-    let _mint_limit = sc_2.loadIntBig(257);
     let _price = sc_2.loadIntBig(257);
     let _is_setup = sc_2.loadBit();
     let _is_sbt = sc_2.loadIntBig(257);
-    let sc_3 = sc_2.loadRef().beginParse();
-    let _mint_time_limit = sc_3.loadIntBig(257);
-    let _enable_profile = sc_3.loadBit();
-    let _user_item_limit = sc_3.loadIntBig(257);
-    let _enable_whitelist = sc_3.loadBit();
+    let _mint_time_limit = sc_2.loadUintBig(32);
+    let _enable_profile = sc_2.loadBit();
+    let _user_item_limit = sc_2.loadUintBig(8);
+    let _enable_whitelist = sc_2.loadBit();
     return { $$type: 'SimpleNftCollectionV2$Data' as const, next_item_index: _next_item_index, collection_index: _collection_index, owner_address: _owner_address, master_address: _master_address, royalty_params: _royalty_params, collection_content: _collection_content, individual_content_url: _individual_content_url, mint_limit: _mint_limit, price: _price, is_setup: _is_setup, is_sbt: _is_sbt, mint_time_limit: _mint_time_limit, enable_profile: _enable_profile, user_item_limit: _user_item_limit, enable_whitelist: _enable_whitelist };
 }
 
@@ -960,59 +957,6 @@ function dictValueParserCollectionSetupParams(): DictionaryValue<CollectionSetup
     }
 }
 
-export type MassUpdateBlackList = {
-    $$type: 'MassUpdateBlackList';
-    users: Dictionary<number, Address>;
-    blacklist: boolean;
-}
-
-export function storeMassUpdateBlackList(src: MassUpdateBlackList) {
-    return (builder: Builder) => {
-        let b_0 = builder;
-        b_0.storeUint(2770219970, 32);
-        b_0.storeDict(src.users, Dictionary.Keys.Uint(16), Dictionary.Values.Address());
-        b_0.storeBit(src.blacklist);
-    };
-}
-
-export function loadMassUpdateBlackList(slice: Slice) {
-    let sc_0 = slice;
-    if (sc_0.loadUint(32) !== 2770219970) { throw Error('Invalid prefix'); }
-    let _users = Dictionary.load(Dictionary.Keys.Uint(16), Dictionary.Values.Address(), sc_0);
-    let _blacklist = sc_0.loadBit();
-    return { $$type: 'MassUpdateBlackList' as const, users: _users, blacklist: _blacklist };
-}
-
-function loadTupleMassUpdateBlackList(source: TupleReader) {
-    let _users = Dictionary.loadDirect(Dictionary.Keys.Uint(16), Dictionary.Values.Address(), source.readCellOpt());
-    let _blacklist = source.readBoolean();
-    return { $$type: 'MassUpdateBlackList' as const, users: _users, blacklist: _blacklist };
-}
-
-function loadGetterTupleMassUpdateBlackList(source: TupleReader) {
-    let _users = Dictionary.loadDirect(Dictionary.Keys.Uint(16), Dictionary.Values.Address(), source.readCellOpt());
-    let _blacklist = source.readBoolean();
-    return { $$type: 'MassUpdateBlackList' as const, users: _users, blacklist: _blacklist };
-}
-
-function storeTupleMassUpdateBlackList(source: MassUpdateBlackList) {
-    let builder = new TupleBuilder();
-    builder.writeCell(source.users.size > 0 ? beginCell().storeDictDirect(source.users, Dictionary.Keys.Uint(16), Dictionary.Values.Address()).endCell() : null);
-    builder.writeBoolean(source.blacklist);
-    return builder.build();
-}
-
-function dictValueParserMassUpdateBlackList(): DictionaryValue<MassUpdateBlackList> {
-    return {
-        serialize: (src, builder) => {
-            builder.storeRef(beginCell().store(storeMassUpdateBlackList(src)).endCell());
-        },
-        parse: (src) => {
-            return loadMassUpdateBlackList(src.loadRef().beginParse());
-        }
-    }
-}
-
 export type UpdateWhiteList = {
     $$type: 'UpdateWhiteList';
     user: Address;
@@ -1062,106 +1006,6 @@ function dictValueParserUpdateWhiteList(): DictionaryValue<UpdateWhiteList> {
         },
         parse: (src) => {
             return loadUpdateWhiteList(src.loadRef().beginParse());
-        }
-    }
-}
-
-export type UpdateBlackList = {
-    $$type: 'UpdateBlackList';
-    user: Address;
-    blacklist: boolean;
-}
-
-export function storeUpdateBlackList(src: UpdateBlackList) {
-    return (builder: Builder) => {
-        let b_0 = builder;
-        b_0.storeUint(1040446981, 32);
-        b_0.storeAddress(src.user);
-        b_0.storeBit(src.blacklist);
-    };
-}
-
-export function loadUpdateBlackList(slice: Slice) {
-    let sc_0 = slice;
-    if (sc_0.loadUint(32) !== 1040446981) { throw Error('Invalid prefix'); }
-    let _user = sc_0.loadAddress();
-    let _blacklist = sc_0.loadBit();
-    return { $$type: 'UpdateBlackList' as const, user: _user, blacklist: _blacklist };
-}
-
-function loadTupleUpdateBlackList(source: TupleReader) {
-    let _user = source.readAddress();
-    let _blacklist = source.readBoolean();
-    return { $$type: 'UpdateBlackList' as const, user: _user, blacklist: _blacklist };
-}
-
-function loadGetterTupleUpdateBlackList(source: TupleReader) {
-    let _user = source.readAddress();
-    let _blacklist = source.readBoolean();
-    return { $$type: 'UpdateBlackList' as const, user: _user, blacklist: _blacklist };
-}
-
-function storeTupleUpdateBlackList(source: UpdateBlackList) {
-    let builder = new TupleBuilder();
-    builder.writeAddress(source.user);
-    builder.writeBoolean(source.blacklist);
-    return builder.build();
-}
-
-function dictValueParserUpdateBlackList(): DictionaryValue<UpdateBlackList> {
-    return {
-        serialize: (src, builder) => {
-            builder.storeRef(beginCell().store(storeUpdateBlackList(src)).endCell());
-        },
-        parse: (src) => {
-            return loadUpdateBlackList(src.loadRef().beginParse());
-        }
-    }
-}
-
-export type AddToBlackList = {
-    $$type: 'AddToBlackList';
-    add: boolean;
-}
-
-export function storeAddToBlackList(src: AddToBlackList) {
-    return (builder: Builder) => {
-        let b_0 = builder;
-        b_0.storeUint(1470956002, 32);
-        b_0.storeBit(src.add);
-    };
-}
-
-export function loadAddToBlackList(slice: Slice) {
-    let sc_0 = slice;
-    if (sc_0.loadUint(32) !== 1470956002) { throw Error('Invalid prefix'); }
-    let _add = sc_0.loadBit();
-    return { $$type: 'AddToBlackList' as const, add: _add };
-}
-
-function loadTupleAddToBlackList(source: TupleReader) {
-    let _add = source.readBoolean();
-    return { $$type: 'AddToBlackList' as const, add: _add };
-}
-
-function loadGetterTupleAddToBlackList(source: TupleReader) {
-    let _add = source.readBoolean();
-    return { $$type: 'AddToBlackList' as const, add: _add };
-}
-
-function storeTupleAddToBlackList(source: AddToBlackList) {
-    let builder = new TupleBuilder();
-    builder.writeBoolean(source.add);
-    return builder.build();
-}
-
-function dictValueParserAddToBlackList(): DictionaryValue<AddToBlackList> {
-    return {
-        serialize: (src, builder) => {
-            builder.storeRef(beginCell().store(storeAddToBlackList(src)).endCell());
-        },
-        parse: (src) => {
-            return loadAddToBlackList(src.loadRef().beginParse());
         }
     }
 }
@@ -1980,41 +1824,47 @@ export type MassUpdateWhiteList = {
     $$type: 'MassUpdateWhiteList';
     addresses: Cell;
     add: boolean;
+    spendPerAddress: bigint;
 }
 
 export function storeMassUpdateWhiteList(src: MassUpdateWhiteList) {
     return (builder: Builder) => {
         let b_0 = builder;
-        b_0.storeUint(1921561689, 32);
+        b_0.storeUint(1197680529, 32);
         b_0.storeRef(src.addresses);
         b_0.storeBit(src.add);
+        b_0.storeUint(src.spendPerAddress, 64);
     };
 }
 
 export function loadMassUpdateWhiteList(slice: Slice) {
     let sc_0 = slice;
-    if (sc_0.loadUint(32) !== 1921561689) { throw Error('Invalid prefix'); }
+    if (sc_0.loadUint(32) !== 1197680529) { throw Error('Invalid prefix'); }
     let _addresses = sc_0.loadRef();
     let _add = sc_0.loadBit();
-    return { $$type: 'MassUpdateWhiteList' as const, addresses: _addresses, add: _add };
+    let _spendPerAddress = sc_0.loadUintBig(64);
+    return { $$type: 'MassUpdateWhiteList' as const, addresses: _addresses, add: _add, spendPerAddress: _spendPerAddress };
 }
 
 function loadTupleMassUpdateWhiteList(source: TupleReader) {
     let _addresses = source.readCell();
     let _add = source.readBoolean();
-    return { $$type: 'MassUpdateWhiteList' as const, addresses: _addresses, add: _add };
+    let _spendPerAddress = source.readBigNumber();
+    return { $$type: 'MassUpdateWhiteList' as const, addresses: _addresses, add: _add, spendPerAddress: _spendPerAddress };
 }
 
 function loadGetterTupleMassUpdateWhiteList(source: TupleReader) {
     let _addresses = source.readCell();
     let _add = source.readBoolean();
-    return { $$type: 'MassUpdateWhiteList' as const, addresses: _addresses, add: _add };
+    let _spendPerAddress = source.readBigNumber();
+    return { $$type: 'MassUpdateWhiteList' as const, addresses: _addresses, add: _add, spendPerAddress: _spendPerAddress };
 }
 
 function storeTupleMassUpdateWhiteList(source: MassUpdateWhiteList) {
     let builder = new TupleBuilder();
     builder.writeCell(source.addresses);
     builder.writeBoolean(source.add);
+    builder.writeNumber(source.spendPerAddress);
     return builder.build();
 }
 
@@ -2241,246 +2091,6 @@ function dictValueParserInternalAdd(): DictionaryValue<InternalAdd> {
     }
 }
 
-export type NftItem$Data = {
-    $$type: 'NftItem$Data';
-    collection_address: Address;
-    item_index: bigint;
-    is_initialized: boolean;
-    owner: Address | null;
-    individual_content: Cell | null;
-}
-
-export function storeNftItem$Data(src: NftItem$Data) {
-    return (builder: Builder) => {
-        let b_0 = builder;
-        b_0.storeAddress(src.collection_address);
-        b_0.storeInt(src.item_index, 257);
-        b_0.storeBit(src.is_initialized);
-        b_0.storeAddress(src.owner);
-        if (src.individual_content !== null && src.individual_content !== undefined) { b_0.storeBit(true).storeRef(src.individual_content); } else { b_0.storeBit(false); }
-    };
-}
-
-export function loadNftItem$Data(slice: Slice) {
-    let sc_0 = slice;
-    let _collection_address = sc_0.loadAddress();
-    let _item_index = sc_0.loadIntBig(257);
-    let _is_initialized = sc_0.loadBit();
-    let _owner = sc_0.loadMaybeAddress();
-    let _individual_content = sc_0.loadBit() ? sc_0.loadRef() : null;
-    return { $$type: 'NftItem$Data' as const, collection_address: _collection_address, item_index: _item_index, is_initialized: _is_initialized, owner: _owner, individual_content: _individual_content };
-}
-
-function loadTupleNftItem$Data(source: TupleReader) {
-    let _collection_address = source.readAddress();
-    let _item_index = source.readBigNumber();
-    let _is_initialized = source.readBoolean();
-    let _owner = source.readAddressOpt();
-    let _individual_content = source.readCellOpt();
-    return { $$type: 'NftItem$Data' as const, collection_address: _collection_address, item_index: _item_index, is_initialized: _is_initialized, owner: _owner, individual_content: _individual_content };
-}
-
-function loadGetterTupleNftItem$Data(source: TupleReader) {
-    let _collection_address = source.readAddress();
-    let _item_index = source.readBigNumber();
-    let _is_initialized = source.readBoolean();
-    let _owner = source.readAddressOpt();
-    let _individual_content = source.readCellOpt();
-    return { $$type: 'NftItem$Data' as const, collection_address: _collection_address, item_index: _item_index, is_initialized: _is_initialized, owner: _owner, individual_content: _individual_content };
-}
-
-function storeTupleNftItem$Data(source: NftItem$Data) {
-    let builder = new TupleBuilder();
-    builder.writeAddress(source.collection_address);
-    builder.writeNumber(source.item_index);
-    builder.writeBoolean(source.is_initialized);
-    builder.writeAddress(source.owner);
-    builder.writeCell(source.individual_content);
-    return builder.build();
-}
-
-function dictValueParserNftItem$Data(): DictionaryValue<NftItem$Data> {
-    return {
-        serialize: (src, builder) => {
-            builder.storeRef(beginCell().store(storeNftItem$Data(src)).endCell());
-        },
-        parse: (src) => {
-            return loadNftItem$Data(src.loadRef().beginParse());
-        }
-    }
-}
-
-export type SbtItem$Data = {
-    $$type: 'SbtItem$Data';
-    collection_address: Address;
-    item_index: bigint;
-    is_initialized: boolean;
-    owner: Address | null;
-    individual_content: Cell | null;
-}
-
-export function storeSbtItem$Data(src: SbtItem$Data) {
-    return (builder: Builder) => {
-        let b_0 = builder;
-        b_0.storeAddress(src.collection_address);
-        b_0.storeInt(src.item_index, 257);
-        b_0.storeBit(src.is_initialized);
-        b_0.storeAddress(src.owner);
-        if (src.individual_content !== null && src.individual_content !== undefined) { b_0.storeBit(true).storeRef(src.individual_content); } else { b_0.storeBit(false); }
-    };
-}
-
-export function loadSbtItem$Data(slice: Slice) {
-    let sc_0 = slice;
-    let _collection_address = sc_0.loadAddress();
-    let _item_index = sc_0.loadIntBig(257);
-    let _is_initialized = sc_0.loadBit();
-    let _owner = sc_0.loadMaybeAddress();
-    let _individual_content = sc_0.loadBit() ? sc_0.loadRef() : null;
-    return { $$type: 'SbtItem$Data' as const, collection_address: _collection_address, item_index: _item_index, is_initialized: _is_initialized, owner: _owner, individual_content: _individual_content };
-}
-
-function loadTupleSbtItem$Data(source: TupleReader) {
-    let _collection_address = source.readAddress();
-    let _item_index = source.readBigNumber();
-    let _is_initialized = source.readBoolean();
-    let _owner = source.readAddressOpt();
-    let _individual_content = source.readCellOpt();
-    return { $$type: 'SbtItem$Data' as const, collection_address: _collection_address, item_index: _item_index, is_initialized: _is_initialized, owner: _owner, individual_content: _individual_content };
-}
-
-function loadGetterTupleSbtItem$Data(source: TupleReader) {
-    let _collection_address = source.readAddress();
-    let _item_index = source.readBigNumber();
-    let _is_initialized = source.readBoolean();
-    let _owner = source.readAddressOpt();
-    let _individual_content = source.readCellOpt();
-    return { $$type: 'SbtItem$Data' as const, collection_address: _collection_address, item_index: _item_index, is_initialized: _is_initialized, owner: _owner, individual_content: _individual_content };
-}
-
-function storeTupleSbtItem$Data(source: SbtItem$Data) {
-    let builder = new TupleBuilder();
-    builder.writeAddress(source.collection_address);
-    builder.writeNumber(source.item_index);
-    builder.writeBoolean(source.is_initialized);
-    builder.writeAddress(source.owner);
-    builder.writeCell(source.individual_content);
-    return builder.build();
-}
-
-function dictValueParserSbtItem$Data(): DictionaryValue<SbtItem$Data> {
-    return {
-        serialize: (src, builder) => {
-            builder.storeRef(beginCell().store(storeSbtItem$Data(src)).endCell());
-        },
-        parse: (src) => {
-            return loadSbtItem$Data(src.loadRef().beginParse());
-        }
-    }
-}
-
-export type BuyerProfile$Data = {
-    $$type: 'BuyerProfile$Data';
-    collection_address: Address;
-    collection_owner: Address | null;
-    collection_item_price: bigint;
-    owner: Address;
-    is_initialized: boolean;
-    is_blacklisted: boolean;
-    is_whitelisted: boolean;
-    enable_whitelist: boolean;
-    user_item_limit: bigint;
-    user_item_count: bigint;
-}
-
-export function storeBuyerProfile$Data(src: BuyerProfile$Data) {
-    return (builder: Builder) => {
-        let b_0 = builder;
-        b_0.storeAddress(src.collection_address);
-        b_0.storeAddress(src.collection_owner);
-        b_0.storeInt(src.collection_item_price, 257);
-        let b_1 = new Builder();
-        b_1.storeAddress(src.owner);
-        b_1.storeBit(src.is_initialized);
-        b_1.storeBit(src.is_blacklisted);
-        b_1.storeBit(src.is_whitelisted);
-        b_1.storeBit(src.enable_whitelist);
-        b_1.storeInt(src.user_item_limit, 257);
-        b_1.storeInt(src.user_item_count, 257);
-        b_0.storeRef(b_1.endCell());
-    };
-}
-
-export function loadBuyerProfile$Data(slice: Slice) {
-    let sc_0 = slice;
-    let _collection_address = sc_0.loadAddress();
-    let _collection_owner = sc_0.loadMaybeAddress();
-    let _collection_item_price = sc_0.loadIntBig(257);
-    let sc_1 = sc_0.loadRef().beginParse();
-    let _owner = sc_1.loadAddress();
-    let _is_initialized = sc_1.loadBit();
-    let _is_blacklisted = sc_1.loadBit();
-    let _is_whitelisted = sc_1.loadBit();
-    let _enable_whitelist = sc_1.loadBit();
-    let _user_item_limit = sc_1.loadIntBig(257);
-    let _user_item_count = sc_1.loadIntBig(257);
-    return { $$type: 'BuyerProfile$Data' as const, collection_address: _collection_address, collection_owner: _collection_owner, collection_item_price: _collection_item_price, owner: _owner, is_initialized: _is_initialized, is_blacklisted: _is_blacklisted, is_whitelisted: _is_whitelisted, enable_whitelist: _enable_whitelist, user_item_limit: _user_item_limit, user_item_count: _user_item_count };
-}
-
-function loadTupleBuyerProfile$Data(source: TupleReader) {
-    let _collection_address = source.readAddress();
-    let _collection_owner = source.readAddressOpt();
-    let _collection_item_price = source.readBigNumber();
-    let _owner = source.readAddress();
-    let _is_initialized = source.readBoolean();
-    let _is_blacklisted = source.readBoolean();
-    let _is_whitelisted = source.readBoolean();
-    let _enable_whitelist = source.readBoolean();
-    let _user_item_limit = source.readBigNumber();
-    let _user_item_count = source.readBigNumber();
-    return { $$type: 'BuyerProfile$Data' as const, collection_address: _collection_address, collection_owner: _collection_owner, collection_item_price: _collection_item_price, owner: _owner, is_initialized: _is_initialized, is_blacklisted: _is_blacklisted, is_whitelisted: _is_whitelisted, enable_whitelist: _enable_whitelist, user_item_limit: _user_item_limit, user_item_count: _user_item_count };
-}
-
-function loadGetterTupleBuyerProfile$Data(source: TupleReader) {
-    let _collection_address = source.readAddress();
-    let _collection_owner = source.readAddressOpt();
-    let _collection_item_price = source.readBigNumber();
-    let _owner = source.readAddress();
-    let _is_initialized = source.readBoolean();
-    let _is_blacklisted = source.readBoolean();
-    let _is_whitelisted = source.readBoolean();
-    let _enable_whitelist = source.readBoolean();
-    let _user_item_limit = source.readBigNumber();
-    let _user_item_count = source.readBigNumber();
-    return { $$type: 'BuyerProfile$Data' as const, collection_address: _collection_address, collection_owner: _collection_owner, collection_item_price: _collection_item_price, owner: _owner, is_initialized: _is_initialized, is_blacklisted: _is_blacklisted, is_whitelisted: _is_whitelisted, enable_whitelist: _enable_whitelist, user_item_limit: _user_item_limit, user_item_count: _user_item_count };
-}
-
-function storeTupleBuyerProfile$Data(source: BuyerProfile$Data) {
-    let builder = new TupleBuilder();
-    builder.writeAddress(source.collection_address);
-    builder.writeAddress(source.collection_owner);
-    builder.writeNumber(source.collection_item_price);
-    builder.writeAddress(source.owner);
-    builder.writeBoolean(source.is_initialized);
-    builder.writeBoolean(source.is_blacklisted);
-    builder.writeBoolean(source.is_whitelisted);
-    builder.writeBoolean(source.enable_whitelist);
-    builder.writeNumber(source.user_item_limit);
-    builder.writeNumber(source.user_item_count);
-    return builder.build();
-}
-
-function dictValueParserBuyerProfile$Data(): DictionaryValue<BuyerProfile$Data> {
-    return {
-        serialize: (src, builder) => {
-            builder.storeRef(beginCell().store(storeBuyerProfile$Data(src)).endCell());
-        },
-        parse: (src) => {
-            return loadBuyerProfile$Data(src.loadRef().beginParse());
-        }
-    }
-}
-
 export type TransferOwner = {
     $$type: 'TransferOwner';
     new_owner: Address;
@@ -2632,6 +2242,237 @@ function dictValueParserMasterData(): DictionaryValue<MasterData> {
     }
 }
 
+export type NftItem$Data = {
+    $$type: 'NftItem$Data';
+    collection_address: Address;
+    item_index: bigint;
+    is_initialized: boolean;
+    owner: Address | null;
+    individual_content: Cell | null;
+}
+
+export function storeNftItem$Data(src: NftItem$Data) {
+    return (builder: Builder) => {
+        let b_0 = builder;
+        b_0.storeAddress(src.collection_address);
+        b_0.storeUint(src.item_index, 32);
+        b_0.storeBit(src.is_initialized);
+        b_0.storeAddress(src.owner);
+        if (src.individual_content !== null && src.individual_content !== undefined) { b_0.storeBit(true).storeRef(src.individual_content); } else { b_0.storeBit(false); }
+    };
+}
+
+export function loadNftItem$Data(slice: Slice) {
+    let sc_0 = slice;
+    let _collection_address = sc_0.loadAddress();
+    let _item_index = sc_0.loadUintBig(32);
+    let _is_initialized = sc_0.loadBit();
+    let _owner = sc_0.loadMaybeAddress();
+    let _individual_content = sc_0.loadBit() ? sc_0.loadRef() : null;
+    return { $$type: 'NftItem$Data' as const, collection_address: _collection_address, item_index: _item_index, is_initialized: _is_initialized, owner: _owner, individual_content: _individual_content };
+}
+
+function loadTupleNftItem$Data(source: TupleReader) {
+    let _collection_address = source.readAddress();
+    let _item_index = source.readBigNumber();
+    let _is_initialized = source.readBoolean();
+    let _owner = source.readAddressOpt();
+    let _individual_content = source.readCellOpt();
+    return { $$type: 'NftItem$Data' as const, collection_address: _collection_address, item_index: _item_index, is_initialized: _is_initialized, owner: _owner, individual_content: _individual_content };
+}
+
+function loadGetterTupleNftItem$Data(source: TupleReader) {
+    let _collection_address = source.readAddress();
+    let _item_index = source.readBigNumber();
+    let _is_initialized = source.readBoolean();
+    let _owner = source.readAddressOpt();
+    let _individual_content = source.readCellOpt();
+    return { $$type: 'NftItem$Data' as const, collection_address: _collection_address, item_index: _item_index, is_initialized: _is_initialized, owner: _owner, individual_content: _individual_content };
+}
+
+function storeTupleNftItem$Data(source: NftItem$Data) {
+    let builder = new TupleBuilder();
+    builder.writeAddress(source.collection_address);
+    builder.writeNumber(source.item_index);
+    builder.writeBoolean(source.is_initialized);
+    builder.writeAddress(source.owner);
+    builder.writeCell(source.individual_content);
+    return builder.build();
+}
+
+function dictValueParserNftItem$Data(): DictionaryValue<NftItem$Data> {
+    return {
+        serialize: (src, builder) => {
+            builder.storeRef(beginCell().store(storeNftItem$Data(src)).endCell());
+        },
+        parse: (src) => {
+            return loadNftItem$Data(src.loadRef().beginParse());
+        }
+    }
+}
+
+export type SbtItem$Data = {
+    $$type: 'SbtItem$Data';
+    collection_address: Address;
+    item_index: bigint;
+    is_initialized: boolean;
+    owner: Address | null;
+    individual_content: Cell | null;
+}
+
+export function storeSbtItem$Data(src: SbtItem$Data) {
+    return (builder: Builder) => {
+        let b_0 = builder;
+        b_0.storeAddress(src.collection_address);
+        b_0.storeUint(src.item_index, 32);
+        b_0.storeBit(src.is_initialized);
+        b_0.storeAddress(src.owner);
+        if (src.individual_content !== null && src.individual_content !== undefined) { b_0.storeBit(true).storeRef(src.individual_content); } else { b_0.storeBit(false); }
+    };
+}
+
+export function loadSbtItem$Data(slice: Slice) {
+    let sc_0 = slice;
+    let _collection_address = sc_0.loadAddress();
+    let _item_index = sc_0.loadUintBig(32);
+    let _is_initialized = sc_0.loadBit();
+    let _owner = sc_0.loadMaybeAddress();
+    let _individual_content = sc_0.loadBit() ? sc_0.loadRef() : null;
+    return { $$type: 'SbtItem$Data' as const, collection_address: _collection_address, item_index: _item_index, is_initialized: _is_initialized, owner: _owner, individual_content: _individual_content };
+}
+
+function loadTupleSbtItem$Data(source: TupleReader) {
+    let _collection_address = source.readAddress();
+    let _item_index = source.readBigNumber();
+    let _is_initialized = source.readBoolean();
+    let _owner = source.readAddressOpt();
+    let _individual_content = source.readCellOpt();
+    return { $$type: 'SbtItem$Data' as const, collection_address: _collection_address, item_index: _item_index, is_initialized: _is_initialized, owner: _owner, individual_content: _individual_content };
+}
+
+function loadGetterTupleSbtItem$Data(source: TupleReader) {
+    let _collection_address = source.readAddress();
+    let _item_index = source.readBigNumber();
+    let _is_initialized = source.readBoolean();
+    let _owner = source.readAddressOpt();
+    let _individual_content = source.readCellOpt();
+    return { $$type: 'SbtItem$Data' as const, collection_address: _collection_address, item_index: _item_index, is_initialized: _is_initialized, owner: _owner, individual_content: _individual_content };
+}
+
+function storeTupleSbtItem$Data(source: SbtItem$Data) {
+    let builder = new TupleBuilder();
+    builder.writeAddress(source.collection_address);
+    builder.writeNumber(source.item_index);
+    builder.writeBoolean(source.is_initialized);
+    builder.writeAddress(source.owner);
+    builder.writeCell(source.individual_content);
+    return builder.build();
+}
+
+function dictValueParserSbtItem$Data(): DictionaryValue<SbtItem$Data> {
+    return {
+        serialize: (src, builder) => {
+            builder.storeRef(beginCell().store(storeSbtItem$Data(src)).endCell());
+        },
+        parse: (src) => {
+            return loadSbtItem$Data(src.loadRef().beginParse());
+        }
+    }
+}
+
+export type BuyerProfile$Data = {
+    $$type: 'BuyerProfile$Data';
+    collection_address: Address;
+    collection_owner: Address | null;
+    collection_item_price: bigint;
+    owner: Address;
+    is_initialized: boolean;
+    is_whitelisted: boolean;
+    enable_whitelist: boolean;
+    user_item_limit: bigint;
+    user_item_count: bigint;
+}
+
+export function storeBuyerProfile$Data(src: BuyerProfile$Data) {
+    return (builder: Builder) => {
+        let b_0 = builder;
+        b_0.storeAddress(src.collection_address);
+        b_0.storeAddress(src.collection_owner);
+        b_0.storeUint(src.collection_item_price, 32);
+        b_0.storeAddress(src.owner);
+        b_0.storeBit(src.is_initialized);
+        b_0.storeBit(src.is_whitelisted);
+        b_0.storeBit(src.enable_whitelist);
+        b_0.storeUint(src.user_item_limit, 8);
+        b_0.storeUint(src.user_item_count, 8);
+    };
+}
+
+export function loadBuyerProfile$Data(slice: Slice) {
+    let sc_0 = slice;
+    let _collection_address = sc_0.loadAddress();
+    let _collection_owner = sc_0.loadMaybeAddress();
+    let _collection_item_price = sc_0.loadUintBig(32);
+    let _owner = sc_0.loadAddress();
+    let _is_initialized = sc_0.loadBit();
+    let _is_whitelisted = sc_0.loadBit();
+    let _enable_whitelist = sc_0.loadBit();
+    let _user_item_limit = sc_0.loadUintBig(8);
+    let _user_item_count = sc_0.loadUintBig(8);
+    return { $$type: 'BuyerProfile$Data' as const, collection_address: _collection_address, collection_owner: _collection_owner, collection_item_price: _collection_item_price, owner: _owner, is_initialized: _is_initialized, is_whitelisted: _is_whitelisted, enable_whitelist: _enable_whitelist, user_item_limit: _user_item_limit, user_item_count: _user_item_count };
+}
+
+function loadTupleBuyerProfile$Data(source: TupleReader) {
+    let _collection_address = source.readAddress();
+    let _collection_owner = source.readAddressOpt();
+    let _collection_item_price = source.readBigNumber();
+    let _owner = source.readAddress();
+    let _is_initialized = source.readBoolean();
+    let _is_whitelisted = source.readBoolean();
+    let _enable_whitelist = source.readBoolean();
+    let _user_item_limit = source.readBigNumber();
+    let _user_item_count = source.readBigNumber();
+    return { $$type: 'BuyerProfile$Data' as const, collection_address: _collection_address, collection_owner: _collection_owner, collection_item_price: _collection_item_price, owner: _owner, is_initialized: _is_initialized, is_whitelisted: _is_whitelisted, enable_whitelist: _enable_whitelist, user_item_limit: _user_item_limit, user_item_count: _user_item_count };
+}
+
+function loadGetterTupleBuyerProfile$Data(source: TupleReader) {
+    let _collection_address = source.readAddress();
+    let _collection_owner = source.readAddressOpt();
+    let _collection_item_price = source.readBigNumber();
+    let _owner = source.readAddress();
+    let _is_initialized = source.readBoolean();
+    let _is_whitelisted = source.readBoolean();
+    let _enable_whitelist = source.readBoolean();
+    let _user_item_limit = source.readBigNumber();
+    let _user_item_count = source.readBigNumber();
+    return { $$type: 'BuyerProfile$Data' as const, collection_address: _collection_address, collection_owner: _collection_owner, collection_item_price: _collection_item_price, owner: _owner, is_initialized: _is_initialized, is_whitelisted: _is_whitelisted, enable_whitelist: _enable_whitelist, user_item_limit: _user_item_limit, user_item_count: _user_item_count };
+}
+
+function storeTupleBuyerProfile$Data(source: BuyerProfile$Data) {
+    let builder = new TupleBuilder();
+    builder.writeAddress(source.collection_address);
+    builder.writeAddress(source.collection_owner);
+    builder.writeNumber(source.collection_item_price);
+    builder.writeAddress(source.owner);
+    builder.writeBoolean(source.is_initialized);
+    builder.writeBoolean(source.is_whitelisted);
+    builder.writeBoolean(source.enable_whitelist);
+    builder.writeNumber(source.user_item_limit);
+    builder.writeNumber(source.user_item_count);
+    return builder.build();
+}
+
+function dictValueParserBuyerProfile$Data(): DictionaryValue<BuyerProfile$Data> {
+    return {
+        serialize: (src, builder) => {
+            builder.storeRef(beginCell().store(storeBuyerProfile$Data(src)).endCell());
+        },
+        parse: (src) => {
+            return loadBuyerProfile$Data(src.loadRef().beginParse());
+        }
+    }
+}
+
 export type SimpleNftMaster$Data = {
     $$type: 'SimpleNftMaster$Data';
     owner: Address;
@@ -2705,7 +2546,7 @@ function initSimpleNftMaster_init_args(src: SimpleNftMaster_init_args) {
 
 async function SimpleNftMaster_init(owner: Address, creation_price: bigint) {
     const __code = Cell.fromBase64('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');
-    const __system = Cell.fromBase64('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');
+    const __system = Cell.fromBase64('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');
     let builder = beginCell();
     builder.storeRef(__system);
     builder.storeUint(0, 1);
@@ -2747,7 +2588,6 @@ const SimpleNftMaster_errors: { [key: number]: { message: string } } = {
     15074: { message: `Not from owner` },
     16095: { message: `non-sequential Collections` },
     18532: { message: `From profile only` },
-    20915: { message: `No rights to action` },
     27071: { message: `White list required` },
     27499: { message: `initialized tx need from collection` },
     28288: { message: `Not a collection owner` },
@@ -2755,6 +2595,7 @@ const SimpleNftMaster_errors: { [key: number]: { message: string } } = {
     31551: { message: `Creation underpriced` },
     34877: { message: `Collection settings is not setup` },
     39515: { message: `Collection settings is already setup` },
+    48619: { message: `1` },
     48823: { message: `Profile owner only` },
     49280: { message: `not owner` },
     49469: { message: `not from collection` },
@@ -2774,7 +2615,7 @@ const SimpleNftMaster_types: ABIType[] = [
     {"name":"Deploy","header":2490013878,"fields":[{"name":"queryId","type":{"kind":"simple","type":"uint","optional":false,"format":64}}]},
     {"name":"DeployOk","header":2952335191,"fields":[{"name":"queryId","type":{"kind":"simple","type":"uint","optional":false,"format":64}}]},
     {"name":"FactoryDeploy","header":1829761339,"fields":[{"name":"queryId","type":{"kind":"simple","type":"uint","optional":false,"format":64}},{"name":"cashback","type":{"kind":"simple","type":"address","optional":false}}]},
-    {"name":"SimpleNftCollectionV2$Data","header":null,"fields":[{"name":"next_item_index","type":{"kind":"simple","type":"uint","optional":false,"format":32}},{"name":"collection_index","type":{"kind":"simple","type":"uint","optional":false,"format":32}},{"name":"owner_address","type":{"kind":"simple","type":"address","optional":true}},{"name":"master_address","type":{"kind":"simple","type":"address","optional":false}},{"name":"royalty_params","type":{"kind":"simple","type":"RoyaltyParams","optional":true}},{"name":"collection_content","type":{"kind":"simple","type":"cell","optional":true}},{"name":"individual_content_url","type":{"kind":"simple","type":"cell","optional":true}},{"name":"mint_limit","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"price","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"is_setup","type":{"kind":"simple","type":"bool","optional":false}},{"name":"is_sbt","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"mint_time_limit","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"enable_profile","type":{"kind":"simple","type":"bool","optional":false}},{"name":"user_item_limit","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"enable_whitelist","type":{"kind":"simple","type":"bool","optional":false}}]},
+    {"name":"SimpleNftCollectionV2$Data","header":null,"fields":[{"name":"next_item_index","type":{"kind":"simple","type":"uint","optional":false,"format":32}},{"name":"collection_index","type":{"kind":"simple","type":"uint","optional":false,"format":32}},{"name":"owner_address","type":{"kind":"simple","type":"address","optional":true}},{"name":"master_address","type":{"kind":"simple","type":"address","optional":false}},{"name":"royalty_params","type":{"kind":"simple","type":"RoyaltyParams","optional":true}},{"name":"collection_content","type":{"kind":"simple","type":"cell","optional":true}},{"name":"individual_content_url","type":{"kind":"simple","type":"cell","optional":true}},{"name":"mint_limit","type":{"kind":"simple","type":"uint","optional":false,"format":32}},{"name":"price","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"is_setup","type":{"kind":"simple","type":"bool","optional":false}},{"name":"is_sbt","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"mint_time_limit","type":{"kind":"simple","type":"uint","optional":false,"format":32}},{"name":"enable_profile","type":{"kind":"simple","type":"bool","optional":false}},{"name":"user_item_limit","type":{"kind":"simple","type":"uint","optional":false,"format":8}},{"name":"enable_whitelist","type":{"kind":"simple","type":"bool","optional":false}}]},
     {"name":"LogEventMintRecord","header":2743565669,"fields":[{"name":"minter","type":{"kind":"simple","type":"address","optional":false}},{"name":"item_id","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"generate_number","type":{"kind":"simple","type":"int","optional":false,"format":257}}]},
     {"name":"GetRoyaltyParams","header":1765620048,"fields":[{"name":"query_id","type":{"kind":"simple","type":"uint","optional":false,"format":64}}]},
     {"name":"GetProfile","header":3300596689,"fields":[{"name":"query_id","type":{"kind":"simple","type":"uint","optional":false,"format":64}}]},
@@ -2782,10 +2623,7 @@ const SimpleNftMaster_types: ABIType[] = [
     {"name":"CollectionData","header":null,"fields":[{"name":"next_item_index","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"collection_content","type":{"kind":"simple","type":"cell","optional":false}},{"name":"owner_address","type":{"kind":"simple","type":"address","optional":false}}]},
     {"name":"RoyaltyParams","header":null,"fields":[{"name":"numerator","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"denominator","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"destination","type":{"kind":"simple","type":"address","optional":false}}]},
     {"name":"CollectionSetupParams","header":3320246811,"fields":[{"name":"owner_address","type":{"kind":"simple","type":"address","optional":false}},{"name":"master_address","type":{"kind":"simple","type":"address","optional":false}},{"name":"collection_content","type":{"kind":"simple","type":"cell","optional":false}},{"name":"nft_individual_content_url","type":{"kind":"simple","type":"cell","optional":false}},{"name":"royalty_params","type":{"kind":"simple","type":"RoyaltyParams","optional":false}},{"name":"mint_limit","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"nft_price","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"mint_time_limit","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"is_sbt","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"enable_profile","type":{"kind":"simple","type":"bool","optional":false}},{"name":"enable_whitelist","type":{"kind":"simple","type":"bool","optional":false}},{"name":"user_item_limit","type":{"kind":"simple","type":"int","optional":false,"format":257}}]},
-    {"name":"MassUpdateBlackList","header":2770219970,"fields":[{"name":"users","type":{"kind":"dict","key":"uint","keyFormat":16,"value":"address"}},{"name":"blacklist","type":{"kind":"simple","type":"bool","optional":false}}]},
     {"name":"UpdateWhiteList","header":2983121044,"fields":[{"name":"user","type":{"kind":"simple","type":"address","optional":false}},{"name":"whitelist","type":{"kind":"simple","type":"bool","optional":false}}]},
-    {"name":"UpdateBlackList","header":1040446981,"fields":[{"name":"user","type":{"kind":"simple","type":"address","optional":false}},{"name":"blacklist","type":{"kind":"simple","type":"bool","optional":false}}]},
-    {"name":"AddToBlackList","header":1470956002,"fields":[{"name":"add","type":{"kind":"simple","type":"bool","optional":false}}]},
     {"name":"AddToWhiteList","header":2854654268,"fields":[{"name":"add","type":{"kind":"simple","type":"bool","optional":false}}]},
     {"name":"CollectionMintParams","header":3164622941,"fields":[{"name":"queryId","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"owner_address","type":{"kind":"simple","type":"address","optional":false}},{"name":"collection_content","type":{"kind":"simple","type":"cell","optional":false}},{"name":"nft_individual_content_url","type":{"kind":"simple","type":"cell","optional":false}},{"name":"royalty_params","type":{"kind":"simple","type":"RoyaltyParams","optional":false}},{"name":"mint_limit","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"mint_time_limit","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"is_sbt","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"nft_price","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"enable_profile","type":{"kind":"simple","type":"bool","optional":false}},{"name":"enable_whitelist","type":{"kind":"simple","type":"bool","optional":false}},{"name":"user_item_limit","type":{"kind":"simple","type":"int","optional":false,"format":257}}]},
     {"name":"ProfileData","header":1499272752,"fields":[{"name":"query_id","type":{"kind":"simple","type":"uint","optional":false,"format":64}},{"name":"user","type":{"kind":"simple","type":"address","optional":false}},{"name":"is_whitelisted","type":{"kind":"simple","type":"bool","optional":false}},{"name":"is_blacklisted","type":{"kind":"simple","type":"bool","optional":false}}]},
@@ -2798,17 +2636,17 @@ const SimpleNftMaster_types: ABIType[] = [
     {"name":"CollectionMasterData","header":null,"fields":[{"name":"master","type":{"kind":"simple","type":"address","optional":false}},{"name":"mint_limit","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"price","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"mint_time_limit","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"is_sbt","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"index_in_collection","type":{"kind":"simple","type":"int","optional":false,"format":257}}]},
     {"name":"CollectionMasterDataV2","header":null,"fields":[{"name":"master","type":{"kind":"simple","type":"address","optional":false}},{"name":"mint_limit","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"price","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"mint_time_limit","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"is_sbt","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"index_in_collection","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"enable_whitelist","type":{"kind":"simple","type":"bool","optional":false}},{"name":"user_item_limit","type":{"kind":"simple","type":"int","optional":false,"format":257}}]},
     {"name":"MintTo","header":340819044,"fields":[{"name":"owner","type":{"kind":"simple","type":"address","optional":false}}]},
-    {"name":"MassUpdateWhiteList","header":1921561689,"fields":[{"name":"addresses","type":{"kind":"simple","type":"cell","optional":false}},{"name":"add","type":{"kind":"simple","type":"bool","optional":false}}]},
+    {"name":"MassUpdateWhiteList","header":1197680529,"fields":[{"name":"addresses","type":{"kind":"simple","type":"cell","optional":false}},{"name":"add","type":{"kind":"simple","type":"bool","optional":false}},{"name":"spendPerAddress","type":{"kind":"simple","type":"uint","optional":false,"format":64}}]},
     {"name":"SetupCollectionData","header":562350832,"fields":[{"name":"collection_owner","type":{"kind":"simple","type":"address","optional":true}},{"name":"collection_item_price","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"user_item_limit","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"enable_whitelist","type":{"kind":"simple","type":"bool","optional":false}}]},
     {"name":"CompleteTodo","header":2587315870,"fields":[{"name":"seqno","type":{"kind":"simple","type":"uint","optional":false,"format":256}}]},
     {"name":"InternalComplete","header":3472919628,"fields":[{"name":"excess","type":{"kind":"simple","type":"address","optional":false}}]},
     {"name":"InternalAdd","header":306259763,"fields":[{"name":"amount","type":{"kind":"simple","type":"uint","optional":false,"format":"coins"}},{"name":"origin","type":{"kind":"simple","type":"address","optional":false}}]},
-    {"name":"NftItem$Data","header":null,"fields":[{"name":"collection_address","type":{"kind":"simple","type":"address","optional":false}},{"name":"item_index","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"is_initialized","type":{"kind":"simple","type":"bool","optional":false}},{"name":"owner","type":{"kind":"simple","type":"address","optional":true}},{"name":"individual_content","type":{"kind":"simple","type":"cell","optional":true}}]},
-    {"name":"SbtItem$Data","header":null,"fields":[{"name":"collection_address","type":{"kind":"simple","type":"address","optional":false}},{"name":"item_index","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"is_initialized","type":{"kind":"simple","type":"bool","optional":false}},{"name":"owner","type":{"kind":"simple","type":"address","optional":true}},{"name":"individual_content","type":{"kind":"simple","type":"cell","optional":true}}]},
-    {"name":"BuyerProfile$Data","header":null,"fields":[{"name":"collection_address","type":{"kind":"simple","type":"address","optional":false}},{"name":"collection_owner","type":{"kind":"simple","type":"address","optional":true}},{"name":"collection_item_price","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"owner","type":{"kind":"simple","type":"address","optional":false}},{"name":"is_initialized","type":{"kind":"simple","type":"bool","optional":false}},{"name":"is_blacklisted","type":{"kind":"simple","type":"bool","optional":false}},{"name":"is_whitelisted","type":{"kind":"simple","type":"bool","optional":false}},{"name":"enable_whitelist","type":{"kind":"simple","type":"bool","optional":false}},{"name":"user_item_limit","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"user_item_count","type":{"kind":"simple","type":"int","optional":false,"format":257}}]},
     {"name":"TransferOwner","header":836118768,"fields":[{"name":"new_owner","type":{"kind":"simple","type":"address","optional":false}}]},
     {"name":"Withdraw","header":1318511648,"fields":[{"name":"to","type":{"kind":"simple","type":"address","optional":false}}]},
     {"name":"MasterData","header":null,"fields":[{"name":"master","type":{"kind":"simple","type":"address","optional":false}},{"name":"next_collection_index","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"collection_creation_price","type":{"kind":"simple","type":"int","optional":false,"format":257}}]},
+    {"name":"NftItem$Data","header":null,"fields":[{"name":"collection_address","type":{"kind":"simple","type":"address","optional":false}},{"name":"item_index","type":{"kind":"simple","type":"uint","optional":false,"format":32}},{"name":"is_initialized","type":{"kind":"simple","type":"bool","optional":false}},{"name":"owner","type":{"kind":"simple","type":"address","optional":true}},{"name":"individual_content","type":{"kind":"simple","type":"cell","optional":true}}]},
+    {"name":"SbtItem$Data","header":null,"fields":[{"name":"collection_address","type":{"kind":"simple","type":"address","optional":false}},{"name":"item_index","type":{"kind":"simple","type":"uint","optional":false,"format":32}},{"name":"is_initialized","type":{"kind":"simple","type":"bool","optional":false}},{"name":"owner","type":{"kind":"simple","type":"address","optional":true}},{"name":"individual_content","type":{"kind":"simple","type":"cell","optional":true}}]},
+    {"name":"BuyerProfile$Data","header":null,"fields":[{"name":"collection_address","type":{"kind":"simple","type":"address","optional":false}},{"name":"collection_owner","type":{"kind":"simple","type":"address","optional":true}},{"name":"collection_item_price","type":{"kind":"simple","type":"uint","optional":false,"format":32}},{"name":"owner","type":{"kind":"simple","type":"address","optional":false}},{"name":"is_initialized","type":{"kind":"simple","type":"bool","optional":false}},{"name":"is_whitelisted","type":{"kind":"simple","type":"bool","optional":false}},{"name":"enable_whitelist","type":{"kind":"simple","type":"bool","optional":false}},{"name":"user_item_limit","type":{"kind":"simple","type":"uint","optional":false,"format":8}},{"name":"user_item_count","type":{"kind":"simple","type":"uint","optional":false,"format":8}}]},
     {"name":"SimpleNftMaster$Data","header":null,"fields":[{"name":"owner","type":{"kind":"simple","type":"address","optional":false}},{"name":"next_collection_index","type":{"kind":"simple","type":"int","optional":false,"format":257}},{"name":"collection_creation_price","type":{"kind":"simple","type":"uint","optional":false,"format":32}}]},
 ]
 

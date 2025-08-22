@@ -29,6 +29,11 @@ export interface RoyaltyParams {
   destination: string;
 }
 
+export interface WhitelistRefreshData {
+  collection: string;
+  profiles: string[];
+}
+
 export interface OwnerFileItem {
   id: number;
   url: string;
@@ -39,6 +44,22 @@ export interface HideCollectionRequestData {
   address: string; // owner
   collection: string; // collection address
   hide?: boolean;
+}
+
+export interface ProfileExtendedInfo {
+  id: number;
+  referral_count?: number;
+  display_name: string;
+  date_created: Date; 
+  referral_address: string | null;
+  avatar_address: string | null;
+  avatar_data_url: string | null;
+  avatar_index_in: number | null;
+  avatar_saved_at: Date | null;
+  background_address: string | null;
+  background_data_url: string | null;
+  background_index_in: number | null;
+  background_saved_at: Date | null;
 }
 
 interface ReferralStats {
@@ -64,7 +85,8 @@ interface IncomeData {
   ref_comissions: number;
 }
 
-interface UserProfileFullData {
+export interface UserProfileFullData {
+  is_deployed: boolean;
   profile_address: string;
   is_whitelisted?: boolean;
   minted_count: number;
@@ -82,6 +104,19 @@ interface CollectionTrackData {
   address: string;
   category_id: number;
   collection_data: CollectionDataCache;
+  item?: {
+    address: string;
+  };
+  items?: {
+    address: string;
+    index: number;
+  }[]
+}
+
+export interface WalletListItem {
+  wallet: string; // TON address
+  profile: string; // TON address
+  is_whitelisted: boolean;
 }
 
 class BackendService {
@@ -108,11 +143,33 @@ class BackendService {
     return BackendService.instance;
   }
 
-  private async get(path: string): Promise<any> {
+  private async get(
+    path: string,
+    params?: Record<string, string | number | boolean | number[]>
+  ): Promise<any> {
+    let endpoint = `${BACKEND_URL}${path}`;
+    // attaching params
+    if (params) {
+      const queryParams = new URLSearchParams();
+
+      for (const [key, value] of Object.entries(params)) {
+        if (value === undefined || value === "undefined") {
+          continue;
+        }
+        if (Array.isArray(value)) {
+          value.forEach((item) => {
+            queryParams.append(`${key}[]`, String(item));
+          });
+        } else {
+          queryParams.append(key, String(value));
+        }
+      }
+
+      // add params to URL
+      endpoint += `?${queryParams.toString()}`;
+    }
     return new Promise(async (resolve, reject) => {
       try {
-        const endpoint = `${BACKEND_URL}${path}`;
-
         const res = await fetch(endpoint, {
           method: "GET",
         });
@@ -234,7 +291,7 @@ class BackendService {
   public async deleteOwnerPhoto(photoIds: number[]): Promise<boolean> {
     return new Promise((resolve) => {
       this.post(
-        "/files/delete",
+        "files/delete",
         {
           deletions: photoIds,
         },
@@ -315,9 +372,12 @@ class BackendService {
     });
   }
 
-  public async getOwnerData(address: string): Promise<OwnerData | null> {
+  public async getOwnerData(
+    address: string,
+    view: "owner" | "user" = "user"
+  ): Promise<OwnerData | null> {
     return new Promise((resolve) => {
-      this.get(`owner/${address}`)
+      this.get(`owner/${address}/${view}`)
         .then((result) => {
           resolve(result);
         })
@@ -484,7 +544,7 @@ class BackendService {
     return new Promise((resolve) => {
       this.get(`profile/${wallet}/${collection}`)
         .then((result) => {
-          resolve(result as UserProfileFullData);
+          resolve(result.profile as UserProfileFullData);
         })
         .catch((e) => {
           console.log(e);
@@ -505,6 +565,120 @@ class BackendService {
         .catch((e) => {
           console.log(e);
           resolve(null); // Если ошибка — возвращаем null
+        });
+    });
+  }
+
+  public async getCollectionWhitelist(filters: {
+    collection: string;
+    limit?: number;
+    offset?: number;
+    whitelisted?: boolean;
+    search?: string;
+  }): Promise<WalletListItem[]> {
+    const {
+      collection,
+      limit = 100,
+      offset = 0,
+      whitelisted,
+      search,
+    } = filters;
+
+    const query: Record<string, string | number> = {
+      limit,
+      offset,
+    };
+
+    if (whitelisted !== undefined) {
+      query.whitelisted = String(whitelisted);
+    }
+
+    if (search !== undefined) {
+      query.search = search;
+    }
+
+    try {
+      const result = await this.get(
+        `collection/whitelist/${collection}`,
+        query
+      );
+      return result;
+    } catch (e) {
+      console.error(e);
+      return [];
+    }
+  }
+
+  public async getCollectionWhitelistCount(
+    collection: string,
+    whitelisted?: boolean,
+    search?: string
+  ): Promise<number> {
+    return new Promise((resolve) => {
+      let query: { whitelisted?: string; search?: string } = {};
+      if (whitelisted !== undefined) {
+        query = { whitelisted: String(whitelisted) };
+      }
+      if (search !== undefined) {
+        query = { ...query, search };
+      }
+      this.get(`collection/whitelistcount/${collection}`, query)
+        .then((result) => {
+          resolve(result?.count || 0);
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve(0);
+        });
+    });
+  }
+
+  public async getCollectionItemOwners(
+    collection: string,
+    pagination?: {
+      limit: number;
+      offset: number;
+    }
+  ): Promise<string[]> {
+    return new Promise((resolve) => {
+      this.get(`collectionowners/${collection}`, pagination)
+        .then((result) => {
+          resolve(result?.wallets || []);
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve([]);
+        });
+    });
+  }
+
+  public async getCollectionUserItemIndexes(
+    collection: string,
+    wallet: string
+  ): Promise<number[]> {
+    return new Promise((resolve) => {
+      this.get(`/collectionownernumbers/${collection}/${wallet}`)
+        .then((result) => {
+          resolve(result?.numbers || []);
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve([]);
+        });
+    });
+  }
+
+  public async refreshCollectionWhitelist(
+    data: WhitelistRefreshData
+  ): Promise<WalletListItem[]> {
+    return new Promise((resolve) => {
+      this.post(`/collection/massupdate`, data, "POST")
+        .then((result) => {
+          resolve(result.whitelist || []);
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve([]); // On error null
         });
     });
   }
@@ -573,10 +747,14 @@ class BackendService {
 
   public async getAllLastCollectionsWithOffset(
     offset = 0,
-    limit = 10
+    limit = 10,
+    featured?: boolean
   ): Promise<CollectionDataCache[]> {
     return new Promise((resolve) => {
-      this.get(`home/lastcollections/${offset}/${limit}`)
+      this.get(
+        `home/lastcollections/${offset}/${limit}`,
+        featured ? { featured: !!featured } : undefined
+      )
         .then((result) => {
           resolve(result.collections);
         })
@@ -853,6 +1031,7 @@ class BackendService {
   }
 
   public async selectUserSkin(nftAddress: string): Promise<boolean> {
+    console.log("Register slkin called for:", nftAddress);
     return new Promise((resolve) => {
       this.post("userskin/register", { item: nftAddress }, "POST")
         .then((res) => {
@@ -861,6 +1040,40 @@ class BackendService {
         .catch((e) => {
           console.log(e);
           resolve(false);
+        });
+    });
+  }
+
+  public async deSelectUserSkin(
+    category: "avatar" | "background"
+  ): Promise<boolean> {
+    return new Promise((resolve) => {
+      this.post(
+        "/userskin/deselect",
+        { category_id: category === "background" ? 1 : 2 },
+        "POST"
+      )
+        .then((res) => {
+          resolve(!!res.success);
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve(false);
+        });
+    });
+  }
+
+  public async getUserExtendedProfile(
+    addesss: string
+  ): Promise<ProfileExtendedInfo | null> {
+    return new Promise((resolve) => {
+      this.get(`profilefull/${addesss}`)
+        .then((res) => {
+          resolve(res.profile || null);
+        })
+        .catch((e) => {
+          console.log(e);
+          resolve(null);
         });
     });
   }

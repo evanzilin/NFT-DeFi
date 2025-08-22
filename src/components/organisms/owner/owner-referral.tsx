@@ -9,7 +9,6 @@ export default function OwnerReferral() {
     const { address } = useParams();
     const { walletAddress } = useWallet();
     const { isEditView, isOwnerView } = useOwner();
-    console.log(walletAddress, address, "address");
 
     return (
         ( address === walletAddress ) && (

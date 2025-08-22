@@ -57,7 +57,7 @@ const MintCollectionBtn = (props: {data: MintCollectionData}) => {
             destination: wallet
           },
           // While no new interface, pushed default values
-          user_item_limit: 0,
+          user_item_limit: BigInt(0),
           enable_whitelist: false
         }
         try {

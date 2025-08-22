@@ -33,18 +33,15 @@ function CropImageModal({ image, title, imageDimensions, onClose, onApply }: Cro
 
         else {
             const zoomRatio = imageDimensions.width / Math.min(window.innerWidth, 430);
-            if (imageDimensions.height / zoomRatio > 150) {
-                return {
-                    width: 150,
-                    height: 150
-                };
-            } else {
-                return {
-                    width: imageDimensions.height / zoomRatio,
-                    height: imageDimensions.height / zoomRatio
-                };
-            }
+            // Calculate maximum crop size based on the smallest dimension of the displayed image
+            const displayedWidth = imageDimensions.width / zoomRatio;
+            const displayedHeight = imageDimensions.height / zoomRatio;
+            const maxCropSize = Math.min(displayedWidth, displayedHeight);
             
+            return {
+                width: maxCropSize,
+                height: maxCropSize
+            };
         }
         
     };
@@ -72,13 +69,12 @@ function CropImageModal({ image, title, imageDimensions, onClose, onApply }: Cro
         x: 0,
         y: 0
     });
-    const [scale, setScale] = useState(1);
     const imgRef = useRef<HTMLImageElement>(null);
-    const getCroppedImg = (image: HTMLImageElement, crop: Crop, scale: number): Promise<File> => {
+    const getCroppedImg = (image: HTMLImageElement, crop: Crop): Promise<File> => {
         const canvas = document.createElement('canvas');
         const scaleX = image.naturalWidth / image.width;
         const scaleY = image.naturalHeight / image.height;
-        console.log(scaleX, "scaleX", scaleY, "scaleY", scale, "scale");
+        console.log(scaleX, "scaleX", scaleY, "scaleY");
         
         const cropWidth = (crop.width ?? 0) * scaleX;
         const cropHeight = (crop.height ?? 0) * scaleY;
@@ -118,7 +114,7 @@ function CropImageModal({ image, title, imageDimensions, onClose, onApply }: Cro
     const handleApply = async () => {
         if (completedCrop?.width && completedCrop?.height && imgRef.current) {
             try {
-                const croppedImage = await getCroppedImg(imgRef.current, completedCrop, scale);
+                const croppedImage = await getCroppedImg(imgRef.current, completedCrop);
                 onApply(croppedImage);
             } catch (e) {
                 console.error(e);
@@ -133,15 +129,7 @@ function CropImageModal({ image, title, imageDimensions, onClose, onApply }: Cro
                     <span className="text-[26px]">CROP IMAGE</span>
                     <CancelButton onClick={onClose} />
                 </div>
-                <div 
-                  className="overflow-hidden"
-                  onWheelCapture={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    const delta = e.deltaY;
-                    const newScale = scale + (delta > 0 ? -0.1 : 0.1);
-                    setScale(Math.max(0.5, Math.min(3, newScale)));
-                }}>
+                <div className="overflow-hidden">
                     <ReactCrop
                         crop={crop}
                         onChange={(_, percentCrop) => setCrop(percentCrop)}
@@ -155,7 +143,6 @@ function CropImageModal({ image, title, imageDimensions, onClose, onApply }: Cro
                             src={image}
                             alt="Crop me"
                             className="w-full h-full object-contain"
-                            style={{ transform: `scale(${scale})` }}
                         />
                     </ReactCrop>
                 </div>

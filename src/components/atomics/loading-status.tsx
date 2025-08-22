@@ -30,6 +30,7 @@ const LoadingStatus = ({ status, text, className }: LoadingStatusProps) => {
     }, [currentTextIndex, text]);
 
     return (
+
         <div className={`${className} fixed top-0 left-0 w-full h-[100vh] z-[100] flex justify-center items-center overflow-hidden`}>
             <div className="flex flex-col gap-[30px] max-w-[430px] px-[30px] items-center justify-center">
                 <img 

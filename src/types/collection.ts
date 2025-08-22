@@ -1,3 +1,5 @@
+import { BlobOptions } from "buffer";
+
 export interface CollectionFileData {
   name: string;
   description: string;
@@ -18,6 +20,8 @@ export interface CollectionDataCache {
   is_sbt?: boolean;
   mint_time_limit?: number;
   is_hidden_by_owner?: boolean;
+  enable_whitelist?: boolean | null;
+  user_item_limit?: number;
 }
 
 export interface OwnerData {
@@ -89,6 +93,8 @@ export interface CollectionMasterStandardData {
   price: number;
   index_in_collection: number;
   master: string;
+  enable_whitelist?: string;
+  user_item_limit?: number;
 }
 
 export interface MasterStandardData {
@@ -106,6 +112,60 @@ export interface SkinData {
   address: string;
   category_id: number;
   collection_data: CollectionDataCache;
+  item?: {
+    address: string;
+  }
+  items?: {
+    address: string;
+    index: number;
+    metadata?: {
+      key: string;
+      value: string;
+    }[]
+  }[]
+}
+
+
+export interface CollectionStats {
+  name: string;
+  description: string;
+  background: string;
+  image: string;
+  nft_image: string;
+  nft_image_type?: string;
+  nft_image_content?: string;
+  minted_nfts: number;
+  contract_address: string;
+  owner_address: string;
+  nextItemAddress: string;
+  total: number;
+  price: number;
+  earned: number;
+  available: number;
+  mint_limit: number;
+  mint_time_limit: number;
+  is_sbt: boolean;
+  enable_whitelist: boolean;
+  user_item_limit: number;
+}
+
+export interface CollectionMediaLoadingState {
+  background: boolean,
+  image: boolean,
+  nftImage: boolean,
+  loaded: boolean,
+}
+
+export interface ItemInCollection {
+  address: string;
+  index: number;
+}
+
+export interface NftCard {
+  id: string;
+  image: string;
+  name: string;
+  mintedAddress: string;
 }
 
 
@@ -117,5 +177,21 @@ export async function fetchData(dataUrl: string): Promise<any | null> {
   } catch (error) {
       console.error('Error fetching data:', error);
       return null;
+  }
+}
+
+export async function fetchFile(fileUrl: string, fileName?: string): Promise<File | null> {
+  try {
+    const response = await fetch(fileUrl);
+    if (!response.ok) {
+      throw new Error(`Failed to fetch file: ${response.statusText}`);
+    }
+
+    const blob = await response.blob();
+    const name = fileName ?? fileUrl.split('/').pop() ?? 'downloaded-file';
+    return new File([blob], name, { type: blob.type });
+  } catch (error) {
+    console.error('Error fetching file:', error);
+    return null;
   }
 }

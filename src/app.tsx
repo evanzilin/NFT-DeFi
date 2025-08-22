@@ -15,7 +15,6 @@ import CreateCollectionStepPage from "./pages/create-collection-step";
 import NFTSMintPage from "./pages/mint";
 import OwnerPage from "./pages/owner";
 import NftPage from "./pages/nft";
-import ReferalPage from "./pages/referal";
 import LeaderBoardPage from "./pages/leaderBoard";
 import { SnackbarProvider, enqueueSnackbar } from "notistack";
 import { useWallet, WalletProvider } from "@/context/WalletContext";
@@ -25,11 +24,11 @@ import { getUrlFromMiniAppParam, recoverRefParam } from "./utils/telegram";
 import { useTonConnectUI } from "@tonconnect/ui-react";
 import { backend } from "./services/backend";
 import { connector } from "./functions";
+import { sendGtag } from "./utils/stats";
 
 const sesionStorageVisitKey = "visited_first";
 
 const App = () => {
-
   const [tonConnectUI] = useTonConnectUI();
 
   useEffect(() => {
@@ -40,7 +39,12 @@ const App = () => {
 
     const path = document.location.pathname;
 
-    if (WebApp.platform === "ios" || WebApp.platform === "macos" || WebApp.platform === "weba" ||  WebApp.platform === "webk") {
+    if (
+      WebApp.platform === "ios" ||
+      WebApp.platform === "macos" ||
+      WebApp.platform === "weba" ||
+      WebApp.platform === "webk"
+    ) {
       window.history.pushState(null, "", path);
     }
 
@@ -66,15 +70,13 @@ const App = () => {
       const ref = recoverRefParam(urlPath);
       // console.log("Recovered:", ref);
       if (ref && wallet?.account) {
-        backend.registerReferral(wallet.account.address, ref)
+        backend.registerReferral(wallet.account.address, ref);
       }
-    })
+    });
 
     const isVisited = sessionStorage.getItem(sesionStorageVisitKey);
 
     // console.log("Start param:", startParam, isVisited);
-    const urlPath = getUrlFromMiniAppParam(startParam || "");
-
     if (startParam && !isVisited) {
       const urlPath = getUrlFromMiniAppParam(startParam);
       console.log("Path:", urlPath);
@@ -85,10 +87,17 @@ const App = () => {
         // window.history.back();
         // window.history.replaceState(null, "", path);
         // document.location.pathname = `${path}`;
+        sendGtag("tma_url", {
+          path,
+        });
       }
       sessionStorage.setItem(sesionStorageVisitKey, "1");
-      console.log("Visited is set up")
+      console.log("Visited is set up");
     }
+
+    sendGtag("visit_page", {
+      path: document.location.pathname,
+    });
   }, [document.location.pathname]);
 
   return (
@@ -97,13 +106,21 @@ const App = () => {
         <WalletProvider>
           <CollectionProvider>
             <Routes>
-              <Route path="/collection/create" element={<CreateCollectionPage />} />
+              <Route
+                path="/collection/create"
+                element={<CreateCollectionPage />}
+              />
               <Route path="/owner/:address" element={<OwnerPage />} />
-              <Route path="/collection/create/:step" element={<CreateCollectionStepPage />} />
-              <Route path="/collection/:collection" element={<NFTSMintPage />} />
+              <Route
+                path="/collection/create/:step"
+                element={<CreateCollectionStepPage />}
+              />
+              <Route
+                path="/collection/:collection"
+                element={<NFTSMintPage />}
+              />
               <Route path="/nft/:id" element={<NftPage />} />
               <Route path="/walletconfirm" element={<ConfirmWalletPage />} />
-              <Route path="/referal/:address" element={<ReferalPage />} />
               <Route path="/leaderboard" element={<LeaderBoardPage />} />
               {/* <Route path="/owner/:address" element={<AccountPage />}/> */}
               {/* <Route path="/collection/create" element={<CollectionCreatePage />}/> */}

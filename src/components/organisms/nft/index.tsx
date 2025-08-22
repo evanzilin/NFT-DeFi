@@ -98,7 +98,7 @@ export default function Nft({
 
 
 
-  const renderMetadata = () => {
+   const renderMetadata = () => {
       if (!nftContent?.attributes?.length) return null;
       
       return nftContent.attributes.map((item, index) => (
@@ -171,7 +171,7 @@ export default function Nft({
             
             <section className="metadata-section">
                 <p className="text-[24px]">DESCRIPTION:</p>
-                <p className="text-[13px] font-spline-sans-mono text-[#757575]">
+                <p className="text-[13px] font-spline-sans-mono text-[#757575] whitespace-pre-wrap">
                     {linkify(nftContent?.description || '')}
                 </p>
                 

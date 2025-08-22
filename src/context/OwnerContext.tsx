@@ -1,5 +1,6 @@
 import * as React from 'react';
-import { createContext, useContext, ReactNode, useState } from 'react';
+import { createContext, useContext, ReactNode, useState, useEffect } from 'react';
+import { useSearchParams, useParams } from 'react-router-dom';
 
 interface OwnerContextType {
   isEditView: boolean;
@@ -11,11 +12,37 @@ interface OwnerContextType {
 const OwnerContext = createContext<OwnerContextType | undefined>(undefined);
 
 export function OwnerProvider({ children }: { children: ReactNode }) {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { address } = useParams();
   const [isEditView, setIsEditView] = useState(false);
   const [isOwnerView, setIsOwnerView] = useState(true);
 
+  useEffect(() => {
+    if (address) {
+      const viewFromParams = searchParams.get('view');
+      if (viewFromParams) {
+        setIsOwnerView(viewFromParams === 'owner');
+      }
+    }
+  }, [address, searchParams]);
+
+  const setIsOwnerViewWithParams = (value: boolean) => {
+    setIsOwnerView(value);
+    
+    if (address) {
+      const newParams = new URLSearchParams(searchParams);
+      newParams.set('view', value ? 'owner' : 'user');
+      setSearchParams(newParams, { replace: true });
+    }
+  };
+
   return (
-    <OwnerContext.Provider value={{ isEditView, setIsEditView, isOwnerView, setIsOwnerView }}>
+    <OwnerContext.Provider value={{ 
+      isEditView, 
+      setIsEditView, 
+      isOwnerView, 
+      setIsOwnerView: setIsOwnerViewWithParams 
+    }}>
       {children}
     </OwnerContext.Provider>
   );

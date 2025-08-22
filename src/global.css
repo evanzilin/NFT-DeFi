@@ -26,6 +26,12 @@
   :root {
     --background: black;
     --foreground: white;
+    --primary-blue: #0099FE;
+    --primary-gray: #525252;
+    --light-gray: #C5C5C5;
+    --primary-red: #FF0000;
+    --primary-green: #00FF44;
+    --primary-orange: #FE9400;
   }
   
   @media (prefers-color-scheme: dark) {
@@ -139,11 +145,69 @@
   }
 
   .--blue {
-    color: #0099FE;
+    color: var(--primary-blue);
   }
 
   .disabled {
     pointer-events: none;
     opacity: 0.7
   }
+
+  /* Button transition animations */
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes shimmer {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(100%);
+    }
+  }
+
+  .animate-fade-in {
+    animation: fade-in 0.4s ease-out forwards;
+  }
+
+  .animate-shimmer {
+    animation: shimmer 2s infinite;
+  }
+
+  /* Enhanced loading animations */
+  @keyframes skeleton-pulse {
+    0% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.5;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+
+  .animate-skeleton-pulse {
+    animation: skeleton-pulse 1.5s ease-in-out infinite;
+  }
+
+  /* Smooth transitions for button states */
+  .button-transition {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .button-transition:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(0, 153, 254, 0.2);
+  }
+
+
   

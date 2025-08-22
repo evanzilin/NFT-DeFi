@@ -14,7 +14,6 @@ import { tonMainfestUrl } from "../config";
 import { useTonConnect } from "../hooks/useTonConnect";
 import TonInfo from "../components/info";
 import WithdrawBtn from "../components/withdrawBtn";
-import MintItemBtn from "../components/mintItemBtn";
 import PageLinkSection from "../components/pageLinkSection";
 import Header from "../components/header";
 import DisplayAddressList from "../components/displayAddress";

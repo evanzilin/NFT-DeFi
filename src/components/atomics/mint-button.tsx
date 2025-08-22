@@ -50,7 +50,7 @@ export default function MintButton({ className, price, tonPrice, isLoading, isSb
 
     return (
         <div 
-            className={`${className} relative ${isDisabled || isLoading ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:scale-105 transition-all duration-300'}`}
+            className={`${className} relative button-transition ${isDisabled || isLoading ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:scale-105 transition-all duration-300'}`}
             onClick={!isDisabled && !isLoading ? handleClick : undefined}
         >
             <svg className="w-full relative z-0" width="196" height="125" viewBox="0 0 196 125" fill="none" xmlns="http://www.w3.org/2000/svg">

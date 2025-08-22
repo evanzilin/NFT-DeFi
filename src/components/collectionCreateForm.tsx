@@ -53,10 +53,8 @@ const CollectionCreateForm = () => {
         } else if (target === "itemPhotoUrl") {
           setItemPhotoUrl(result.url);
         }
-        console.log("File uploaded successfully:", result.url);
       } catch (error) {
         console.error("Error uploading file:", error);
-        alert("Error in loading file. Such as our server was shut down. Ask us to restart it")
       }
     }
   };
@@ -96,7 +94,6 @@ const CollectionCreateForm = () => {
           return;
         }
   
-        console.log("Files uploaded successfully:", urls);
       } catch (error) {
         console.error("Error uploading files:", error);
         alert(

@@ -25,6 +25,8 @@ import Agreement from "@/components/atomics/agreement";
 import LoadingStatus from "@/components/atomics/loading-status";
 import { loadingData } from "@/data/loading-data";
 import { creationTonPrice } from "@/config";
+import { RootState } from "@/state/reducer";
+import { useSelector } from "react-redux";
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -44,6 +46,7 @@ export default function ThirdStep() {
     const [showSuccessMessage, setShowSuccessMessage] = useState(false);
     const [showErrorMessage, setShowErrorMessage] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
+    const balance = useSelector((state: RootState) => state.balance);
 
     useEffect(() => {
         const areIpfsUrlsValid = ipfsUrls.cover && ipfsUrls.icon && ipfsUrls.nft;
@@ -51,6 +54,7 @@ export default function ThirdStep() {
             navigate('/collection/create/1');
         }
     }, []);
+
     
     const mintAction = async (collectionUrl: string, itemUrl: string) => {
         
@@ -60,12 +64,13 @@ export default function ThirdStep() {
                 return;
             }
 
-            const balance = await fetchBalance();
-            if (!balance || Number(balance) < Number(creationTonPrice)) {
+            // Fetch fresh balance before checking
+            const currentBalance = await fetchBalance();
+            if (!currentBalance || Number(currentBalance) < Number(creationTonPrice)) {
                 snackbar.enqueueSnackbar("Insufficient balance. Creation fee is 0.25 TON", { variant: "error", autoHideDuration: 1000 });
                 return;
             }
-            console.log(balance, "balance");
+
             const royaltyPercent = Number(secondStepFormData['ROYALTY_%']) || 0;
             const normalizedRoyalty = Math.min(Math.max(royaltyPercent, 0), 1000);
 
@@ -82,12 +87,10 @@ export default function ThirdStep() {
                     denumenator: 1000,
                     destination: wallet
                 },
-                // Default new values
-                enable_whitelist: false,
-                user_item_limit: 0
+                enable_whitelist: !!secondStepFormData['enable_whitelist'],
+                user_item_limit: secondStepFormData['enable_mintlimit_perWallet'] ? BigInt(1) : BigInt(0)
             }
 
-            console.log(dataToSend, 'dataToSend');  
 
             interface MintResult {
                 success: boolean;
@@ -97,7 +100,6 @@ export default function ThirdStep() {
             const result = await masterContract.mintCollection(dataToSend) as MintResult;
             setCollectionAddress(result.address || null);
             setIsMinting(true);
-            console.log(result, 'result');
 
             if (result.success && result.address) {
                 const maxAttempts = 24;
@@ -105,7 +107,6 @@ export default function ThirdStep() {
 
                 while (attempts < maxAttempts) {
                     const isDeployed = await backend.getDeployStatus(result.address);
-                    console.log(`Deployment check attempt ${attempts + 1}:`, isDeployed);
 
                     if (isDeployed) {
                        setShowSuccessMessage(true);
@@ -264,7 +265,10 @@ export default function ThirdStep() {
                         className="w-full bg-black"
                         collectionImage={collectionImage || ""}
                         collectionName={formData.collectionName}
-                        onClose={() => setShowSuccessMessage(false)}
+                        onClose={() => { 
+                            setShowSuccessMessage(false);
+                            navigate('/');
+                        }}
                         onClick={() => { navigate(`/collection/${collectionAddress}`) }}
                     />
                 </MotionModal>

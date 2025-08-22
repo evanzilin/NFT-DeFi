@@ -42,10 +42,10 @@ export default function CollapsibleGroup({ editTitle, viewTitle, children, class
                         <span>{viewTitle}</span>
                         {isViewOpen ?
                             <MinusButton
-                                className="w-[23px] h-[23px] flex items-center justify-center"
+                                className="w-[23px] h-[23px] flex items-center justify-center hover:cursor-pointer"
                                 onClick={() => setIsViewOpen(false)} /> :
                             <PlusButton
-                                className="w-[23px] h-[23px] flex items-center justify-center"
+                                className="w-[23px] h-[23px] flex items-center justify-center hover:cursor-pointer"
                                 onClick={() => setIsViewOpen(true)} />}
                     </div>
                     <div className={`
