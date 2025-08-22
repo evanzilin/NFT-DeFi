@@ -11,4 +11,4 @@ export const masterTonContract = process.env.MASTER_CONTRACT || ""; // "EQBC2lmY
 export const ta_appname = process.env.TA_APPNAME;
 export const ta_token = process.env.TA_TOKEN;
 
-
+ 
