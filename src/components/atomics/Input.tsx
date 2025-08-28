@@ -17,6 +17,7 @@ interface InputType {
   pattern?: string;
   includeAgreement?: boolean;
   hint?: string;
+  step?: number | string;
 }
 
 export default function Input({ 
@@ -33,7 +34,8 @@ export default function Input({
   pattern,
   isLoading,
   includeAgreement,
-  hint
+  hint,
+  step
 }: InputType) {
   
     const [isAgreed, setIsAgreed] = useState(false);
@@ -79,6 +81,7 @@ export default function Input({
                     inputMode={inputMode}
                     pattern={pattern}
                     type={type}
+                    step={step}
                 />
                 {hint && <div className="relative text-[24px] text-center pb-[10px]">{hint}</div>}
              </div>      
@@ -103,6 +106,7 @@ export default function Input({
                     inputMode={inputMode}
                     pattern={pattern}
                     type={type}
+                    step={step}
                 />
                 {hint && <div className="relative text-[12px] text-left pb-[10px]">{hint}</div>}
              </div>      
