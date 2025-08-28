@@ -67,7 +67,7 @@ export const useOwnerData = (address: string | undefined, ownerDatas: any) => {
           backend.getUserDisplayName(address),
         ]);
 
-        console.log('extendInfo', extendInfo);
+        console.log('extendInfo', extendInfo, photos);
         
         // Fetch metadata from extendInfo if available
         let avatarFromMetadata = '';

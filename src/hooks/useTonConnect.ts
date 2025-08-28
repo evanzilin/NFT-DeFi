@@ -32,7 +32,7 @@ export function useTonConnect(): {
   const isBalanceRequestPending = useRef<boolean>(false);
   const balance = useSelector((state: RootState) => state.balance);
   const balanceAge = useSelector((state: RootState) => state.balanceAge);
-  const dispatch = useDispatch()
+  const dispatch = useDispatch();
 
   const recreateProofPayload = useCallback(async () => {
     if (firstProofLoading.current) {
@@ -69,22 +69,56 @@ export function useTonConnect(): {
     recreateProofPayload();
   }, [tonConnectUI]);
 
+  const handleWalletStatus = async (w: any) => {
+    if (!w) {
+      setAuthorized(false);
+      return;
+    }
+
+    console.log("Items:", w.connectItems);
+
+    sendGtag("wallet_connect", {
+      wallet: w.account.address,
+    });
+
+    let retryCount = 0;
+    while (!w.connectItems && retryCount < 5) {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      retryCount++;
+    }
+
+    if (!w.connectItems) {
+      console.error("Connect items are still undefined after retries.");
+      const accessToken = LSService.getTonAuthToken();
+      if (accessToken) {
+        const checkResult = await backend.checkToken(accessToken);
+        if (!checkResult) {
+          console.warn("Invalid token, clearing stored token");
+          LSService.deleteTonAuthToken();
+        }
+      } else {
+        console.warn("No stored auth token found");
+      }
+      return;
+    }
+  };
+
   const fetchBalance = useCallback(async () => {
     if (!wallet?.account.address) {
       return null;
     }
-    
+
     if (globalBalanceFetchInProgress || isBalanceRequestPending.current) {
-      return balance; 
+      return balance;
     }
-    
+
     const date = Date.now();
     if (balanceAge && balanceAge > 0) {
       if (date - balanceAge < 10000) {
         return balance;
       }
     }
-    
+
     globalBalanceFetchInProgress = true;
     isBalanceRequestPending.current = true;
 
@@ -103,7 +137,7 @@ export function useTonConnect(): {
       return balanceStr;
     } catch (error: any) {
       console.error("Error fetching balance:", error);
-      return balance; 
+      return balance;
     } finally {
       globalBalanceFetchInProgress = false;
       isBalanceRequestPending.current = false;
@@ -116,70 +150,24 @@ export function useTonConnect(): {
     }
   }, [wallet?.account.address, fetchBalance]);
 
-  useEffect(
-    () =>
-      tonConnectUI.onStatusChange(async (w) => {
-        if (!w) {
-          setAuthorized(false);
-          return;
-        }
-        // const payload = await backend.generatePayload()
-        console.log("Items:", w.connectItems);
+  useEffect(() => {
+    const unsubscribe = tonConnectUI.onStatusChange(async (w) => {
+      handleWalletStatus(w);
+    });
 
-        sendGtag("wallet_connect", {
-          wallet: w.account.address,
-        });
+    if (tonConnectUI.wallet) {
+      handleWalletStatus(tonConnectUI.wallet);
+    }
 
-        let retryCount = 0;
-        while (!w.connectItems && retryCount < 5) {
-          await new Promise((resolve) => setTimeout(resolve, 500));
-          retryCount++;
-        }
+    return () => {
+      unsubscribe();
+    };
+  }, [tonConnectUI]);
 
-        if (!w.connectItems) {
-          console.error("Connect items are still undefined after retries.");
-          // Don't disconnect if we don't have a valid token, just log the warning
-          const accessToken = LSService.getTonAuthToken();
-          if (accessToken) {
-            const checkResult = await backend.checkToken(accessToken);
-            if (!checkResult) {
-              console.warn("Invalid token, clearing stored token");
-              LSService.deleteTonAuthToken();
-            }
-          } else {
-            console.warn("No stored auth token found");
-          }
-          // Don't automatically disconnect - let the user remain connected for basic operations
-          return;
-        }
-
-        console.log("Connect items:", w.connectItems);
-
-        if (w.connectItems?.tonProof && "proof" in w.connectItems.tonProof) {
-          backend
-            .checkWalletRights(w.connectItems.tonProof.proof, w.account)
-            .then((res) => {
-              console.log(res);
-              if (res) {
-                LSService.setTonAuthToken(res);
-              }
-              backend.checkToken().then((res) => {
-                console.log(res);
-              });
-            });
-          // await TonProofDemoApi.checkProof(w.connectItems.tonProof.proof, w.account);
-        }
-
-        /* if (!TonProofDemoApi.accessToken) {
-				tonConnectUI.disconnect();
-				setAuthorized(false);
-				return;
-			} */
-
-        // setAuthorized(true);
-      }),
+  /* useEffect(
+    () => tonConnectUI.onStatusChange(handleWalletStatus),
     [tonConnectUI]
-  );
+  ); */
 
   return {
     sender: {
