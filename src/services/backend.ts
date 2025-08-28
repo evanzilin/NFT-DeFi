@@ -15,121 +15,32 @@ import {
   TonProofItemReplySuccess,
 } from "@tonconnect/sdk";
 import { LSService } from "./storage";
+import {
+  CollectionTrackData,
+  defaultIncomeData,
+  HideCollectionRequestData,
+  IncomeData,
+  ItemInCollection,
+  OwnerFileItem,
+  PhotoCategories,
+  ProfileExtendedInfo,
+  ReferralCustomParams,
+  ReferralStats,
+  RoyaltyParams,
+  SocialItem,
+  UserProfileFullData,
+  WalletListItem,
+  WhitelistRefreshData,
+} from "./types";
+import BackendConnect from "./connect";
+export * from "./types";
 
-export type PhotoCategories = "avatar" | "cover";
-
-export interface SocialItem {
-  name: string;
-  link: string;
-}
-
-export interface RoyaltyParams {
-  numerator: number;
-  denominator: number;
-  destination: string;
-}
-
-export interface WhitelistRefreshData {
-  collection: string;
-  profiles: string[];
-}
-
-export interface OwnerFileItem {
-  id: number;
-  url: string;
-  category: PhotoCategories;
-}
-
-export interface HideCollectionRequestData {
-  address: string; // owner
-  collection: string; // collection address
-  hide?: boolean;
-}
-
-export interface ProfileExtendedInfo {
-  id: number;
-  referral_count?: number;
-  display_name: string;
-  date_created: Date; 
-  referral_address: string | null;
-  avatar_address: string | null;
-  avatar_data_url: string | null;
-  avatar_index_in: number | null;
-  avatar_saved_at: Date | null;
-  background_address: string | null;
-  background_data_url: string | null;
-  background_index_in: number | null;
-  background_saved_at: Date | null;
-}
-
-interface ReferralStats {
-  referrals: number;
-  collections: number;
-  total_earned: number;
-}
-
-interface ReferralCustomParams {
-  referral_percent: number;
-  custom_name?: number;
-}
-
-interface ItemInCollection {
-  address: string;
-  index: number;
-}
-
-interface IncomeData {
-  turnower: number;
-  ref_turnower: number;
-  comissions: number;
-  ref_comissions: number;
-}
-
-export interface UserProfileFullData {
-  is_deployed: boolean;
-  profile_address: string;
-  is_whitelisted?: boolean;
-  minted_count: number;
-  mint_limit?: number;
-}
-
-const defaultIncomeData: IncomeData = {
-  turnower: 0,
-  ref_turnower: 0,
-  comissions: 0,
-  ref_comissions: 0,
-};
-
-interface CollectionTrackData {
-  address: string;
-  category_id: number;
-  collection_data: CollectionDataCache;
-  item?: {
-    address: string;
-  };
-  items?: {
-    address: string;
-    index: number;
-  }[]
-}
-
-export interface WalletListItem {
-  wallet: string; // TON address
-  profile: string; // TON address
-  is_whitelisted: boolean;
-}
-
-class BackendService {
-  private headers: Record<string, string> = {};
+class BackendService extends BackendConnect {
 
   private static instance: BackendService;
 
   constructor(headers: Record<string, string>) {
-    this.headers = headers;
-  }
-
-  private setAccessToken(accessToken: string) {
-    this.headers.Authorization = `${accessToken}`;
+    super(headers)
   }
 
   static getInstance(): BackendService {
@@ -141,91 +52,6 @@ class BackendService {
       }
     }
     return BackendService.instance;
-  }
-
-  private async get(
-    path: string,
-    params?: Record<string, string | number | boolean | number[]>
-  ): Promise<any> {
-    let endpoint = `${BACKEND_URL}${path}`;
-    // attaching params
-    if (params) {
-      const queryParams = new URLSearchParams();
-
-      for (const [key, value] of Object.entries(params)) {
-        if (value === undefined || value === "undefined") {
-          continue;
-        }
-        if (Array.isArray(value)) {
-          value.forEach((item) => {
-            queryParams.append(`${key}[]`, String(item));
-          });
-        } else {
-          queryParams.append(key, String(value));
-        }
-      }
-
-      // add params to URL
-      endpoint += `?${queryParams.toString()}`;
-    }
-    return new Promise(async (resolve, reject) => {
-      try {
-        const res = await fetch(endpoint, {
-          method: "GET",
-        });
-        const json: any = await res.json();
-        resolve(json);
-      } catch (e: any) {
-        console.log(Error(e));
-        reject(e);
-      }
-    });
-  }
-
-  private async post<T>(
-    path: string,
-    body: T | FormData,
-    method: "POST" | "PUT" | "PATCH"
-  ) {
-    try {
-      const endpoint = `${BACKEND_URL}${path}`;
-      const headers: HeadersInit = {
-        Accept: "application/json",
-      };
-
-      // Only add Content-Type for JSON bodies, not FormData
-      if (!(body instanceof FormData)) {
-        headers["Content-Type"] = "application/json";
-      }
-      const token = LSService.getTonAuthToken();
-
-      const bodyToSend =
-        body instanceof FormData
-          ? (() => {
-              body.append("token", String(token));
-              return body;
-            })()
-          : { ...body, token };
-      const response = await fetch(endpoint, {
-        method: method,
-        mode: "cors",
-        // credentials: "include",
-        body:
-          bodyToSend instanceof FormData
-            ? bodyToSend
-            : JSON.stringify({ ...body, token }),
-        headers: new Headers(headers),
-      });
-
-      if (!response.ok) {
-        const json = await response.json();
-        throw new Error(json?.error);
-      }
-
-      return await response.json();
-    } catch (e: any) {
-      throw new Error(e);
-    }
   }
 
   public async getItemData(address: string): Promise<ItemDataType | null> {
