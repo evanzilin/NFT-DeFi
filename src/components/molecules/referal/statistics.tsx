@@ -14,7 +14,7 @@ export default function Statistics({ className, referralCount, collectionsCreate
             <h3 className="text-[32px]">STATISTICS</h3>
             <div className="pt-[20px]">
                 <div className="flex items-center justify-between text-[13px] font-spline-sans-mono border-b border-[#757575] pt-[5px]">
-                    <span>REFERRAL COUNT</span>
+                    <span>Referrals count</span>
                     <span>{referralCount}</span>
                 </div>
                 <div className="flex items-center justify-between text-[13px] font-spline-sans-mono border-b border-[#757575] pt-[5px]">
@@ -31,7 +31,7 @@ export default function Statistics({ className, referralCount, collectionsCreate
                 </div>
                 <div className="flex items-center justify-between text-[13px] text-[#0099FE] font-spline-sans-mono border-b border-[#757575] pt-[5px]">
                     <span>Tons collected</span>
-                    <span>{referralCount}</span>
+                    <span>{tonsCollected}</span>
                 </div>
             </div>
         </div>

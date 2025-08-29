@@ -10,7 +10,7 @@ interface  ApplyButtonType  {
 export default function ApplyButton({ className, image, text, disabled, onClick, isLoading }: ApplyButtonType & { disabled?: boolean, onClick?: () => void }) {
     return (
         <div 
-            className={`${className} relative ${disabled || isLoading ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
+            className={`${className} relative ${disabled || isLoading ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:opacity-80'}`}
             onClick={disabled || isLoading ? undefined : onClick}
         >
             <img    

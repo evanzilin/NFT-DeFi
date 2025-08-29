@@ -4,11 +4,15 @@ import CopyToClipboard from "@/components/atomics/copytoClipboard";
 import Statistics from "@/components/molecules/referal/statistics";
 import { backend } from "@/services/backend";
 import React, { useEffect, useState } from "react";
+import { ReferralStatsExtended } from "@/services/types";
 
 interface ReferralDashboardProps {
     className?: string;
     isEditView?: boolean;
     walletAddress: string | null | undefined;
+    referralData?: ReferralStatsExtended | null;
+    referralCount?: number;
+    referralAddress?: string | null;
   }
 
   interface ReferralStats {
@@ -16,8 +20,16 @@ interface ReferralDashboardProps {
     collections: number;
     total_earned: number;
   }
-  export default function ReferralDashboard({ className, walletAddress , isEditView}: ReferralDashboardProps) {
+  export default function ReferralDashboard({ 
+    className, 
+    walletAddress, 
+    isEditView, 
+    referralData, 
+    referralCount = 0, 
+    referralAddress 
+  }: ReferralDashboardProps) {
     const [referralStats, setReferralStats] = useState<ReferralStats | null>(null);
+    
     useEffect(() => {
         if (!walletAddress) return;
         const fetchReferralStats = async () => {
@@ -26,6 +38,12 @@ interface ReferralDashboardProps {
         };
         fetchReferralStats();
       }, [walletAddress]);
+
+    const displayReferralCount = referralCount || referralStats?.referrals || 0;
+    const displayCollections = referralStats?.collections || 0;
+    const displayTotalEarned = referralData?.total_income || referralStats?.total_earned || 0;
+    const displayReferralPercent = referralData?.referral_percent || 5;
+
     return (
         <div className={`${className}`}>
             <div>
@@ -55,23 +73,26 @@ interface ReferralDashboardProps {
                     className={`w-full text-[26px]`}  
                     image="/assets/button.svg"
                     text="APPLY FORM" 
+                    onClick={() => {
+                        window.open("https://forms.gle/t2iznuN4TbqoG1r8A", "_blank");
+                    }}
                 />
             </div>
 
             <Statistics 
                 className={`pt-[20px]`}
-                referralCount={referralStats?.referrals || 0}
-                collectionsCreated={referralStats?.collections || 0}
+                referralCount={displayReferralCount}
+                collectionsCreated={displayCollections}
                 nftMinted={0}
-                referralsCashback={`50%`}
-                tonsCollected={0}
+                referralsCashback={`${displayReferralPercent}%`}
+                tonsCollected={displayTotalEarned}
             />
             <div className="relative flex items-center justify-center pt-[35px] pb-[48px] gap-[10px]">
                 <div className="pr-[20px] pl-[20px]">
                     <Button 
                         className={`w-full text-[24px] text-[#0A0A0A]`}  
                         image="/assets/disabled-button.svg"
-                        text={`CLAIM ${referralStats?.total_earned} TON`} 
+                        text={`CLAIM ${displayTotalEarned} TON`} 
                     />
                 </div>
                 {/* <span className="absolute right-[-10px] text-[#0099FE] text-[28px] hover:cursor-pointer">?</span> */}
