@@ -22,7 +22,7 @@ import { BuyerProfile } from "@/contracts/SimpleNftMasterV2/tact_BuyerProfile";
 import { sendGtag } from "@/utils/stats";
 import { useOwnerWhitelist } from "./useOwnerWhitelist";
 
-export const requestProfilePrice = "0.025";
+export const requestProfilePrice = "0.03"; // 0.025
 export const minCollectionItemPrice = "0.05";
 export const minCollectionItemPriceWhitelist = "0.1";
 export const whitelistActionPriceAdd = "0.004";
