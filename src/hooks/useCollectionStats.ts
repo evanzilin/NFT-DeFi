@@ -159,9 +159,10 @@ export function useCollectionStats(
       nextItemAddress: collectionInfo?.next_item_address || "",
       total: collectionInfo?.mint_limit || 0,
       price: (collectionInfo?.price || 0) / 1e9,
-      earned:
+      earned: Math.round(
         (collectionInfo?.next_item_index || 0) *
-        ((collectionInfo?.price || 0) / 1e9),
+        ((collectionInfo?.price || 0) / 1e9) * 100
+      ) / 100,
       available: Math.max(
         0,
         (collectionInfo?.mint_limit || 0) > 0

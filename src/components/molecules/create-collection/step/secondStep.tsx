@@ -207,6 +207,8 @@ export default function CreateCollectionSecondStep() {
             inputMode={
               input.label === "MINT LIMIT" || input.label === "ROYALTY_%"
                 ? "numeric"
+                : input.label === "PRICE IN TON"
+                ? "decimal"
                 : undefined
             }
             pattern={
@@ -214,6 +216,7 @@ export default function CreateCollectionSecondStep() {
                 ? "[0-9]*"
                 : undefined
             }
+            step={input.label === "PRICE IN TON" ? 0.1 : undefined}
             value={formData[input.label]}
             includeAgreement={
               input.label === "TIME LIMIT" || input.label === "MINT LIMIT"

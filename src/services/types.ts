@@ -37,6 +37,8 @@ export interface ReferralStatsExtended {
     total_income: number;
     referral_reward: number;
     available: number;
+    referral_collection_count?: number;
+    referral_item_count?: number;
 }
 
 export interface LevelByCount {
