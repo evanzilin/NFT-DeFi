@@ -164,7 +164,8 @@ class BackendService extends BackendConnect {
     });
   }
 
-  public async checkToken(token?: string) {
+  public async checkToken(token?: string): Promise<boolean> {
+    console.log("Validation requested for:", token);
     const authToken = token || LSService.getTonAuthToken();
     if (!authToken) return false;
     return new Promise((resolve) => {
