@@ -1,4 +1,4 @@
-import { CHAIN } from "@tonconnect/sdk";
+import { CHAIN, TonProofItemReplySuccess } from "@tonconnect/sdk";
 import { useTonConnectUI, useTonWallet } from "@tonconnect/ui-react";
 import { Address, Sender, SenderArguments } from "@ton/core";
 import { RefObject, useCallback, useEffect, useRef, useState } from "react";
@@ -23,6 +23,7 @@ export function useTonConnect(): {
   network: CHAIN | null;
   balance: string | null;
   fetchBalance: () => Promise<string | null>;
+  recreatePayloadFunction: () => Promise<void>;
 } {
   const [tonConnectUI] = useTonConnectUI();
   const wallet = useTonWallet();
@@ -34,7 +35,62 @@ export function useTonConnect(): {
   const balanceAge = useSelector((state: RootState) => state.balanceAge);
   const dispatch = useDispatch();
 
-  const recreateProofPayload = useCallback(async () => {
+  useEffect(() => {
+    const initAuth = async () => {
+      const savedToken = LSService.getTonAuthToken();
+
+      if (savedToken) {
+        // Looking for token on backend
+        const valid = await backend.checkToken(savedToken);
+        if (valid) {
+          setAuthorized(true);
+          console.log("✅ Using saved auth token");
+          return;
+        } else {
+          console.warn("❌ Saved token invalid, clearing");
+          LSService.deleteTonAuthToken();
+        }
+      }
+
+      if (tonConnectUI.wallet?.connectItems?.tonProof) {
+        const tonProof = tonConnectUI.wallet.connectItems.tonProof;
+
+        // Test the success reply
+        if (tonProof && "proof" in tonProof) {
+          const successProof = tonProof as TonProofItemReplySuccess;
+
+          const token = await backend.checkWalletRights(
+            successProof.proof,
+            tonConnectUI.wallet.account
+          );
+
+          if (token) {
+            LSService.setTonAuthToken(token);
+            setAuthorized(true);
+            console.log("✅ Auth token created on init");
+          }
+        } else {
+          console.warn("⚠️ tonProof is error:", tonProof);
+        }
+      }
+    };
+
+    initAuth();
+
+    const unsubscribe = tonConnectUI.onStatusChange(async (w) => {
+      handleWalletStatus(w);
+    });
+
+    if (tonConnectUI.wallet) {
+      handleWalletStatus(tonConnectUI.wallet);
+    }
+
+    return () => {
+      unsubscribe();
+    };
+  }, [tonConnectUI]);
+
+  const recreatePayloadFunction = async () => {
     if (firstProofLoading.current) {
       tonConnectUI.setConnectRequestParameters({ state: "loading" });
       firstProofLoading.current = false;
@@ -42,11 +98,13 @@ export function useTonConnect(): {
 
     try {
       const payload = await backend.generatePayload();
+      console.log("Generated payload:", payload);
       if (payload) {
         tonConnectUI.setConnectRequestParameters({
           state: "ready",
           value: payload,
         });
+        // payload.tonProof && LSService.setTonAuthToken(payload.tonProof);
       } else {
         // Allow connection without backend payload for basic wallet connection
         console.warn("Backend payload unavailable, allowing basic connection");
@@ -57,7 +115,12 @@ export function useTonConnect(): {
       // Allow connection without backend payload for basic wallet connection
       tonConnectUI.setConnectRequestParameters(null);
     }
-  }, [tonConnectUI, firstProofLoading]);
+  };
+
+  const recreateProofPayload = useCallback(recreatePayloadFunction, [
+    tonConnectUI,
+    firstProofLoading,
+  ]);
 
   if (firstProofLoading.current) {
     recreateProofPayload();
@@ -100,6 +163,30 @@ export function useTonConnect(): {
         console.warn("No stored auth token found");
       }
       return;
+    }
+
+    const tonProof = w.connectItems.tonProof;
+
+    if (tonProof) {
+      try {
+        // Отправляем proof на бэкенд для проверки
+        const token = await backend.checkWalletRights(
+          tonProof.proof,
+          w.account
+        );
+        console.log("Received token:", token);
+        if (token) {
+          // Сохраняем токен для последующего использования
+          LSService.setTonAuthToken(token);
+          setAuthorized(true);
+          console.log("Authorized with backend, token saved");
+        } else {
+          console.warn("Backend did not return auth token");
+        }
+      } catch (err) {
+        console.error("Failed to verify tonProof:", err);
+        setAuthorized(false);
+      }
     }
   };
 
@@ -213,6 +300,7 @@ export function useTonConnect(): {
     wallet: wallet?.account.address ?? null,
     network: wallet?.account.chain ?? null,
     balance,
+    recreatePayloadFunction,
     fetchBalance,
   };
 }

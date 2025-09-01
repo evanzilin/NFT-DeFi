@@ -33,10 +33,7 @@ export default function OwnerReferral() {
         fetchExtendedProfile();
     }, [address]);
 
-    // Extract referral data from extendInfo
     const referralData = extendInfo?.referral;
-    const referralCount = extendInfo?.referral_count || 0;
-    const referralAddress = extendInfo?.referral_address;
 
     return (
         ( address === walletAddress ) && (
@@ -52,8 +49,6 @@ export default function OwnerReferral() {
                     isEditView={isEditView || isOwnerView}
                     walletAddress={walletAddress}
                     referralData={referralData}
-                    referralCount={referralCount}
-                    referralAddress={referralAddress}
                 />
             </CollapsibleCard>
         )
