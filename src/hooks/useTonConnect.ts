@@ -23,6 +23,7 @@ export function useTonConnect(): {
   network: CHAIN | null;
   balance: string | null;
   fetchBalance: () => Promise<string | null>;
+  recreatePayloadFunction: () => Promise<void>;
 } {
   const [tonConnectUI] = useTonConnectUI();
   const wallet = useTonWallet();
@@ -34,7 +35,7 @@ export function useTonConnect(): {
   const balanceAge = useSelector((state: RootState) => state.balanceAge);
   const dispatch = useDispatch();
 
-  const recreateProofPayload = useCallback(async () => {
+  const recreatePayloadFunction = async () => {
     if (firstProofLoading.current) {
       tonConnectUI.setConnectRequestParameters({ state: "loading" });
       firstProofLoading.current = false;
@@ -57,7 +58,9 @@ export function useTonConnect(): {
       // Allow connection without backend payload for basic wallet connection
       tonConnectUI.setConnectRequestParameters(null);
     }
-  }, [tonConnectUI, firstProofLoading]);
+  }
+
+  const recreateProofPayload = useCallback(recreatePayloadFunction, [tonConnectUI, firstProofLoading]);
 
   if (firstProofLoading.current) {
     recreateProofPayload();
@@ -213,6 +216,7 @@ export function useTonConnect(): {
     wallet: wallet?.account.address ?? null,
     network: wallet?.account.chain ?? null,
     balance,
+    recreatePayloadFunction,
     fetchBalance,
   };
 }
