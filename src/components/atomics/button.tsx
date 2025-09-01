@@ -9,7 +9,7 @@ interface  ButtonType  {
 export default function Button({ className, image, text, disabled, onClick, isLoading }: ButtonType & { disabled?: boolean, onClick?: () => void }) {
     return (
         <div 
-            className={`${className} relative ${disabled || isLoading ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
+            className={`${className} relative ${disabled || isLoading ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'} ${disabled ? 'text-[#0A0A0A]' : 'hover:opacity-80'}`}
             onClick={disabled || isLoading ? undefined : onClick}
         >
             <img    

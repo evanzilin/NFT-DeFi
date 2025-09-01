@@ -18,12 +18,6 @@ interface ReferralDashboardProps {
     referralAddress?: string | null;
   }
 
-  interface ReferralStats {
-    referrals: number;
-    collections: number;
-    total_earned: number;
-  }
-
   type HelpType = 'referral_link' | 'partner_link' | 'claim';
 
   export default function ReferralDashboard({ 
@@ -31,25 +25,15 @@ interface ReferralDashboardProps {
     walletAddress, 
     isEditView, 
     referralData, 
-    referralCount = 0, 
-    referralAddress 
   }: ReferralDashboardProps) {
-    const [referralStats, setReferralStats] = useState<ReferralStats | null>(null);
     const [showHelp, setShowHelp] = useState(false);
     const [currentHelpType, setCurrentHelpType] = useState<HelpType>('referral_link');
 
-    useEffect(() => {
-        if (!walletAddress) return;
-        const fetchReferralStats = async () => {
-          const stats = await backend.getReferralStats(walletAddress!);
-          setReferralStats(stats);
-        };
-        fetchReferralStats();
-      }, [walletAddress]);
 
-    const displayReferralCount = referralCount || referralStats?.referrals || 0;
-    const displayCollections = referralStats?.collections || 0;
-    const displayTotalEarned = referralData?.total_income || referralStats?.total_earned || 0;
+    const displayReferralCount = referralData?.referral_count || 0;
+    const displayReferralCollections = referralData?.referral_collection_count || 0;
+    const displayReferralNftMinted = referralData?.referral_item_count || 0; 
+    const displayTotalEarned = Math.round(referralData?.total_income || 0 * 100 / 1e9) / 100;
     const displayReferralPercent = referralData?.referral_percent || 5;
 
     const handleShowHelp = (helpType: HelpType) => {
@@ -96,7 +80,7 @@ interface ReferralDashboardProps {
                     text={`https://app.simplenft.io/?ref=${walletAddress}` || ''} 
                 />
             </div>
-            <div className="pr-[20px] pl-[20px] flex items-center">
+            <div className="pr-[40px] pl-[40px] flex items-center">
                 <ApplyButton 
                     className={`w-full text-[26px]`}  
                     image="/assets/button.svg"
@@ -110,17 +94,18 @@ interface ReferralDashboardProps {
             <Statistics 
                 className={`pt-[20px]`}
                 referralCount={displayReferralCount}
-                collectionsCreated={displayCollections}
-                nftMinted={0}
+                collectionsCreated={displayReferralCollections}
+                nftMinted={displayReferralNftMinted}
                 referralsCashback={`${displayReferralPercent}%`}
                 tonsCollected={displayTotalEarned}
             />
             <div className="relative flex items-center justify-center pt-[35px] pb-[48px] gap-[10px]">
                 <div className="pr-[40px] pl-[40px]">
                     <Button 
-                        className={`w-full text-[24px] text-[#0A0A0A]`}  
-                        image="/assets/disabled-button.svg"
+                        className={`w-full text-[24px]`}  
+                        image={displayTotalEarned >= 0.7 ? "/assets/button.svg" : "/assets/disabled-button.svg"}
                         text={`CLAIM ${displayTotalEarned} TON`} 
+                        disabled={displayTotalEarned < 0.7}
                     />
                 </div>
                 <span className="absolute right-[0px] text-[#0099FE] text-[28px] hover:cursor-pointer"
