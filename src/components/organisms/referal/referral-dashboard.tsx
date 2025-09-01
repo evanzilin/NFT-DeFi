@@ -103,9 +103,9 @@ interface ReferralDashboardProps {
                 <div className="pr-[40px] pl-[40px]">
                     <Button 
                         className={`w-full text-[24px]`}  
-                        image={displayTotalEarned >= 0.7 ? "/assets/button.svg" : "/assets/disabled-button.svg"}
+                        image={"/assets/disabled-button.svg"}
                         text={`CLAIM ${displayTotalEarned} TON`} 
-                        disabled={displayTotalEarned < 0.7}
+                        disabled={true}
                     />
                 </div>
                 <span className="absolute right-[0px] text-[#0099FE] text-[28px] hover:cursor-pointer"
