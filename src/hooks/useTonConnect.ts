@@ -174,7 +174,6 @@ export function useTonConnect(): {
           tonProof.proof,
           w.account
         );
-        console.log("Received token:", token);
         if (token) {
           // Сохраняем токен для последующего использования
           LSService.setTonAuthToken(token);
