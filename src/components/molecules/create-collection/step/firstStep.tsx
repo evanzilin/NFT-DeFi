@@ -243,7 +243,7 @@ export default function CreateCollectionFirstStep() {
             ipfsUrls.cover && ipfsUrls.nft && ipfsUrls.icon
               ? "text-[#0099FE] hover:cursor-pointer"
               : "text-[#2B2B2B]"
-          }] text-[32px]`}
+          } text-[32px]`}
           onClick={() =>
             ipfsUrls.cover &&
             ipfsUrls.nft &&

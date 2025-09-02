@@ -876,7 +876,7 @@ class BackendService extends BackendConnect {
   ): Promise<boolean> {
     return new Promise((resolve) => {
       this.post(
-        "/userskin/deselect",
+        "userskin/deselect",
         { category_id: category === "background" ? 1 : 2 },
         "POST"
       )

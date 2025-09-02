@@ -283,7 +283,7 @@ export default function ThirdStep() {
                 <header className="flex flex-col justify-center text-[32px] text-center">
                     <div className="relative">
                         <span className={`${isLoading ? 'text-[#2B2B2B]' : 'text-white'}`}>STEP_3</span>
-                        <div onClick={() => { setShowHelp(true); setHelpTitle('STEP 3') }} className={`${isLoading ? 'text-[#2B2B2B]' : 'text-[#0099FE]'} absolute top-[50%] left-[calc(50%+85px)] translate-x-[-50%] translate-y-[-50%] hover:cursor-pointer `}>
+                        <div onClick={() => { setShowHelp(true); setHelpTitle('STEP 3') }} className={`${isLoading ? 'text-[#2B2B2B]' : 'text-[#0099FE] hover:cursor-pointer'} absolute top-[50%] left-[calc(50%+85px)] translate-x-[-50%] translate-y-[-50%] hover:cursor-pointer `}>
                             <span>?</span>
                         </div>
                     </div>

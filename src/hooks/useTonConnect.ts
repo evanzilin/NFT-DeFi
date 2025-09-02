@@ -98,7 +98,7 @@ export function useTonConnect(): {
 
     try {
       const payload = await backend.generatePayload();
-      console.log("Generated payload:", payload);
+      // console.log("Generated payload:", payload);
       if (payload) {
         tonConnectUI.setConnectRequestParameters({
           state: "ready",
@@ -174,7 +174,6 @@ export function useTonConnect(): {
           tonProof.proof,
           w.account
         );
-        console.log("Received token:", token);
         if (token) {
           // Сохраняем токен для последующего использования
           LSService.setTonAuthToken(token);

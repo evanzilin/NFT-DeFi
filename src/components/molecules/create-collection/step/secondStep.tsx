@@ -89,9 +89,10 @@ export default function CreateCollectionSecondStep() {
       }
       // Check minimum price
       const numValue = parseFloat(processedValue) || 0;
-      if (numValue < Number(minCollectionItemPrice)) {
+      const actualMinPrice = formData.enable_whitelist ? minCollectionItemPriceWhitelist :  minCollectionItemPrice
+      if (numValue < Number(actualMinPrice)) {
         snackbar.enqueueSnackbar(
-          `Mint price must be bigger than ${minCollectionItemPrice} TON`,
+          `Mint price must be bigger than ${actualMinPrice} TON`,
           { variant: "error", autoHideDuration: 1000 }
         );
       }

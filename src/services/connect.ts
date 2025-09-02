@@ -80,13 +80,11 @@ export default abstract class BackendConnect {
         headers["Content-Type"] = "application/json";
       }
       const token = LSService.getTonAuthToken();
-      console.log("Found token:", token);
       /* if (!token && path.indexOf("payloadtoken") === -1) {
           try {
             console.log("Case no token")
             await recreatePayloadFunction(); // Get new auth token from wallet
             token = LSService.getTonAuthToken();
-            console.log("After token:", token)
           } catch (e) {
             console.error(e);
           }
