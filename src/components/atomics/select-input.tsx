@@ -21,7 +21,7 @@ export default function SelectInput({
         {essential && <span className="text-[#FF0000]">*</span>}
         {label}
         <div className="absolute right-0 top-0">
-          <span className="text-[#0099FE]" onClick={onHelpClick}>
+          <span className="text-[#0099FE] hover:cursor-pointer" onClick={onHelpClick}>
             ?
           </span>
         </div>
