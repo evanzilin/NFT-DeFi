@@ -12,12 +12,12 @@ export default function PictureAvatar({ className, image, isLoading }: PictureAv
             <img src="/assets/avatar-bg.png" alt="avatar" />
         </div>
         {isLoading ? (
-            <div className="absolute w-[calc(100%-18px)] aspect-square z-index-[3] top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] bg-[#525252] flex flex-col line-height-25 items-center justify-center text-[24px]">
+            <div className="absolute w-[calc(100%-18px)] aspect-square z-[3] top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] bg-[#525252] flex flex-col line-height-25 items-center justify-center text-[24px]">
                <span>LOADING</span>
                <span>MEDIA</span>
             </div>
         ) : (
-            <div className="absolute w-[calc(100%-18px)] aspect-square z-index-[3] top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%]">
+            <div className="absolute w-[calc(100%-18px)] aspect-square z-[3] top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%]">
                 <img src={image} alt="avatar" />
             </div>
         )}

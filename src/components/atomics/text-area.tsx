@@ -77,7 +77,7 @@ export default function TextArea({
         {label}
         {label && (
           <div className="absolute right-0 top-0">
-            <span className={`${isLoading ? 'text-[#2B2B2B]' : 'text-[#0099FE]'}`} onClick={onHelpClick}>?</span>
+            <span className={`${isLoading ? 'text-[#2B2B2B]' : 'text-[#0099FE] hover:cursor-pointer'}`} onClick={onHelpClick}>?</span>
           </div>
         )}
       </div>
