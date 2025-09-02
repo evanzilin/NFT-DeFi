@@ -164,7 +164,8 @@ class BackendService extends BackendConnect {
     });
   }
 
-  public async checkToken(token?: string) {
+  public async checkToken(token?: string): Promise<boolean> {
+    console.log("Validation requested for:", token);
     const authToken = token || LSService.getTonAuthToken();
     if (!authToken) return false;
     return new Promise((resolve) => {
@@ -875,7 +876,7 @@ class BackendService extends BackendConnect {
   ): Promise<boolean> {
     return new Promise((resolve) => {
       this.post(
-        "/userskin/deselect",
+        "userskin/deselect",
         { category_id: category === "background" ? 1 : 2 },
         "POST"
       )

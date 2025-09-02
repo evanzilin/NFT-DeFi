@@ -15,6 +15,7 @@ import {
   TonProofItemReplySuccess,
 } from "@tonconnect/sdk";
 import { LSService } from "./storage";
+import { useTonConnect } from "@/hooks/useTonConnect";
 
 export default abstract class BackendConnect {
   private headers: Record<string, string> = {};
@@ -69,6 +70,7 @@ export default abstract class BackendConnect {
   ) {
     try {
       const endpoint = `${BACKEND_URL}${path}`;
+      // const { recreatePayloadFunction } = useTonConnect();
       const headers: HeadersInit = {
         Accept: "application/json",
       };
@@ -78,7 +80,17 @@ export default abstract class BackendConnect {
         headers["Content-Type"] = "application/json";
       }
       const token = LSService.getTonAuthToken();
-
+      console.log("Found token:", token);
+      /* if (!token && path.indexOf("payloadtoken") === -1) {
+          try {
+            console.log("Case no token")
+            await recreatePayloadFunction(); // Get new auth token from wallet
+            token = LSService.getTonAuthToken();
+            console.log("After token:", token)
+          } catch (e) {
+            console.error(e);
+          }
+      } */
       const bodyToSend =
         body instanceof FormData
           ? (() => {
