@@ -11,8 +11,9 @@ import {  WalletListItem } from "@/services/backend";
 import Guide from "@/components/molecules/guide/guide";
 import { whiteListGuideData } from "@/data/guide";
 import InfoIcon from "@/components/atomics/info-icon";
-import { useSelector } from "react-redux";
-import { RootState } from "@/state/reducer";
+import { useDispatch, useSelector } from "react-redux";
+import { actions, RootState } from "@/state/reducer";
+import { whitelistTracker } from "@/components/utils/trackWhitelist";
 
 interface UseOwnerWhitelistProps {
   isLoading: boolean;
@@ -58,6 +59,14 @@ export default function WhitelistSection({
   const [eligibleItems, setEligibleItems] = useState<WalletListItem[]>([]);
   const { whitelistTrigger } = useSelector((state: RootState) => state);
   const [showWhitelistGuideModal, setShowWhitelistGuideModal] = useState<boolean>(false);
+  const dispatch = useDispatch()
+
+  React.useMemo(() => {
+    whitelistTracker(collection);
+    setInterval(() => {
+      dispatch(actions.whitelistTrigger(String(Math.random())))
+    }, 300000)
+  }, [])
 
   const { 
     requestItems,

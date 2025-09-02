@@ -98,7 +98,7 @@ export function useTonConnect(): {
 
     try {
       const payload = await backend.generatePayload();
-      console.log("Generated payload:", payload);
+      // console.log("Generated payload:", payload);
       if (payload) {
         tonConnectUI.setConnectRequestParameters({
           state: "ready",
