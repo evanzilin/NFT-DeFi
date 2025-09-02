@@ -484,7 +484,7 @@ class BackendService extends BackendConnect {
     wallet: string
   ): Promise<number[]> {
     return new Promise((resolve) => {
-      this.get(`/collectionownernumbers/${collection}/${wallet}`)
+      this.get(`collectionownernumbers/${collection}/${wallet}`)
         .then((result) => {
           resolve(result?.numbers || []);
         })
@@ -499,7 +499,7 @@ class BackendService extends BackendConnect {
     data: WhitelistRefreshData
   ): Promise<WalletListItem[]> {
     return new Promise((resolve) => {
-      this.post(`/collection/massupdate`, data, "POST")
+      this.post(`collection/massupdate`, data, "POST")
         .then((result) => {
           resolve(result.whitelist || []);
         })
