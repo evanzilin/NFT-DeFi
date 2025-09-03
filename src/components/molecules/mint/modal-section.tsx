@@ -34,6 +34,14 @@ export default function ModalSection({
     }
   };
 
+  const handleNavigateToNft = () => {
+    handleModalClose();
+    
+    setTimeout(() => {
+      navigate(`/nft/${stats.nextItemAddress}`);
+    }, 100);
+  };
+
   return (
     <div className="relative">
       <MotionModal isOpen={showWalletConnectionModal}>
@@ -53,9 +61,7 @@ export default function ModalSection({
           index={stats.minted_nfts}
           collectionName={stats.name}
           onClose={handleModalClose}
-          onClick={() => {
-            navigate(`/nft/${stats.nextItemAddress}`);
-          }}
+          onClick={handleNavigateToNft}
         />
       </MotionModal>
       <MotionModal isOpen={showErrorMessage}>
