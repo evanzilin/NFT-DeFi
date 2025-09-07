@@ -1,24 +1,36 @@
 import * as React from "react";
-import { OwnerProvider } from "@/context/OwnerContext";
-import OwnerCollection from "./owner-collection";
-import OwnerEditView from "./owner-edit-view";
-import OwnerNft from "./owner-nft";
+import Header from "@/components/template/dashboard-layout/header";
+import Footer from "@/components/template/dashboard-layout/footer";
+import { useParams, useSearchParams } from "react-router-dom";
+import { backend } from "@/services/backend";
+import { useEffect, useState } from "react";
 import { OwnerData } from "@/types";
-import OwnerReferral from "./owner-referral";
+import { OwnerProvider, useOwner } from "@/context/OwnerContext";
+import OwnerContainer from "./container";
 
-export default function Owner({ ownerData }: { ownerData: OwnerData | null }) {
-  return (
-    <OwnerProvider>
-      <div className="flex flex-col min-h-screen bg-black w-full overflow-x-hidden">
-        <OwnerEditView ownerDatas={ownerData} />
-        <OwnerCollection
-          collectionData={ownerData?.collections || []}
-        />
-        <OwnerNft
-          itemsData={ownerData?.items || []}
-        />
-        <OwnerReferral />
-      </div>
-    </OwnerProvider>
-  )
+export default function Owner() {
+    const { address } = useParams();
+    const [searchParams] = useSearchParams();
+    const { isOwnerView, trigger } = useOwner();
+    const [ownerData, setOwnerData] = useState<OwnerData | null>(null);
+    
+    useEffect(() => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        console.log("Fetching owner data for:", address)
+        const fetchOwnerData = async () => {
+            if (!address) return;
+            const ownerData = await backend.getOwnerData(address, isOwnerView ? "owner" : "user");
+            console.log("Received owner data:", ownerData)
+            setOwnerData(ownerData);
+        };
+        fetchOwnerData();
+    }, [address, searchParams.get('view'), isOwnerView, trigger]); // Refetch when view changes
+    
+    return (
+        <>
+            <Header />
+              <OwnerContainer ownerData={ownerData} />
+            <Footer />
+        </>
+    )
 }
