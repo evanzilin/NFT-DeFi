@@ -269,14 +269,12 @@ const OwnerEditView: React.FC<OwnerEditViewProps> = ({
             <OwnerCollection collectionData={ownerDatas.collections} />
           ) */}
 
-          {isEditView && (
-            <OwnerSections
-              ownerData={ownerData}
-              viewState={viewState}
-              onUpdateInfo={handleUpdateInfo}
-              onUpdateSocial={handleUpdateSocial}
-            />
-          )}
+          <OwnerSections
+            ownerData={ownerData}
+            viewState={viewState}
+            onUpdateInfo={handleUpdateInfo}
+            onUpdateSocial={handleUpdateSocial}
+          />
         </div>
       </div>
     </>
