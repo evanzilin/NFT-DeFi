@@ -39,6 +39,7 @@ export interface OwnerCollectionData {
   owner_id: number;
   price: number;
   saved_at: string;
+  is_hidden_by_owner?: boolean;
 }
 export interface OwnerNftData {
   address: string;

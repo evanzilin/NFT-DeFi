@@ -7,6 +7,8 @@ interface OwnerContextType {
   setIsEditView: (value: boolean) => void;
   isOwnerView: boolean;
   setIsOwnerView: (value: boolean) => void;
+  trigger: number;
+  fireTrigger: () => void;
 }
 
 const OwnerContext = createContext<OwnerContextType | undefined>(undefined);
@@ -14,21 +16,20 @@ const OwnerContext = createContext<OwnerContextType | undefined>(undefined);
 export function OwnerProvider({ children }: { children: ReactNode }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const { address } = useParams();
-  const [isEditView, setIsEditView] = useState(false);
-  const [isOwnerView, setIsOwnerView] = useState(true);
+  const [isEditView, setIsEditViewState] = useState(false);
+  const [isOwnerView, setIsOwnerViewState] = useState(true);
 
-  useEffect(() => {
-    if (address) {
-      const viewFromParams = searchParams.get('view');
-      if (viewFromParams) {
-        setIsOwnerView(viewFromParams === 'owner');
-      }
-    }
-  }, [address, searchParams]);
+  // произвольный триггер
+  const [trigger, setTrigger] = useState(0);
+  const fireTrigger = () => setTrigger((prev) => prev + 1);
 
-  const setIsOwnerViewWithParams = (value: boolean) => {
-    setIsOwnerView(value);
-    
+  const setIsEditView = (value: boolean) => {
+    setIsEditViewState(value);
+  };
+
+  const setIsOwnerView = (value: boolean) => {
+    setIsOwnerViewState(value);
+
     if (address) {
       const newParams = new URLSearchParams(searchParams);
       newParams.set('view', value ? 'owner' : 'user');
@@ -36,13 +37,26 @@ export function OwnerProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  useEffect(() => {
+    if (address) {
+      const viewFromParams = searchParams.get('view');
+      if (viewFromParams) {
+        setIsOwnerViewState(viewFromParams === 'owner');
+      }
+    }
+  }, [address, searchParams]);
+
   return (
-    <OwnerContext.Provider value={{ 
-      isEditView, 
-      setIsEditView, 
-      isOwnerView, 
-      setIsOwnerView: setIsOwnerViewWithParams 
-    }}>
+    <OwnerContext.Provider
+      value={{
+        isEditView,
+        setIsEditView,
+        isOwnerView,
+        setIsOwnerView,
+        trigger,
+        fireTrigger,
+      }}
+    >
       {children}
     </OwnerContext.Provider>
   );

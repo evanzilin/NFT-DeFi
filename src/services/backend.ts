@@ -203,6 +203,7 @@ class BackendService extends BackendConnect {
     address: string,
     view: "owner" | "user" = "user"
   ): Promise<OwnerData | null> {
+    console.log("Owner data called for:", address, view)
     return new Promise((resolve) => {
       this.get(`owner/${address}/${view}`)
         .then((result) => {

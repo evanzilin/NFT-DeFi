@@ -20,6 +20,8 @@ import { useTonConnect } from "@/hooks/useTonConnect";
 export default abstract class BackendConnect {
   private headers: Record<string, string> = {};
 
+  
+
   constructor(headers: Record<string, string>) {
     this.headers = headers;
   }
@@ -29,6 +31,14 @@ export default abstract class BackendConnect {
     params?: Record<string, string | number | boolean | number[]>
   ): Promise<any> {
     let endpoint = `${BACKEND_URL}${path}`;
+      const token = LSService.getTonAuthToken();
+      if (token) {
+        this.setAccessToken(token);
+      }
+      const headers: HeadersInit = {
+        ...this.headers,
+        Accept: "application/json",
+      };
     // attaching params
     if (params) {
       const queryParams = new URLSearchParams();
@@ -53,6 +63,7 @@ export default abstract class BackendConnect {
       try {
         const res = await fetch(endpoint, {
           method: "GET",
+          headers
         });
         const json: any = await res.json();
         resolve(json);
@@ -71,7 +82,12 @@ export default abstract class BackendConnect {
     try {
       const endpoint = `${BACKEND_URL}${path}`;
       // const { recreatePayloadFunction } = useTonConnect();
+      const token = LSService.getTonAuthToken();
+      if (token) {
+        this.setAccessToken(token);
+      }
       const headers: HeadersInit = {
+        ...this.headers,
         Accept: "application/json",
       };
 
@@ -79,16 +95,7 @@ export default abstract class BackendConnect {
       if (!(body instanceof FormData)) {
         headers["Content-Type"] = "application/json";
       }
-      const token = LSService.getTonAuthToken();
-      /* if (!token && path.indexOf("payloadtoken") === -1) {
-          try {
-            console.log("Case no token")
-            await recreatePayloadFunction(); // Get new auth token from wallet
-            token = LSService.getTonAuthToken();
-          } catch (e) {
-            console.error(e);
-          }
-      } */
+
       const bodyToSend =
         body instanceof FormData
           ? (() => {
@@ -120,5 +127,6 @@ export default abstract class BackendConnect {
 
   protected setAccessToken(accessToken: string) {
     this.headers.Authorization = `${accessToken}`;
+    this.headers["x-auth-token"] = accessToken;
   }
 }
