@@ -32,6 +32,8 @@
     --primary-red: #FF0000;
     --primary-green: #00FF44;
     --primary-orange: #FE9400;
+    --primary-yellow: #FFD900;
+    --primary-purple: #815EFF;
   }
   
   @media (prefers-color-scheme: dark) {

@@ -1,18 +1,26 @@
 import * as React from "react";
 import Direction from "@/components/atomics/direction";
-import { MenuType } from "@/types/leader-board";
+import { MenuType, LeaderboardMetric } from "@/types/leader-board";
 
 interface LeaderBoardMenuProps {
     selectedMenu: MenuType;
     onMenuChange: (menu: MenuType) => void;
+    metric: LeaderboardMetric;
+    onMetricChange: (metric: LeaderboardMetric) => void;
 }
 
-export default function LeaderBoardMenu({ selectedMenu, onMenuChange }: LeaderBoardMenuProps) {
+export default function LeaderBoardMenu({ selectedMenu, onMenuChange, metric, onMetricChange }: LeaderBoardMenuProps) {
     const menuItems: { id: MenuType; label: string[] }[] = [
         { id: 'users', label: ['USERS'] },
         { id: 'collections', label: ['COLLECTIONS'] },
         { id: 'nft', label: ['NFT'] },
     ];
+
+    const subTabs: Record<MenuType, LeaderboardMetric[]> = {
+        users: ["all_stars", "volume", "level"],
+        collections: ["all_stars", "volume"],
+        nft: [], 
+      };
 
     return (
         <div className="flex flex-col justify-center items-center">
@@ -40,6 +48,20 @@ export default function LeaderBoardMenu({ selectedMenu, onMenuChange }: LeaderBo
                     </div>
                 ))}
             </div>
+
+
+            <div className="flex gap-1 mt-4 mb-8 min-h-[32px] text-base]">
+                {subTabs[selectedMenu].map((m) => (
+                    <button
+                        key={m}
+                        className={`px-3 py-1 min-w-[120px] ${metric === m ? "bg-primary-blue" : "bg-primary-gray"}`}
+                        onClick={() => onMetricChange(m)}
+                    >
+                    {m.replace("_", " ").toUpperCase()}
+                    </button>
+             ))}
+            </div>
+
         </div>
     );
 }

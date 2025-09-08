@@ -21,6 +21,8 @@ module.exports = {
           'primary-red': 'var(--primary-red)',
           'primary-green': 'var(--primary-green)',
           'primary-orange': 'var(--primary-orange)',
+          'primary-yellow': 'var(--primary-yellow)',
+          'primary-purple': 'var(--primary-purple)',
         },
       },
       screens: {

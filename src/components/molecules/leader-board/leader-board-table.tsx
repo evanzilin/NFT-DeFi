@@ -1,17 +1,19 @@
 import * as React from "react";
-import { LeaderboardItemType } from "@/types/leader-board";
+import { LeaderboardItemType, LeaderboardMetric } from "@/types/leader-board";
 import { MenuType } from "@/types/leader-board";
 import LeaderBoardTop from "@/components/molecules/leader-board/leader-board-top";
 import LeaderBoardItem from "@/components/molecules/leader-board/leader-board-item";
+import MyLeaderBoardItem from "@/components/molecules/leader-board/my-leader-board-item";
 import { useNavigate } from "react-router-dom";
-
 
 interface LeaderBoardTableProps {
     data: LeaderboardItemType[];
+    myData: LeaderboardItemType;
     selectedMenu: MenuType;
+    metric: LeaderboardMetric;
 }
 
-export default function LeaderBoardTable({ data, selectedMenu }: LeaderBoardTableProps) {
+export default function LeaderBoardTable({ data, myData, selectedMenu, metric }: LeaderBoardTableProps) {
     const navigate = useNavigate();
     const [imgUrl, setImgUrl] = React.useState('/assets/sales_volume.png');
 
@@ -49,6 +51,7 @@ export default function LeaderBoardTable({ data, selectedMenu }: LeaderBoardTabl
                 name={data[0].name}
                 rank={data[0].rank.toString()}
                 value={formatValue(data[0].value)}
+                metric={metric}
                 onClick={() => navigate(`/owner/${data[0].address}`)}
             />
             <div className="flex justify-center gap-[20px] pt-[26px]">
@@ -60,6 +63,7 @@ export default function LeaderBoardTable({ data, selectedMenu }: LeaderBoardTabl
                     rank={data[1].rank.toString()}
                     value={formatValue(data[1].value)}
                     selectedMenu={selectedMenu}
+                    metric={metric}
                     onClick={() => navigate(`/owner/${data[1].address}`)}
                 />
                 <LeaderBoardTop
@@ -70,23 +74,35 @@ export default function LeaderBoardTable({ data, selectedMenu }: LeaderBoardTabl
                     rank={data[2].rank.toString()}
                     value={formatValue(data[2].value)}
                     selectedMenu={selectedMenu}
+                    metric={metric}
                     onClick={() => navigate(`/owner/${data[2].address}`)}
                 />
             </div>
             <div className="pt-[20px]">
-                {data.slice(3).map((item) => (
-                    <LeaderBoardItem
-                        key={item.rank}
-                        rank={item.rank}
-                        name={item.name}
-                        value={item.value}
-                        address={item.address}
-                        avatar={item.avatar}
-                        selectedMenu={selectedMenu}
-                        onClick={() => navigate(`/owner/${item.address}`)}
-                    />
-                ))}
+                <MyLeaderBoardItem
+                    rank={myData.rank}
+                    name={myData.name}
+                    value={myData.value}
+                    address={myData.address}
+                    avatar={myData.avatar}
+                    selectedMenu={selectedMenu}
+                    metric={metric}
+                    onClick={() => navigate(`/owner/${myData.address}`)}
+                />
             </div>
+            {data.slice(3).map((item) => (
+                <LeaderBoardItem
+                    key={item.rank}
+                    rank={item.rank}
+                    name={item.name}
+                    value={item.value}
+                    address={item.address}
+                    avatar={item.avatar}
+                    selectedMenu={selectedMenu}
+                    metric={metric}
+                    onClick={() => navigate(`/owner/${item.address}`)}
+                />
+            ))}
         </div>
     );
 }
