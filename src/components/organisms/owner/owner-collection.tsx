@@ -25,9 +25,11 @@ export default function OwnerCollection({
   const { isEditView, isOwnerView, fireTrigger } = useOwner();
   const { walletAddress } = useWallet();
   const { address } = useParams();
+  const [displayCollectionData, setDisplayCollectionData] = useState<OwnerCollectionData[]>(collectionData)
 
   useEffect(() => {
     setDisplayCount(Math.min(limit_count, collectionData.length));
+    setDisplayCollectionData(collectionData);
   }, [collectionData]);
 
   useEffect(() => {
@@ -62,7 +64,13 @@ export default function OwnerCollection({
       })
       .then((res) => {
         console.log("Response:", res);
-        res.success && fireTrigger();
+        setDisplayCollectionData(state => state.map(item => {
+          if (item.address === collection) {
+            return {...item, is_hidden_by_owner: !item.is_hidden_by_owner}
+          }
+          return item
+        }))
+        // res.success && fireTrigger();
       })
       .catch(console.error);
   };
@@ -95,7 +103,7 @@ export default function OwnerCollection({
         }`}
       >
         <div className="grid grid-cols-2 gap-[10px] transition-all duration-500 ease-in-out">
-          {collectionData?.slice(0, displayCount).map((item, index) => (
+          {displayCollectionData?.slice(0, displayCount).map((item, index) => (
             <CollectionCard
               key={index}
               className={`w-full flex-shrink-0 transition-all duration-300 ease-in-out hover:cursor-pointer ${
