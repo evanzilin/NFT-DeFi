@@ -829,7 +829,7 @@ class BackendService extends BackendConnect {
   public async hideCollectionByOwner(
     data: HideCollectionRequestData
   ): Promise<{ success: boolean; error?: string }> {
-    return this.post("/user/hidecollection", { ...data }, "POST");
+    return this.post("user/hidecollection", { ...data }, "POST");
   }
   // returning pure image
   public async getSelectedSkinNftFile(
