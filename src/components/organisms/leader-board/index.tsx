@@ -6,7 +6,7 @@ import { MenuType } from "@/types/leader-board";
 import { leaderboardData } from "@/types/leader-board";
 
 export default function LeaderBoard() {
-    const [selectedMenu, setSelectedMenu] = useState<MenuType>('sales volume');
+    const [selectedMenu, setSelectedMenu] = useState<MenuType>('users');
 
     const handleMenuChange = (menu: MenuType) => {
         setSelectedMenu(menu);
@@ -14,7 +14,10 @@ export default function LeaderBoard() {
 
     return (
         <div>
-            <LeaderBoardMenu selectedMenu={selectedMenu} onMenuChange={handleMenuChange}/>
+            <LeaderBoardMenu 
+                selectedMenu={selectedMenu} 
+                onMenuChange={handleMenuChange}
+            />
             <LeaderBoardTable 
                 data={leaderboardData[selectedMenu]} 
                 selectedMenu={selectedMenu}

@@ -22,7 +22,7 @@ export default function LeaderBoardTop({ className, bgColor, image, name, rank, 
             <img src={image} alt={name} className="w-[146px] h-[147px] rounded-full object-cover" />
             <div className="flex flex-col items-center text-[20px] pt-[10px]">
                 <span className="text-[18px]">{name}</span>
-                <span className="text-[18px] --blue">{value} {selectedMenu === 'sales quantity' ? 'NFTS' : 'TON'}</span>
+                <span className="text-[18px] --blue">{value} {selectedMenu === 'nft' ? 'NFTS' : 'TON'}</span>
                 <span className="text-[18px]">{rank} PLACE</span>
             </div>
         </div>

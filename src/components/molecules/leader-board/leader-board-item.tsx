@@ -17,7 +17,7 @@ export default function LeaderBoardItem({ rank, name, value, address, avatar, se
     const [isHovered, setIsHovered] = useState(false);
 
     const formatValue = (value: number): string => {
-        if (selectedMenu === 'sales quantity') {
+        if (selectedMenu === 'nft') {
             return value.toString();
         }
         return value.toFixed(2);
@@ -56,7 +56,7 @@ export default function LeaderBoardItem({ rank, name, value, address, avatar, se
                     {formatValue(value)}
                 </span>
                 <span>
-                    {selectedMenu === 'sales quantity' ? 'NFTs' : 'TON'}
+                    {selectedMenu === 'nft' ? 'NFTs' : 'TON'}
                 </span>
             </div>
         </div>

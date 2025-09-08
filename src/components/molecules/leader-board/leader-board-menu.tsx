@@ -9,9 +9,9 @@ interface LeaderBoardMenuProps {
 
 export default function LeaderBoardMenu({ selectedMenu, onMenuChange }: LeaderBoardMenuProps) {
     const menuItems: { id: MenuType; label: string[] }[] = [
-        { id: 'sales volume', label: ['SALES', 'VOLUME'] },
-        { id: 'sales quantity', label: ['SALES', 'QUANTITY'] },
-        { id: 'refs.volume', label: ['REFS.', 'VOLUME'] },
+        { id: 'users', label: ['USERS'] },
+        { id: 'collections', label: ['COLLECTIONS'] },
+        { id: 'nft', label: ['NFT'] },
     ];
 
     return (

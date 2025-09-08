@@ -16,18 +16,18 @@ export default function LeaderBoardTable({ data, selectedMenu }: LeaderBoardTabl
     const [imgUrl, setImgUrl] = React.useState('/assets/sales_volume.png');
 
     const formatValue = (value: number): string => {
-        if (selectedMenu === 'sales quantity') {
+        if (selectedMenu === 'nft') {
             return value.toString();
         }
         return value.toFixed(2);
     };
 
     React.useEffect(() => {
-        if (selectedMenu === 'sales volume') {
+        if (selectedMenu === 'users') {
             setImgUrl('/assets/sales_volume.png');
-        } else if (selectedMenu === 'sales quantity') {
+        } else if (selectedMenu === 'collections') {
             setImgUrl('/assets/sales_quantity.png');
-        } else if (selectedMenu === 'refs.volume') {
+        } else if (selectedMenu === 'nft') {
             setImgUrl('/assets/refs_volume.gif');
         }
     }, [selectedMenu]);
