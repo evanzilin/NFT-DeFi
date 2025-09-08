@@ -122,7 +122,11 @@ export default function CollectionCard({
       </div>
       {isEditView && (
         <div className="absolute top-0 right-0 bg-black p-2">
-          <ShowIcon className="w-[28px] h-[22px]" onClick={() => {}} />
+          {is_hidden ? (
+            <HideIcon className="w-[28px] h-[22px]" onClick={() => {}} />
+          ) : (
+            <ShowIcon className="w-[28px] h-[22px]" onClick={() => {}} />
+          )}
         </div>
       )}
       {hasMintTimeLimit && (
