@@ -18,6 +18,7 @@ import { ownerEditUtils } from "@/utils/owner-edit";
 import { OWNER_EDIT_CONSTANTS } from "@/constants/owner-edit";
 import { backend } from "@/services/backend";
 import OwnerCollection from "./owner-collection";
+import { useOwner } from "@/context/OwnerContext";
 
 const OwnerEditView: React.FC<OwnerEditViewProps> = ({
   className,
@@ -26,9 +27,8 @@ const OwnerEditView: React.FC<OwnerEditViewProps> = ({
   const { address } = useParams<{ address: string }>();
   const { walletAddress } = useWallet();
   const { validateBeforeSave } = useOwnerValidation();
+  const { isEditView } = useOwner();
   const { isSaving, saveOwnerData } = useOwnerSave();
-
-  console.log("Collections to display:", ownerDatas?.collections);
 
   const {
     ownerData,
@@ -265,16 +265,18 @@ const OwnerEditView: React.FC<OwnerEditViewProps> = ({
             onUpdateStats={handleUpdateStats}
           />
 
-          {ownerDatas?.collections && (
+          {/* ownerDatas?.collections && (
             <OwnerCollection collectionData={ownerDatas.collections} />
-          )}
+          ) */}
 
-          <OwnerSections
-            ownerData={ownerData}
-            viewState={viewState}
-            onUpdateInfo={handleUpdateInfo}
-            onUpdateSocial={handleUpdateSocial}
-          />
+          {isEditView && (
+            <OwnerSections
+              ownerData={ownerData}
+              viewState={viewState}
+              onUpdateInfo={handleUpdateInfo}
+              onUpdateSocial={handleUpdateSocial}
+            />
+          )}
         </div>
       </div>
     </>

@@ -40,8 +40,6 @@ export default function CollectionCard({
   const [isTimeExpired, setIsTimeExpired] = useState(false);
   const [hasMintTimeLimit, setHasMintTimeLimit] = useState(false);
 
-  console.log("New params:", is_hidden, is_owner_edit);
-
   useEffect(() => {
     if (data_url) {
       fetchData(data_url).then((data) => {
