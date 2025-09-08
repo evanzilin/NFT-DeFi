@@ -30,8 +30,6 @@ const OwnerEditView: React.FC<OwnerEditViewProps> = ({
   const { isEditView } = useOwner();
   const { isSaving, saveOwnerData } = useOwnerSave();
 
-  console.log("Collections to display:", ownerDatas?.collections);
-
   const {
     ownerData,
     setOwnerData,
