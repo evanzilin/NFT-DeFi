@@ -13,8 +13,6 @@ const dotenvResult = dotenv.config();
 
 const dotenvParsed = dotenvResult.parsed || {};
 
-console.log('Loaded .env:', dotenvParsed); 
-
 const envKeys = Object.fromEntries(
   Object.entries(dotenvResult).map(([key, value]) => [
     `process.env.${key}`,

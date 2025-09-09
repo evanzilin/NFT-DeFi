@@ -24,11 +24,9 @@ const MintCollectionBtn = (props: {data: MintCollectionData}) => {
     const masterContract = useMasterContract()
 
     const mintAction = async () => {
-        console.log("Mint called #3");
         Pending(true);
         const collectionData = await masterContract.newCollectionData();
         await sleep(1101);
-        console.log("Sleep passed")
         if (!collectionData.address) {
           alert("Collection data not found!");
           Pending(false);

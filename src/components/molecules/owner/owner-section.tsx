@@ -20,7 +20,7 @@ const OwnerSections: React.FC<OwnerSectionsProps> = ({
   onUpdateSocial
 }) => {
   const hasSocials = ownerEditUtils.hasSocialLinks(ownerData.socials);
-
+  console.log("Social section exists")
   return (
     <>
       <CollapsibleCard
