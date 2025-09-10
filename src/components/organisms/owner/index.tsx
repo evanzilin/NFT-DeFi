@@ -13,16 +13,12 @@ export default function Owner() {
     const [searchParams] = useSearchParams();
     const { isEditView, isOwnerView, trigger } = useOwner();
     const [ownerData, setOwnerData] = useState<OwnerData | null>(null);
-
-    console.log("Is edit:", isEditView);
     
     useEffect(() => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
-        console.log("Fetching owner data for:", address)
         const fetchOwnerData = async () => {
             if (!address) return;
             const ownerData = await backend.getOwnerData(address, isEditView ? "owner" : "user");
-            console.log("Received owner data:", ownerData)
             setOwnerData(ownerData);
         };
         fetchOwnerData();
