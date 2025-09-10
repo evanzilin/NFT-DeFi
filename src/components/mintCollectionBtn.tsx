@@ -37,7 +37,7 @@ const MintCollectionBtn = (props: {data: MintCollectionData}) => {
           Pending(false);
           return;
         }
-        console.log("Percent:", props.data.royaltyPercent);
+        // console.log("Percent:", props.data.royaltyPercent);
         if (!props.data.royaltyPercent) {
           throw Error("No royalty percent setup")
         }
