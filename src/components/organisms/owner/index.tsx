@@ -11,20 +11,22 @@ import OwnerContainer from "./container";
 export default function Owner() {
     const { address } = useParams();
     const [searchParams] = useSearchParams();
-    const { isOwnerView, trigger } = useOwner();
+    const { isEditView, isOwnerView, trigger } = useOwner();
     const [ownerData, setOwnerData] = useState<OwnerData | null>(null);
+
+    console.log("Is edit:", isEditView);
     
     useEffect(() => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
         console.log("Fetching owner data for:", address)
         const fetchOwnerData = async () => {
             if (!address) return;
-            const ownerData = await backend.getOwnerData(address, isOwnerView ? "owner" : "user");
+            const ownerData = await backend.getOwnerData(address, isEditView ? "owner" : "user");
             console.log("Received owner data:", ownerData)
             setOwnerData(ownerData);
         };
         fetchOwnerData();
-    }, [address, searchParams.get('view'), isOwnerView, trigger]); // Refetch when view changes
+    }, [address, searchParams.get('view'), isEditView, trigger]); // Refetch when view changes
     
     return (
         <>

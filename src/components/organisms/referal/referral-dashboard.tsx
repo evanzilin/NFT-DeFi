@@ -33,7 +33,7 @@ interface ReferralDashboardProps {
     const displayReferralCount = referralData?.referral_count || 0;
     const displayReferralCollections = referralData?.referral_collection_count || 0;
     const displayReferralNftMinted = referralData?.referral_item_count || 0; 
-    const displayTotalEarned = Math.round(referralData?.total_income || 0 * 100 / 1e9) / 100;
+    const displayTotalEarned = Math.round(((referralData?.total_income || 0) / 1e9) * 100) / 100;
     const displayReferralPercent = referralData?.referral_percent || 5;
 
     const handleShowHelp = (helpType: HelpType) => {
