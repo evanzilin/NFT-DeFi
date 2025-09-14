@@ -19,6 +19,7 @@ export default function LeaderBoard() {
 
     return (
         <div>
+            <h1 className="text-[44px]">LEADERBOARD</h1>
             <LeaderBoardMenu 
                 selectedMenu={selectedMenu} 
                 onMenuChange={handleMenuChange}

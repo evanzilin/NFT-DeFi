@@ -3,7 +3,7 @@ import { LeaderboardItemType, LeaderboardMetric } from "@/types/leader-board";
 import { MenuType } from "@/types/leader-board";
 import LeaderBoardTop from "@/components/molecules/leader-board/leader-board-top";
 import LeaderBoardItem from "@/components/molecules/leader-board/leader-board-item";
-import MyLeaderBoardItem from "@/components/molecules/leader-board/my-leader-board-item";
+import MyLeaderBoardItem from "@/components/molecules/leader-board/owner-leader-board-item";
 import { useNavigate } from "react-router-dom";
 
 interface LeaderBoardTableProps {
@@ -87,7 +87,6 @@ export default function LeaderBoardTable({ data, myData, selectedMenu, metric }:
                     avatar={myData.avatar}
                     selectedMenu={selectedMenu}
                     metric={metric}
-                    onClick={() => navigate(`/owner/${myData.address}`)}
                 />
             </div>
             {data.slice(3).map((item) => (

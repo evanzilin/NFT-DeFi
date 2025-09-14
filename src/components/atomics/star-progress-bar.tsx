@@ -1,13 +1,16 @@
-import React, { useRef, useState } from 'react';
-import Star from './star';
+import React, { useRef, useState } from "react";
+import Star from "./star";
 
 interface StarProgressBarProps {
-    progress: number;
-    setProgress: (progress: number) => void;
+  progress: number;
+  setProgress: (progress: number) => void;
 }
 
-const StarProgressBar: React.FC<StarProgressBarProps> = ({ progress, setProgress }) => {
-  const barRef = useRef<HTMLDivElement | null>(null); 
+const StarProgressBar: React.FC<StarProgressBarProps> = ({
+  progress,
+  setProgress,
+}) => {
+  const barRef = useRef<HTMLDivElement | null>(null);
   const updateProgressFromPosition = (clientX: number) => {
     if (!barRef.current) return;
     const rect = barRef.current.getBoundingClientRect();
@@ -26,12 +29,12 @@ const StarProgressBar: React.FC<StarProgressBarProps> = ({ progress, setProgress
     };
 
     const handleMouseUp = () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseup', handleMouseUp);
+      window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("mouseup", handleMouseUp);
     };
 
-    window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('mouseup', handleMouseUp);
+    window.addEventListener("mousemove", handleMouseMove);
+    window.addEventListener("mouseup", handleMouseUp);
   };
 
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -43,12 +46,12 @@ const StarProgressBar: React.FC<StarProgressBarProps> = ({ progress, setProgress
     };
 
     const handleTouchEnd = () => {
-      window.removeEventListener('touchmove', handleTouchMove);
-      window.removeEventListener('touchend', handleTouchEnd);
+      window.removeEventListener("touchmove", handleTouchMove);
+      window.removeEventListener("touchend", handleTouchEnd);
     };
 
-    window.addEventListener('touchmove', handleTouchMove);
-    window.addEventListener('touchend', handleTouchEnd);
+    window.addEventListener("touchmove", handleTouchMove);
+    window.addEventListener("touchend", handleTouchEnd);
   };
 
   return (
@@ -62,9 +65,9 @@ const StarProgressBar: React.FC<StarProgressBarProps> = ({ progress, setProgress
         className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 z-20 cursor-pointer select-none touch-none"
         onMouseDown={handleMouseDown}
         onTouchStart={handleTouchStart}
-        style={{ 
+        style={{
           left: `calc(${progress}% + 16px)`,
-          touchAction: 'none'
+          touchAction: "none",
         }}
       >
         <Star className="w-8 h-8" />
