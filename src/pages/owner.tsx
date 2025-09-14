@@ -6,27 +6,13 @@ import { useParams, useSearchParams } from "react-router-dom";
 import { backend } from "@/services/backend";
 import { useEffect, useState } from "react";
 import { OwnerData } from "@/types";
+import { OwnerProvider, useOwner } from "@/context/OwnerContext";
 
 export default function OwnerPage() {
-    const { address } = useParams();
-    const [searchParams] = useSearchParams();
-    const [ownerData, setOwnerData] = useState<OwnerData | null>(null);
-    
-    useEffect(() => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        const fetchOwnerData = async () => {
-            if (!address) return;
-            const ownerData = await backend.getOwnerData(address);
-            setOwnerData(ownerData);
-        };
-        fetchOwnerData();
-    }, [address, searchParams.get('view')]); // Refetch when view changes
     
     return (
-        <>
-            <Header />
-              <Owner ownerData={ownerData} />
-            <Footer />
-        </>
+        <OwnerProvider>
+              <Owner />
+        </OwnerProvider>
     )
 }

@@ -1,30 +1,33 @@
-import React from 'react';
-import { useParams } from 'react-router-dom';
-import { useWallet } from '@/context/WalletContext';
-import { enqueueSnackbar } from 'notistack';
-import OwnerView from '@/components/atomics/owner-view';
-import EditView from '@/components/atomics/edit-view';
-import LoadingStatus from '@/components/atomics/loading-status';
-import OwnerHeader from '@/components/molecules/owner/owner-header';
-import OwnerStatsComponent from '@/components/molecules/owner/owner-stats';
-import OwnerSections from '@/components/molecules/owner/owner-section';
-import OwnerModals from '@/components/molecules/owner/owner-modal';
-import { OwnerEditViewProps } from '@/types/owner-edit';
-import { useOwnerData } from '@/hooks/useOwnerData';
-import { useOwnerEditView } from '@/hooks/useOwnerEditView';
-import { useOwnerValidation } from '@/hooks/useOwnerValidation';
-import { useOwnerSave } from '@/hooks/useOwnerSave';
-import { ownerEditUtils } from '@/utils/owner-edit';
-import { OWNER_EDIT_CONSTANTS } from '@/constants/owner-edit';
-import { backend } from '@/services/backend';
+import React from "react";
+import { useParams } from "react-router-dom";
+import { useWallet } from "@/context/WalletContext";
+import { enqueueSnackbar } from "notistack";
+import OwnerView from "@/components/atomics/owner-view";
+import EditView from "@/components/atomics/edit-view";
+import LoadingStatus from "@/components/atomics/loading-status";
+import OwnerHeader from "@/components/molecules/owner/owner-header";
+import OwnerStatsComponent from "@/components/molecules/owner/owner-stats";
+import OwnerSections from "@/components/molecules/owner/owner-section";
+import OwnerModals from "@/components/molecules/owner/owner-modal";
+import { OwnerEditViewProps } from "@/types/owner-edit";
+import { useOwnerData } from "@/hooks/useOwnerData";
+import { useOwnerEditView } from "@/hooks/useOwnerEditView";
+import { useOwnerValidation } from "@/hooks/useOwnerValidation";
+import { useOwnerSave } from "@/hooks/useOwnerSave";
+import { ownerEditUtils } from "@/utils/owner-edit";
+import { OWNER_EDIT_CONSTANTS } from "@/constants/owner-edit";
+import { backend } from "@/services/backend";
+import OwnerCollection from "./owner-collection";
+import { useOwner } from "@/context/OwnerContext";
 
-const OwnerEditView: React.FC<OwnerEditViewProps> = ({ 
-  className, 
-  ownerDatas 
+const OwnerEditView: React.FC<OwnerEditViewProps> = ({
+  className,
+  ownerDatas,
 }) => {
   const { address } = useParams<{ address: string }>();
   const { walletAddress } = useWallet();
   const { validateBeforeSave } = useOwnerValidation();
+  const { isEditView } = useOwner();
   const { isSaving, saveOwnerData } = useOwnerSave();
 
   const {
@@ -35,7 +38,7 @@ const OwnerEditView: React.FC<OwnerEditViewProps> = ({
     isLoading,
     error,
     stats,
-    hasChanges
+    hasChanges,
   } = useOwnerData(address || undefined, ownerDatas);
 
   const {
@@ -48,40 +51,52 @@ const OwnerEditView: React.FC<OwnerEditViewProps> = ({
     openModal,
     closeModal,
     updateFile,
-    resetFiles
+    resetFiles,
   } = useOwnerEditView(walletAddress, address || undefined);
 
   const handleUpdateOwnerData = (data: Partial<typeof ownerData>) => {
-    setOwnerData(prev => ({ ...prev, ...data }));
+    setOwnerData((prev) => ({ ...prev, ...data }));
   };
 
-  const handleUpdateAvatar = (file: File, nftNumber: string | null, index?: number) => {
+  const handleUpdateAvatar = (
+    file: File,
+    nftNumber: string | null,
+    index?: number
+  ) => {
     if (file) {
-      updateFile('avatar', file, nftNumber, index);
+      updateFile("avatar", file, nftNumber, index);
       console.log(nftNumber, "nftNumber", index, "index");
-      setOwnerData(prev => ({
+      setOwnerData((prev) => ({
         ...prev,
         avatar: ownerEditUtils.createFilePreviewUrl(file),
-        extendInfo: prev.extendInfo ? {
-          ...prev.extendInfo,
-          avatar_index_in: index ?? null,
-        } : null
+        extendInfo: prev.extendInfo
+          ? {
+              ...prev.extendInfo,
+              avatar_index_in: index ?? null,
+            }
+          : null,
       }));
     }
   };
 
-  const handleUpdateBackground = (file: File, nftNumber: string | null, index?: number) => {
+  const handleUpdateBackground = (
+    file: File,
+    nftNumber: string | null,
+    index?: number
+  ) => {
     if (file) {
-      updateFile('background', file, nftNumber, index);
+      updateFile("background", file, nftNumber, index);
       console.log(nftNumber, "nftNumber", index, "index");
-      setOwnerData(prev => ({
+      setOwnerData((prev) => ({
         ...prev,
         background: ownerEditUtils.createFilePreviewUrl(file),
         backgroundIndex: index,
-        extendInfo: prev.extendInfo ? {
-          ...prev.extendInfo,
-          background_index_in: index ?? null,
-        } : null
+        extendInfo: prev.extendInfo
+          ? {
+              ...prev.extendInfo,
+              background_index_in: index ?? null,
+            }
+          : null,
       }));
     }
   };
@@ -89,45 +104,47 @@ const OwnerEditView: React.FC<OwnerEditViewProps> = ({
   const handleRemoveAvatar = () => {
     const nftAvatar = ownerData.extendInfo?.avatar_address;
     if (nftAvatar) {
-      backend.deSelectUserSkin("avatar")
+      backend.deSelectUserSkin("avatar");
     } else {
-      updateFile('avatar', null, null);
+      updateFile("avatar", null, null);
     }
-    setOwnerData(prev => ({
+    setOwnerData((prev) => ({
       ...prev,
       avatar: OWNER_EDIT_CONSTANTS.DEFAULT_AVATAR,
       avatarId: -1,
-      extendInfo: prev.extendInfo ? {
-        ...prev.extendInfo,
-        avatar_index_in: null,
-      } : null
+      extendInfo: prev.extendInfo
+        ? {
+            ...prev.extendInfo,
+            avatar_index_in: null,
+          }
+        : null,
     }));
   };
 
   const handleUpdateInfo = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    setOwnerData(prev => ({
+    setOwnerData((prev) => ({
       ...prev,
-      info: e.target.value
+      info: e.target.value,
     }));
   };
 
   const handleUpdateStats = (index: number) => {
-    setOwnerData(prev => ({
+    setOwnerData((prev) => ({
       ...prev,
-      stats: ownerEditUtils.updateStatVisibility(prev.stats, index)
+      stats: ownerEditUtils.updateStatVisibility(prev.stats, index),
     }));
   };
 
   const handleUpdateSocial = (index: number, value: string) => {
-    setOwnerData(prev => ({
+    setOwnerData((prev) => ({
       ...prev,
-      socials: ownerEditUtils.updateSocialLink(prev.socials, index, value)
+      socials: ownerEditUtils.updateSocialLink(prev.socials, index, value),
     }));
   };
 
   const handleSave = async () => {
     if (!address) {
-      enqueueSnackbar('Invalid address', { variant: 'error' });
+      enqueueSnackbar("Invalid address", { variant: "error" });
       return;
     }
 
@@ -149,13 +166,13 @@ const OwnerEditView: React.FC<OwnerEditViewProps> = ({
         resetFiles();
       } else {
         setOwnerData(originalOwnerData);
-        result.errors.forEach(error => {
-          enqueueSnackbar(error, { variant: 'error' });
+        result.errors.forEach((error) => {
+          enqueueSnackbar(error, { variant: "error" });
         });
       }
     } catch (error) {
-      console.error('Error saving owner data:', error);
-      enqueueSnackbar('Unexpected error occurred', { variant: 'error' });
+      console.error("Error saving owner data:", error);
+      enqueueSnackbar("Unexpected error occurred", { variant: "error" });
       setOwnerData(originalOwnerData);
     }
   };
@@ -169,7 +186,7 @@ const OwnerEditView: React.FC<OwnerEditViewProps> = ({
   if (isLoading) {
     return (
       <div className="flex flex-col h-screen">
-        <LoadingStatus status="loading" text={['Loading...']} />
+        <LoadingStatus status="loading" text={["Loading..."]} />
       </div>
     );
   }
@@ -203,12 +220,12 @@ const OwnerEditView: React.FC<OwnerEditViewProps> = ({
         address={address!}
         onUpdateAvatar={handleUpdateAvatar}
         onUpdateBackground={handleUpdateBackground}
-        onCloseAvatarModal={() => closeModal('showAvatarModal')}
-        onCloseBackgroundModal={() => closeModal('showBackgroundModal')}
-        onCloseReportModal={() => closeModal('showReportModal')}
+        onCloseAvatarModal={() => closeModal("showAvatarModal")}
+        onCloseBackgroundModal={() => closeModal("showBackgroundModal")}
+        onCloseReportModal={() => closeModal("showReportModal")}
       />
 
-      <div className={`w-full relative ${className || ''}`}>
+      <div className={`w-full relative ${className || ""}`}>
         {!viewState.isEditView && viewState.showOwnerView && (
           <OwnerView
             isOwnerView={viewState.isOwnerView}
@@ -235,9 +252,9 @@ const OwnerEditView: React.FC<OwnerEditViewProps> = ({
           onUpdateAvatar={handleUpdateAvatar}
           onRemoveAvatar={handleRemoveAvatar}
           onShowEdit={showEdit}
-          onShowBackgroundModal={() => openModal('showBackgroundModal')}
-          onShowAvatarModal={() => openModal('showAvatarModal')}
-          onShowReportModal={() => openModal('showReportModal')}
+          onShowBackgroundModal={() => openModal("showBackgroundModal")}
+          onShowAvatarModal={() => openModal("showAvatarModal")}
+          onShowReportModal={() => openModal("showReportModal")}
         />
 
         <div className="px-[30px] pt-[193px]">
@@ -247,6 +264,10 @@ const OwnerEditView: React.FC<OwnerEditViewProps> = ({
             stats={stats}
             onUpdateStats={handleUpdateStats}
           />
+
+          {/* ownerDatas?.collections && (
+            <OwnerCollection collectionData={ownerDatas.collections} />
+          ) */}
 
           <OwnerSections
             ownerData={ownerData}

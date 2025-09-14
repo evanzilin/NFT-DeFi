@@ -49,7 +49,6 @@ const App = () => {
     }
 
     /* const clearSessionStorage = () => {
-      console.log("Visibility cleared")
       sessionStorage.removeItem(sesionStorageVisitKey);
       sessionStorage.removeItem("historyStack");
     };
@@ -79,7 +78,7 @@ const App = () => {
     // console.log("Start param:", startParam, isVisited);
     if (startParam && !isVisited) {
       const urlPath = getUrlFromMiniAppParam(startParam);
-      console.log("Path:", urlPath);
+      // console.log("Path:", urlPath);
       const path = `/${getUrlFromMiniAppParam(startParam)}`;
       const currentPath = `${document.location.pathname}${document.location.search}`;
       if (path !== currentPath) {
@@ -92,7 +91,6 @@ const App = () => {
         });
       }
       sessionStorage.setItem(sesionStorageVisitKey, "1");
-      console.log("Visited is set up");
     }
 
     sendGtag("visit_page", {

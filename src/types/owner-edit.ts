@@ -1,4 +1,5 @@
 import { ProfileExtendedInfo } from "@/services/backend";
+import { OwnerCollectionData } from "./collection";
 
 export interface OwnerSocial {
     name: string;
@@ -46,6 +47,7 @@ export interface OwnerSocial {
   export interface OwnerEditViewProps {
     className?: string;
     ownerDatas: any | null; // Using the existing OwnerData type
+    collectionData?: OwnerCollectionData[]
   }
   
   export interface OwnerStats {

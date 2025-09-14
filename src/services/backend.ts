@@ -203,6 +203,7 @@ class BackendService extends BackendConnect {
     address: string,
     view: "owner" | "user" = "user"
   ): Promise<OwnerData | null> {
+    console.log("Owner data called for:", address, view)
     return new Promise((resolve) => {
       this.get(`owner/${address}/${view}`)
         .then((result) => {
@@ -828,7 +829,7 @@ class BackendService extends BackendConnect {
   public async hideCollectionByOwner(
     data: HideCollectionRequestData
   ): Promise<{ success: boolean; error?: string }> {
-    return this.post("/user/hidecollection", { ...data }, "POST");
+    return this.post("user/hidecollection", { ...data }, "POST");
   }
   // returning pure image
   public async getSelectedSkinNftFile(
