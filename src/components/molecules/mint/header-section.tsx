@@ -3,6 +3,7 @@ import PictureAvatar from "@/components/atomics/picture-avatar";
 import OwnerView from "@/components/atomics/owner-view";
 import ShareUrl from "@/components/atomics/share-url";
 import { CollectionStats, CollectionMediaLoadingState } from "@/types/collection";
+import { getFileStorageUrlSync } from "@/utils/storage";
 
 const formatRoyaltyPercentage = (royaltyPercent: number): string => {
   const rounded = Math.round(royaltyPercent * 100) / 100;
@@ -52,12 +53,12 @@ const HeaderSection = ({
             </div>
           </div>
         ) : (
-          <img src={stats.background} className="object-contain" />
+          <img src={getFileStorageUrlSync(stats.background)} className="object-contain" />
         )}
         <div className="w-full absolute left-[50%] translate-x-[-50%] translate-y-[-80px] flex flex-col items-center justify-center">
           <PictureAvatar
             className="w-[150px]"
-            image={stats.image}
+            image={getFileStorageUrlSync(stats.image)}
             isLoading={ loading.image }
           />
           <div className="text-[32px]">

@@ -138,8 +138,6 @@ export function useTonConnect(): {
       return;
     }
 
-    console.log("Items:", w.connectItems);
-
     sendGtag("wallet_connect", {
       wallet: w.account.address,
     });
@@ -151,7 +149,7 @@ export function useTonConnect(): {
     }
 
     if (!w.connectItems) {
-      console.error("Connect items are still undefined after retries.");
+      // console.error("Connect items are still undefined after retries.");
       const accessToken = LSService.getTonAuthToken();
       if (accessToken) {
         const checkResult = await backend.checkToken(accessToken);
