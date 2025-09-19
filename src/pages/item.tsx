@@ -18,6 +18,7 @@ import DisplayAddressList from "../components/displayAddress";
 import Header from "../components/header";
 import { ItemDataType, ItemFileData } from "../types";
 import { backend } from "../services/backend";
+import { getFileStorageUrlSync } from "@/utils/storage";
 
 const SingleItemPage = () => {
   const { network } = useTonConnect();
@@ -89,7 +90,7 @@ const SingleItemPage = () => {
             <h2>{nftContent?.name}</h2>
             <p className="whitespace-pre-wrap">{nftContent?.description}</p>
             <p>Collection: {itemInfo?.collection_address}</p>
-            <img src={nftContent?.image} />
+            <img src={nftContent?.image && getFileStorageUrlSync(nftContent?.image)} />
           </Section>
         </div>
         <DisplayAddressList />

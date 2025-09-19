@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import ReactCrop, { Crop } from 'react-image-crop';
 import CancelButton from './cancel-button';
 import Button from './button';
+import { getFileStorageUrlSync } from '@/utils/storage';
 
 interface CropImageModalProps {
     image: string;
@@ -140,7 +141,7 @@ function CropImageModal({ image, title, imageDimensions, onClose, onApply }: Cro
                     >
                         <img
                             ref={imgRef}
-                            src={image}
+                            src={getFileStorageUrlSync(image)}
                             alt="Crop me"
                             className="w-full h-full object-contain"
                         />

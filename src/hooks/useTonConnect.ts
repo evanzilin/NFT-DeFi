@@ -66,6 +66,7 @@ export function useTonConnect(): {
 
           if (token) {
             LSService.setTonAuthToken(token);
+            LSService.updateAuthVersion();
             setAuthorized(true);
             console.log("✅ Auth token created on init");
           }
@@ -138,8 +139,6 @@ export function useTonConnect(): {
       return;
     }
 
-    console.log("Items:", w.connectItems);
-
     sendGtag("wallet_connect", {
       wallet: w.account.address,
     });
@@ -151,7 +150,7 @@ export function useTonConnect(): {
     }
 
     if (!w.connectItems) {
-      console.error("Connect items are still undefined after retries.");
+      // console.error("Connect items are still undefined after retries.");
       const accessToken = LSService.getTonAuthToken();
       if (accessToken) {
         const checkResult = await backend.checkToken(accessToken);
@@ -177,6 +176,7 @@ export function useTonConnect(): {
         if (token) {
           // Сохраняем токен для последующего использования
           LSService.setTonAuthToken(token);
+          LSService.updateAuthVersion();
           setAuthorized(true);
           console.log("Authorized with backend, token saved");
         } else {
