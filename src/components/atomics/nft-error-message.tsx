@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import Button from "./button";
 import { isSystemIOS } from "@/utils/common";
 import { videoPack } from "@/components/utils/videoPack";
+import { getFileStorageUrlSync } from "@/utils/storage";
 
 interface NftErrorMessageProps {
     avatar: string;
@@ -43,7 +44,7 @@ export default function NftErrorMessage({className, avatar, videoUrl, mimeType, 
                         {mimeType === 'video/mp4' && videoUrl ? (
                             videoPack(isIOS, videoUrl, setIsVideoLoaded)
                             ) : (
-                                <img src={avatar} alt="avatar" />
+                                <img src={getFileStorageUrlSync(avatar)} alt="avatar" />
                             )}
                             <div className="absolute top-0 left-0 w-[145px] aspect-square  flex justify-center items-center">
                                 <img src="/assets/avatar-bg.png" alt="index" />

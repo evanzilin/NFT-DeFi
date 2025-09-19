@@ -1,6 +1,9 @@
 import { Address, beginCell, Cell } from "@ton/core";
 import { LocalUserData, NftInfo } from "../types";
 
+export const STORAGE_HOST = "https://static.simplenft.io";
+export const IPFS_HOST = "https://harlequin-broad-partridge-259.mypinata.cloud/ipfs";
+
 export const localStorageItemName = "USER_HISTORY";
 export const storageUpdateEvent = "storageUpdate";
 export const defaultStorage: LocalUserData = {
@@ -250,5 +253,25 @@ export function makeSnakeAddressCellPerOne (addresses: Address[]): Cell {
     }
 
     return next ?? beginCell().endCell();
+}
+
+export function getFileStorageUrlSync (ipfsUrl: string) {
+    return ipfsUrl.replace(IPFS_HOST, STORAGE_HOST);
+}
+
+export async function getFileStorageUrl (ipfsUrl: string) {
+  const lsUrl = ipfsUrl.replace(IPFS_HOST, STORAGE_HOST);
+  //   return lsUrl; ToDo: check CORS
+  try {
+    const res = await fetch(lsUrl, { method: "GET" });
+    console.log("Img response:", res.status, res.ok);
+    if (res.ok) {
+      return lsUrl;
+    }
+  } catch (err) {
+    console.log(`Image ${ipfsUrl} not found on Simplenft storage`);
+  }
+
+  return ipfsUrl;
 }
 

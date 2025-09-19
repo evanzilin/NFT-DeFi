@@ -1,5 +1,6 @@
 import React from "react";
 import { UrlItem } from "../types";
+import { getFileStorageUrlSync } from "@/utils/storage";
 
 const PageLinkSection = (props: UrlItem) => {
   return (
@@ -7,7 +8,7 @@ const PageLinkSection = (props: UrlItem) => {
       <div className="blockInner">
         {props.img ? (
           <div className="blockInnerItem">
-            <img src={props.img} width="100" height="100" />
+            <img src={getFileStorageUrlSync(props.img)} width="100" height="100" />
           </div>
         ) : null}
         <div className="blockInnerItem">

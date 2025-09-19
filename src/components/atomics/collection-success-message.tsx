@@ -1,5 +1,6 @@
 import * as React from "react";
 import Button from "./button";
+import { getFileStorageUrlSync } from "@/utils/storage";
 
 interface CollectionSuccessMessageProps {
   className?: string;
@@ -32,7 +33,7 @@ export default function CollectionSuccessMessage({
         </header>
         <main className="flex flex-col justify-center items-center pt-[28px] pb-[20px] pl-[54px] pr-[54px] text-[24px] ">
           <div className="w-[145px] aspect-square relative">
-            <img src={collectionImage} alt="avatar" />
+            <img src={getFileStorageUrlSync(collectionImage)} alt="avatar" />
             <div className="absolute top-0 left-0 w-[145px] aspect-square  flex justify-center items-center">
               <img src="/assets/avatar-bg.png" alt="index" />
             </div>

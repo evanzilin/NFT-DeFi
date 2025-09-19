@@ -193,8 +193,8 @@ export function useCollectionStats(
   }, [stats.nft_image, previewImage]);
 
   const isMintingAllowed = useMemo(() => {
-    console.log("Collection  stats:", stats); // ToDo
-    console.log("Collection count: ", userProfile?.minted_count)
+    // console.log("Collection  stats:", stats); // ToDo
+    // console.log("Collection count: ", userProfile?.minted_count)
     if (stats.mint_limit && !stats.available) return false;
     if (stats.user_item_limit && stats.user_item_limit > 0) {
        if (userProfile && userProfile?.minted_count >= stats.user_item_limit) {
