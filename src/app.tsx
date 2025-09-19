@@ -25,6 +25,7 @@ import { useTonConnectUI } from "@tonconnect/ui-react";
 import { backend } from "./services/backend";
 import { connector } from "./functions";
 import { sendGtag } from "./utils/stats";
+import { LSService } from "./services/storage";
 
 const sesionStorageVisitKey = "visited_first";
 
@@ -98,6 +99,18 @@ const App = () => {
     });
   }, [document.location.pathname]);
 
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const authVersion = LSService.getAuthVersion();
+      console.log("Auth in version:", authVersion )
+      if (!authVersion && tonConnectUI) {
+        // console.log("Delayed disconnect");
+        tonConnectUI.disconnect();
+      }
+    }, 1000); 
+
+    return () => clearTimeout(timer);
+  }, [tonConnectUI]);
   return (
     <BrowserRouter>
       <SnackbarProvider anchorOrigin={{ vertical: "top", horizontal: "right" }}>

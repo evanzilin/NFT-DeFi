@@ -66,6 +66,7 @@ export function useTonConnect(): {
 
           if (token) {
             LSService.setTonAuthToken(token);
+            LSService.updateAuthVersion();
             setAuthorized(true);
             console.log("✅ Auth token created on init");
           }
@@ -175,6 +176,7 @@ export function useTonConnect(): {
         if (token) {
           // Сохраняем токен для последующего использования
           LSService.setTonAuthToken(token);
+          LSService.updateAuthVersion();
           setAuthorized(true);
           console.log("Authorized with backend, token saved");
         } else {
