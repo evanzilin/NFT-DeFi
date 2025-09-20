@@ -22,6 +22,8 @@ export interface CollectionDataCache {
   is_hidden_by_owner?: boolean;
   enable_whitelist?: boolean | null;
   user_item_limit?: number;
+  stars?: number;
+  volume?: number;
 }
 
 export interface OwnerData {

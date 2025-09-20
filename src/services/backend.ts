@@ -36,11 +36,10 @@ import BackendConnect from "./connect";
 export * from "./types";
 
 class BackendService extends BackendConnect {
-
   private static instance: BackendService;
 
   constructor(headers: Record<string, string>) {
-    super(headers)
+    super(headers);
   }
 
   static getInstance(): BackendService {
@@ -203,7 +202,7 @@ class BackendService extends BackendConnect {
     address: string,
     view: "owner" | "user" = "user"
   ): Promise<OwnerData | null> {
-    console.log("Owner data called for:", address, view)
+    console.log("Owner data called for:", address, view);
     return new Promise((resolve) => {
       this.get(`owner/${address}/${view}`)
         .then((result) => {
@@ -576,12 +575,17 @@ class BackendService extends BackendConnect {
   public async getAllLastCollectionsWithOffset(
     offset = 0,
     limit = 10,
-    featured?: boolean
+    featured?: boolean,
+    orderBy?: "stars" | "volume"
   ): Promise<CollectionDataCache[]> {
     return new Promise((resolve) => {
       this.get(
         `home/lastcollections/${offset}/${limit}`,
-        featured ? { featured: !!featured } : undefined
+        featured
+          ? { featured: !!featured }
+          : orderBy
+          ? { orderby: orderBy }
+          : undefined
       )
         .then((result) => {
           resolve(result.collections);
