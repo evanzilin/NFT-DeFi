@@ -1,11 +1,11 @@
 import * as React from "react";
 import Header from "./header";
 import Footer from "./footer";
-type DasshBoardLayoutType = {
+type MainLayoutType = {
     children: React.ReactNode
 }
 
-export default function DasshBoardLayout({ children }: DasshBoardLayoutType) {
+export default function MainLayout({ children }: MainLayoutType) {
     return (
         <main>
             <Header />

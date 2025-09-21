@@ -14,9 +14,9 @@ export type LeaderboardItemType = {
   export const myLeaderboardData: Record<string, LeaderboardItemType> = {
     'users': 
       { rank: 1,star: 250, level: 100, name: 'Crypto Punk', value: 112, address: '0x1234...5678', avatar: '/assets/avatar.png' },
-      'collections': 
+    'collections': 
       { rank: 1,star: 250, level: 100, name: 'Crypto Punk', value: 112, address: '0x1234...5678', avatar: '/assets/avatar.png' },
-      'nft': 
+    'nft': 
       { rank: 1,star: 250, level: 100, name: 'Crypto Punk', value: 112, address: '0x1234...5678', avatar: '/assets/avatar.png' }
   }
 

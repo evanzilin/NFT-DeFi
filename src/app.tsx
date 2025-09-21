@@ -16,6 +16,7 @@ import NFTSMintPage from "./pages/mint";
 import OwnerPage from "./pages/owner";
 import NftPage from "./pages/nft";
 import LeaderBoardPage from "./pages/leaderBoard";
+import NotFoundPage from "./pages/404";
 import { SnackbarProvider, enqueueSnackbar } from "notistack";
 import { useWallet, WalletProvider } from "@/context/WalletContext";
 import WebApp from "@twa-dev/sdk";
@@ -49,26 +50,10 @@ const App = () => {
       window.history.pushState(null, "", path);
     }
 
-    /* const clearSessionStorage = () => {
-      sessionStorage.removeItem(sesionStorageVisitKey);
-      sessionStorage.removeItem("historyStack");
-    };
-  
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "hidden") {
-        clearSessionStorage();
-      }
-    }); */
-
-    // console.log("History:", window.history, "Platform:", WebApp.platform );
-
     connector.onStatusChange((wallet) => {
-      // console.log("Connector status changed", wallet?.account, wallet?.connectItems?.tonProof);
       const startParam = WebApp.initDataUnsafe?.start_param;
       const urlPath = getUrlFromMiniAppParam(startParam || "");
-      // console.log("Path:",urlPath, "Visited:", isVisited);
       const ref = recoverRefParam(urlPath);
-      // console.log("Recovered:", ref);
       if (ref && wallet?.account) {
         backend.registerReferral(wallet.account.address, ref);
       }
@@ -76,17 +61,12 @@ const App = () => {
 
     const isVisited = sessionStorage.getItem(sesionStorageVisitKey);
 
-    // console.log("Start param:", startParam, isVisited);
     if (startParam && !isVisited) {
       const urlPath = getUrlFromMiniAppParam(startParam);
-      // console.log("Path:", urlPath);
       const path = `/${getUrlFromMiniAppParam(startParam)}`;
       const currentPath = `${document.location.pathname}${document.location.search}`;
       if (path !== currentPath) {
         document.location.pathname = `${path}`;
-        // window.history.back();
-        // window.history.replaceState(null, "", path);
-        // document.location.pathname = `${path}`;
         sendGtag("tma_url", {
           path,
         });
@@ -102,9 +82,7 @@ const App = () => {
   useEffect(() => {
     const timer = setTimeout(() => {
       const authVersion = LSService.getAuthVersion();
-      console.log("Auth in version:", authVersion )
       if (!authVersion && tonConnectUI) {
-        // console.log("Delayed disconnect");
         tonConnectUI.disconnect();
       }
     }, 1000); 
@@ -133,11 +111,10 @@ const App = () => {
               <Route path="/nft/:id" element={<NftPage />} />
               <Route path="/walletconfirm" element={<ConfirmWalletPage />} />
               <Route path="/leaderboard" element={<LeaderBoardPage />} />
-              {/* <Route path="/owner/:address" element={<AccountPage />}/> */}
-              {/* <Route path="/collection/create" element={<CollectionCreatePage />}/> */}
-              {/* <Route path="/collection/:collection" element={<SingleCollectionPage />} /> */}
+              <Route path="/leaderboard/:type" element={<LeaderBoardPage />} />
               <Route path="/item/:item" element={<SingleItemPage />} />
               <Route path="/" element={<CreateCollectionPage />} />
+              <Route path="*" element={<NotFoundPage />} />
             </Routes>
             <Version version={app_version} />
           </CollectionProvider>
