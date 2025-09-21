@@ -3,6 +3,8 @@ import LeaderBoardMenu from "@/components/molecules/leader-board/leader-board-me
 import LeaderBoardTable from "@/components/molecules/leader-board/leader-board-table";
 import { LeaderboardMetric, MenuType } from "@/types/leader-board";
 import { leaderboardData, myLeaderboardData } from "@/types/leader-board";
+import { useLeaderboardData } from "@/hooks/useLeaderboardData";
+import LoadingStatus from "@/components/atomics/loading-status";
 
 interface LeaderBoardProps {
   selectedMenu: MenuType;
@@ -17,6 +19,47 @@ export default function LeaderBoard({
   metric,
   onMetricChange,
 }: LeaderBoardProps) {
+  const { data, myData, isLoading, error } = useLeaderboardData({
+    selectedMenu,
+    metric,
+  });
+
+  if (isLoading && selectedMenu === "collections") {
+    return (
+      <div>
+        <h1 className="text-[44px]">LEADERBOARD</h1>
+        <LeaderBoardMenu
+          selectedMenu={selectedMenu}
+          onMenuChange={onMenuChange}
+          metric={metric}
+          onMetricChange={onMetricChange}
+        />
+        <LoadingStatus
+          status="loading"
+          text={["Loading collections..."]}
+          className="bg-black"
+        />
+      </div>
+    );
+  }
+
+  if (error && selectedMenu === "collections") {
+    return (
+      <div>
+        <h1 className="text-[44px]">LEADERBOARD</h1>
+        <LeaderBoardMenu
+          selectedMenu={selectedMenu}
+          onMenuChange={onMenuChange}
+          metric={metric}
+          onMetricChange={onMetricChange}
+        />
+        <div className="text-red-500 text-center mt-4">
+          Error: {error}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div>
       <h1 className="text-[44px]">LEADERBOARD</h1>
@@ -27,8 +70,8 @@ export default function LeaderBoard({
         onMetricChange={onMetricChange}
       />
       <LeaderBoardTable
-        data={leaderboardData[selectedMenu]}
-        myData={myLeaderboardData[selectedMenu]}
+        data={data}
+        myData={myData || myLeaderboardData[selectedMenu]}
         metric={metric}
         selectedMenu={selectedMenu}
       />
