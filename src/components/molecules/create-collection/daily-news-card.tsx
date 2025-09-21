@@ -25,7 +25,10 @@ export default function DailyNewsCard({
         console.log(`[DailyNewsCard] Result for "${title}":`, validUrl);
         setResolvedImage(validUrl);
       } catch (err) {
-        console.error(`[DailyNewsCard] Error resolving image for "${title}"`, err);
+        console.error(
+          `[DailyNewsCard] Error resolving image for "${title}"`,
+          err
+        );
         setResolvedImage(image); // fallback
       }
     };

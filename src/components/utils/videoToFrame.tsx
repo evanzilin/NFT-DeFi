@@ -7,7 +7,13 @@ const VideoToFrameContainer: React.FC = () => {
     <div
       id="videoFramer"
       className="videoToFrameContainer"
-      style={{ position: "absolute", left: "-9999px", width: "1px", height: "1px", visibility: "hidden" }}
+      style={{
+        position: "absolute",
+        left: "-9999px",
+        width: "1px",
+        height: "1px",
+        visibility: "hidden",
+      }}
     >
       <video
         ref={videoRef}

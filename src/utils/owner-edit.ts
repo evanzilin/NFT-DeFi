@@ -1,5 +1,5 @@
-import { OwnerState, OwnerSocial } from '@/types/owner-edit';
-import { OWNER_EDIT_CONSTANTS } from '@/constants/owner-edit';
+import { OwnerState, OwnerSocial } from "@/types/owner-edit";
+import { OWNER_EDIT_CONSTANTS } from "@/constants/owner-edit";
 
 export const ownerEditUtils = {
   /**
@@ -15,7 +15,7 @@ export const ownerEditUtils = {
    * Create object URL for file preview
    */
   createFilePreviewUrl: (file: File | string): string => {
-    if (typeof file === 'string') {
+    if (typeof file === "string") {
       return file;
     }
     return URL.createObjectURL(file);
@@ -32,8 +32,8 @@ export const ownerEditUtils = {
    * Update a specific social link
    */
   updateSocialLink: (
-    socials: OwnerSocial[], 
-    index: number, 
+    socials: OwnerSocial[],
+    index: number,
     value: string
   ): OwnerSocial[] => {
     return socials.map((social, i) =>
@@ -45,9 +45,9 @@ export const ownerEditUtils = {
    * Update a specific stat visibility
    */
   updateStatVisibility: (
-    stats: OwnerState['stats'], 
+    stats: OwnerState["stats"],
     index: number
-  ): OwnerState['stats'] => {
+  ): OwnerState["stats"] => {
     return stats.map((stat, i) =>
       i === index ? { ...stat, isVisible: !stat.isVisible } : stat
     );
@@ -71,14 +71,14 @@ export const ownerEditUtils = {
    * Get social links that have values
    */
   getActiveSocialLinks: (socials: OwnerSocial[]): OwnerSocial[] => {
-    return socials.filter(social => social.link && social.link.trim() !== '');
+    return socials.filter(social => social.link && social.link.trim() !== "");
   },
 
   /**
    * Check if any social links are present
    */
   hasSocialLinks: (socials: OwnerSocial[]): boolean => {
-    return socials.some(social => social.link && social.link.trim() !== '');
+    return socials.some(social => social.link && social.link.trim() !== "");
   },
 
   /**
@@ -86,18 +86,18 @@ export const ownerEditUtils = {
    */
   truncateText: (text: string, maxLength: number): string => {
     if (text.length <= maxLength) return text;
-    return text.substring(0, maxLength) + '...';
+    return text.substring(0, maxLength) + "...";
   },
 
   /**
    * Format file size in human readable format
    */
   formatFileSize: (bytes: number): string => {
-    if (bytes === 0) return '0 Bytes';
+    if (bytes === 0) return "0 Bytes";
     const k = 1024;
-    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const sizes = ["Bytes", "KB", "MB", "GB"];
     const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
   },
 
   /**
@@ -112,11 +112,11 @@ export const ownerEditUtils = {
    * Check if image dimensions are within limits
    */
   checkImageDimensions: (
-    file: File, 
-    maxWidth: number, 
+    file: File,
+    maxWidth: number,
     maxHeight: number
   ): Promise<boolean> => {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       const img = new Image();
       img.onload = () => {
         resolve(img.width <= maxWidth && img.height <= maxHeight);
@@ -130,14 +130,14 @@ export const ownerEditUtils = {
    * Get file extension
    */
   getFileExtension: (filename: string): string => {
-    return filename.split('.').pop()?.toLowerCase() || '';
+    return filename.split(".").pop()?.toLowerCase() || "";
   },
 
   /**
    * Check if file is an image
    */
   isImageFile: (file: File): boolean => {
-    return file.type.startsWith('image/');
+    return file.type.startsWith("image/");
   },
 
   /**
@@ -145,5 +145,5 @@ export const ownerEditUtils = {
    */
   deepClone: <T>(obj: T): T => {
     return JSON.parse(JSON.stringify(obj));
-  }
-}; 
+  },
+};

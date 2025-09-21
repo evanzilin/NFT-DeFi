@@ -29,16 +29,16 @@ export const InfoModal = ({ onClose, ownerData, address }: InfoModalProps) => {
     const itemUrlBg = ownerData.extendInfo?.background_data_url;
     if (itemUrlAvatar) {
       fetch(itemUrlAvatar)
-        .then((res) => res.json())
-        .then((res) => {
+        .then(res => res.json())
+        .then(res => {
           setItemDataAvatar(res);
         })
         .catch(console.error);
     }
     if (itemUrlBg) {
       fetch(itemUrlBg)
-        .then((res) => res.json())
-        .then((res) => {
+        .then(res => res.json())
+        .then(res => {
           setItemDataBackground(res);
         })
         .catch(console.error);

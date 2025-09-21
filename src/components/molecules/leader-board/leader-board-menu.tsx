@@ -54,7 +54,7 @@ export default function LeaderBoardMenu({
       </div>
 
       <div className="flex gap-1 mt-4 mb-8 min-h-[32px] text-base]">
-        {subTabs[selectedMenu].map((m) => (
+        {subTabs[selectedMenu].map(m => (
           <button
             key={m}
             className={`px-3 py-1 min-w-[120px] ${

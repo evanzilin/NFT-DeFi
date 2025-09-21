@@ -36,7 +36,7 @@ export default function WhitelistSuccessMessage({
             We'll notify you when you're added to the whitelist.
           </p>
           <div className="relative pt-[10px] flex">
-            <ReportIcon className="absolute top-[10px] w-[33px] h-[30px]"/>
+            <ReportIcon className="absolute top-[10px] w-[33px] h-[30px]" />
             <span className="text-[24px] font-spline-sans-mono first-letter:pl-[40px]">
               Submitting your request doesn't guarantee a spot on the whitelist.
             </span>

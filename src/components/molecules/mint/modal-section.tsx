@@ -36,7 +36,7 @@ export default function ModalSection({
 
   const handleNavigateToNft = () => {
     handleModalClose();
-    
+
     setTimeout(() => {
       navigate(`/nft/${stats.nextItemAddress}`);
     }, 100);

@@ -31,26 +31,26 @@ export interface HideCollectionRequestData {
 }
 
 export interface ReferralStatsExtended {
-    referral_percent: number;
-    referral_count: number;
-    total_turnover: number;
-    total_income: number;
-    referral_reward: number;
-    available: number;
-    referral_collection_count?: number;
-    referral_item_count?: number;
+  referral_percent: number;
+  referral_count: number;
+  total_turnover: number;
+  total_income: number;
+  referral_reward: number;
+  available: number;
+  referral_collection_count?: number;
+  referral_item_count?: number;
 }
 
 export interface LevelByCount {
-   level: number;
-   experience: number;
+  level: number;
+  experience: number;
 }
 
 export interface ProfileExtendedInfo {
   id: number;
   referral_count?: number;
   display_name: string;
-  date_created: Date; 
+  date_created: Date;
   referral_address: string | null;
   avatar_address: string | null;
   avatar_data_url: string | null;
@@ -102,8 +102,6 @@ export const defaultIncomeData: IncomeData = {
   ref_comissions: 0,
 };
 
-
-
 export interface CollectionTrackData {
   address: string;
   category_id: number;
@@ -114,7 +112,7 @@ export interface CollectionTrackData {
   items?: {
     address: string;
     index: number;
-  }[]
+  }[];
 }
 
 export interface WalletListItem {

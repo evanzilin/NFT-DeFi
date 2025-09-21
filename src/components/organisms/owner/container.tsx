@@ -6,18 +6,17 @@ import OwnerNft from "./owner-nft";
 import { OwnerData } from "@/types";
 import OwnerReferral from "./owner-referral";
 
-export default function OwnerContainer({ ownerData }: { ownerData: OwnerData | null }) {
-
+export default function OwnerContainer({
+  ownerData,
+}: {
+  ownerData: OwnerData | null;
+}) {
   return (
-      <div className="flex flex-col min-h-screen bg-black w-full overflow-x-hidden">
-        <OwnerEditView ownerDatas={ownerData} />
-        <OwnerCollection
-          collectionData={ownerData?.collections || []}
-        />
-        <OwnerNft
-          itemsData={ownerData?.items || []}
-        />
-        <OwnerReferral />
-      </div>
-  )
+    <div className="flex flex-col min-h-screen bg-black w-full overflow-x-hidden">
+      <OwnerEditView ownerDatas={ownerData} />
+      <OwnerCollection collectionData={ownerData?.collections || []} />
+      <OwnerNft itemsData={ownerData?.items || []} />
+      <OwnerReferral />
+    </div>
+  );
 }

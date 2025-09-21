@@ -1,215 +1,207 @@
-@import url('https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Spline+Sans+Mono:ital,wght@0,300..700;1,300..700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,100..900;1,100..900&family=Silkscreen:wght@400;700&family=Spline+Sans+Mono:ital,wght@0,300..700;1,300..700&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Spline+Sans+Mono:ital,wght@0,300..700;1,300..700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,100..900;1,100..900&family=Silkscreen:wght@400;700&family=Spline+Sans+Mono:ital,wght@0,300..700;1,300..700&display=swap");
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 * {
-    margin: 0;
-    padding: 0;
-  }
-  
-  html {
-    /* overflow: hidden; */
-    box-sizing: border-box;
-    
-  }
-  
-  *,
-  *::before,
-  *::after {
-    box-sizing: inherit;
-  }
-  
-  
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  /* overflow: hidden; */
+  box-sizing: border-box;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: inherit;
+}
+
+:root {
+  --background: black;
+  --foreground: white;
+  --primary-blue: #0099fe;
+  --primary-gray: #525252;
+  --light-gray: #c5c5c5;
+  --primary-red: #ff0000;
+  --primary-green: #00ff44;
+  --primary-orange: #fe9400;
+  --primary-yellow: #ffd900;
+  --primary-purple: #815eff;
+}
+
+@media (prefers-color-scheme: dark) {
   :root {
-    --background: black;
-    --foreground: white;
-    --primary-blue: #0099FE;
-    --primary-gray: #525252;
-    --light-gray: #C5C5C5;
-    --primary-red: #FF0000;
-    --primary-green: #00FF44;
-    --primary-orange: #FE9400;
-    --primary-yellow: #FFD900;
-    --primary-purple: #815EFF;
+    --background: #0a0a0a;
+    --foreground: #ededed;
   }
-  
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --background: #0a0a0a;
-      --foreground: #ededed;
-    }
-  }
-  
-  body {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    color: white;
-    background: black;
-    font-family: "Silkscreen", sans-serif;
-    font-weight: 400;
-    font-style: normal;
-    min-height: 100vh; 
-    overflow-x: hidden;
-    width: 100%;
-    padding-top: 91px;
-  }
+}
 
-  body > div:first-child {
-    max-width: 430px;
-    width: 100%;
-    overflow-x: hidden;
-  }
+body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: white;
+  background: black;
+  font-family: "Silkscreen", sans-serif;
+  font-weight: 400;
+  font-style: normal;
+  min-height: 100vh;
+  overflow-x: hidden;
+  width: 100%;
+  padding-top: 91px;
+}
 
-  img {
-    width: 100%;
-    height: 100%;
-    background-size: contain;
-  }
+body > div:first-child {
+  max-width: 430px;
+  width: 100%;
+  overflow-x: hidden;
+}
 
-  
-  svg {
-    width: 100%;
-    height: 100%;
-    background-size: contain;
-  }
-  
-  input {
-    /* color: black; */
-  }
+img {
+  width: 100%;
+  height: 100%;
+  background-size: contain;
+}
 
-  
-  
-  .font-silkscreen {
-    font-family: "Silkscreen", sans-serif;
-    font-weight: 400;
-    font-style: normal;
-  }
-  
-  .font-spline-sans-mono {
-    font-family: "Spline Sans Mono", monospace;
-    font-optical-sizing: auto;
-    font-weight: 400;
-    font-style: normal;
-  }
-  
-  .font-archivo {
-    font-family: "Archivo", sans-serif;
-    font-weight: 400;
-    font-style: normal;
-  }
+svg {
+  width: 100%;
+  height: 100%;
+  background-size: contain;
+}
 
-  .custom-aspect-16-9 {
-    aspect-ratio: 16 / 9;
-  }
+input {
+  /* color: black; */
+}
 
-  .custom-aspect-430-180 {
-    aspect-ratio: 430 / 180;
-  }
+.font-silkscreen {
+  font-family: "Silkscreen", sans-serif;
+  font-weight: 400;
+  font-style: normal;
+}
 
-  .custom-aspect-430-300 {
-    aspect-ratio: 430 / 300;
-  }
+.font-spline-sans-mono {
+  font-family: "Spline Sans Mono", monospace;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  font-style: normal;
+}
 
-  .custom-aspect-320-63 {
-    aspect-ratio: 320 / 63;
-  }
+.font-archivo {
+  font-family: "Archivo", sans-serif;
+  font-weight: 400;
+  font-style: normal;
+}
 
-  .custom-aspect-270-53 {
-    aspect-ratio: 270 / 53;
-  }
+.custom-aspect-16-9 {
+  aspect-ratio: 16 / 9;
+}
 
-  .line-height-1 {
-    line-height: 1;
-  }
+.custom-aspect-430-180 {
+  aspect-ratio: 430 / 180;
+}
 
-  .line-height-16 {
-    line-height: 16px;
-  }
+.custom-aspect-430-300 {
+  aspect-ratio: 430 / 300;
+}
 
-  .line-height-20 {
-    line-height: 20px;
-  }
+.custom-aspect-320-63 {
+  aspect-ratio: 320 / 63;
+}
 
-  .line-height-25 {
-    line-height: 25px;
-  }
-  
-  .--light {
-    font-weight: 300;
-  }
-  
-  .--bold {
-    font-weight: 700;
-  }
+.custom-aspect-270-53 {
+  aspect-ratio: 270 / 53;
+}
 
-  .--blue {
-    color: var(--primary-blue);
+.line-height-1 {
+  line-height: 1;
+}
+
+.line-height-16 {
+  line-height: 16px;
+}
+
+.line-height-20 {
+  line-height: 20px;
+}
+
+.line-height-25 {
+  line-height: 25px;
+}
+
+.--light {
+  font-weight: 300;
+}
+
+.--bold {
+  font-weight: 700;
+}
+
+.--blue {
+  color: var(--primary-blue);
+}
+
+.disabled {
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+/* Button transition animations */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
   }
-
-  .disabled {
-    pointer-events: none;
-    opacity: 0.7
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
+}
 
-  /* Button transition animations */
-  @keyframes fade-in {
-    from {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
   }
-
-  @keyframes shimmer {
-    0% {
-      transform: translateX(-100%);
-    }
-    100% {
-      transform: translateX(100%);
-    }
+  100% {
+    transform: translateX(100%);
   }
+}
 
-  .animate-fade-in {
-    animation: fade-in 0.4s ease-out forwards;
+.animate-fade-in {
+  animation: fade-in 0.4s ease-out forwards;
+}
+
+.animate-shimmer {
+  animation: shimmer 2s infinite;
+}
+
+/* Enhanced loading animations */
+@keyframes skeleton-pulse {
+  0% {
+    opacity: 1;
   }
-
-  .animate-shimmer {
-    animation: shimmer 2s infinite;
+  50% {
+    opacity: 0.5;
   }
-
-  /* Enhanced loading animations */
-  @keyframes skeleton-pulse {
-    0% {
-      opacity: 1;
-    }
-    50% {
-      opacity: 0.5;
-    }
-    100% {
-      opacity: 1;
-    }
+  100% {
+    opacity: 1;
   }
+}
 
-  .animate-skeleton-pulse {
-    animation: skeleton-pulse 1.5s ease-in-out infinite;
-  }
+.animate-skeleton-pulse {
+  animation: skeleton-pulse 1.5s ease-in-out infinite;
+}
 
-  /* Smooth transitions for button states */
-  .button-transition {
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  }
+/* Smooth transitions for button states */
+.button-transition {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
 
-  .button-transition:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 20px rgba(0, 153, 254, 0.2);
-  }
-
-
-  
+.button-transition:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px rgba(0, 153, 254, 0.2);
+}

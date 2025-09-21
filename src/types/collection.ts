@@ -27,14 +27,14 @@ export interface CollectionDataCache {
 }
 
 export interface OwnerData {
-  collections: OwnerCollectionData[],
-  items:OwnerNftData[]
+  collections: OwnerCollectionData[];
+  items: OwnerNftData[];
 }
 
 export interface OwnerCollectionData {
   address: string;
   data_url: string;
-  id :Number;
+  id: Number;
   item_data_url: string;
   mint_limit: number;
   next_item_index: number;
@@ -48,7 +48,7 @@ export interface OwnerNftData {
   collection: string;
   data_url: string;
   index_in_collection: string;
-   minter: string;
+  minter: string;
 }
 
 export interface Attribute {
@@ -117,17 +117,16 @@ export interface SkinData {
   collection_data: CollectionDataCache;
   item?: {
     address: string;
-  }
+  };
   items?: {
     address: string;
     index: number;
     metadata?: {
       key: string;
       value: string;
-    }[]
-  }[]
+    }[];
+  }[];
 }
-
 
 export interface CollectionStats {
   name: string;
@@ -153,10 +152,10 @@ export interface CollectionStats {
 }
 
 export interface CollectionMediaLoadingState {
-  background: boolean,
-  image: boolean,
-  nftImage: boolean,
-  loaded: boolean,
+  background: boolean;
+  image: boolean;
+  nftImage: boolean;
+  loaded: boolean;
 }
 
 export interface ItemInCollection {
@@ -171,19 +170,21 @@ export interface NftCard {
   mintedAddress: string;
 }
 
-
 export async function fetchData(dataUrl: string): Promise<any | null> {
   try {
-      const response = await fetch(dataUrl);
-      const data = await response.json();
-      return data;
+    const response = await fetch(dataUrl);
+    const data = await response.json();
+    return data;
   } catch (error) {
-      console.error('Error fetching data:', error);
-      return null;
+    console.error("Error fetching data:", error);
+    return null;
   }
 }
 
-export async function fetchFile(fileUrl: string, fileName?: string): Promise<File | null> {
+export async function fetchFile(
+  fileUrl: string,
+  fileName?: string
+): Promise<File | null> {
   try {
     const response = await fetch(fileUrl);
     if (!response.ok) {
@@ -191,10 +192,10 @@ export async function fetchFile(fileUrl: string, fileName?: string): Promise<Fil
     }
 
     const blob = await response.blob();
-    const name = fileName ?? fileUrl.split('/').pop() ?? 'downloaded-file';
+    const name = fileName ?? fileUrl.split("/").pop() ?? "downloaded-file";
     return new File([blob], name, { type: blob.type });
   } catch (error) {
-    console.error('Error fetching file:', error);
+    console.error("Error fetching file:", error);
     return null;
   }
 }

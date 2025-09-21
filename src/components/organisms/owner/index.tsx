@@ -9,26 +9,29 @@ import { OwnerProvider, useOwner } from "@/context/OwnerContext";
 import OwnerContainer from "./container";
 
 export default function Owner() {
-    const { address } = useParams();
-    const [searchParams] = useSearchParams();
-    const { isEditView, isOwnerView, trigger } = useOwner();
-    const [ownerData, setOwnerData] = useState<OwnerData | null>(null);
-    
-    useEffect(() => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        const fetchOwnerData = async () => {
-            if (!address) return;
-            const ownerData = await backend.getOwnerData(address, isEditView ? "owner" : "user");
-            setOwnerData(ownerData);
-        };
-        fetchOwnerData();
-    }, [address, searchParams.get('view'), isEditView, trigger]); // Refetch when view changes
-    
-    return (
-        <>
-            <Header />
-              <OwnerContainer ownerData={ownerData} />
-            <Footer />
-        </>
-    )
+  const { address } = useParams();
+  const [searchParams] = useSearchParams();
+  const { isEditView, isOwnerView, trigger } = useOwner();
+  const [ownerData, setOwnerData] = useState<OwnerData | null>(null);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    const fetchOwnerData = async () => {
+      if (!address) return;
+      const ownerData = await backend.getOwnerData(
+        address,
+        isEditView ? "owner" : "user"
+      );
+      setOwnerData(ownerData);
+    };
+    fetchOwnerData();
+  }, [address, searchParams.get("view"), isEditView, trigger]); // Refetch when view changes
+
+  return (
+    <>
+      <Header />
+      <OwnerContainer ownerData={ownerData} />
+      <Footer />
+    </>
+  );
 }

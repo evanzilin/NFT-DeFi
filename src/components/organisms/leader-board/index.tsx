@@ -11,11 +11,11 @@ interface LeaderBoardProps {
   onMetricChange: (metric: LeaderboardMetric) => void;
 }
 
-export default function LeaderBoard({ 
-  selectedMenu, 
-  onMenuChange, 
-  metric, 
-  onMetricChange 
+export default function LeaderBoard({
+  selectedMenu,
+  onMenuChange,
+  metric,
+  onMetricChange,
 }: LeaderBoardProps) {
   return (
     <div>

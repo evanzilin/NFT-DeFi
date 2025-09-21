@@ -1,104 +1,104 @@
 body {
-    color: #141414;
+  color: #141414;
 }
 
 .mainPage {
-    height: 100vh;
-    overflow: hidden;
+  height: 100vh;
+  overflow: hidden;
 }
 
 .snftHeading {
-    padding: 32px;
-    font-size: 24px;
+  padding: 32px;
+  font-size: 24px;
 }
 
 .snftContent {
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
 }
 
 .btn {
-    padding: 10px;
-    margin: 4px;
-    border-radius: 4px;
-    user-select: none;
-    font-size: 14px;
-    background: #4095af
+  padding: 10px;
+  margin: 4px;
+  border-radius: 4px;
+  user-select: none;
+  font-size: 14px;
+  background: #4095af;
 }
 
 .snftHeader {
-    display: flex;
-    justify-content: space-between;
-    padding: 10px;
+  display: flex;
+  justify-content: space-between;
+  padding: 10px;
 }
 
 .sectionNavBkock {
-    display: grid;
-    place-items: center;
+  display: grid;
+  place-items: center;
 }
 
 .sectionNavInner {
-    width: 80%;
-    max-width: 1600px;
-    display: flex;
-    flex-basis: calc((100% / var(--num-items)) - 10px);
-    justify-content: space-between;
+  width: 80%;
+  max-width: 1600px;
+  display: flex;
+  flex-basis: calc((100% / var(--num-items)) - 10px);
+  justify-content: space-between;
 }
 
 .pageLinkSection {
-    box-shadow: 1px 1px 1px#141414;
-    height: 50%;
-    min-height: 200px;
-    width: calc(48% - 10px);
+  box-shadow: 1px 1px 1px#141414;
+  height: 50%;
+  min-height: 200px;
+  width: calc(48% - 10px);
 }
 
 .blockInner {
-    padding: 16px;
-    display: grid;
-    place-items: center;
+  padding: 16px;
+  display: grid;
+  place-items: center;
 }
 
 .blockInnreItem {
-    margin-bottom :10px;
+  margin-bottom: 10px;
 }
 
 .formSection {
-    width: 100%;
-    min-width: 300px;
-    display: grid;
-    place-items: center;
+  width: 100%;
+  min-width: 300px;
+  display: grid;
+  place-items: center;
 }
 
 .formActionRow {
-    display:flex;
+  display: flex;
 }
 
 @media (max-width: 1024px) {
-    .sectionNavInner {
-        display: block;
-        flex-basis: content;
-    }
+  .sectionNavInner {
+    display: block;
+    flex-basis: content;
+  }
 
-    .pageLinkSection {
-        width: 100%;
-        margin-bottom: 20px;
-    }
+  .pageLinkSection {
+    width: 100%;
+    margin-bottom: 20px;
+  }
 
-    .formActionRow {
-        flex-direction: column;
-        align-items: center;
-        gap: 20px;
-    }
+  .formActionRow {
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
 }
 
 /* Hide scrollbar for Chrome, Safari and Opera */
 .scrollbar-hide::-webkit-scrollbar {
-    display: none;
+  display: none;
 }
 
 /* Hide scrollbar for IE, Edge and Firefox */
 .scrollbar-hide {
-    -ms-overflow-style: none;  /* IE and Edge */
-    scrollbar-width: none;  /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
 }

@@ -1,10 +1,10 @@
-import React from 'react';
-import CollapsibleCard from '@/components/atomics/collapsible-card';
-import TextArea from '@/components/atomics/text-area';
-import Social from '@/components/molecules/owner/social';
-import { ViewState, OwnerState, OwnerSocial } from '@/types/owner-edit';
-import { ownerEditUtils } from '@/utils/owner-edit';
-import { OWNER_EDIT_CONSTANTS } from '@/constants/owner-edit';
+import React from "react";
+import CollapsibleCard from "@/components/atomics/collapsible-card";
+import TextArea from "@/components/atomics/text-area";
+import Social from "@/components/molecules/owner/social";
+import { ViewState, OwnerState, OwnerSocial } from "@/types/owner-edit";
+import { ownerEditUtils } from "@/utils/owner-edit";
+import { OWNER_EDIT_CONSTANTS } from "@/constants/owner-edit";
 
 interface OwnerSectionsProps {
   ownerData: OwnerState;
@@ -17,10 +17,10 @@ const OwnerSections: React.FC<OwnerSectionsProps> = ({
   ownerData,
   viewState,
   onUpdateInfo,
-  onUpdateSocial
+  onUpdateSocial,
 }) => {
   const hasSocials = ownerEditUtils.hasSocialLinks(ownerData.socials);
-  console.log("Social section exists")
+  console.log("Social section exists");
   return (
     <>
       <CollapsibleCard
@@ -47,14 +47,16 @@ const OwnerSections: React.FC<OwnerSectionsProps> = ({
           viewClassName="text-[23px]"
           isEditView={viewState.isEditView}
         >
-          <div className={`flex ${viewState.isEditView ? 'flex-col gap-[10px]' : 'flex-row gap-[20px]'} py-[30px]`}>
+          <div
+            className={`flex ${viewState.isEditView ? "flex-col gap-[10px]" : "flex-row gap-[20px]"} py-[30px]`}
+          >
             {ownerData.socials.map((social, index) => (
               <Social
                 key={`${social.name}-${index}`}
                 {...{ [social.name]: social.link }}
                 name={social.name}
                 value={social.link}
-                onChange={(value) => onUpdateSocial(index, value)}
+                onChange={value => onUpdateSocial(index, value)}
                 isEditView={viewState.isEditView}
               />
             ))}
@@ -65,4 +67,4 @@ const OwnerSections: React.FC<OwnerSectionsProps> = ({
   );
 };
 
-export default OwnerSections; 
+export default OwnerSections;

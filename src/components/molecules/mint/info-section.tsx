@@ -30,7 +30,10 @@ const InfoSection = ({ stats, collection }: InfoSectionProps) => {
         text="CONTRACT"
         address={stats.contract_address}
         onClick={() => {
-          window.open(`https://tonviewer.com/${stats.contract_address}`, "_blank");
+          window.open(
+            `https://tonviewer.com/${stats.contract_address}`,
+            "_blank"
+          );
         }}
       />
       <ContractCard
@@ -50,7 +53,7 @@ const InfoSection = ({ stats, collection }: InfoSectionProps) => {
         </p>
       </div>
       <div className="pt-[20px] pb-[23px] flex pr-[1px] gap-[10px] items-center">
-        <GetgemsIcon className="w-[24px] h-[24px]"  />
+        <GetgemsIcon className="w-[24px] h-[24px]" />
         <a
           href={`https://getgems.io/collection/${collection}`}
           target="_blank"

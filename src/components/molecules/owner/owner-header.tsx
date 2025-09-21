@@ -54,15 +54,14 @@ const OwnerHeader: React.FC<OwnerHeaderProps> = ({
     if (file) onUpdateAvatar(file, null);
   };
   // May be 0 index
-  const avatarIndex = ownerData.extendInfo?.avatar_index_in
-  const backgroundIndex = ownerData.extendInfo?.background_index_in
+  const avatarIndex = ownerData.extendInfo?.avatar_index_in;
+  const backgroundIndex = ownerData.extendInfo?.background_index_in;
 
   return (
     <div className="relative w-full custom-aspect-430-180">
-      {backgroundIndex !== null &&
-        backgroundIndex !== undefined && (
-          <NftIndexCounter index={backgroundIndex} />
-        )}
+      {backgroundIndex !== null && backgroundIndex !== undefined && (
+        <NftIndexCounter index={backgroundIndex} />
+      )}
       <img
         src={ownerData.background}
         className={`${viewState.isEditView ? "opacity-40" : ""}`}

@@ -30,7 +30,6 @@ export default function OwnerLeaderBoardItem({
   onClickRankBoost,
   onClickRankShare,
 }: OwnerLeaderBoardItemProps) {
-
   const [isOpenShare, setIsOpenShare] = useState(false);
   const [isOpenBoost, setIsOpenBoost] = useState(false);
 

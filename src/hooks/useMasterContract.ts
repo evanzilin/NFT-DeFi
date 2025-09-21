@@ -26,7 +26,7 @@ import { sendGtag } from "@/utils/stats";
 const rquestPause = 2101; // in ms
 
 const sleep = (time: number = rquestPause) =>
-  new Promise((resolve) => setTimeout(resolve, time));
+  new Promise(resolve => setTimeout(resolve, time));
 
 export interface CollectionMintData {
   collectionDataUrl: string;
@@ -83,10 +83,15 @@ export function useMasterContract() {
           wallet: sender.address,
         });
         try {
-          if (data.item_price < 0.05 || data.enable_whitelist && data.item_price < 0.1) {
-            throw new Error(`Min price for item in collection is ${data.enable_whitelist  ? 
-              "0.1 TON with whitelist" :
-              "0.05 TON"}`);
+          if (
+            data.item_price < 0.05 ||
+            (data.enable_whitelist && data.item_price < 0.1)
+          ) {
+            throw new Error(
+              `Min price for item in collection is ${
+                data.enable_whitelist ? "0.1 TON with whitelist" : "0.05 TON"
+              }`
+            );
           }
           const collectionContentCell = makeCellForLink(data.collectionDataUrl);
           const itemContentCell = makeCellForLink(data.itemDataUrl);
@@ -167,11 +172,11 @@ export function useMasterContract() {
               to: Address.parse(toAddress),
             }
           )
-          .then((result) => {
+          .then(result => {
             console.log("Result: ", result);
             resolve(true);
           })
-          .catch((e) => {
+          .catch(e => {
             console.log("Error: ", e);
             resolve(false);
           });

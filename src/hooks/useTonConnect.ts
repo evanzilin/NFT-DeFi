@@ -78,7 +78,7 @@ export function useTonConnect(): {
 
     initAuth();
 
-    const unsubscribe = tonConnectUI.onStatusChange(async (w) => {
+    const unsubscribe = tonConnectUI.onStatusChange(async w => {
       handleWalletStatus(w);
     });
 
@@ -145,7 +145,7 @@ export function useTonConnect(): {
 
     let retryCount = 0;
     while (!w.connectItems && retryCount < 5) {
-      await new Promise((resolve) => setTimeout(resolve, 500));
+      await new Promise(resolve => setTimeout(resolve, 500));
       retryCount++;
     }
 
@@ -237,7 +237,7 @@ export function useTonConnect(): {
   }, [wallet?.account.address, fetchBalance]);
 
   useEffect(() => {
-    const unsubscribe = tonConnectUI.onStatusChange(async (w) => {
+    const unsubscribe = tonConnectUI.onStatusChange(async w => {
       handleWalletStatus(w);
     });
 

@@ -5,8 +5,8 @@ export const OFFCHAIN_CONTENT_PREFIX = 0x01;
 
 export interface UnwrappedRoyaltyParams {
   numenator: number;
-  denumenator:number;
-  destination: string
+  denumenator: number;
+  destination: string;
 }
 
 const data = {
@@ -37,24 +37,26 @@ export function makeCellForLink(link: string): Cell {
     .endCell();
 }
 
-export function getWrappedRoyaltyParams(params: UnwrappedRoyaltyParams): RoyaltyParams {
-  return ({
-      $$type: "RoyaltyParams",
-      numerator: BigInt(params.numenator),
-      denominator: BigInt(params.denumenator),
-      destination: Address.parse(params.destination)
-  })
+export function getWrappedRoyaltyParams(
+  params: UnwrappedRoyaltyParams
+): RoyaltyParams {
+  return {
+    $$type: "RoyaltyParams",
+    numerator: BigInt(params.numenator),
+    denominator: BigInt(params.denumenator),
+    destination: Address.parse(params.destination),
+  };
 }
 
 export function hexToString(hex: string): string {
-  if (hex.startsWith('0x')) {
-      hex = hex.slice(2);
+  if (hex.startsWith("0x")) {
+    hex = hex.slice(2);
   }
 
-  let str = '';
+  let str = "";
   for (let i = 0; i < hex.length; i += 2) {
-      const hexCode = hex.substring(i, i + 2);
-      str += String.fromCharCode(parseInt(hexCode, 16));
+    const hexCode = hex.substring(i, i + 2);
+    str += String.fromCharCode(parseInt(hexCode, 16));
   }
   return str;
 }

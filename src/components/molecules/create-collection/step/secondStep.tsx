@@ -89,7 +89,9 @@ export default function CreateCollectionSecondStep() {
       }
       // Check minimum price
       const numValue = parseFloat(processedValue) || 0;
-      const actualMinPrice = formData.enable_whitelist ? minCollectionItemPriceWhitelist :  minCollectionItemPrice
+      const actualMinPrice = formData.enable_whitelist
+        ? minCollectionItemPriceWhitelist
+        : minCollectionItemPrice;
       if (numValue < Number(actualMinPrice)) {
         snackbar.enqueueSnackbar(
           `Mint price must be bigger than ${actualMinPrice} TON`,
@@ -107,11 +109,11 @@ export default function CreateCollectionSecondStep() {
       const currentTonPrice = Number(formData["PRICE IN TON"]);
       const whitelistPrice = Number(minCollectionItemPriceWhitelist);
       if (value && currentTonPrice < Number(minCollectionItemPriceWhitelist)) {
-        newPrice = whitelistPrice
+        newPrice = whitelistPrice;
       }
       // If whitelist disabled, return min price
       if (!value && currentTonPrice === whitelistPrice) {
-        newPrice = Number(minCollectionItemPrice)
+        newPrice = Number(minCollectionItemPrice);
       }
       processedValue = value;
     }
@@ -119,20 +121,20 @@ export default function CreateCollectionSecondStep() {
     if (label === "enable_mintlimit_perWallet") {
       processedValue = value;
     }
-    newPrice ? 
-    setFormData((prev) => ({
-      ...prev,
-      [label]: processedValue,
-      ["PRICE IN TON"]: newPrice
-    })):
-    setFormData((prev) => ({
-      ...prev,
-      [label]: processedValue,
-    }));
+    newPrice
+      ? setFormData(prev => ({
+          ...prev,
+          [label]: processedValue,
+          ["PRICE IN TON"]: newPrice,
+        }))
+      : setFormData(prev => ({
+          ...prev,
+          [label]: processedValue,
+        }));
   };
 
   const handleAgreementChange = (label: string, isAgreed: boolean) => {
-    setCheckboxStates((prev) => ({
+    setCheckboxStates(prev => ({
       ...prev,
       [label]: isAgreed,
     }));
@@ -202,15 +204,15 @@ export default function CreateCollectionSecondStep() {
               input.label === "TIME LIMIT"
                 ? "datetime-local"
                 : input.label === "MINT LIMIT" || input.label === "ROYALTY_%"
-                ? "number"
-                : input.type
+                  ? "number"
+                  : input.type
             }
             inputMode={
               input.label === "MINT LIMIT" || input.label === "ROYALTY_%"
                 ? "numeric"
                 : input.label === "PRICE IN TON"
-                ? "decimal"
-                : undefined
+                  ? "decimal"
+                  : undefined
             }
             pattern={
               input.label === "MINT LIMIT" || input.label === "ROYALTY_%"
@@ -229,8 +231,8 @@ export default function CreateCollectionSecondStep() {
                 use min price for free`
                 : undefined
             }
-            onChange={(e) => handleInputChange(input.label, e.target.value)}
-            onAgreementChange={(isAgreed) =>
+            onChange={e => handleInputChange(input.label, e.target.value)}
+            onAgreementChange={isAgreed =>
               handleAgreementChange(input.label, isAgreed)
             }
             onHelpClick={() => {
@@ -243,7 +245,7 @@ export default function CreateCollectionSecondStep() {
           label="SBT"
           essential={false}
           value={formData["SBT"]}
-          onChange={(e) => handleInputChange("SBT", e)}
+          onChange={e => handleInputChange("SBT", e)}
           onHelpClick={() => {
             setShowHelp(true);
             setHelpTitle("SBT");
@@ -253,7 +255,7 @@ export default function CreateCollectionSecondStep() {
           <CheckBoxField
             label="WHITELIST"
             checked={formData.enable_whitelist}
-            onChange={(value) => handleInputChange("enable_whitelist", value)}
+            onChange={value => handleInputChange("enable_whitelist", value)}
             onHelpClick={() => {
               setShowWhitelistGuide(!showWhitelistGuide);
             }}
@@ -265,7 +267,7 @@ export default function CreateCollectionSecondStep() {
             <CheckBoxField
               label="1 MINT PER WALLET"
               checked={formData.enable_mintlimit_perWallet}
-              onChange={(value) =>
+              onChange={value =>
                 handleInputChange("enable_mintlimit_perWallet", value)
               }
               onHelpClick={() => {

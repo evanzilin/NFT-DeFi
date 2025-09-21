@@ -50,7 +50,7 @@ const App = () => {
       window.history.pushState(null, "", path);
     }
 
-    connector.onStatusChange((wallet) => {
+    connector.onStatusChange(wallet => {
       const startParam = WebApp.initDataUnsafe?.start_param;
       const urlPath = getUrlFromMiniAppParam(startParam || "");
       const ref = recoverRefParam(urlPath);
@@ -85,7 +85,7 @@ const App = () => {
       if (!authVersion && tonConnectUI) {
         tonConnectUI.disconnect();
       }
-    }, 1000); 
+    }, 1000);
 
     return () => clearTimeout(timer);
   }, [tonConnectUI]);

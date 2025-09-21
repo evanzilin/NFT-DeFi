@@ -55,7 +55,7 @@ const OwnerEditView: React.FC<OwnerEditViewProps> = ({
   } = useOwnerEditView(walletAddress, address || undefined);
 
   const handleUpdateOwnerData = (data: Partial<typeof ownerData>) => {
-    setOwnerData((prev) => ({ ...prev, ...data }));
+    setOwnerData(prev => ({ ...prev, ...data }));
   };
 
   const handleUpdateAvatar = (
@@ -66,7 +66,7 @@ const OwnerEditView: React.FC<OwnerEditViewProps> = ({
     if (file) {
       updateFile("avatar", file, nftNumber, index);
       console.log(nftNumber, "nftNumber", index, "index");
-      setOwnerData((prev) => ({
+      setOwnerData(prev => ({
         ...prev,
         avatar: ownerEditUtils.createFilePreviewUrl(file),
         extendInfo: prev.extendInfo
@@ -87,7 +87,7 @@ const OwnerEditView: React.FC<OwnerEditViewProps> = ({
     if (file) {
       updateFile("background", file, nftNumber, index);
       console.log(nftNumber, "nftNumber", index, "index");
-      setOwnerData((prev) => ({
+      setOwnerData(prev => ({
         ...prev,
         background: ownerEditUtils.createFilePreviewUrl(file),
         backgroundIndex: index,
@@ -108,7 +108,7 @@ const OwnerEditView: React.FC<OwnerEditViewProps> = ({
     } else {
       updateFile("avatar", null, null);
     }
-    setOwnerData((prev) => ({
+    setOwnerData(prev => ({
       ...prev,
       avatar: OWNER_EDIT_CONSTANTS.DEFAULT_AVATAR,
       avatarId: -1,
@@ -122,21 +122,21 @@ const OwnerEditView: React.FC<OwnerEditViewProps> = ({
   };
 
   const handleUpdateInfo = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    setOwnerData((prev) => ({
+    setOwnerData(prev => ({
       ...prev,
       info: e.target.value,
     }));
   };
 
   const handleUpdateStats = (index: number) => {
-    setOwnerData((prev) => ({
+    setOwnerData(prev => ({
       ...prev,
       stats: ownerEditUtils.updateStatVisibility(prev.stats, index),
     }));
   };
 
   const handleUpdateSocial = (index: number, value: string) => {
-    setOwnerData((prev) => ({
+    setOwnerData(prev => ({
       ...prev,
       socials: ownerEditUtils.updateSocialLink(prev.socials, index, value),
     }));
@@ -166,7 +166,7 @@ const OwnerEditView: React.FC<OwnerEditViewProps> = ({
         resetFiles();
       } else {
         setOwnerData(originalOwnerData);
-        result.errors.forEach((error) => {
+        result.errors.forEach(error => {
           enqueueSnackbar(error, { variant: "error" });
         });
       }

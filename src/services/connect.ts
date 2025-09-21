@@ -38,7 +38,7 @@ export default abstract class BackendConnect {
           continue;
         }
         if (Array.isArray(value)) {
-          value.forEach((item) => {
+          value.forEach(item => {
             queryParams.append(`${key}[]`, String(item));
           });
         } else {

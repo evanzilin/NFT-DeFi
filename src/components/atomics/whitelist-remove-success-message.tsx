@@ -17,7 +17,6 @@ export default function WhitelistRemoveSuccessMessage({
   onClose,
   onClick,
 }: WhitelistRemoveSuccessMessageProps) {
-
   return (
     <div className={`${className}`}>
       <div className="relative">
@@ -38,11 +37,13 @@ export default function WhitelistRemoveSuccessMessage({
           </h1>
           {walletCount === 1 ? (
             <div className="max-w-[100%] text-[24px] text-white leading-[1.2]">
-              <p>YOU HAVE <span className="text-[#FF0000]">REMOVED</span></p>
-              <TruncateAddress 
-                address={walletAddress ?? ""} 
-                className={`truncate flex-1 text-[#FF0000]`} 
-              />   
+              <p>
+                YOU HAVE <span className="text-[#FF0000]">REMOVED</span>
+              </p>
+              <TruncateAddress
+                address={walletAddress ?? ""}
+                className={`truncate flex-1 text-[#FF0000]`}
+              />
               <p>FROM THE WHITELIST!</p>
             </div>
           ) : (
@@ -50,8 +51,8 @@ export default function WhitelistRemoveSuccessMessage({
               YOU HAVE <span className="text-[#FF0000]">REMOVED </span>
               <span className="text-[#FF0000]">
                 <br /> {walletCount} WALLETS <br />
-              </span> FROM
-              THE WHITELIST!
+              </span>{" "}
+              FROM THE WHITELIST!
             </p>
           )}
           <div className="pt-[30px] w-full">
@@ -66,4 +67,4 @@ export default function WhitelistRemoveSuccessMessage({
       </div>
     </div>
   );
-} 
+}

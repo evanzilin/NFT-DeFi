@@ -1,1 +1,1 @@
-export * from './tonconnect';
+export * from "./tonconnect";

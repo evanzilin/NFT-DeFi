@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { backend, WalletListItem } from "@/services/backend";
 import { useTonConnect } from "./useTonConnect";
-import {
-  useCollectionContract,
-} from "./useCollectionContract";
+import { useCollectionContract } from "./useCollectionContract";
 import { useSnackbar } from "notistack";
 import { sleep } from "../utils/common";
 import { RootState } from "@/state/reducer";
@@ -21,12 +19,13 @@ export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
   const [listedItems, setListedItems] = useState<WalletListItem[]>([]);
   const [requestsLoaded, setRequestsLoaded] = useState(0);
   const [listedLoaded, setListedLoaded] = useState(0);
-  const { whitelistTrigger } = useSelector((state: RootState) => state)
+  const { whitelistTrigger } = useSelector((state: RootState) => state);
   const [requestsDisplayed, setRequestsDisplayed] = useState(25);
   const [listedDisplayed, setListedDisplayed] = useState(25);
   const [totalRequestsCount, setTotalRequestsCount] = useState(0);
   const [totalListedCount, setTotalListedCount] = useState(0);
-  const { updateWhitelistMultiple, updateWhitelist, calcMassUpdateValue } = useCollectionContract();
+  const { updateWhitelistMultiple, updateWhitelist, calcMassUpdateValue } =
+    useCollectionContract();
   const [isLoading, setIsLoading] = useState(false);
   const [showAddSuccessModal, setShowAddSuccessModal] = useState(false);
   const [showRemoveSuccessModal, setShowRemoveSuccessModal] = useState(false);
@@ -36,23 +35,26 @@ export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
   const [lastAction, setLastAction] = useState<"add" | "remove" | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
 
-  const fetchWhitelistData = useCallback(async (whitelisted?: boolean, limit = 25, offset = 0, search?: string) => {
-    if (!collection) return [];
+  const fetchWhitelistData = useCallback(
+    async (whitelisted?: boolean, limit = 25, offset = 0, search?: string) => {
+      if (!collection) return [];
 
-    try {
-      const whitelist = await backend.getCollectionWhitelist({
-        collection,
-        limit,
-        offset,
-        whitelisted,
-        ...(search?.trim() && { search: search.trim() })
-      });
-      return whitelist;
-    } catch (error) {
-      console.error("Error fetching whitelist:", error);
-      return [];
-    }
-  }, [collection]);
+      try {
+        const whitelist = await backend.getCollectionWhitelist({
+          collection,
+          limit,
+          offset,
+          whitelisted,
+          ...(search?.trim() && { search: search.trim() }),
+        });
+        return whitelist;
+      } catch (error) {
+        console.error("Error fetching whitelist:", error);
+        return [];
+      }
+    },
+    [collection]
+  );
 
   const fetchTotalCounts = useCallback(async () => {
     if (!collection) return;
@@ -60,9 +62,9 @@ export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
     try {
       const [requestsCount, listedCount] = await Promise.all([
         backend.getCollectionWhitelistCount(collection, false),
-        backend.getCollectionWhitelistCount(collection, true)
+        backend.getCollectionWhitelistCount(collection, true),
       ]);
-      
+
       setTotalRequestsCount(requestsCount);
       setTotalListedCount(listedCount);
     } catch (error) {
@@ -70,30 +72,33 @@ export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
     }
   }, [collection, whitelistTrigger]);
 
-  const fetchAllWhitelistData = useCallback(async (search?: string) => {
-    if (!collection) return;
+  const fetchAllWhitelistData = useCallback(
+    async (search?: string) => {
+      if (!collection) return;
 
-    try {
-      const [requests, listed] = await Promise.all([
-        fetchWhitelistData(false, 25, 0, search),
-        fetchWhitelistData(true, 25, 0, search)
-      ]);
-      
-      setRequestItems(requests);
-      setListedItems(listed);
-      setRequestsLoaded(requests.length);
-      setListedLoaded(listed.length);
-      setRequestsDisplayed(Math.min(25, requests.length));
-      setListedDisplayed(Math.min(25, listed.length));
-      
-      setWhitelistItems([...requests, ...listed]);
-      
-      // Fetch total counts separately (without search filter)
-      await fetchTotalCounts();
-    } catch (error) {
-      console.error("Error fetching whitelist data:", error);
-    }
-  }, [collection, fetchWhitelistData, fetchTotalCounts]);
+      try {
+        const [requests, listed] = await Promise.all([
+          fetchWhitelistData(false, 25, 0, search),
+          fetchWhitelistData(true, 25, 0, search),
+        ]);
+
+        setRequestItems(requests);
+        setListedItems(listed);
+        setRequestsLoaded(requests.length);
+        setListedLoaded(listed.length);
+        setRequestsDisplayed(Math.min(25, requests.length));
+        setListedDisplayed(Math.min(25, listed.length));
+
+        setWhitelistItems([...requests, ...listed]);
+
+        // Fetch total counts separately (without search filter)
+        await fetchTotalCounts();
+      } catch (error) {
+        console.error("Error fetching whitelist data:", error);
+      }
+    },
+    [collection, fetchWhitelistData, fetchTotalCounts]
+  );
 
   const fetchWhitelist = fetchAllWhitelistData;
 
@@ -101,45 +106,54 @@ export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
     fetchWhitelist(searchTerm);
   }, [fetchWhitelist, searchTerm]);
 
-  const loadMoreRequests = useCallback(async (offset: number) => {
-    if (searchTerm.trim()) {
-      return 0;
-    }
-    
-    if (requestsDisplayed < requestItems.length) {
-      const newDisplayed = Math.min(requestsDisplayed + 25, requestItems.length);
-      setRequestsDisplayed(newDisplayed);
-      return newDisplayed - requestsDisplayed;
-    }
-    
-    const moreRequests = await fetchWhitelistData(false, 25, offset);
-    if (moreRequests.length > 0) {
-      setRequestItems(prev => [...prev, ...moreRequests]);
-      setRequestsLoaded(prev => prev + moreRequests.length);
-      setRequestsDisplayed(prev => prev + moreRequests.length);
-    }
-    return moreRequests.length;
-  }, [fetchWhitelistData, searchTerm, requestsDisplayed, requestItems.length]);
+  const loadMoreRequests = useCallback(
+    async (offset: number) => {
+      if (searchTerm.trim()) {
+        return 0;
+      }
 
-  const loadMoreListed = useCallback(async (offset: number) => {
-    if (searchTerm.trim()) {
-      return 0;
-    }
-    
-    if (listedDisplayed < listedItems.length) {
-      const newDisplayed = Math.min(listedDisplayed + 25, listedItems.length);
-      setListedDisplayed(newDisplayed);
-      return newDisplayed - listedDisplayed;
-    }
-    
-    const moreListed = await fetchWhitelistData(true, 25, offset);
-    if (moreListed.length > 0) {
-      setListedItems(prev => [...prev, ...moreListed]);
-      setListedLoaded(prev => prev + moreListed.length);
-      setListedDisplayed(prev => prev + moreListed.length);
-    }
-    return moreListed.length;
-  }, [fetchWhitelistData, searchTerm, listedDisplayed, listedItems.length]);
+      if (requestsDisplayed < requestItems.length) {
+        const newDisplayed = Math.min(
+          requestsDisplayed + 25,
+          requestItems.length
+        );
+        setRequestsDisplayed(newDisplayed);
+        return newDisplayed - requestsDisplayed;
+      }
+
+      const moreRequests = await fetchWhitelistData(false, 25, offset);
+      if (moreRequests.length > 0) {
+        setRequestItems(prev => [...prev, ...moreRequests]);
+        setRequestsLoaded(prev => prev + moreRequests.length);
+        setRequestsDisplayed(prev => prev + moreRequests.length);
+      }
+      return moreRequests.length;
+    },
+    [fetchWhitelistData, searchTerm, requestsDisplayed, requestItems.length]
+  );
+
+  const loadMoreListed = useCallback(
+    async (offset: number) => {
+      if (searchTerm.trim()) {
+        return 0;
+      }
+
+      if (listedDisplayed < listedItems.length) {
+        const newDisplayed = Math.min(listedDisplayed + 25, listedItems.length);
+        setListedDisplayed(newDisplayed);
+        return newDisplayed - listedDisplayed;
+      }
+
+      const moreListed = await fetchWhitelistData(true, 25, offset);
+      if (moreListed.length > 0) {
+        setListedItems(prev => [...prev, ...moreListed]);
+        setListedLoaded(prev => prev + moreListed.length);
+        setListedDisplayed(prev => prev + moreListed.length);
+      }
+      return moreListed.length;
+    },
+    [fetchWhitelistData, searchTerm, listedDisplayed, listedItems.length]
+  );
 
   const showLessRequests = useCallback(() => {
     setRequestsDisplayed(25);
@@ -159,7 +173,7 @@ export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
     if (!collection) return;
     const value = Number(calcMassUpdateValue(wallets.length, isAdd));
     console.log("Check balance value:", value);
-    
+
     // Fetch fresh balance before checking
     /* const currentBalance = await fetchBalance();
     if (!currentBalance || Number(currentBalance) < value) {
@@ -171,11 +185,10 @@ export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
     } */
 
     try {
-      const response = wallets.length > 1 ? await updateWhitelistMultiple(
-        wallets,
-        collection,
-        isAdd
-      ) : await updateWhitelist(wallets[0], collection, isAdd);
+      const response =
+        wallets.length > 1
+          ? await updateWhitelistMultiple(wallets, collection, isAdd)
+          : await updateWhitelist(wallets[0], collection, isAdd);
       setIsLoading(true);
       console.log(response, "response");
 
@@ -282,8 +295,12 @@ export function useOwnerWhitelist({ collection }: UseOwnerWhitelistProps) {
     listedItems: listedItems.slice(0, listedDisplayed),
     totalRequestsCount,
     totalListedCount,
-    requestsCanLoadMore: requestsDisplayed < requestItems.length || (requestItems.length % 25 === 0 && requestItems.length >= 25),
-    listedCanLoadMore: listedDisplayed < listedItems.length || (listedItems.length % 25 === 0 && listedItems.length >= 25),
+    requestsCanLoadMore:
+      requestsDisplayed < requestItems.length ||
+      (requestItems.length % 25 === 0 && requestItems.length >= 25),
+    listedCanLoadMore:
+      listedDisplayed < listedItems.length ||
+      (listedItems.length % 25 === 0 && listedItems.length >= 25),
     requestsCanShowLess: requestsDisplayed > 25,
     listedCanShowLess: listedDisplayed > 25,
     manageWhitelist,

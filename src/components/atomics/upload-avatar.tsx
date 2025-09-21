@@ -15,7 +15,11 @@ import { useSnackbar } from "notistack";
 import ColectionSelectSkinList from "./skin-list";
 interface UploadAvatarProps {
   title: string;
-  onAvatarChange: (file: File | string, nftNumber: string | null, index?: number) => void;
+  onAvatarChange: (
+    file: File | string,
+    nftNumber: string | null,
+    index?: number
+  ) => void;
   onClose?: () => void;
 }
 
@@ -44,30 +48,30 @@ export default function UploadAvatar({
     height: number;
   } | null>(null);
 
-  console.log("Avatar upload")
+  console.log("Avatar upload");
 
   React.useEffect(() => {
-    backend.getTrackingCollcetions().then((allSkins) => {
+    backend.getTrackingCollcetions().then(allSkins => {
       console.log(allSkins, "allSkins");
       if (title === "BACKGROUND") {
-        allSkins = allSkins.filter((skin) => skin.category_id === 1);
+        allSkins = allSkins.filter(skin => skin.category_id === 1);
       } else {
-        allSkins = allSkins.filter((skin) => skin.category_id === 2);
+        allSkins = allSkins.filter(skin => skin.category_id === 2);
       }
       setAllSkins(allSkins);
     });
     if (walletAddress) {
       backend
         .getAvailableTrackingCollcetions(walletAddress)
-        .then((availableSkins) => {
+        .then(availableSkins => {
           console.log(availableSkins, "availableSkins");
           if (title === "BACKGROUND") {
             availableSkins = availableSkins.filter(
-              (skin) => skin.category_id === 1
+              skin => skin.category_id === 1
             );
           } else {
             availableSkins = availableSkins.filter(
-              (skin) => skin.category_id === 2
+              skin => skin.category_id === 2
             );
           }
           setMySkins(availableSkins);
@@ -91,7 +95,7 @@ export default function UploadAvatar({
       reader.onload = async () => {
         const img = new Image();
         const objectUrl = reader.result as string;
-        await new Promise((resolve) => {
+        await new Promise(resolve => {
           img.onload = () => {
             setImageDimensions({ width: img.width, height: img.height });
             setSelectedImage(objectUrl);
@@ -119,7 +123,6 @@ export default function UploadAvatar({
         console.error("Error loading skin image:", error);
       }
     }
-      
   };
 
   const handleCropComplete = (croppedFile: File) => {
@@ -134,7 +137,7 @@ export default function UploadAvatar({
       if (displayCount >= allSkins.length) {
         setDisplayCount(4);
       } else {
-        setDisplayCount((prev) => Math.min(prev + 4, allSkins.length));
+        setDisplayCount(prev => Math.min(prev + 4, allSkins.length));
       }
       setIsLoading(false);
     }, 300);

@@ -44,7 +44,7 @@ export default function CollectionCard({
 
   useEffect(() => {
     if (data_url) {
-      fetchData(data_url).then((data) => {
+      fetchData(data_url).then(data => {
         setCollectionData(data);
       });
     }
@@ -70,7 +70,10 @@ export default function CollectionCard({
       if (collectionData?.image) {
         setIsLoading(true);
         const imageUrl = await getFileStorageUrlSync(collectionData.image);
-        const isValid = imageUrl === collectionData.image ? await checkIpfsUrl(collectionData.image) : true;
+        const isValid =
+          imageUrl === collectionData.image
+            ? await checkIpfsUrl(collectionData.image)
+            : true;
         if (isValid) {
           setDisplayImageUrl(imageUrl);
           setImageLoaded(true);

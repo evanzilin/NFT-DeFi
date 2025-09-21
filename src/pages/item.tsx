@@ -45,19 +45,19 @@ const SingleItemPage = () => {
     const fetchCollectionData = async () => {
       backend
         .getItemData(item)
-        .then((data) => {
+        .then(data => {
           setItemInfo(data);
           const contentUrl = data?.content;
-          console.log("Url:", contentUrl, data)
+          console.log("Url:", contentUrl, data);
           if (contentUrl)
             fetch(contentUrl)
-              .then((res) => res.json())
+              .then(res => res.json())
               .then((res: ItemFileData) => {
-                console.log("Received:", res)
-                setNftContent(res)
+                console.log("Received:", res);
+                setNftContent(res);
               });
         })
-        .catch((err) => alert(err));
+        .catch(err => alert(err));
     };
     fetchCollectionData();
   }, []);
@@ -90,7 +90,11 @@ const SingleItemPage = () => {
             <h2>{nftContent?.name}</h2>
             <p className="whitespace-pre-wrap">{nftContent?.description}</p>
             <p>Collection: {itemInfo?.collection_address}</p>
-            <img src={nftContent?.image && getFileStorageUrlSync(nftContent?.image)} />
+            <img
+              src={
+                nftContent?.image && getFileStorageUrlSync(nftContent?.image)
+              }
+            />
           </Section>
         </div>
         <DisplayAddressList />

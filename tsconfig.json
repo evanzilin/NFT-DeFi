@@ -1,30 +1,30 @@
 {
-    "compilerOptions": {
-        "baseUrl": "src",
-        "paths": {
-            "@/*": ["./*"]
-          },
-        "outDir": "./build",
-        "target": "es2020",
-        "module": "esnext",
-        "types": ["node"],
-        "lib": ["dom", "dom.iterable", "esnext"],
-        "jsx": "react",
-        "moduleResolution": "node",
-        "allowJs": false,
-        "preserveConstEnums": true,
-        "removeComments": true,
-        "sourceMap": true,
-        "skipLibCheck": true,
-        "strictNullChecks": true,
-        "esModuleInterop": true,
-        "allowSyntheticDefaultImports": true,
-        "forceConsistentCasingInFileNames": false,
-        "resolveJsonModule": true,
-        "isolatedModules": false,
-        "noFallthroughCasesInSwitch": true,
-        "downlevelIteration": true
+  "compilerOptions": {
+    "baseUrl": "src",
+    "paths": {
+      "@/*": ["./*"]
     },
-    "include": ["src"],
-    "exclude": ["node_modules", "build", "tailwind.config.js"]
+    "outDir": "./build",
+    "target": "es2020",
+    "module": "esnext",
+    "types": ["node"],
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "jsx": "react",
+    "moduleResolution": "node",
+    "allowJs": false,
+    "preserveConstEnums": true,
+    "removeComments": true,
+    "sourceMap": true,
+    "skipLibCheck": true,
+    "strictNullChecks": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "forceConsistentCasingInFileNames": false,
+    "resolveJsonModule": true,
+    "isolatedModules": false,
+    "noFallthroughCasesInSwitch": true,
+    "downlevelIteration": true
+  },
+  "include": ["src"],
+  "exclude": ["node_modules", "build", "tailwind.config.js"]
 }

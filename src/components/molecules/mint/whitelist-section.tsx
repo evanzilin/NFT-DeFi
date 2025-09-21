@@ -7,7 +7,7 @@ import WhitelistManager from "../white-list/whitelist-manager";
 import MotionModal from "@/components/atomics/motion-modal";
 import WhitelistAddSuccessMessage from "@/components/atomics/whitelist-add-success-message";
 import WhitelistRemoveSuccessMessage from "@/components/atomics/whitelist-remove-success-message";
-import {  WalletListItem } from "@/services/backend";
+import { WalletListItem } from "@/services/backend";
 import Guide from "@/components/molecules/guide/guide";
 import { whiteListGuideData } from "@/data/guide";
 import InfoIcon from "@/components/atomics/info-icon";
@@ -33,7 +33,11 @@ interface UseOwnerWhitelistProps {
   showLessRequests: () => void;
   showLessListed: () => void;
   refreshWhitelistData: (page?: number) => Promise<void>;
-  fetchWhitelistData: (whitelisted?: boolean, limit?: number, offset?: number) => Promise<WalletListItem[]>;
+  fetchWhitelistData: (
+    whitelisted?: boolean,
+    limit?: number,
+    offset?: number
+  ) => Promise<WalletListItem[]>;
   searchTerm: string;
   setSearchTerm: (term: string) => void;
   requestsCanLoadMore: boolean;
@@ -51,24 +55,30 @@ export default function WhitelistSection({
   collection,
   ownerWhitelist,
 }: WhitelistSectionProps) {
-  
-  const [activeTab, setActiveTab] = useState<"eligible" | "requests" | "listed">("eligible");
+  const [activeTab, setActiveTab] = useState<
+    "eligible" | "requests" | "listed"
+  >("eligible");
   const [currentPage, setCurrentPage] = useState<number>(1);
-  const [requestsSelectedWallets, setRequestsSelectedWallets] = useState<Set<string>>(new Set());
-  const [listedSelectedWallets, setListedSelectedWallets] = useState<Set<string>>(new Set());
+  const [requestsSelectedWallets, setRequestsSelectedWallets] = useState<
+    Set<string>
+  >(new Set());
+  const [listedSelectedWallets, setListedSelectedWallets] = useState<
+    Set<string>
+  >(new Set());
   const [eligibleItems, setEligibleItems] = useState<WalletListItem[]>([]);
   const { whitelistTrigger } = useSelector((state: RootState) => state);
-  const [showWhitelistGuideModal, setShowWhitelistGuideModal] = useState<boolean>(false);
-  const dispatch = useDispatch()
+  const [showWhitelistGuideModal, setShowWhitelistGuideModal] =
+    useState<boolean>(false);
+  const dispatch = useDispatch();
 
   React.useMemo(() => {
     whitelistTracker(collection);
     setInterval(() => {
-      dispatch(actions.whitelistTrigger(String(Math.random())))
-    }, 300000)
-  }, [])
+      dispatch(actions.whitelistTrigger(String(Math.random())));
+    }, 300000);
+  }, []);
 
-  const { 
+  const {
     requestItems,
     listedItems,
     totalRequestsCount,
@@ -77,7 +87,7 @@ export default function WhitelistSection({
     listedCanLoadMore,
     requestsCanShowLess,
     listedCanShowLess,
-    manageWhitelist, 
+    manageWhitelist,
     isLoading,
     showAddSuccessModal,
     showRemoveSuccessModal,
@@ -92,7 +102,6 @@ export default function WhitelistSection({
     setSearchTerm,
   } = ownerWhitelist;
 
-
   // Clear selections only after successful operations, not during search
   useEffect(() => {
     if (showAddSuccessModal) {
@@ -101,8 +110,8 @@ export default function WhitelistSection({
   }, [showAddSuccessModal]);
 
   useEffect(() => {
-     showLessRequests();
-  }, [whitelistTrigger])
+    showLessRequests();
+  }, [whitelistTrigger]);
 
   useEffect(() => {
     if (showRemoveSuccessModal) {
@@ -130,7 +139,7 @@ export default function WhitelistSection({
     const matchingWallets = requestItems
       .filter(item => eligibleWallets.includes(item.wallet))
       .map(item => item.wallet);
-    
+
     setRequestsSelectedWallets(new Set(matchingWallets));
     handleTabChange("requests");
   };
@@ -152,10 +161,10 @@ export default function WhitelistSection({
         extendedViewClassName="w-full px-[30px] py-[15px] text-[30px] bg-black text-white"
         collapsedViewClassName="w-full px-[30px] py-[15px] text-[30px] bg-black text-white"
       >
-        <InfoIcon 
-        className="absolute top-[23px] left-[216px] size-8 hover:cursor-pointer" 
+        <InfoIcon
+          className="absolute top-[23px] left-[216px] size-8 hover:cursor-pointer"
           onClick={handleOpenWhitelistGuideModal}
-        /> 
+        />
 
         <TabSwitcher
           active={activeTab}
@@ -215,12 +224,12 @@ export default function WhitelistSection({
           />
         )}
       </CollapsibleGroup>
-      <MotionModal
-        isOpen={showWhitelistGuideModal}
-      >
-        <Guide guideData={whiteListGuideData} onClose={handleCloseWhitelistGuideModal}/>
+      <MotionModal isOpen={showWhitelistGuideModal}>
+        <Guide
+          guideData={whiteListGuideData}
+          onClose={handleCloseWhitelistGuideModal}
+        />
       </MotionModal>
-
 
       <MotionModal isOpen={showAddSuccessModal}>
         <WhitelistAddSuccessMessage

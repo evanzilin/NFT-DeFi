@@ -7,101 +7,106 @@ import MyLeaderBoardItem from "@/components/molecules/leader-board/owner-leader-
 import { useNavigate } from "react-router-dom";
 
 interface LeaderBoardTableProps {
-    data: LeaderboardItemType[];
-    myData: LeaderboardItemType;
-    selectedMenu: MenuType;
-    metric: LeaderboardMetric;
+  data: LeaderboardItemType[];
+  myData: LeaderboardItemType;
+  selectedMenu: MenuType;
+  metric: LeaderboardMetric;
 }
 
-export default function LeaderBoardTable({ data, myData, selectedMenu, metric }: LeaderBoardTableProps) {
-    const navigate = useNavigate();
-    const [imgUrl, setImgUrl] = React.useState('/assets/sales_volume.png');
+export default function LeaderBoardTable({
+  data,
+  myData,
+  selectedMenu,
+  metric,
+}: LeaderBoardTableProps) {
+  const navigate = useNavigate();
+  const [imgUrl, setImgUrl] = React.useState("/assets/sales_volume.png");
 
-    const formatValue = (value: number): string => {
-        if (selectedMenu === 'nft') {
-            return value.toString();
-        }
-        return value.toFixed(2);
-    };
+  const formatValue = (value: number): string => {
+    if (selectedMenu === "nft") {
+      return value.toString();
+    }
+    return value.toFixed(2);
+  };
 
-    React.useEffect(() => {
-        if (selectedMenu === 'users') {
-            setImgUrl('/assets/sales_volume.png');
-        } else if (selectedMenu === 'collections') {
-            setImgUrl('/assets/sales_quantity.png');
-        } else if (selectedMenu === 'nft') {
-            setImgUrl('/assets/refs_volume.gif');
-        }
-    }, [selectedMenu]);
+  React.useEffect(() => {
+    if (selectedMenu === "users") {
+      setImgUrl("/assets/sales_volume.png");
+    } else if (selectedMenu === "collections") {
+      setImgUrl("/assets/sales_quantity.png");
+    } else if (selectedMenu === "nft") {
+      setImgUrl("/assets/refs_volume.gif");
+    }
+  }, [selectedMenu]);
 
-    return (
-        <div className="w-full mt-[30px] relative">
-            <div className="w-full flex">
-                <img
-                    src={imgUrl}
-                    alt="leader-board-bg"
-                    className="mt-[30px] absolute left-0 -z-[1] object-top object-none"
-                />
-            </div>
-            <LeaderBoardTop
-                className="w-full"
-                selectedMenu={selectedMenu}
-                bgColor="#FFD900"
-                image={data[0].avatar || ''}
-                name={data[0].name}
-                rank={data[0].rank.toString()}
-                value={formatValue(data[0].value)}
-                metric={metric}
-                onClick={() => navigate(`/owner/${data[0].address}`)}
-            />
-            <div className="flex justify-center gap-[20px] pt-[26px]">
-                <LeaderBoardTop
-                    className="w-full"
-                    bgColor="#C2C2C2"
-                    image={data[1].avatar || ''}
-                    name={data[1].name}
-                    rank={data[1].rank.toString()}
-                    value={formatValue(data[1].value)}
-                    selectedMenu={selectedMenu}
-                    metric={metric}
-                    onClick={() => navigate(`/owner/${data[1].address}`)}
-                />
-                <LeaderBoardTop
-                    className="w-full"
-                    bgColor="#DC9E3C"
-                    image={data[2].avatar || ''}
-                    name={data[2].name}
-                    rank={data[2].rank.toString()}
-                    value={formatValue(data[2].value)}
-                    selectedMenu={selectedMenu}
-                    metric={metric}
-                    onClick={() => navigate(`/owner/${data[2].address}`)}
-                />
-            </div>
-            <div className="pt-[20px]">
-                <MyLeaderBoardItem
-                    rank={myData.rank}
-                    name={myData.name}
-                    value={myData.value}
-                    address={myData.address}
-                    avatar={myData.avatar}
-                    selectedMenu={selectedMenu}
-                    metric={metric}
-                />
-            </div>
-            {data.slice(3).map((item) => (
-                <LeaderBoardItem
-                    key={item.rank}
-                    rank={item.rank}
-                    name={item.name}
-                    value={item.value}
-                    address={item.address}
-                    avatar={item.avatar}
-                    selectedMenu={selectedMenu}
-                    metric={metric}
-                    onClick={() => navigate(`/owner/${item.address}`)}
-                />
-            ))}
-        </div>
-    );
+  return (
+    <div className="w-full mt-[30px] relative">
+      <div className="w-full flex">
+        <img
+          src={imgUrl}
+          alt="leader-board-bg"
+          className="mt-[30px] absolute left-0 -z-[1] object-top object-none"
+        />
+      </div>
+      <LeaderBoardTop
+        className="w-full"
+        selectedMenu={selectedMenu}
+        bgColor="#FFD900"
+        image={data[0].avatar || ""}
+        name={data[0].name}
+        rank={data[0].rank.toString()}
+        value={formatValue(data[0].value)}
+        metric={metric}
+        onClick={() => navigate(`/owner/${data[0].address}`)}
+      />
+      <div className="flex justify-center gap-[20px] pt-[26px]">
+        <LeaderBoardTop
+          className="w-full"
+          bgColor="#C2C2C2"
+          image={data[1].avatar || ""}
+          name={data[1].name}
+          rank={data[1].rank.toString()}
+          value={formatValue(data[1].value)}
+          selectedMenu={selectedMenu}
+          metric={metric}
+          onClick={() => navigate(`/owner/${data[1].address}`)}
+        />
+        <LeaderBoardTop
+          className="w-full"
+          bgColor="#DC9E3C"
+          image={data[2].avatar || ""}
+          name={data[2].name}
+          rank={data[2].rank.toString()}
+          value={formatValue(data[2].value)}
+          selectedMenu={selectedMenu}
+          metric={metric}
+          onClick={() => navigate(`/owner/${data[2].address}`)}
+        />
+      </div>
+      <div className="pt-[20px]">
+        <MyLeaderBoardItem
+          rank={myData.rank}
+          name={myData.name}
+          value={myData.value}
+          address={myData.address}
+          avatar={myData.avatar}
+          selectedMenu={selectedMenu}
+          metric={metric}
+        />
+      </div>
+      {data.slice(3).map(item => (
+        <LeaderBoardItem
+          key={item.rank}
+          rank={item.rank}
+          name={item.name}
+          value={item.value}
+          address={item.address}
+          avatar={item.avatar}
+          selectedMenu={selectedMenu}
+          metric={metric}
+          onClick={() => navigate(`/owner/${item.address}`)}
+        />
+      ))}
+    </div>
+  );
 }

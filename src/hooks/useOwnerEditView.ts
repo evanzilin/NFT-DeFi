@@ -1,10 +1,13 @@
-import { useState, useEffect } from 'react';
-import { ViewState, ModalState, OwnerFiles } from '../types/owner-edit';
-import { useOwner } from '@/context/OwnerContext';
+import { useState, useEffect } from "react";
+import { ViewState, ModalState, OwnerFiles } from "../types/owner-edit";
+import { useOwner } from "@/context/OwnerContext";
 
-export const useOwnerEditView = (walletAddress: string | null, address: string | undefined) => {
+export const useOwnerEditView = (
+  walletAddress: string | null,
+  address: string | undefined
+) => {
   const { isEditView, setIsEditView, isOwnerView, setIsOwnerView } = useOwner();
-  
+
   const [viewState, setViewState] = useState<ViewState>({
     isOwnerView: isOwnerView,
     isEditView: isEditView,
@@ -12,7 +15,7 @@ export const useOwnerEditView = (walletAddress: string | null, address: string |
     openCards: {
       info: false,
       social: false,
-    }
+    },
   });
 
   const [modalState, setModalState] = useState<ModalState>({
@@ -27,7 +30,7 @@ export const useOwnerEditView = (walletAddress: string | null, address: string |
     avatarIndex: null,
     background: null,
     backgroundNftNumber: null,
-    backgroundIndex: null
+    backgroundIndex: null,
   });
 
   // Update view state when context changes
@@ -35,7 +38,7 @@ export const useOwnerEditView = (walletAddress: string | null, address: string |
     setViewState(prev => ({
       ...prev,
       isEditView: isEditView,
-      isOwnerView: isOwnerView
+      isOwnerView: isOwnerView,
     }));
   }, [isEditView, isOwnerView]);
 
@@ -44,7 +47,7 @@ export const useOwnerEditView = (walletAddress: string | null, address: string |
     if (walletAddress && address) {
       setViewState(prev => ({
         ...prev,
-        showOwnerView: walletAddress === address
+        showOwnerView: walletAddress === address,
       }));
     }
   }, [walletAddress, address]);
@@ -53,7 +56,7 @@ export const useOwnerEditView = (walletAddress: string | null, address: string |
     const newOwnerView = !viewState.isOwnerView;
     setViewState(prev => ({
       ...prev,
-      isOwnerView: newOwnerView
+      isOwnerView: newOwnerView,
     }));
     setIsOwnerView(newOwnerView);
   };
@@ -69,30 +72,35 @@ export const useOwnerEditView = (walletAddress: string | null, address: string |
   const toggleModal = (modal: keyof ModalState) => {
     setModalState(prev => ({
       ...prev,
-      [modal]: !prev[modal]
+      [modal]: !prev[modal],
     }));
   };
 
   const openModal = (modal: keyof ModalState) => {
     setModalState(prev => ({
       ...prev,
-      [modal]: true
+      [modal]: true,
     }));
   };
 
   const closeModal = (modal: keyof ModalState) => {
     setModalState(prev => ({
       ...prev,
-      [modal]: false
+      [modal]: false,
     }));
   };
 
-  const updateFile = (type: keyof OwnerFiles, file: File | null, nftNumber: string | null, index?: number) => {
+  const updateFile = (
+    type: keyof OwnerFiles,
+    file: File | null,
+    nftNumber: string | null,
+    index?: number
+  ) => {
     setFiles(prev => ({
       ...prev,
       [type]: file,
-      [type + 'NftNumber']: nftNumber,
-      [type + 'Index']: index
+      [type + "NftNumber"]: nftNumber,
+      [type + "Index"]: index,
     }));
   };
 
@@ -103,7 +111,7 @@ export const useOwnerEditView = (walletAddress: string | null, address: string |
       avatarIndex: null,
       background: null,
       backgroundNftNumber: null,
-      backgroundIndex: null
+      backgroundIndex: null,
     });
   };
 
@@ -118,6 +126,6 @@ export const useOwnerEditView = (walletAddress: string | null, address: string |
     openModal,
     closeModal,
     updateFile,
-    resetFiles
+    resetFiles,
   };
-}; 
+};

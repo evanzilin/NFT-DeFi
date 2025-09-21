@@ -4,11 +4,10 @@ import { useTonConnectUI } from "@tonconnect/ui-react";
 import { useCollectionContract } from "../hooks/useCollectionContract";
 import { useParams } from "react-router-dom";
 
-const MintItemBtn = (props: { collection: string, profile?: string }) => {
+const MintItemBtn = (props: { collection: string; profile?: string }) => {
   const [pending, Pending] = useState(false);
   const [tonConnectUI, setOptions] = useTonConnectUI();
-  const { mint } =
-    useCollectionContract();
+  const { mint } = useCollectionContract();
 
   const mintItem = async () => {
     if (pending || !props.collection) return;
@@ -18,7 +17,7 @@ const MintItemBtn = (props: { collection: string, profile?: string }) => {
   };
 
   if (!props.collection) {
-    return null
+    return null;
   }
 
   return (

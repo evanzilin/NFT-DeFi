@@ -37,14 +37,14 @@ const SingleCollectionPage = () => {
 
   useEffect(() => {
     const fetchCollectionData = async () => {
-      console.log("Fetching data...")
+      console.log("Fetching data...");
       try {
         const data = await getCollectionDataFromBackend(cleanedCollection);
         setCollectionInfo(data.standardData);
 
         if (data.standardData.cover_image) {
           const url = getFileStorageUrlSync(data.standardData.cover_image);
-          console.log("Use url for cover:", url)
+          console.log("Use url for cover:", url);
           setCoverImg(url);
         }
         if (data.standardData.image) {
@@ -64,9 +64,21 @@ const SingleCollectionPage = () => {
         <Header />
         <div className="imgBlock">
           <p>Collection background:</p>
-          {coverImg && <img src={getFileStorageUrlSync(coverImg)} width={900} height={200} />}
+          {coverImg && (
+            <img
+              src={getFileStorageUrlSync(coverImg)}
+              width={900}
+              height={200}
+            />
+          )}
           <p>Collection image:</p>
-          {mainImg && <img src={getFileStorageUrlSync(mainImg)} width={200} height={200} />}
+          {mainImg && (
+            <img
+              src={getFileStorageUrlSync(mainImg)}
+              width={200}
+              height={200}
+            />
+          )}
         </div>
         <div className="snftContent">
           <Section>

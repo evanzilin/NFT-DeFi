@@ -5,13 +5,17 @@ import CollectionSkinCard from "./collection-skin-card";
 interface SkinListProps {
   data: SkinData;
   title: string;
-  onItemClick: (itemData: ItemFileData, itemAddress: string, index?: number) => void;
+  onItemClick: (
+    itemData: ItemFileData,
+    itemAddress: string,
+    index?: number
+  ) => void;
 }
 
-export default function ColectionSelectSkinList({ 
+export default function ColectionSelectSkinList({
   data,
   title,
-  onItemClick
+  onItemClick,
 }: SkinListProps) {
   const [itemData, setItemData] = React.useState<ItemFileData | null>(null);
 
@@ -30,7 +34,7 @@ export default function ColectionSelectSkinList({
   return (
     <>
       {data.items ? (
-        data.items.map((nft) => (
+        data.items.map(nft => (
           <CollectionSkinCard
             className="text-[16px] text-[#747474]"
             key={nft.address}

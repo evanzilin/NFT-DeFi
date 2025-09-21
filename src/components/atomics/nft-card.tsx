@@ -21,12 +21,12 @@ const NFTCard = ({
   const [imageUrl, setImageUrl] = useState<string>();
 
   useEffect(() => {
-    console.log("Try to get local link:")
+    console.log("Try to get local link:");
     getFileStorageUrl(image)
-      .then((url) => {
-        console.log("Taken link:", url)
-        setImageUrl(url)
-    })
+      .then(url => {
+        console.log("Taken link:", url);
+        setImageUrl(url);
+      })
       .catch(console.error);
   }, []);
 
@@ -37,7 +37,11 @@ const NFTCard = ({
       className={`${className} flex flex-col items-center justify-center`}
       onClick={onClick}
     >
-      <img src={getFileStorageUrlSync(image)} alt={name} className="w-full aspect-square" />
+      <img
+        src={getFileStorageUrlSync(image)}
+        alt={name}
+        className="w-full aspect-square"
+      />
       <div className="flex flex-col w-full text-black">
         <div className="flex justify-between">
           <p className="text-[12px] w-[calc(100%-10px)] truncate">{name}</p>
