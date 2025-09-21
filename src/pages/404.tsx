@@ -1,22 +1,9 @@
 import * as React from "react";
-import { useNavigate } from "react-router-dom";
-import Header from "@/components/template/dashboard-layout/header";
-import Footer from "@/components/template/dashboard-layout/footer";
+import MainLayout from "@/components/template/dashboard-layout";
 
 export default function NotFoundPage() {
-  const navigate = useNavigate();
-
-  const handleGoHome = () => {
-    navigate("/");
-  };
-
-  const handleGoBack = () => {
-    navigate(-1);
-  };
-
   return (
-    <>
-      <Header />
+    <MainLayout>
       <div className="flex flex-col items-center justify-center min-h-[60vh] text-center px-4">
         <div className="mb-8">
           <h1 className="text-[64px] font-bold text-white mb-4">404</h1>
@@ -26,7 +13,6 @@ export default function NotFoundPage() {
           </p>
         </div>
       </div>
-      <Footer />
-    </>
+    </MainLayout>
   );
 }
