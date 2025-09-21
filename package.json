@@ -9,13 +9,7 @@
     "build": "webpack --mode production",
     "build:dev": "webpack --mode development",
     "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "prepare": "husky"
-  },
-  "lint-staged": {
-    "*.{js,jsx,ts,tsx,json,css,scss,md}": [
-      "prettier --write"
-    ]
+    "format:check": "prettier --check ."
   },
   "keywords": [],
   "author": "",
