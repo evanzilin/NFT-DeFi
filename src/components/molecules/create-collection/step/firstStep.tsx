@@ -27,7 +27,6 @@ export default function CreateCollectionFirstStep() {
     content: null,
   });
 
-
   const isAllUploaded = React.useMemo(() => {
     const { cover, icon, nft, content } = uploadedFiles;
     return (
@@ -51,14 +50,14 @@ export default function CreateCollectionFirstStep() {
 
   const handleRemoveFile = (item: any) => {
     if (item.text.toLowerCase() === "nft") {
-      setUploadedFiles((prev) => ({
+      setUploadedFiles(prev => ({
         ...prev,
         nft: null,
         content: null,
       }));
       setImageMimeType(undefined);
     } else {
-      setUploadedFiles((prev) => ({
+      setUploadedFiles(prev => ({
         ...prev,
         [item.text.toLowerCase()]: null,
       }));
@@ -76,7 +75,7 @@ export default function CreateCollectionFirstStep() {
     }
 
     if (type.toLowerCase() === "nft") {
-      setImageMimeType((prev) => prev || file.type);
+      setImageMimeType(prev => prev || file.type);
       if (file.type.startsWith("video/")) {
         try {
           const videoFrame = await getVideoFrame(file, 1, true);
@@ -84,7 +83,7 @@ export default function CreateCollectionFirstStep() {
             console.error("Failed to process video");
             return;
           }
-          setUploadedFiles((prev) => ({
+          setUploadedFiles(prev => ({
             ...prev,
             nft: videoFrame,
             content: file,
@@ -93,13 +92,13 @@ export default function CreateCollectionFirstStep() {
           console.error("Error processing video:", error);
         }
       } else {
-        setUploadedFiles((prev) => ({
+        setUploadedFiles(prev => ({
           ...prev,
           nft: file,
         }));
       }
     } else {
-      setUploadedFiles((prev) => ({
+      setUploadedFiles(prev => ({
         ...prev,
         [type.toLowerCase()]: file,
       }));
@@ -190,7 +189,7 @@ export default function CreateCollectionFirstStep() {
             maxFileSize={item.maxFileSize}
             enableVideo={item.enableVideo}
             text={item.text}
-            onUpload={(file) => handleFileUpload(file, item.text)}
+            onUpload={file => handleFileUpload(file, item.text)}
             onRemove={isLoading ? undefined : () => handleRemoveFile(item)}
           />
         ))}
@@ -211,7 +210,7 @@ export default function CreateCollectionFirstStep() {
       />
 
       <div className="flex flex-col justify-center mb-[14px] space-y-4">
-        {["cover", "icon", "nft"].map((type) => (
+        {["cover", "icon", "nft"].map(type => (
           <div
             key={type}
             className={`flex flex-col justify-center items-center text-center ${

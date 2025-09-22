@@ -4,12 +4,18 @@ import CheckIcon from "./check-icon";
 interface CheckBoxFieldProps {
   label: string;
   checked: boolean;
-  isBeta: boolean
+  isBeta: boolean;
   onChange: (checked: boolean) => void;
   onHelpClick?: () => void;
 }
 
-const CheckBoxField = ({ label, checked, onChange, isBeta, onHelpClick }: CheckBoxFieldProps) => {
+const CheckBoxField = ({
+  label,
+  checked,
+  onChange,
+  isBeta,
+  onHelpClick,
+}: CheckBoxFieldProps) => {
   return (
     <div
       className={`${
@@ -27,19 +33,18 @@ const CheckBoxField = ({ label, checked, onChange, isBeta, onHelpClick }: CheckB
           />
         )}
       </div>
-      <span>
-        {label}
-      </span>
+      <span>{label}</span>
 
-      {
-        isBeta && (
-            <div className="absolute left-[50%] translate-x-[calc(-50%+70px)] top-[-25px]">
-                <span className="text-[#FE0000] text-[11px]">BETA</span>
-            </div>
-        )
-      }
+      {isBeta && (
+        <div className="absolute left-[50%] translate-x-[calc(-50%+70px)] top-[-25px]">
+          <span className="text-[#FE0000] text-[11px]">BETA</span>
+        </div>
+      )}
 
-      <div className="absolute right-0 top-0 hover:cursor-pointer" onClick={onHelpClick}>
+      <div
+        className="absolute right-0 top-0 hover:cursor-pointer"
+        onClick={onHelpClick}
+      >
         <span className="text-[#0099FE]">?</span>
       </div>
     </div>

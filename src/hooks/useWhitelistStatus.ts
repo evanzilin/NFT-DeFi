@@ -24,25 +24,25 @@ export function useWhitelistStatus({
   const snackbar = useSnackbar();
   const balance = useSelector((state: RootState) => state.balance);
   const [isLoadingProfile, setIsLoadingProfile] = useState<boolean>(false);
-  const [showWhitelistSuccessMessage, setShowWhitelistSuccessMessage] = useState<boolean>(false);
+  const [showWhitelistSuccessMessage, setShowWhitelistSuccessMessage] =
+    useState<boolean>(false);
   const { connected, fetchBalance } = useTonConnect();
   const dispatch = useDispatch();
   const [isWhitelisted, setIsWhitelisted] = useState<boolean | null>(null);
-  const [userProfile, setUserProfile] = useState<UserProfileFullData | null>(null);
-  const { whitelistTrigger } = useSelector((state: RootState) => state)
-  const [showWalletConnectionModal, setShowWalletConnectionModal] = useState<boolean>(false);
-  const {
-    requestProfile,
-    updateWhitelist,
-    updateWhitelistMultiple,
-  } = useCollectionContract();
+  const [userProfile, setUserProfile] = useState<UserProfileFullData | null>(
+    null
+  );
+  const { whitelistTrigger } = useSelector((state: RootState) => state);
+  const [showWalletConnectionModal, setShowWalletConnectionModal] =
+    useState<boolean>(false);
+  const { requestProfile, updateWhitelist, updateWhitelistMultiple } =
+    useCollectionContract();
 
   useEffect(() => {
     if (connected) {
       setShowWalletConnectionModal(false);
     }
   }, [connected]);
-
 
   useEffect(() => {
     const fetchWhitelistData = async () => {
@@ -68,7 +68,6 @@ export function useWhitelistStatus({
     };
 
     fetchWhitelistData();
-
   }, [enabled, wallet, collection, whitelistTrigger]);
 
   const handleRequestProfile = async () => {
@@ -81,7 +80,7 @@ export function useWhitelistStatus({
       return;
     }
     if (!collection) return false;
-    
+
     // Fetch fresh balance before checking
     /* const currentBalance = await fetchBalance();
     if (!currentBalance || Number(currentBalance) < Number(requestProfilePrice)) {
@@ -91,32 +90,42 @@ export function useWhitelistStatus({
       });
       return;
     } */
-    const result = await requestProfile(collection, () => dispatch(actions.whitelistTrigger(wallet)));
+    const result = await requestProfile(collection, () =>
+      dispatch(actions.whitelistTrigger(wallet))
+    );
     setIsLoadingProfile(true);
     if (result) {
       await sleep(10000);
-      let updatedProfile = await backend.getUserCollectionProfile(wallet, collection);
+      let updatedProfile = await backend.getUserCollectionProfile(
+        wallet,
+        collection
+      );
       console.log("1st updation:", updatedProfile);
       if (!updatedProfile || updatedProfile.is_deployed === false) {
-         await sleep(10000);
-         updatedProfile = await backend.getUserCollectionProfile(wallet, collection);
-          console.log("2nd updation:", updatedProfile);
+        await sleep(10000);
+        updatedProfile = await backend.getUserCollectionProfile(
+          wallet,
+          collection
+        );
+        console.log("2nd updation:", updatedProfile);
       }
       if (!updatedProfile || updatedProfile.is_deployed === false) {
-         await sleep(10000);
-         updatedProfile = await backend.getUserCollectionProfile(wallet, collection);
-          console.log("3rd updation:", updatedProfile);
+        await sleep(10000);
+        updatedProfile = await backend.getUserCollectionProfile(
+          wallet,
+          collection
+        );
+        console.log("3rd updation:", updatedProfile);
       }
       setUserProfile(updatedProfile);
       setIsLoadingProfile(false);
       if (updatedProfile && updatedProfile.is_deployed) {
         setShowWhitelistSuccessMessage(true);
       }
-      return
-    } 
+      return;
+    }
     setIsLoadingProfile(false);
-    return 
-
+    return;
   };
 
   return {

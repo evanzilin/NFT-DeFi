@@ -4,7 +4,11 @@ import { useRef, useEffect } from "react";
 // Add utility function to detect and convert links to anchor tags
 const convertLinksToAnchors = (text: string) => {
   const urlRegex = /(https?:\/\/[^\s]+)/g;
-  return text.replace(urlRegex, (url) => `<a href="${url}" target="_blank" rel="noopener noreferrer" class="text-[#0099FE] hover:underline">${url}</a>`);
+  return text.replace(
+    urlRegex,
+    url =>
+      `<a href="${url}" target="_blank" rel="noopener noreferrer" class="text-[#0099FE] hover:underline">${url}</a>`
+  );
 };
 
 interface TextAreaType {
@@ -30,7 +34,7 @@ export default function TextArea({
   totalTextCount,
   notEditable,
   isLoading,
-  onHelpClick
+  onHelpClick,
 }: TextAreaType) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -38,10 +42,10 @@ export default function TextArea({
     const textarea = textareaRef.current;
     if (textarea) {
       if (notEditable) {
-        textarea.style.height = 'auto';
+        textarea.style.height = "auto";
         textarea.style.height = `${Math.min(400, textarea.scrollHeight)}px`;
       } else {
-        textarea.style.height = 'auto';
+        textarea.style.height = "auto";
         textarea.style.height = `${Math.max(150, textarea.scrollHeight)}px`;
       }
     }
@@ -53,17 +57,17 @@ export default function TextArea({
 
   // Add handleKeyDown function to handle Enter key
   const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key === 'Enter' && !event.shiftKey) {
+    if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
       const textarea = event.currentTarget;
       const cursorPosition = textarea.selectionStart;
       const textBeforeCursor = textarea.value.substring(0, cursorPosition);
       const textAfterCursor = textarea.value.substring(cursorPosition);
 
-      const newValue = textBeforeCursor + '\n' + textAfterCursor;
+      const newValue = textBeforeCursor + "\n" + textAfterCursor;
       if (onChange) {
         const syntheticEvent = {
-          target: { value: newValue }
+          target: { value: newValue },
         } as React.ChangeEvent<HTMLTextAreaElement>;
         onChange(syntheticEvent);
       }
@@ -72,25 +76,38 @@ export default function TextArea({
 
   return (
     <div className={`relative`}>
-      <div className={`${isLoading ? 'text-[#2B2B2B]' : ''} relative text-[24px] text-center pb-[10px]`}>
-        {essential && <span className={`${isLoading ? 'text-[#2B2B2B]' : 'text-[#FF0000]'} `}>*</span>}
+      <div
+        className={`${isLoading ? "text-[#2B2B2B]" : ""} relative text-[24px] text-center pb-[10px]`}
+      >
+        {essential && (
+          <span
+            className={`${isLoading ? "text-[#2B2B2B]" : "text-[#FF0000]"} `}
+          >
+            *
+          </span>
+        )}
         {label}
         {label && (
           <div className="absolute right-0 top-0">
-            <span className={`${isLoading ? 'text-[#2B2B2B]' : 'text-[#0099FE] hover:cursor-pointer'}`} onClick={onHelpClick}>?</span>
+            <span
+              className={`${isLoading ? "text-[#2B2B2B]" : "text-[#0099FE] hover:cursor-pointer"}`}
+              onClick={onHelpClick}
+            >
+              ?
+            </span>
           </div>
         )}
       </div>
       {notEditable && value ? (
         <div
-          className={`${className} w-full  pb-[30px] text-[#757575] bg-black ${isLoading ? 'text-[#484848] cursor-not-allowed' : ''} outline-none text-[13px] font-spline-sans-mono whitespace-pre-wrap`}
+          className={`${className} w-full  pb-[30px] text-[#757575] bg-black ${isLoading ? "text-[#484848] cursor-not-allowed" : ""} outline-none text-[13px] font-spline-sans-mono whitespace-pre-wrap`}
           dangerouslySetInnerHTML={{ __html: convertLinksToAnchors(value) }}
         />
       ) : (
         <textarea
           ref={textareaRef}
           onKeyDown={handleKeyDown}
-          className={`${className} w-full ${notEditable && (value?.length ?? 0) > 0 ? 'text-[#757575]' : 'p-[8px]'} ${notEditable ? 'bg-black' : 'bg-[#232323]'} ${isLoading ? 'text-[#484848] cursor-not-allowed' : ''} outline-none text-[13px] font-spline-sans-mono placeholder-[#606060] resize-none whitespace-pre-wrap`}
+          className={`${className} w-full ${notEditable && (value?.length ?? 0) > 0 ? "text-[#757575]" : "p-[8px]"} ${notEditable ? "bg-black" : "bg-[#232323]"} ${isLoading ? "text-[#484848] cursor-not-allowed" : ""} outline-none text-[13px] font-spline-sans-mono placeholder-[#606060] resize-none whitespace-pre-wrap`}
           placeholder={placeholder}
           value={value}
           onChange={onChange}
@@ -100,9 +117,11 @@ export default function TextArea({
       )}
       {!notEditable && (
         <div className="absolute bottom-[6px] right-[4px] text-[13px] font-spline-sans-mono">
-          <span className={`${isLoading ? 'text-[#484848]' : ''}`}>{value?.length}/{totalTextCount}</span>
+          <span className={`${isLoading ? "text-[#484848]" : ""}`}>
+            {value?.length}/{totalTextCount}
+          </span>
         </div>
       )}
     </div>
-  )
+  );
 }

@@ -6,18 +6,18 @@ import { useTonConnect } from "./useTonConnect";
 import { defaultEndpoint } from "../config";
 
 export function useTonClient() {
-    const {network} = useTonConnect()
+  const { network } = useTonConnect();
 
-    return {
-        client: useAsyncInitialize(async ()=>{
-            if(!network) return;
+  return {
+    client: useAsyncInitialize(async () => {
+      if (!network) return;
 
-            return new TonClient({
-                endpoint: defaultEndpoint
-                /* await getHttpEndpoint({
+      return new TonClient({
+        endpoint: defaultEndpoint,
+        /* await getHttpEndpoint({
                     network: network === CHAIN.MAINNET ? "mainnet" : "testnet"
                 }) */
-            })
-        }, [network])
-    }
+      });
+    }, [network]),
+  };
 }

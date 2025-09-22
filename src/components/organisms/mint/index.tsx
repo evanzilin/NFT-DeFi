@@ -27,7 +27,7 @@ interface MintProps {
 export default function Mint({ collection, collectionInfo }: MintProps) {
   const { walletAddress } = useWallet();
   const [isIOS, setIsIOS] = useState<boolean>(false);
-  
+
   const {
     stats,
     royaltyPercent,
@@ -71,16 +71,13 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
   //     </div>
   //   );
 
-  const isLoading = isMinting || whitelistStatus.isLoadingProfile || ownerWhitelist.isLoading;
-
+  const isLoading =
+    isMinting || whitelistStatus.isLoadingProfile || ownerWhitelist.isLoading;
 
   return (
     <>
-      { isLoading && (
-        <LoadingStatus 
-          status="loading" 
-          text={loadingData[1].text} 
-        />
+      {isLoading && (
+        <LoadingStatus status="loading" text={loadingData[1].text} />
       )}
       <div
         className={`${
@@ -112,20 +109,16 @@ export default function Mint({ collection, collectionInfo }: MintProps) {
 
         <StatsSection stats={stats} />
 
-        <InfoSection
-          stats={stats}
-          collection={collection}
-        />
+        <InfoSection stats={stats} collection={collection} />
         {state.isOwnerView && stats.enable_whitelist && (
-            <WhitelistSection
-                collection = {collection}
-                ownerWhitelist={ownerWhitelist}
-            />
-
+          <WhitelistSection
+            collection={collection}
+            ownerWhitelist={ownerWhitelist}
+          />
         )}
 
         {state.isOwnerView && (
-          <WithdrawManager 
+          <WithdrawManager
             collection={collection}
             walletAddress={walletAddress!}
           />

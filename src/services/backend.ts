@@ -36,11 +36,10 @@ import BackendConnect from "./connect";
 export * from "./types";
 
 class BackendService extends BackendConnect {
-
   private static instance: BackendService;
 
   constructor(headers: Record<string, string>) {
-    super(headers)
+    super(headers);
   }
 
   static getInstance(): BackendService {
@@ -55,12 +54,12 @@ class BackendService extends BackendConnect {
   }
 
   public async getItemData(address: string): Promise<ItemDataType | null> {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       this.get(`item/${address}`)
-        .then((result) => {
+        .then(result => {
           resolve(result.data);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           resolve(null);
         });
@@ -70,12 +69,12 @@ class BackendService extends BackendConnect {
   public async getCollectionData(
     address: string
   ): Promise<CollectionDataCache | null> {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       this.get(`collectiondata/${address}`)
-        .then((result) => {
+        .then(result => {
           resolve(result.collection);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           resolve(null);
         });
@@ -83,7 +82,7 @@ class BackendService extends BackendConnect {
   }
 
   public async setUserDisplayName(username: string): Promise<boolean> {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       this.post(
         "usernameset",
         {
@@ -91,10 +90,10 @@ class BackendService extends BackendConnect {
         },
         "POST"
       )
-        .then((result) => {
+        .then(result => {
           resolve(!!result.success);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           resolve(false);
         });
@@ -102,12 +101,12 @@ class BackendService extends BackendConnect {
   }
 
   public async getUserDisplayName(address: string): Promise<string | null> {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       this.get(`usernameget/${address}`)
-        .then((result) => {
+        .then(result => {
           resolve(result.username);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           resolve(null);
         });
@@ -115,7 +114,7 @@ class BackendService extends BackendConnect {
   }
 
   public async deleteOwnerPhoto(photoIds: number[]): Promise<boolean> {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       this.post(
         "files/delete",
         {
@@ -123,10 +122,10 @@ class BackendService extends BackendConnect {
         },
         "POST"
       )
-        .then((result) => {
+        .then(result => {
           resolve(!!result?.success);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           resolve(false);
         });
@@ -137,7 +136,7 @@ class BackendService extends BackendConnect {
     proof: TonProofItemReplySuccess["proof"],
     account: Account
   ): Promise<string | null> {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       this.post(
         "proofwallet",
         {
@@ -154,10 +153,10 @@ class BackendService extends BackendConnect {
         },
         "POST"
       )
-        .then((result) => {
+        .then(result => {
           resolve(result.success ? result.token : null);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           resolve(null);
         });
@@ -168,7 +167,7 @@ class BackendService extends BackendConnect {
     console.log("Validation requested for:", token);
     const authToken = token || LSService.getTonAuthToken();
     if (!authToken) return false;
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       this.post(
         "validatetoken",
         {
@@ -176,10 +175,10 @@ class BackendService extends BackendConnect {
         },
         "POST"
       )
-        .then((result) => {
+        .then(result => {
           resolve(!!result.address);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           resolve(false);
         });
@@ -187,12 +186,12 @@ class BackendService extends BackendConnect {
   }
 
   public async generatePayload(): Promise<ConnectAdditionalRequest | null> {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       this.get(`payloadtoken`)
-        .then((result) => {
+        .then(result => {
           resolve({ tonProof: result.payload as string });
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           resolve(null);
         });
@@ -203,13 +202,13 @@ class BackendService extends BackendConnect {
     address: string,
     view: "owner" | "user" = "user"
   ): Promise<OwnerData | null> {
-    console.log("Owner data called for:", address, view)
-    return new Promise((resolve) => {
+    console.log("Owner data called for:", address, view);
+    return new Promise(resolve => {
       this.get(`owner/${address}/${view}`)
-        .then((result) => {
+        .then(result => {
           resolve(result);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           resolve(null);
         });
@@ -221,13 +220,13 @@ class BackendService extends BackendConnect {
     page: number;
     perPage: number;
   }): Promise<ItemInCollection[]> {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       const { collectionAddress, page, perPage } = data;
       this.get(`collectionitems/${collectionAddress}/${perPage}/${page}`)
-        .then((result) => {
+        .then(result => {
           resolve(result.items);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           resolve([]);
         });
@@ -235,12 +234,12 @@ class BackendService extends BackendConnect {
   }
 
   public async getMasterData(address: string): Promise<MasterDataType | null> {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       this.get(`master/${address}`)
-        .then((result) => {
+        .then(result => {
           resolve(result.data);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           resolve(null);
         });
@@ -250,12 +249,12 @@ class BackendService extends BackendConnect {
   public async getCollectionMasterData(
     address: string
   ): Promise<CollectionMasterDataType | null> {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       this.get(`collectionmaster/${address}`)
-        .then((result) => {
+        .then(result => {
           resolve(result.data);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           resolve(null);
         });
@@ -265,12 +264,12 @@ class BackendService extends BackendConnect {
   public async getCollectionRoyaltyParams(
     address: string
   ): Promise<RoyaltyParams | null> {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       this.get(`collectionroyalty/${address}`)
-        .then((result) => {
+        .then(result => {
           resolve(result.royalty);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           resolve(null);
         });
@@ -278,12 +277,12 @@ class BackendService extends BackendConnect {
   }
 
   public async getDeployStatus(address: string): Promise<boolean> {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       this.get(`isdeploy/${address}`)
-        .then((result) => {
+        .then(result => {
           resolve(result.deploy || false);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           resolve(false);
         });
@@ -294,12 +293,12 @@ class BackendService extends BackendConnect {
     address: string,
     referral: string
   ): Promise<boolean> {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       this.get(`referralsave/${address}/${referral}`)
-        .then((result) => {
+        .then(result => {
           resolve(result.success || false);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           resolve(false);
         });
@@ -309,12 +308,12 @@ class BackendService extends BackendConnect {
   public async createCustomReferralLink(
     address: string
   ): Promise<string | null> {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       this.get(`referrallink/${address}`)
-        .then((result) => {
+        .then(result => {
           resolve(result.link || null);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           resolve(null);
         });
@@ -325,12 +324,12 @@ class BackendService extends BackendConnect {
     wallet: string,
     collection: string
   ): Promise<number> {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       this.get(`collectionbalance/${wallet}/${collection}`)
-        .then((result) => {
+        .then(result => {
           resolve(result.balance || 0);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           resolve(0);
         });
@@ -342,10 +341,10 @@ class BackendService extends BackendConnect {
   ): Promise<ReferralCustomParams> {
     return new Promise((resolve, reject) => {
       this.get(`referralcustom/${address}`)
-        .then((result) => {
+        .then(result => {
           resolve(result);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           reject("Failed to get data");
         });
@@ -355,10 +354,10 @@ class BackendService extends BackendConnect {
   public async getReferralStats(address: string): Promise<ReferralStats> {
     return new Promise((resolve, reject) => {
       this.get(`referralstats/${address}`)
-        .then((result) => {
+        .then(result => {
           resolve(result);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           reject("Failed to get data");
         });
@@ -369,12 +368,12 @@ class BackendService extends BackendConnect {
     wallet: string,
     collection: string
   ): Promise<UserProfileFullData | null> {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       this.get(`profile/${wallet}/${collection}`)
-        .then((result) => {
+        .then(result => {
           resolve(result.profile as UserProfileFullData);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           resolve(null); // Возвращаем null при ошибке
         });
@@ -385,12 +384,12 @@ class BackendService extends BackendConnect {
     wallet: string,
     collection: string
   ): Promise<boolean | null> {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       this.get(`whitelist/${wallet}/${collection}`)
-        .then((result) => {
+        .then(result => {
           resolve(result.is_whitelisted);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           resolve(null); // Если ошибка — возвращаем null
         });
@@ -442,7 +441,7 @@ class BackendService extends BackendConnect {
     whitelisted?: boolean,
     search?: string
   ): Promise<number> {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       let query: { whitelisted?: string; search?: string } = {};
       if (whitelisted !== undefined) {
         query = { whitelisted: String(whitelisted) };
@@ -451,10 +450,10 @@ class BackendService extends BackendConnect {
         query = { ...query, search };
       }
       this.get(`collection/whitelistcount/${collection}`, query)
-        .then((result) => {
+        .then(result => {
           resolve(result?.count || 0);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           resolve(0);
         });
@@ -468,12 +467,12 @@ class BackendService extends BackendConnect {
       offset: number;
     }
   ): Promise<string[]> {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       this.get(`collectionowners/${collection}`, pagination)
-        .then((result) => {
+        .then(result => {
           resolve(result?.wallets || []);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           resolve([]);
         });
@@ -484,12 +483,12 @@ class BackendService extends BackendConnect {
     collection: string,
     wallet: string
   ): Promise<number[]> {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       this.get(`collectionownernumbers/${collection}/${wallet}`)
-        .then((result) => {
+        .then(result => {
           resolve(result?.numbers || []);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           resolve([]);
         });
@@ -499,12 +498,12 @@ class BackendService extends BackendConnect {
   public async refreshCollectionWhitelist(
     data: WhitelistRefreshData
   ): Promise<WalletListItem[]> {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       this.post(`collection/massupdate`, data, "POST")
-        .then((result) => {
+        .then(result => {
           resolve(result.whitelist || []);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           resolve([]); // On error null
         });
@@ -514,10 +513,10 @@ class BackendService extends BackendConnect {
   public async getAddressByDomain(domain: string): Promise<string> {
     return new Promise((resolve, reject) => {
       this.get(`domainwallet/${domain}`)
-        .then((result) => {
+        .then(result => {
           resolve(result.address);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           reject("Failed to get data");
         });
@@ -525,12 +524,12 @@ class BackendService extends BackendConnect {
   }
 
   public async getReferral(address: string): Promise<string | null> {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       this.get(`referralget/${address}`)
-        .then((result) => {
+        .then(result => {
           resolve(result.referral);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           resolve(null);
         });
@@ -541,7 +540,7 @@ class BackendService extends BackendConnect {
     telegramInitData: string,
     wallet: string
   ): Promise<boolean> {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       this.post(
         "user/telegramattach",
         {
@@ -550,10 +549,10 @@ class BackendService extends BackendConnect {
         },
         "POST"
       )
-        .then((result) => {
+        .then(result => {
           resolve(result.success);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           resolve(false);
         });
@@ -561,12 +560,12 @@ class BackendService extends BackendConnect {
   }
 
   public async getAllLastCollections(): Promise<CollectionDataCache[]> {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       this.get("home/lastcollections")
-        .then((result) => {
+        .then(result => {
           resolve(result.collections);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           resolve([]);
         });
@@ -576,17 +575,26 @@ class BackendService extends BackendConnect {
   public async getAllLastCollectionsWithOffset(
     offset = 0,
     limit = 10,
-    featured?: boolean
+    featured?: boolean,
+    orderBy?: "stars" | "volume"
   ): Promise<CollectionDataCache[]> {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
+      const params: Record<string, any> = {};
+      if (featured !== undefined) {
+        params.featured = !!featured;
+      }
+      if (orderBy) {
+        params.orderby = orderBy;
+      }
+
       this.get(
         `home/lastcollections/${offset}/${limit}`,
-        featured ? { featured: !!featured } : undefined
+        Object.keys(params).length > 0 ? params : undefined
       )
-        .then((result) => {
+        .then(result => {
           resolve(result.collections);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           resolve([]);
         });
@@ -594,12 +602,12 @@ class BackendService extends BackendConnect {
   }
 
   public async getWalletDescription(address: string): Promise<string> {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       this.get(`description/${address}`)
-        .then((result) => {
+        .then(result => {
           resolve(result.description);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           resolve("");
         });
@@ -610,12 +618,12 @@ class BackendService extends BackendConnect {
     address: string;
     text: string;
   }): Promise<boolean> {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       this.post("updatedescription", data, "POST")
-        .then((result) => {
+        .then(result => {
           resolve(result.success);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           resolve(false);
         });
@@ -623,12 +631,12 @@ class BackendService extends BackendConnect {
   }
 
   public async getOwnerPhotos(address: string): Promise<OwnerFileItem[]> {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       this.get(`user/ownerphotos/${address}`)
-        .then((result) => {
+        .then(result => {
           resolve(result.files);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           resolve([]);
         });
@@ -648,10 +656,10 @@ class BackendService extends BackendConnect {
       formData.append("category", category);
 
       this.post("files/loaduserphoto", formData, "POST")
-        .then((res) => {
+        .then(res => {
           resolve(!!res.success);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           reject(e.error || e);
         });
@@ -664,10 +672,10 @@ class BackendService extends BackendConnect {
   }) {
     return new Promise((resolve, reject) => {
       this.post("user/updatesocials", data, "POST")
-        .then((res) => {
+        .then(res => {
           resolve(!!res.success);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           reject(e.error || e);
         });
@@ -675,12 +683,12 @@ class BackendService extends BackendConnect {
   }
 
   public async getUserSocials(address: string): Promise<SocialItem[]> {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       this.get(`user/socials/${address}`)
-        .then((result) => {
+        .then(result => {
           resolve(result.socials);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           resolve([]);
         });
@@ -688,12 +696,12 @@ class BackendService extends BackendConnect {
   }
 
   public async getUserRevenue(address: string): Promise<number> {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       this.get(`turnower/${address}`)
-        .then((result) => {
+        .then(result => {
           resolve(result.value);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           resolve(0);
         });
@@ -701,12 +709,12 @@ class BackendService extends BackendConnect {
   }
 
   public async getUserReferralRevenue(address: string): Promise<number> {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       this.get(`referralturnower/${address}`)
-        .then((result) => {
+        .then(result => {
           resolve(result.value);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           resolve(0);
         });
@@ -714,12 +722,12 @@ class BackendService extends BackendConnect {
   }
 
   public async getUserMarketIncome(address: string): Promise<number> {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       this.get(`marketincome/${address}`)
-        .then((result) => {
+        .then(result => {
           resolve(result.value);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           resolve(0);
         });
@@ -727,12 +735,12 @@ class BackendService extends BackendConnect {
   }
 
   public async getUserReferralMarketIncome(address: string): Promise<number> {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       this.get(`referralmarketincome/${address}`)
-        .then((result) => {
+        .then(result => {
           resolve(result.value);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           resolve(0);
         });
@@ -740,12 +748,12 @@ class BackendService extends BackendConnect {
   }
 
   public async getUserAllFinanceData(address: string): Promise<IncomeData> {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       this.get(`allfinance/${address}`)
-        .then((result) => {
+        .then(result => {
           resolve(result.values);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           resolve(defaultIncomeData);
         });
@@ -763,16 +771,16 @@ class BackendService extends BackendConnect {
         name: "avatar",
       },
     ];
-    return names.find((item) => item.id === id)?.name;
+    return names.find(item => item.id === id)?.name;
   }
 
   public async getTrackingCollcetions(): Promise<CollectionTrackData[]> {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       this.get(`skins/all`)
-        .then((result) => {
+        .then(result => {
           resolve(result.collections);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           resolve([]);
         });
@@ -782,12 +790,12 @@ class BackendService extends BackendConnect {
   public async getAvailableTrackingCollcetions(
     owner: string
   ): Promise<CollectionTrackData[]> {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       this.get(`skins/available/${owner}`)
-        .then((result) => {
+        .then(result => {
           resolve(result.collections);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           resolve([]);
         });
@@ -798,13 +806,13 @@ class BackendService extends BackendConnect {
     owner: string,
     category: "background" | "avatar" = "background"
   ): Promise<string | null> {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       const category_id = category === "background" ? 1 : 2;
       this.get(`userskin/${category_id}/${owner}`)
-        .then((result) => {
+        .then(result => {
           resolve(result.item);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           resolve(null);
         });
@@ -814,9 +822,9 @@ class BackendService extends BackendConnect {
   public async getNftContentByDataUrl(
     url: string
   ): Promise<ItemFileData | null> {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       fetch(url)
-        .then((res) => res.json())
+        .then(res => res.json())
         .then((res: ItemFileData) => {
           resolve(res);
         })
@@ -836,10 +844,10 @@ class BackendService extends BackendConnect {
     owner: string,
     category: "background" | "avatar" = "background"
   ): Promise<string | null> {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       const category_id = category === "background" ? 1 : 2;
       this.get(`userskinfile/${category_id}/${owner}`)
-        .then(async (result) => {
+        .then(async result => {
           if (!result.link) {
             resolve(null);
             return;
@@ -851,7 +859,7 @@ class BackendService extends BackendConnect {
           }
           resolve(nftData.image);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           resolve(null);
         });
@@ -860,12 +868,12 @@ class BackendService extends BackendConnect {
 
   public async selectUserSkin(nftAddress: string): Promise<boolean> {
     console.log("Register slkin called for:", nftAddress);
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       this.post("userskin/register", { item: nftAddress }, "POST")
-        .then((res) => {
+        .then(res => {
           resolve(!!res.success);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           resolve(false);
         });
@@ -875,16 +883,16 @@ class BackendService extends BackendConnect {
   public async deSelectUserSkin(
     category: "avatar" | "background"
   ): Promise<boolean> {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       this.post(
         "userskin/deselect",
         { category_id: category === "background" ? 1 : 2 },
         "POST"
       )
-        .then((res) => {
+        .then(res => {
           resolve(!!res.success);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           resolve(false);
         });
@@ -894,12 +902,12 @@ class BackendService extends BackendConnect {
   public async getUserExtendedProfile(
     addesss: string
   ): Promise<ProfileExtendedInfo | null> {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       this.get(`profilefull/${addesss}`)
-        .then((res) => {
+        .then(res => {
           resolve(res.profile || null);
         })
-        .catch((e) => {
+        .catch(e => {
           console.log(e);
           resolve(null);
         });

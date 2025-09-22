@@ -27,7 +27,7 @@ export const minCollectionItemPrice = "0.05";
 export const minCollectionItemPriceWhitelist = "0.1";
 export const whitelistActionPriceAdd = "0.004";
 export const whitelistActionPriceRemove = "0.005";
-export const whitelistWalletTransactionReserve = "0.005"
+export const whitelistWalletTransactionReserve = "0.005";
 export const whitelistWalletTransactionReserveSingle = "0.02";
 
 export function useCollectionContract() {
@@ -48,11 +48,11 @@ export function useCollectionContract() {
   };
 
   const getAddressBalance = async (walletAddress: string) => {
-    console.log("Client:", client)
+    console.log("Client:", client);
     const balance = await client?.getBalance(Address.parse(walletAddress));
-    console.log("Taken balance:", balance)
+    console.log("Taken balance:", balance);
     return balance ? Number(balance) : undefined; // bigint в нанотонах
-  }
+  };
 
   const getMasterData = async (address: string) => {
     try {
@@ -68,9 +68,11 @@ export function useCollectionContract() {
   };
 
   const withdrawEstimate = async (collection: string, addressTo: string) => {
-    const contract = SimpleNftCollectionV2.fromAddress(Address.parse(collection));
+    const contract = SimpleNftCollectionV2.fromAddress(
+      Address.parse(collection)
+    );
     sendGtag("request_withdraw", {
-      collection
+      collection,
     });
     const opened = client?.open(
       contract
@@ -85,8 +87,8 @@ export function useCollectionContract() {
           value: toNano(requestProfilePrice),
         },
         {
-          $$type:"Withdraw",
-          to: Address.parse(addressTo)
+          $$type: "Withdraw",
+          to: Address.parse(addressTo),
         }
       );
       return true;
@@ -94,7 +96,7 @@ export function useCollectionContract() {
       console.log(e);
       return false;
     }
-  }
+  };
 
   const getCollectionData = (address: string) => {
     return customCollection(address)?.getGetCollectionData();
@@ -107,7 +109,7 @@ export function useCollectionContract() {
     );
   };
 
-  const requestProfile = async (address: string, callback?:() => void) => {
+  const requestProfile = async (address: string, callback?: () => void) => {
     const contract = SimpleNftCollectionV2.fromAddress(Address.parse(address));
     const opened = client?.open(
       contract
@@ -117,7 +119,7 @@ export function useCollectionContract() {
     }
     sendGtag("request_whitelist", {
       collection: address,
-      wallet: sender.address
+      wallet: sender.address,
     });
     try {
       await opened?.send(
@@ -128,8 +130,8 @@ export function useCollectionContract() {
         "RequestWhitelist"
       );
       setTimeout(() => {
-         if (callback) callback();
-      }, 20000)
+        if (callback) callback();
+      }, 20000);
       return true;
     } catch (e) {
       console.log(e);
@@ -148,8 +150,11 @@ export function useCollectionContract() {
     const opened = client?.open(
       contract
     ) as OpenedContract<SimpleNftCollectionV2>;
-    const actionValue = whitelist ? whitelistActionPriceAdd : whitelistActionPriceRemove;
-    const sendingvalue = Number(actionValue) + Number(whitelistWalletTransactionReserveSingle)
+    const actionValue = whitelist
+      ? whitelistActionPriceAdd
+      : whitelistActionPriceRemove;
+    const sendingvalue =
+      Number(actionValue) + Number(whitelistWalletTransactionReserveSingle);
     if (!opened) {
       return false;
     }
@@ -173,10 +178,15 @@ export function useCollectionContract() {
   };
 
   const calcMassUpdateValue = (count: number, isAdd: boolean) => {
-    const actionValue = isAdd ? whitelistActionPriceAdd : whitelistActionPriceRemove;
-    const total = ((Number(actionValue) + Number(whitelistWalletTransactionReserve)) * count) + 0.2;
+    const actionValue = isAdd
+      ? whitelistActionPriceAdd
+      : whitelistActionPriceRemove;
+    const total =
+      (Number(actionValue) + Number(whitelistWalletTransactionReserve)) *
+        count +
+      0.2;
     return total.toFixed(7);
-  }
+  };
 
   const updateWhitelistMultiple = async (
     wallets: string[],
@@ -186,8 +196,12 @@ export function useCollectionContract() {
     const contract = SimpleNftCollectionV2.fromAddress(
       Address.parse(collection)
     );
-    const addressesCell = makeSnakeAddressCellPerOne (wallets.map(w => Address.parse(w)));
-    const actionValue = whitelist ? whitelistActionPriceAdd : whitelistActionPriceRemove;
+    const addressesCell = makeSnakeAddressCellPerOne(
+      wallets.map(w => Address.parse(w))
+    );
+    const actionValue = whitelist
+      ? whitelistActionPriceAdd
+      : whitelistActionPriceRemove;
     const value = calcMassUpdateValue(wallets.length, whitelist);
     const opened = client?.open(
       contract
@@ -196,7 +210,7 @@ export function useCollectionContract() {
       return false;
     }
     sendGtag("mass_whitelist", {
-      collection
+      collection,
     });
     try {
       await opened?.send(
@@ -208,20 +222,22 @@ export function useCollectionContract() {
           $$type: "MassUpdateWhiteList",
           addresses: addressesCell,
           add: whitelist,
-          spendPerAddress: toNano(actionValue)
+          spendPerAddress: toNano(actionValue),
         }
       );
       return true;
     } catch (e: any) {
       console.log(e);
       // Check for specific error messages that indicate user cancellation
-      if (e?.message?.includes('cancelled') || 
-          e?.message?.includes('rejected') || 
-          e?.message?.includes('denied') ||
-          e?.name === 'UserRejectsError' ||
-          e?.code === 4001) {
+      if (
+        e?.message?.includes("cancelled") ||
+        e?.message?.includes("rejected") ||
+        e?.message?.includes("denied") ||
+        e?.name === "UserRejectsError" ||
+        e?.code === 4001
+      ) {
         // User specifically cancelled the transaction
-        throw new Error('Transaction was cancelled by user');
+        throw new Error("Transaction was cancelled by user");
       }
       return false;
     }
@@ -237,7 +253,7 @@ export function useCollectionContract() {
     }
     sendGtag("mint_nft", {
       collection: address,
-      wallet: sender.address 
+      wallet: sender.address,
     });
     try {
       const contract = SimpleNftCollectionV2.fromAddress(
@@ -255,20 +271,31 @@ export function useCollectionContract() {
 
       await sleep(1101);
       // For collection with profiles
-      const profileCondition = masterData.enable_whitelist || (masterData.user_item_limit && masterData.user_item_limit > 0);
+      const profileCondition =
+        masterData.enable_whitelist ||
+        (masterData.user_item_limit && masterData.user_item_limit > 0);
 
       if (profileCondition) {
-         if (!profile) {
-           return false;
-         }
-         const profileContract = BuyerProfile.fromAddress(Address.parse(profile));
-         const openedProfile = client?.open(profileContract) as OpenedContract<BuyerProfile>;
-         await openedProfile?.send(sender, { value: BigInt(masterData.price) }, "Mint");
+        if (!profile) {
+          return false;
+        }
+        const profileContract = BuyerProfile.fromAddress(
+          Address.parse(profile)
+        );
+        const openedProfile = client?.open(
+          profileContract
+        ) as OpenedContract<BuyerProfile>;
+        await openedProfile?.send(
+          sender,
+          { value: BigInt(masterData.price) },
+          "Mint"
+        );
       }
 
       console.log("Nft address info:", collectionData, nextNftAddress);
- 
-      if (!profileCondition) await opened?.send(sender, { value: BigInt(masterData.price) }, "Mint");
+
+      if (!profileCondition)
+        await opened?.send(sender, { value: BigInt(masterData.price) }, "Mint");
       await sleep(1101);
       addNft({
         collection: address,
@@ -276,10 +303,11 @@ export function useCollectionContract() {
       });
 
       try {
-        console.log("Set timer to reindex") 
-        if (nextNftAddress) setTimeout(() => {
-           backend.getItemData(nextNftAddress.toString());
-        }, 30000)
+        console.log("Set timer to reindex");
+        if (nextNftAddress)
+          setTimeout(() => {
+            backend.getItemData(nextNftAddress.toString());
+          }, 30000);
       } catch (e) {
         console.log(e);
       }
@@ -303,6 +331,6 @@ export function useCollectionContract() {
     calcMassUpdateValue,
     updateWhitelistMultiple,
     withdrawEstimate,
-    mint
+    mint,
   };
 }

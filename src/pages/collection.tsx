@@ -1,35 +1,24 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { useSelector, useDispatch } from "react-redux";
-import {
-  CHAIN,
-  TonConnectButton,
-  TonConnectUIProvider,
-  useTonConnectUI,
-} from "@tonconnect/ui-react";
-import Section from "../components/section";
-import CollectionCreateForm from "../components/collectionCreateForm";
-import NftMintForm from "../components/nftMintForm";
-import TonConnectBtn from "../components/connectBtn";
-import { tonMainfestUrl } from "../config";
-import { useTonConnect } from "../hooks/useTonConnect";
-import TonInfo from "../components/info";
-import WithdrawBtn from "../components/withdrawBtn";
-import MintItemBtn from "../components/mintItemBtn";
+import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
+import Section from "../components/section";
+import MintItemBtn from "../components/mintItemBtn";
 import Header from "../components/header";
 import DisplayAddressList from "../components/displayAddress";
-import { useCollectionContract } from "../hooks/useCollectionContract";
-import { hexToString } from "../utils/mint";
+import { useTonConnect } from "../hooks/useTonConnect";
 import { getCollectionDataFromBackend } from "../functions/mintCollection";
 import { CollectionStandardData } from "../types";
+import { getFileStorageUrl, getFileStorageUrlSync } from "@/utils/storage"; // 🔹 импорт функции
 
 const SingleCollectionPage = () => {
-  const { network } = useTonConnect();
   const { collection } = useParams();
-  const [collectionInfo, setColllectionInfo] =
-    useState<CollectionStandardData | null>(null);
+  const { network } = useTonConnect();
 
-  const cleanedCollection = collection?.split("?")[0]
+  const [collectionInfo, setCollectionInfo] =
+    useState<CollectionStandardData | null>(null);
+  const [coverImg, setCoverImg] = useState<string | null>(null);
+  const [mainImg, setMainImg] = useState<string | null>(null);
+
+  const cleanedCollection = collection?.split("?")[0];
 
   if (!cleanedCollection) {
     return (
@@ -48,16 +37,26 @@ const SingleCollectionPage = () => {
 
   useEffect(() => {
     const fetchCollectionData = async () => {
-      getCollectionDataFromBackend(cleanedCollection)
-        .then((data) => {
-          setColllectionInfo(data.standardData)
-        })
-        .catch((err) => alert(err));
+      console.log("Fetching data...");
+      try {
+        const data = await getCollectionDataFromBackend(cleanedCollection);
+        setCollectionInfo(data.standardData);
+
+        if (data.standardData.cover_image) {
+          const url = getFileStorageUrlSync(data.standardData.cover_image);
+          console.log("Use url for cover:", url);
+          setCoverImg(url);
+        }
+        if (data.standardData.image) {
+          const url = getFileStorageUrlSync(data.standardData.image);
+          setMainImg(url);
+        }
+      } catch (err) {
+        alert(err);
+      }
     };
     fetchCollectionData();
-  }, []);
-
-  console.log(collectionInfo, collectionInfo?.cover_image, collectionInfo?.image)
+  }, [cleanedCollection]);
 
   return (
     <div className="app">
@@ -65,9 +64,21 @@ const SingleCollectionPage = () => {
         <Header />
         <div className="imgBlock">
           <p>Collection background:</p>
-          <img src={collectionInfo?.cover_image} width={900} height={200} />
+          {coverImg && (
+            <img
+              src={getFileStorageUrlSync(coverImg)}
+              width={900}
+              height={200}
+            />
+          )}
           <p>Collection image:</p>
-          <img src={collectionInfo?.image} width={200} height={200} />
+          {mainImg && (
+            <img
+              src={getFileStorageUrlSync(mainImg)}
+              width={200}
+              height={200}
+            />
+          )}
         </div>
         <div className="snftContent">
           <Section>

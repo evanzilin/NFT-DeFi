@@ -7,6 +7,7 @@ import HideIcon from "@/components/atomics/hideIcon";
 import { CollectionStandardData } from "@/types/collection";
 import { checkIpfsUrl } from "@/components/utils/checkUrl";
 import Clock from "@/components/atomics/clock";
+import { getFileStorageUrl, getFileStorageUrlSync } from "@/utils/storage";
 
 interface CollectionCardType {
   onClick?: () => void;
@@ -39,10 +40,11 @@ export default function CollectionCard({
   const [imageLoaded, setImageLoaded] = useState(false);
   const [isTimeExpired, setIsTimeExpired] = useState(false);
   const [hasMintTimeLimit, setHasMintTimeLimit] = useState(false);
+  const [displayImageUrl, setDisplayImageUrl] = useState<string>();
 
   useEffect(() => {
     if (data_url) {
-      fetchData(data_url).then((data) => {
+      fetchData(data_url).then(data => {
         setCollectionData(data);
       });
     }
@@ -67,9 +69,13 @@ export default function CollectionCard({
     const validateImage = async () => {
       if (collectionData?.image) {
         setIsLoading(true);
-        const isValid = await checkIpfsUrl(collectionData.image);
-
+        const imageUrl = await getFileStorageUrlSync(collectionData.image);
+        const isValid =
+          imageUrl === collectionData.image
+            ? await checkIpfsUrl(collectionData.image)
+            : true;
         if (isValid) {
+          setDisplayImageUrl(imageUrl);
           setImageLoaded(true);
           setIsLoading(false);
         } else {
@@ -103,7 +109,7 @@ export default function CollectionCard({
             <p>MEDIA</p>
           </div>
         ) : imageLoaded ? (
-          <img src={collectionData?.image} />
+          <img src={displayImageUrl} />
         ) : (
           <div className="w-full h-full flex items-center justify-center bg-[#525252]"></div>
         )}

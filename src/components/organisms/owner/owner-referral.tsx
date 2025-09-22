@@ -8,49 +8,51 @@ import { backend } from "@/services/backend";
 import { ProfileExtendedInfo } from "@/services/types";
 
 export default function OwnerReferral() {
-    const { address } = useParams();
-    const { walletAddress } = useWallet();
-    const { isEditView, isOwnerView } = useOwner();
-    const [extendInfo, setExtendInfo] = useState<ProfileExtendedInfo | null>(null);
-    const [isLoading, setIsLoading] = useState(false);
+  const { address } = useParams();
+  const { walletAddress } = useWallet();
+  const { isEditView, isOwnerView } = useOwner();
+  const [extendInfo, setExtendInfo] = useState<ProfileExtendedInfo | null>(
+    null
+  );
+  const [isLoading, setIsLoading] = useState(false);
 
-    // Fetch extended profile data to access referral information
-    useEffect(() => {
-        const fetchExtendedProfile = async () => {
-            if (!address) return;
-            
-            try {
-                setIsLoading(true);
-                const profileData = await backend.getUserExtendedProfile(address);
-                setExtendInfo(profileData);
-            } catch (error) {
-                console.error('Error fetching extended profile:', error);
-            } finally {
-                setIsLoading(false);
-            }
-        };
+  // Fetch extended profile data to access referral information
+  useEffect(() => {
+    const fetchExtendedProfile = async () => {
+      if (!address) return;
 
-        fetchExtendedProfile();
-    }, [address]);
+      try {
+        setIsLoading(true);
+        const profileData = await backend.getUserExtendedProfile(address);
+        setExtendInfo(profileData);
+      } catch (error) {
+        console.error("Error fetching extended profile:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
 
-    const referralData = extendInfo?.referral;
+    fetchExtendedProfile();
+  }, [address]);
 
-    return (
-        ( address === walletAddress ) && (
-            <CollapsibleCard
-                editTitle="MY REFERRALS"
-                viewTitle="MY REFERRALS"
-                className="w-full px-[30px]"
-                viewClassName="text-[30px]"
-                isEditView={isEditView || isOwnerView}
-            >
-                <ReferralDashboard
-                    className="w-full pt-[25px]"
-                    isEditView={isEditView || isOwnerView}
-                    walletAddress={walletAddress}
-                    referralData={referralData}
-                />
-            </CollapsibleCard>
-        )
+  const referralData = extendInfo?.referral;
+
+  return (
+    address === walletAddress && (
+      <CollapsibleCard
+        editTitle="MY REFERRALS"
+        viewTitle="MY REFERRALS"
+        className="w-full px-[30px]"
+        viewClassName="text-[30px]"
+        isEditView={isEditView || isOwnerView}
+      >
+        <ReferralDashboard
+          className="w-full pt-[25px]"
+          isEditView={isEditView || isOwnerView}
+          walletAddress={walletAddress}
+          referralData={referralData}
+        />
+      </CollapsibleCard>
     )
+  );
 }

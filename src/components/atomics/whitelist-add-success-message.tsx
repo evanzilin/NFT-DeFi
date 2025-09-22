@@ -33,15 +33,17 @@ export default function WhitelistAddSuccessMessage({
         </header>
         <main className="flex flex-col justify-center bg-black items-center pt-[30px] pb-[50px] pl-[30px] pr-[30px] text-[21px]">
           <h1 className="text-[28px] text-white mb-[20px]">
-            ADDING TO  WHITELIST
+            ADDING TO WHITELIST
           </h1>
           {walletCount === 1 ? (
             <div className="max-w-[100%] text-[24px] text-white leading-[1.2]">
-              <p>YOU HAVE <span className="text-[#00FF00]">ADDED</span></p>
-              <TruncateAddress 
-                address={walletAddress ?? ""} 
-                className={`truncate flex-1 text-[#00FF00]`} 
-              />   
+              <p>
+                YOU HAVE <span className="text-[#00FF00]">ADDED</span>
+              </p>
+              <TruncateAddress
+                address={walletAddress ?? ""}
+                className={`truncate flex-1 text-[#00FF00]`}
+              />
               <p>TO THE WHITELIST!</p>
             </div>
           ) : (
@@ -49,8 +51,8 @@ export default function WhitelistAddSuccessMessage({
               YOU HAVE <span className="text-[#00FF00]">ADDED </span>
               <span className="text-[#00FF00]">
                 <br /> {walletCount} WALLETS <br />
-              </span> TO
-              THE WHITELIST!
+              </span>{" "}
+              TO THE WHITELIST!
             </p>
           )}
           <div className="pt-[30px] w-full">
@@ -65,4 +67,4 @@ export default function WhitelistAddSuccessMessage({
       </div>
     </div>
   );
-} 
+}

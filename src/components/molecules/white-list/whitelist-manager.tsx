@@ -14,7 +14,6 @@ import { useTonClient } from "@/hooks/useTonCLient";
 import { useTonConnect } from "@/hooks/useTonConnect";
 import BalanceBar from "@/components/atomics/balance-bar";
 
-
 interface WhitelistManagerProps {
   whiteListItems: WalletListItem[];
   activeTab: string;
@@ -48,13 +47,15 @@ const WhitelistManager = ({
   onPageChange,
   onSearchChange,
 }: WhitelistManagerProps) => {
-  const [selectedWallets, setSelectedWallets] = useState<Set<string>>(preSelectedWallets || new Set());
+  const [selectedWallets, setSelectedWallets] = useState<Set<string>>(
+    preSelectedWallets || new Set()
+  );
   const [isAllSelected, setIsAllSelected] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [showWalletLimitWarning, setShowWalletLimitWarning] = useState(false);
   const { enqueueSnackbar } = useSnackbar();
-  
+
   const WALLET_LIMIT = 70;
 
   useEffect(() => {
@@ -75,25 +76,27 @@ const WhitelistManager = ({
     if (displayedItems.length === 0) {
       setIsAllSelected(false);
     } else {
-      const allDisplayedSelected = displayedItems.every(item => 
+      const allDisplayedSelected = displayedItems.every(item =>
         selectedWallets.has(item.wallet)
       );
       // If we've hit the wallet limit, consider "select all" as selected
       const hasHitLimit = selectedWallets.size >= WALLET_LIMIT;
-      setIsAllSelected((allDisplayedSelected && displayedItems.length > 0) || hasHitLimit);
+      setIsAllSelected(
+        (allDisplayedSelected && displayedItems.length > 0) || hasHitLimit
+      );
     }
   }, [displayedItems, selectedWallets]);
 
   const handleSelectAll = () => {
     if (!isAllSelected) {
       const newSelectedWallets = new Set(selectedWallets);
-      
+
       const walletsToAdd = displayedItems
         .filter(item => !selectedWallets.has(item.wallet))
         .map(item => item.wallet);
-      
+
       const combinedWallets = [...Array.from(selectedWallets), ...walletsToAdd];
-      
+
       if (combinedWallets.length > WALLET_LIMIT) {
         const limitedWallets = combinedWallets.slice(0, WALLET_LIMIT);
         setSelectedWallets(new Set(limitedWallets));
@@ -133,7 +136,7 @@ const WhitelistManager = ({
       });
       return;
     }
-    
+
     const wallets = Array.from(selectedWallets);
     onWhitelistAction(wallets, mode === "add" ? true : false);
   };
@@ -171,53 +174,61 @@ const WhitelistManager = ({
     setShowWalletLimitWarning(false);
   };
 
-  const handleWithdraw = async () => {
-
-  }
+  const handleWithdraw = async () => {};
 
   return (
     <>
-      <div className="w-full px-[30px] pt-[10px] text-center pb-[10px]">              
+      <div className="w-full px-[30px] pt-[10px] text-center pb-[10px]">
         <ActionBar
           action={mode}
           count={selectedWallets.size}
           onClick={handleWhitelistAction}
         />
-        
+
         <div className="flex items-center justify-between gap-4 mt-[18px] mb-[10px]">
-          <div 
+          <div
             className="flex items-center gap-3 cursor-pointer group"
-            onClick={() => {handleSelectAll()}}
+            onClick={() => {
+              handleSelectAll();
+            }}
           >
-            <div className={`relative w-[24px] h-[24px] pointer-events-auto border-2 rounded-sm flex items-center justify-center transition-all duration-200`}>
+            <div
+              className={`relative w-[24px] h-[24px] pointer-events-auto border-2 rounded-sm flex items-center justify-center transition-all duration-200`}
+            >
               {isAllSelected && (
                 <CheckIcon
                   className="absolute left-[0px] top-[-7px] w-[31px] h-[28px]"
                   color="#FF0000"
-                />  
+                />
               )}
             </div>
           </div>
-          <SearchInput 
-            className="flex-1 bg-light-gray border-none" 
+          <SearchInput
+            className="flex-1 bg-light-gray border-none"
             placeholder="Search by wallet address..."
             value={searchTerm}
             onChange={handleSearchChange}
           />
         </div>
-                
-{tableData.length === 0 ? (
+
+        {tableData.length === 0 ? (
           <div className="text-center py-[40px] text-gray-400 text-uppercase">
             {activeTab === "listed" ? (
               <>
                 <p>No listed wallets</p>
-                <p className="text-sm mt-2">First, go to Requests, choose wallets, then press ‘Add Selected to Whitelist’</p>
+                <p className="text-sm mt-2">
+                  First, go to Requests, choose wallets, then press ‘Add
+                  Selected to Whitelist’
+                </p>
               </>
             ) : (
-             <>
-                 <p >you have No requests</p>
-                 <p className="text-sm mt-2">Share the collection page link so users can submit their requests</p>
-             </>
+              <>
+                <p>you have No requests</p>
+                <p className="text-sm mt-2">
+                  Share the collection page link so users can submit their
+                  requests
+                </p>
+              </>
             )}
           </div>
         ) : (
@@ -231,16 +242,14 @@ const WhitelistManager = ({
         )}
 
         {(canLoadMore || canShowLess) && (
-          <LoadMoreButton 
-            isLoading={isLoadingMore} 
-            hasMore={canLoadMore} 
-            onLoadMore={handleLoadMoreOrShowLess} 
+          <LoadMoreButton
+            isLoading={isLoadingMore}
+            hasMore={canLoadMore}
+            onLoadMore={handleLoadMoreOrShowLess}
           />
         )}
       </div>
-      <MotionModal
-        isOpen={showWalletLimitWarning}
-      >
+      <MotionModal isOpen={showWalletLimitWarning}>
         <WalletLimitWarning
           className="w-full"
           onClose={closeWalletLimitWarning}
@@ -251,4 +260,4 @@ const WhitelistManager = ({
   );
 };
 
-export default WhitelistManager; 
+export default WhitelistManager;

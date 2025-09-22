@@ -1,16 +1,23 @@
-import React from 'react';
-import MotionModal from '@/components/atomics/motion-modal';
-import UploadAvatar from '@/components/atomics/upload-avatar';
-import { InfoModal } from '@/components/atomics/info-modal';
-import { ModalState, OwnerState } from '@/types/owner-edit';
-
+import React from "react";
+import MotionModal from "@/components/atomics/motion-modal";
+import UploadAvatar from "@/components/atomics/upload-avatar";
+import { InfoModal } from "@/components/atomics/info-modal";
+import { ModalState, OwnerState } from "@/types/owner-edit";
 
 interface OwnerModalsProps {
   modalState: ModalState;
   ownerData: OwnerState;
   address: string;
-  onUpdateAvatar: (file: File | string, nftNumber: string | null, index?: number) => void;
-  onUpdateBackground: (file: File | string, nftNumber: string | null, index?: number) => void;
+  onUpdateAvatar: (
+    file: File | string,
+    nftNumber: string | null,
+    index?: number
+  ) => void;
+  onUpdateBackground: (
+    file: File | string,
+    nftNumber: string | null,
+    index?: number
+  ) => void;
   onCloseAvatarModal: () => void;
   onCloseBackgroundModal: () => void;
   onCloseReportModal: () => void;
@@ -24,9 +31,8 @@ const OwnerModals: React.FC<OwnerModalsProps> = ({
   onUpdateBackground,
   onCloseAvatarModal,
   onCloseBackgroundModal,
-  onCloseReportModal
+  onCloseReportModal,
 }) => {
-  
   return (
     <>
       <MotionModal
@@ -57,9 +63,7 @@ const OwnerModals: React.FC<OwnerModalsProps> = ({
         />
       </MotionModal>
 
-      <MotionModal
-        isOpen={modalState.showReportModal}
-      >
+      <MotionModal isOpen={modalState.showReportModal}>
         <InfoModal
           onClose={onCloseReportModal}
           ownerData={ownerData}
@@ -70,4 +74,4 @@ const OwnerModals: React.FC<OwnerModalsProps> = ({
   );
 };
 
-export default OwnerModals; 
+export default OwnerModals;

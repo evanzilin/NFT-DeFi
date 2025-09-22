@@ -25,7 +25,8 @@ export default function OwnerCollection({
   const { isEditView, isOwnerView, fireTrigger } = useOwner();
   const { walletAddress } = useWallet();
   const { address } = useParams();
-  const [displayCollectionData, setDisplayCollectionData] = useState<OwnerCollectionData[]>(collectionData)
+  const [displayCollectionData, setDisplayCollectionData] =
+    useState<OwnerCollectionData[]>(collectionData);
 
   useEffect(() => {
     setDisplayCount(Math.min(limit_count, collectionData.length));
@@ -48,7 +49,7 @@ export default function OwnerCollection({
       if (displayCount >= collectionData.length) {
         setDisplayCount(limit_count);
       } else {
-        setDisplayCount((prev) => prev + limit_count);
+        setDisplayCount(prev => prev + limit_count);
       }
       setIsLoading(false);
     }, 300);
@@ -62,14 +63,16 @@ export default function OwnerCollection({
         collection,
         hide: !isHidden,
       })
-      .then((res) => {
+      .then(res => {
         console.log("Response:", res);
-        setDisplayCollectionData(state => state.map(item => {
-          if (item.address === collection) {
-            return {...item, is_hidden_by_owner: !item.is_hidden_by_owner}
-          }
-          return item
-        }))
+        setDisplayCollectionData(state =>
+          state.map(item => {
+            if (item.address === collection) {
+              return { ...item, is_hidden_by_owner: !item.is_hidden_by_owner };
+            }
+            return item;
+          })
+        );
         // res.success && fireTrigger();
       })
       .catch(console.error);

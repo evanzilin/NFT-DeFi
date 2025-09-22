@@ -26,18 +26,21 @@ const WithdrawManager: React.FC<WithdrawManagerProps> = ({
   const activeMaster = process.env.MASTER_CONTRACT;
 
   useEffect(() => {
-     backend.getCollectionMasterData(collection).then((res) => {
+    backend
+      .getCollectionMasterData(collection)
+      .then(res => {
         if (res && res.master) {
           setCollectionMaster(res.master);
         }
-     }).catch(console.error)
-  }, [collection])
+      })
+      .catch(console.error);
+  }, [collection]);
 
   useEffect(() => {
     if (collection && client) {
       getAddressBalance(collection)
-        .then((balance) => {
-          console.log("Balance:", balance)
+        .then(balance => {
+          console.log("Balance:", balance);
           if (balance) {
             setDisplayBalance(Number(balance) / 1e9);
           }
@@ -50,24 +53,33 @@ const WithdrawManager: React.FC<WithdrawManagerProps> = ({
     try {
       await withdrawEstimate(collection, walletAddress);
       setTimeout(() => {
-        setUpdateTrigger((prev) => !prev);
+        setUpdateTrigger(prev => !prev);
       }, refreshDelay);
     } catch (e) {
       console.error(e);
     }
   };
   // console.log("Display balance:", displayBalance);
-  console.log("Masters:", collectionMaster, activeMaster, collectionMaster === activeMaster)
-  if (!collectionMaster || collectionMaster !== activeMaster || displayBalance < 0.7) {
+  console.log(
+    "Masters:",
+    collectionMaster,
+    activeMaster,
+    collectionMaster === activeMaster
+  );
+  if (
+    !collectionMaster ||
+    collectionMaster !== activeMaster ||
+    displayBalance < 0.7
+  ) {
     return null;
   }
 
   return (
-  <BalanceBar
-    count={displayBalance}
-    onClick={handleWithdraw}
-    isDisabled={displayBalance < WITHDRAW_LIMIT_BALANCE}
-  />
+    <BalanceBar
+      count={displayBalance}
+      onClick={handleWithdraw}
+      isDisabled={displayBalance < WITHDRAW_LIMIT_BALANCE}
+    />
   );
 };
 

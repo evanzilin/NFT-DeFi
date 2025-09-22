@@ -31,7 +31,8 @@ export default function WalletLimitWarning({
             WALLET LIMIT REACHED
           </h1>
           <h1 className="text-[24px] text-white mb-[20px] break-words">
-            MAX 70 <span className="text-primary-red">WALLETS</span> ALLOWED. EXTRA WALLETS REMOVED AUTOMATICALLY.
+            MAX 70 <span className="text-primary-red">WALLETS</span> ALLOWED.
+            EXTRA WALLETS REMOVED AUTOMATICALLY.
           </h1>
           <div className="pt-[30px] w-full">
             <Button

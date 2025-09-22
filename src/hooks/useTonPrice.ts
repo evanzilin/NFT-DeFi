@@ -6,7 +6,9 @@ export function useTonPrice() {
   useEffect(() => {
     const fetchPrice = async () => {
       try {
-        const res = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=the-open-network&vs_currencies=usd");
+        const res = await fetch(
+          "https://api.coingecko.com/api/v3/simple/price?ids=the-open-network&vs_currencies=usd"
+        );
         const data = await res.json();
         if (data["the-open-network"]) {
           setTonPrice(data["the-open-network"].usd);

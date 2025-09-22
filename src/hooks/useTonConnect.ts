@@ -66,6 +66,7 @@ export function useTonConnect(): {
 
           if (token) {
             LSService.setTonAuthToken(token);
+            LSService.updateAuthVersion();
             setAuthorized(true);
             console.log("✅ Auth token created on init");
           }
@@ -77,7 +78,7 @@ export function useTonConnect(): {
 
     initAuth();
 
-    const unsubscribe = tonConnectUI.onStatusChange(async (w) => {
+    const unsubscribe = tonConnectUI.onStatusChange(async w => {
       handleWalletStatus(w);
     });
 
@@ -138,20 +139,18 @@ export function useTonConnect(): {
       return;
     }
 
-    console.log("Items:", w.connectItems);
-
     sendGtag("wallet_connect", {
       wallet: w.account.address,
     });
 
     let retryCount = 0;
     while (!w.connectItems && retryCount < 5) {
-      await new Promise((resolve) => setTimeout(resolve, 500));
+      await new Promise(resolve => setTimeout(resolve, 500));
       retryCount++;
     }
 
     if (!w.connectItems) {
-      console.error("Connect items are still undefined after retries.");
+      // console.error("Connect items are still undefined after retries.");
       const accessToken = LSService.getTonAuthToken();
       if (accessToken) {
         const checkResult = await backend.checkToken(accessToken);
@@ -177,6 +176,7 @@ export function useTonConnect(): {
         if (token) {
           // Сохраняем токен для последующего использования
           LSService.setTonAuthToken(token);
+          LSService.updateAuthVersion();
           setAuthorized(true);
           console.log("Authorized with backend, token saved");
         } else {
@@ -237,7 +237,7 @@ export function useTonConnect(): {
   }, [wallet?.account.address, fetchBalance]);
 
   useEffect(() => {
-    const unsubscribe = tonConnectUI.onStatusChange(async (w) => {
+    const unsubscribe = tonConnectUI.onStatusChange(async w => {
       handleWalletStatus(w);
     });
 

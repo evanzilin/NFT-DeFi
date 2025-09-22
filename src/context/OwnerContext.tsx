@@ -1,6 +1,12 @@
-import * as React from 'react';
-import { createContext, useContext, ReactNode, useState, useEffect } from 'react';
-import { useSearchParams, useParams } from 'react-router-dom';
+import * as React from "react";
+import {
+  createContext,
+  useContext,
+  ReactNode,
+  useState,
+  useEffect,
+} from "react";
+import { useSearchParams, useParams } from "react-router-dom";
 
 interface OwnerContextType {
   isEditView: boolean;
@@ -21,7 +27,7 @@ export function OwnerProvider({ children }: { children: ReactNode }) {
 
   // произвольный триггер
   const [trigger, setTrigger] = useState(0);
-  const fireTrigger = () => setTrigger((prev) => prev + 1);
+  const fireTrigger = () => setTrigger(prev => prev + 1);
 
   const setIsEditView = (value: boolean) => {
     setIsEditViewState(value);
@@ -32,16 +38,16 @@ export function OwnerProvider({ children }: { children: ReactNode }) {
 
     if (address) {
       const newParams = new URLSearchParams(searchParams);
-      newParams.set('view', value ? 'owner' : 'user');
+      newParams.set("view", value ? "owner" : "user");
       setSearchParams(newParams, { replace: true });
     }
   };
 
   useEffect(() => {
     if (address) {
-      const viewFromParams = searchParams.get('view');
+      const viewFromParams = searchParams.get("view");
       if (viewFromParams) {
-        setIsOwnerViewState(viewFromParams === 'owner');
+        setIsOwnerViewState(viewFromParams === "owner");
       }
     }
   }, [address, searchParams]);
@@ -65,7 +71,7 @@ export function OwnerProvider({ children }: { children: ReactNode }) {
 export function useOwner() {
   const context = useContext(OwnerContext);
   if (context === undefined) {
-    throw new Error('useOwner must be used within an OwnerProvider');
+    throw new Error("useOwner must be used within an OwnerProvider");
   }
   return context;
 }

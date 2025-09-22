@@ -18,7 +18,7 @@ const CollectionCreateForm = () => {
 
   const updateFormData = (param: keyof MintCollectionData) => {
     return (event: any) => {
-      setFormData((prevData) => ({
+      setFormData(prevData => ({
         ...prevData,
         [param]: event.target.value || "",
       }));
@@ -63,28 +63,28 @@ const CollectionCreateForm = () => {
     event: ChangeEvent<HTMLInputElement>
   ) => {
     const files = event.target.files;
-  
+
     if (files && files.length >= 3) {
       // Создаем FormData и добавляем файлы
       const formData = new FormData();
       formData.append("files", files[0], "collectionPhotoUrl");
       formData.append("files", files[1], "collectionBackgroundUrl");
       formData.append("files", files[2], "itemPhotoUrl");
-  
+
       try {
         const response = await fetch(`${BACKEND_URL}files/loadphotos`, {
           method: "POST",
           body: formData,
         });
-  
+
         if (!response.ok) {
           alert("Files upload failed");
           return;
         }
-  
+
         const result = await response.json();
         const urls = result.urls;
-  
+
         if (urls.length >= 3) {
           setCollectionPhotoUrl(urls[0]);
           setCollectionBackgroundUrl(urls[1]);
@@ -93,7 +93,6 @@ const CollectionCreateForm = () => {
           alert("Not all URLs returned from the server");
           return;
         }
-  
       } catch (error) {
         console.error("Error uploading files:", error);
         alert(
@@ -123,7 +122,7 @@ const CollectionCreateForm = () => {
     const response = await fetch(`${BACKEND_URL}files/loadcollection`, {
       method: "POST",
       headers: {
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
       },
       body: JSON.stringify({
         entry: collectionMintData,
@@ -143,7 +142,7 @@ const CollectionCreateForm = () => {
           <input
             id="collectionPhoto"
             type="file"
-            onChange={(e) => fileBackendLoad(e, "collectionPhotoUrl")}
+            onChange={e => fileBackendLoad(e, "collectionPhotoUrl")}
           />
           {collectionPhotoUrl && (
             <div>
@@ -161,7 +160,7 @@ const CollectionCreateForm = () => {
           <input
             id="collectionBkg"
             type="file"
-            onChange={(e) => fileBackendLoad(e, "collectionBackgroundUrl")}
+            onChange={e => fileBackendLoad(e, "collectionBackgroundUrl")}
           />
           {collectionBackgroundUrl && (
             <div>
@@ -179,7 +178,7 @@ const CollectionCreateForm = () => {
           <input
             id="collectionBkg"
             type="file"
-            onChange={(e) => fileBackendLoad(e, "itemPhotoUrl")}
+            onChange={e => fileBackendLoad(e, "itemPhotoUrl")}
           />
           {itemPhotoUrl && (
             <div>
@@ -193,13 +192,13 @@ const CollectionCreateForm = () => {
           <input
             type="text"
             value={collectionName}
-            onChange={(e) => setCollcetionName(e.target.value)}
+            onChange={e => setCollcetionName(e.target.value)}
           />
           <p>Collection description:</p>
           <input
             type="text"
             value={collectionDesc}
-            onChange={(e) => setCollcetionDesc(e.target.value)}
+            onChange={e => setCollcetionDesc(e.target.value)}
           />
           <div className="btn" onClick={saveCollectionEntry}>
             Load collection data

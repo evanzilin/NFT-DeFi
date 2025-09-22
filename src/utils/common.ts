@@ -1,7 +1,7 @@
 import TonWeb from "tonweb";
 
 export const sleep = (time: number) =>
-  new Promise((resolve) => setTimeout(resolve, time));
+  new Promise(resolve => setTimeout(resolve, time));
 
 export function getSignableMessage(): string {
   const dt = new Date().getTime();
@@ -25,7 +25,6 @@ export const isSystemIOS = () => {
     navigator.userAgent || navigator.vendor || (window as any).opera;
   return /iPad|iPhone|iPod/.test(userAgent);
 };
-
 
 export const formatUTCDate = (timestamp: number) => {
   if (!timestamp) return "No time limit";

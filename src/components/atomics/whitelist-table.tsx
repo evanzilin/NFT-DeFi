@@ -14,7 +14,7 @@ interface WhitelistTableProps {
 
 const WhitelistTable = ({
   whitelist,
-  toggleSelect ,
+  toggleSelect,
   selectedWallets = new Set(),
   showCheckbox,
   showRemove,
@@ -32,13 +32,16 @@ const WhitelistTable = ({
   return (
     <div>
       {whitelist.map((list, index) => (
-        <div key={index} className="flex items-center gap-2 text-[16px] font-spline-sans-mono py-[10px]">
+        <div
+          key={index}
+          className="flex items-center gap-2 text-[16px] font-spline-sans-mono py-[10px]"
+        >
           {showCheckbox && (
             <div
               className={`relative w-[24px] h-[24px] pointer-events-auto cursor-pointer border-2 rounded-sm flex items-center justify-center transition-all duration-200 `}
               onClick={() => handleClick(list.wallet)}
             >
-              {selectedWallets?.has(list.wallet)  && (
+              {selectedWallets?.has(list.wallet) && (
                 <CheckIcon
                   className="absolute left-[0px] top-[-7px] w-[31px] h-[28px]"
                   color="#FF0000"
@@ -46,15 +49,17 @@ const WhitelistTable = ({
               )}
             </div>
           )}
-          <span className="text-gray-500 w-[60px]">{String(index).padStart(6, '0')}</span>
-       
-          <TruncateAddress 
-            address={list.wallet} 
-            className={`${selectedWallets?.has(list.wallet)  ? 'text-primary-blue' : ''} truncate flex-1`} 
+          <span className="text-gray-500 w-[60px]">
+            {String(index).padStart(6, "0")}
+          </span>
+
+          <TruncateAddress
+            address={list.wallet}
+            className={`${selectedWallets?.has(list.wallet) ? "text-primary-blue" : ""} truncate flex-1`}
           />
           {showRemove && (
-            <MinusButton 
-              className="text-primary-red text-[20px] font-bold hover:cursor-pointer" 
+            <MinusButton
+              className="text-primary-red text-[20px] font-bold hover:cursor-pointer"
               color="#FF0000"
               onClick={() => handleRemove(list.wallet)}
             />
@@ -63,6 +68,6 @@ const WhitelistTable = ({
       ))}
     </div>
   );
-}
+};
 
 export default WhitelistTable;

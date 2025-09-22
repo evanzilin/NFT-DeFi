@@ -10,7 +10,7 @@ interface CollapsibleGroupProps {
   viewTitle: string;
   isEditView: boolean;
   children: React.ReactNode;
-  withEdit?: boolean
+  withEdit?: boolean;
 }
 
 export default function CollapsibleGroup({
@@ -21,7 +21,7 @@ export default function CollapsibleGroup({
   isEditView,
   extendedViewClassName,
   collapsedViewClassName,
-  withEdit
+  withEdit,
 }: CollapsibleGroupProps) {
   const [isEditOpen, setIsEditOpen] = React.useState(false);
   const [isViewOpen, setIsViewOpen] = React.useState(true);

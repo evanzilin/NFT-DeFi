@@ -1,9 +1,15 @@
 import { useState, useEffect } from "react";
 import { checkIpfsUrl } from "@/components/utils/checkUrl";
 import { ItemFileData } from "@/types";
-import { CollectionStandardData, CollectionMediaLoadingState } from "@/types/collection";
+import {
+  CollectionStandardData,
+  CollectionMediaLoadingState,
+} from "@/types/collection";
 
-export function useCollectionMetadata(collectionUrl?: string, itemUrl?: string) {
+export function useCollectionMetadata(
+  collectionUrl?: string,
+  itemUrl?: string
+) {
   const [metadata, setMetadata] = useState<CollectionStandardData | null>(null);
   const [itemMetadata, setItemMetadata] = useState<ItemFileData | null>(null);
   const [loading, setLoading] = useState<CollectionMediaLoadingState>({
@@ -16,7 +22,11 @@ export function useCollectionMetadata(collectionUrl?: string, itemUrl?: string) 
   useEffect(() => {
     if (!collectionUrl || !itemUrl) return;
 
-    const fetchWithRetry = async (url: string, maxRetries = 20, delay = 10000) => {
+    const fetchWithRetry = async (
+      url: string,
+      maxRetries = 20,
+      delay = 10000
+    ) => {
       for (let i = 0; i < maxRetries; i++) {
         try {
           const response = await fetch(url);
@@ -27,7 +37,10 @@ export function useCollectionMetadata(collectionUrl?: string, itemUrl?: string) 
             setLoading(prev => ({ ...prev, loaded: true }));
           }
         } catch (error) {
-          console.error(`Network error on attempt ${i + 1}/${maxRetries}:`, error);
+          console.error(
+            `Network error on attempt ${i + 1}/${maxRetries}:`,
+            error
+          );
           if (i === 0) {
             setLoading(prev => ({ ...prev, loaded: true }));
           }

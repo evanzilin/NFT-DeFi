@@ -9,18 +9,18 @@ type StepParams = {
 };
 
 export default function CreateCollectionStepPage() {
-    const { step } = useParams<StepParams>();
-    const stepNumber = Number(step);
+  const { step } = useParams<StepParams>();
+  const stepNumber = Number(step);
 
-    // Validate step number
-    if (isNaN(stepNumber) || stepNumber < 1 || stepNumber > 3) {
-        return <Navigate to="/collection/create" replace />;
-    }
+  // Validate step number
+  if (isNaN(stepNumber) || stepNumber < 1 || stepNumber > 3) {
+    return <Navigate to="/collection/create" replace />;
+  }
 
-    return (
-       <>
-            <Header />
-            <CreateCollectionStep step={stepNumber} />
-       </>
-    )
+  return (
+    <>
+      <Header />
+      <CreateCollectionStep step={stepNumber} />
+    </>
+  );
 }
