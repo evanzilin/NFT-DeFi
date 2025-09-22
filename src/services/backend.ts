@@ -22,6 +22,7 @@ import {
   IncomeData,
   ItemInCollection,
   OwnerFileItem,
+  OwnerRatingRow,
   PhotoCategories,
   ProfileExtendedInfo,
   ReferralCustomParams,
@@ -910,6 +911,24 @@ class BackendService extends BackendConnect {
         .catch(e => {
           console.log(e);
           resolve(null);
+        });
+    });
+  }
+
+  public async getTopWalletsRating(filters: {
+    param: "volume" | "stars" | "experience",
+    limit: number;
+    offset: number;
+  }): Promise<OwnerRatingRow[]> {
+    const {param, limit, offset } = filters;
+    return new Promise(resolve => {
+      this.get(`wallet/rating/${param}/${limit}/${offset}`)
+        .then(result => {
+          resolve(result);
+        })
+        .catch(e => {
+          console.log(e);
+          resolve([]);
         });
     });
   }

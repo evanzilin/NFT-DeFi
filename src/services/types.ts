@@ -120,3 +120,12 @@ export interface WalletListItem {
   profile: string; // TON address
   is_whitelisted: boolean;
 }
+
+export interface OwnerRatingRow {
+  address: string;
+  id: number;
+  experience: number;
+  stars: number;
+  volume: number;
+  avatar: string | null;
+}
