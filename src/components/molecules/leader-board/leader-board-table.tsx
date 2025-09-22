@@ -22,11 +22,12 @@ export default function LeaderBoardTable({
   const navigate = useNavigate();
   const [imgUrl, setImgUrl] = React.useState("/assets/sales_volume.png");
 
-  const formatValue = (value: number): string => {
+  const formatValue = (value: number | string): string => {
+    const numeric = Number(value) || 0;
     if (selectedMenu === "nft") {
-      return value.toString();
+      return numeric.toString();
     }
-    return value.toFixed(2);
+    return numeric.toFixed(2);
   };
 
   React.useEffect(() => {

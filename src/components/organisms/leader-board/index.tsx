@@ -22,6 +22,7 @@ export default function LeaderBoard({
   const { data, myData, isLoading, error } = useLeaderboardData({
     selectedMenu,
     metric,
+    limit: 6,
   });
 
   if (isLoading && selectedMenu === "collections") {

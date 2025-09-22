@@ -579,13 +579,17 @@ class BackendService extends BackendConnect {
     orderBy?: "stars" | "volume"
   ): Promise<CollectionDataCache[]> {
     return new Promise(resolve => {
+      const params: Record<string, any> = {};
+      if (featured !== undefined) {
+        params.featured = !!featured;
+      }
+      if (orderBy) {
+        params.orderby = orderBy;
+      }
+
       this.get(
         `home/lastcollections/${offset}/${limit}`,
-        featured
-          ? { featured: !!featured }
-          : orderBy
-            ? { orderby: orderBy }
-            : undefined
+        Object.keys(params).length > 0 ? params : undefined
       )
         .then(result => {
           resolve(result.collections);

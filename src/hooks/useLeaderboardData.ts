@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { backend } from "@/services/backend";
-import { CollectionDataCache } from "@/types/collection";
+import { CollectionDataCache, fetchData as fetchJson } from "@/types/collection";
 import { LeaderboardItemType, LeaderboardMetric, MenuType, leaderboardData, myLeaderboardData } from "@/types/leader-board";
 
 interface UseLeaderboardDataProps {
@@ -30,7 +30,6 @@ export function useLeaderboardData({
   const [offset, setOffset] = useState(0);
   const [hasMore, setHasMore] = useState(true);
 
-  // Use mock data for users/nft menus
   useEffect(() => {
     if (selectedMenu !== "collections") {
       setData(leaderboardData[selectedMenu] || []);
@@ -40,15 +39,20 @@ export function useLeaderboardData({
   }, [selectedMenu]);
 
   const transformCollectionData = useCallback(
-    (collections: CollectionDataCache[]): LeaderboardItemType[] => {
+    (
+      collections: (CollectionDataCache & { _avatar?: string })[]
+    ): LeaderboardItemType[] => {
       return collections.map((collection, index) => ({
         rank: offset + index + 1,
-        star: collection.stars || 0,
-        level: Math.floor((collection.stars || 0) / 10),
+        star: Number(collection.stars || 0),
+        level: Math.floor(Number(collection.stars || 0) / 10),
         name: collection.address ? collection.address.slice(0, 8) + "..." : "Unknown",
-        value: metric === "volume" ? collection.volume || 0 : collection.stars || 0,
+        value:
+          metric === "volume"
+            ? Number(collection.volume || 0) / 1e9
+            : Number(collection.stars || 0),
         address: collection.address || "",
-        avatar: "/assets/avatar.png",
+        avatar: collection._avatar || "/assets/avatar.png",
       }));
     },
     [offset, metric]
@@ -70,13 +74,28 @@ export function useLeaderboardData({
       const collections = await backend.getAllLastCollectionsWithOffset(
         offset,
         limit,
-        undefined,
+        false,
         orderBy
       );
 
       console.log(collections, 'collections');
 
-      const transformedData = transformCollectionData(collections);
+      const collectionsWithImages: (CollectionDataCache & { _avatar?: string })[] =
+        await Promise.all(
+          collections.map(async c => {
+            try {
+              const meta = c.data_url ? await fetchJson(c.data_url) : null;
+              const image = meta?.image || meta?.cover_image || "";
+              return { ...c, _avatar: image };
+            } catch (e) {
+              return { ...c };
+            }
+          })
+        );
+
+      const transformedData = transformCollectionData(
+        collectionsWithImages.slice().reverse()
+      );
       
       if (offset === 0) {
         setData(transformedData);
@@ -102,7 +121,6 @@ export function useLeaderboardData({
     }
   }, [isLoading, hasMore, limit]);
 
-  // Reset when switching menus
   useEffect(() => {
     setOffset(0);
     setData([]);
