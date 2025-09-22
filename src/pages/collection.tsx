@@ -43,12 +43,12 @@ const SingleCollectionPage = () => {
         setCollectionInfo(data.standardData);
 
         if (data.standardData.cover_image) {
-          const url = getFileStorageUrlSync(data.standardData.cover_image);
+          const url = await getFileStorageUrl(data.standardData.cover_image);
           console.log("Use url for cover:", url);
           setCoverImg(url);
         }
         if (data.standardData.image) {
-          const url = getFileStorageUrlSync(data.standardData.image);
+          const url = await getFileStorageUrl(data.standardData.image);
           setMainImg(url);
         }
       } catch (err) {
@@ -66,7 +66,7 @@ const SingleCollectionPage = () => {
           <p>Collection background:</p>
           {coverImg && (
             <img
-              src={getFileStorageUrlSync(coverImg)}
+              src={coverImg}
               width={900}
               height={200}
             />
@@ -74,7 +74,7 @@ const SingleCollectionPage = () => {
           <p>Collection image:</p>
           {mainImg && (
             <img
-              src={getFileStorageUrlSync(mainImg)}
+              src={mainImg}
               width={200}
               height={200}
             />

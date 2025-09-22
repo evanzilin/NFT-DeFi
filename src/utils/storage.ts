@@ -1,7 +1,10 @@
 import { Address, beginCell, Cell } from "@ton/core";
 import { LocalUserData, NftInfo } from "../types";
 
+
 export const STORAGE_HOST = "https://static.simplenft.io";
+export const dateImageUploading = "2025-08-09 19:49:09";
+const dateImageUploadingTs = toTimestamp(dateImageUploading);
 export const IPFS_HOST =
   "https://harlequin-broad-partridge-259.mypinata.cloud/ipfs";
 
@@ -14,6 +17,10 @@ export const defaultStorage: LocalUserData = {
 };
 
 const updateEvent = new Event(storageUpdateEvent);
+
+function toTimestamp(dateStr: string): number {
+  return new Date(dateStr.replace(" ", "T") + "Z").getTime();
+}
 
 export function getUserAddressHistory(): LocalUserData {
   const data = localStorage.getItem(localStorageItemName);
@@ -280,22 +287,27 @@ export function makeSnakeAddressCellPerOne(addresses: Address[]): Cell {
   return next ?? beginCell().endCell();
 }
 
-export function getFileStorageUrlSync(ipfsUrl: string) {
+export function getFileStorageUrlSync(ipfsUrl: string, date?: string) {
+  if (date && toTimestamp(date) < dateImageUploadingTs) {
+    return ipfsUrl;
+  }
   return ipfsUrl.replace(IPFS_HOST, STORAGE_HOST);
 }
 
-export async function getFileStorageUrl(ipfsUrl: string) {
-  const lsUrl = ipfsUrl.replace(IPFS_HOST, STORAGE_HOST);
-  //   return lsUrl; ToDo: check CORS
-  try {
-    const res = await fetch(lsUrl, { method: "GET" });
-    console.log("Img response:", res.status, res.ok);
-    if (res.ok) {
-      return lsUrl;
-    }
-  } catch (err) {
-    console.log(`Image ${ipfsUrl} not found on Simplenft storage`);
-  }
+export function getFileStorageUrl(ipfsUrl: string): Promise<string> {
+  return new Promise((resolve) => {
+    const lsUrl = ipfsUrl.replace(IPFS_HOST, STORAGE_HOST);
+    const img = new Image();
 
-  return ipfsUrl;
+    img.onload = () => {
+      resolve(lsUrl); // our URL
+    };
+
+    img.onerror = () => {
+      console.log(`Image ${ipfsUrl} not found on Simplenft storage`);
+      resolve(ipfsUrl); // original IPFS URL
+    };
+
+    img.src = lsUrl;
+  });
 }

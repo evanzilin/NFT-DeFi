@@ -1,15 +1,24 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { UrlItem } from "../types";
-import { getFileStorageUrlSync } from "@/utils/storage";
+import { getFileStorageUrl, getFileStorageUrlSync } from "@/utils/storage";
 
 const PageLinkSection = (props: UrlItem) => {
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  
+  useEffect(() => {
+    if (props.img){
+      getFileStorageUrl(props.img).then((res) => {
+        setImageUrl(res)
+    })}
+  }, [props.img])
+
   return (
     <div className="pageLinkSection">
       <div className="blockInner">
         {props.img ? (
           <div className="blockInnerItem">
             <img
-              src={getFileStorageUrlSync(props.img)}
+              src={imageUrl || getFileStorageUrlSync(props.img)}
               width="100"
               height="100"
             />

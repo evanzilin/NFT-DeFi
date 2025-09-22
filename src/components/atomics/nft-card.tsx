@@ -21,7 +21,7 @@ const NFTCard = ({
   const [imageUrl, setImageUrl] = useState<string>();
 
   useEffect(() => {
-    console.log("Try to get local link:");
+    // console.log("Try to get local link:");
     getFileStorageUrl(image)
       .then(url => {
         console.log("Taken link:", url);
@@ -30,7 +30,7 @@ const NFTCard = ({
       .catch(console.error);
   }, []);
 
-  console.log("Sync url:", getFileStorageUrlSync(image));
+  // console.log("Sync url:", getFileStorageUrlSync(image));
 
   return (
     <div

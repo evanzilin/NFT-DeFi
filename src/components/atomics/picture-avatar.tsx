@@ -1,4 +1,4 @@
-import { getFileStorageUrlSync } from "@/utils/storage";
+import { getFileStorageUrl, getFileStorageUrlSync } from "@/utils/storage";
 import * as React from "react";
 interface PictureAvatarType {
   className: string;
@@ -10,6 +10,14 @@ export default function PictureAvatar({
   image,
   isLoading,
 }: PictureAvatarType) {
+  const [imageUrl, setImageUrl] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+     getFileStorageUrl(image).then((res) => {
+        setImageUrl(res);
+     })
+  }, [image])
+
   return (
     <div className={`${className} relative aspect-square`}>
       <img src="/assets/mint-avatar-square-bg.png" />
@@ -23,7 +31,7 @@ export default function PictureAvatar({
         </div>
       ) : (
         <div className="absolute w-[calc(100%-18px)] aspect-square z-[3] top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%]">
-          <img src={getFileStorageUrlSync(image)} alt="avatar" />
+          <img src={imageUrl || getFileStorageUrlSync(image)} alt="avatar" />
         </div>
       )}
     </div>

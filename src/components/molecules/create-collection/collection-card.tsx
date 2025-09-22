@@ -69,7 +69,7 @@ export default function CollectionCard({
     const validateImage = async () => {
       if (collectionData?.image) {
         setIsLoading(true);
-        const imageUrl = await getFileStorageUrlSync(collectionData.image);
+        const imageUrl = await getFileStorageUrl(collectionData.image);
         const isValid =
           imageUrl === collectionData.image
             ? await checkIpfsUrl(collectionData.image)

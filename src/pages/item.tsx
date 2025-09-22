@@ -18,13 +18,26 @@ import DisplayAddressList from "../components/displayAddress";
 import Header from "../components/header";
 import { ItemDataType, ItemFileData } from "../types";
 import { backend } from "../services/backend";
-import { getFileStorageUrlSync } from "@/utils/storage";
+import { getFileStorageUrl, getFileStorageUrlSync } from "@/utils/storage";
 
 const SingleItemPage = () => {
   const { network } = useTonConnect();
   const { item } = useParams();
   const [itemInfo, setItemInfo] = useState<ItemDataType | null>(null);
   const [nftContent, setNftContent] = useState<ItemFileData | null>(null);
+
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    console.log("Taking an async image:", nftContent?.image);
+
+    if (nftContent?.image) {
+       getFileStorageUrl(nftContent.image).then((res) => {
+          console.log("Image url:", nftContent.image);
+          setImageUrl(res)
+       })
+    }
+  }, [nftContent])
 
   if (!item) {
     return (
@@ -92,7 +105,7 @@ const SingleItemPage = () => {
             <p>Collection: {itemInfo?.collection_address}</p>
             <img
               src={
-                nftContent?.image && getFileStorageUrlSync(nftContent?.image)
+                nftContent?.image && (imageUrl || getFileStorageUrlSync(nftContent?.image))
               }
             />
           </Section>
