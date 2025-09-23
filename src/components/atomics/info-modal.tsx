@@ -47,17 +47,21 @@ export const InfoModal = ({ onClose, ownerData, address }: InfoModalProps) => {
 
   return (
     <div className="flex flex-col bg-black text-white">
-      <div className="flex justify-between items-center p-[20px] bg-primary-blue w-full ">
+      <div className="flex justify-between items-center px-[20px] py-[12px] bg-primary-blue w-full ">
         <span className="text-[33px]">INFORMATION</span>
-        <CancelButton onClick={onClose} color="white" />
+        <CancelButton 
+          className="absolute right-[20px] w-[29px] h-[29px]" 
+          color="white" 
+          onClick={onClose} 
+        />
       </div>
 
       <div className="flex flex-col w-full overflow-y-auto mt-[20px] p-[20px] text-white">
         <div className="flex flex-col  text-[24px]">
-          {/* <div className="flex justify-between">
+          <div className="flex gap-[10px]">
             <span>LEVEL:</span>
-            <span className="font-spline-sans-mono">{level}</span>
-          </div> */}
+            <span className="font-spline-sans-mono">{ownerData.extendInfo?.experience?.level}</span>
+          </div>
           {ownerData.extendInfo?.background_index_in !== null ? (
             <>
               <div className="flex gap-[10px]">
