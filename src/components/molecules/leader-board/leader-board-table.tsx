@@ -27,7 +27,7 @@ export default function LeaderBoardTable({
     if (selectedMenu === "nft") {
       return numeric.toString();
     }
-    return numeric.toFixed(2);
+    return Math.floor(numeric).toString();
   };
 
   React.useEffect(() => {

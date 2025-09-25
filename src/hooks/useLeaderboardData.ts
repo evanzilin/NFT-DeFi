@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { backend } from "@/services/backend";
 import { CollectionDataCache, fetchData as fetchJson } from "@/types/collection";
 import { LeaderboardItemType, LeaderboardMetric, MenuType, leaderboardData, myLeaderboardData } from "@/types/leader-board";
+import { OwnerRatingRow } from "@/services/types";
 
 interface UseLeaderboardDataProps {
   selectedMenu: MenuType;
@@ -58,8 +59,41 @@ export function useLeaderboardData({
     [offset, metric]
   );
 
+  const transformUsersData = useCallback(
+    (users: OwnerRatingRow[]): LeaderboardItemType[] => {
+      return users.map((user, index) => {
+        const name = user.address ? user.address.slice(0, 8) + "..." : "Unknown";
+        let value: number;
+        
+        switch (metric) {
+          case "volume":
+            value = Math.floor(Number(user.volume || 0) / 1e9);
+            break;
+          case "level":
+            value = Math.floor(Number(user.experience || 0) / 10);
+            break;
+          case "all_stars":
+          default:
+            value = Math.floor(Number(user.stars || 0));
+            break;
+        }
+
+        return {
+          rank: offset + index + 1,
+          star: Math.floor(Number(user.stars || 0)),
+          level: Math.floor(Number(user.experience || 0) / 10),
+          name,
+          value,
+          address: user.address || "",
+          avatar: user.avatar || "/assets/avatar.png",
+        };
+      });
+    },
+    [offset, metric]
+  );
+
   const fetchData = useCallback(async () => {
-    if (selectedMenu !== "collections") {
+    if (selectedMenu === "nft") {
       setData(leaderboardData[selectedMenu] || []);
       setMyData(myLeaderboardData[selectedMenu] || null);
       setHasMore(false);
@@ -70,41 +104,76 @@ export function useLeaderboardData({
     setError(null);
 
     try {
-      const orderBy = metric === "volume" ? "volume" : "stars";
-      const collections = await backend.getAllLastCollectionsWithOffset(
-        offset,
-        limit,
-        false,
-        orderBy
-      );
+      if (selectedMenu === "users") {
+        let param: "volume" | "stars" | "experience";
+        switch (metric) {
+          case "volume":
+            param = "volume";
+            break;
+          case "level":
+            param = "experience";
+            break;
+          case "all_stars":
+          default:
+            param = "stars";
+            break;
+        }
 
-      console.log(collections, 'collections');
+        const users = await backend.getTopWalletsRating({
+          param,
+          limit,
+          offset,
+        });
 
-      const collectionsWithImages: (CollectionDataCache & { _avatar?: string })[] =
-        await Promise.all(
-          collections.map(async c => {
-            try {
-              const meta = c.data_url ? await fetchJson(c.data_url) : null;
-              const image = meta?.image || meta?.cover_image || "";
-              return { ...c, _avatar: image };
-            } catch (e) {
-              return { ...c };
-            }
-          })
+        console.log(users, 'users');
+
+        const transformedData = transformUsersData(users);
+        
+        if (offset === 0) {
+          setData(transformedData);
+          setMyData(transformedData[0] || null);
+        } else {
+          setData(prev => [...prev, ...transformedData]);
+        }
+
+        setHasMore(users.length === limit);
+      } else if (selectedMenu === "collections") {
+        const orderBy = metric === "volume" ? "volume" : "stars";
+        const collections = await backend.getAllLastCollectionsWithOffset(
+          offset,
+          limit,
+          false,
+          orderBy
         );
 
-      const transformedData = transformCollectionData(
-        collectionsWithImages.slice().reverse()
-      );
-      
-      if (offset === 0) {
-        setData(transformedData);
-        setMyData(transformedData[0] || null);
-      } else {
-        setData(prev => [...prev, ...transformedData]);
-      }
+        console.log(collections, 'collections');
 
-      setHasMore(collections.length === limit);
+        const collectionsWithImages: (CollectionDataCache & { _avatar?: string })[] =
+          await Promise.all(
+            collections.map(async c => {
+              try {
+                const meta = c.data_url ? await fetchJson(c.data_url) : null;
+                const image = meta?.image || meta?.cover_image || "";
+                return { ...c, _avatar: image };
+              } catch (e) {
+                return { ...c };
+              }
+            })
+          );
+
+        const transformedData = transformCollectionData(
+          collectionsWithImages.slice().reverse()
+        );
+        
+        if (offset === 0) {
+          setData(transformedData);
+          setMyData(transformedData[0] || null);
+        } else {
+          setData(prev => [...prev, ...transformedData]);
+        }
+
+        setHasMore(collections.length === limit);
+      }
     } catch (err) {
       console.error("Error fetching leaderboard data:", err);
       setError("Failed to fetch leaderboard data");
@@ -113,7 +182,7 @@ export function useLeaderboardData({
     } finally {
       setIsLoading(false);
     }
-  }, [selectedMenu, metric, offset, limit, transformCollectionData]);
+  }, [selectedMenu, metric, offset, limit, transformCollectionData, transformUsersData]);
 
   const loadMore = useCallback(() => {
     if (!isLoading && hasMore) {

@@ -31,7 +31,7 @@ export default function LeaderBoardItem({
     if (selectedMenu === "nft") {
       return value.toString();
     }
-    return value.toFixed(2);
+    return Math.floor(value).toString();
   };
 
   return (

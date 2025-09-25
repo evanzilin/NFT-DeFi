@@ -58,7 +58,7 @@ export default function UserLeaderBoardInfo({
             lvl
           </span>
         )}
-        <span className="text-[16px] text-primary-yellow">{7854}</span>
+        <span className="text-[16px] text-primary-yellow">{Math.floor(userInfo.value || 0)}</span>
       </div>
     </div>
   );

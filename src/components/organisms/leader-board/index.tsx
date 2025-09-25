@@ -25,7 +25,7 @@ export default function LeaderBoard({
     limit: 6,
   });
 
-  if (isLoading && selectedMenu === "collections") {
+  if (isLoading && (selectedMenu === "collections" || selectedMenu === "users")) {
     return (
       <div>
         <h1 className="text-[44px]">LEADERBOARD</h1>
@@ -37,14 +37,14 @@ export default function LeaderBoard({
         />
         <LoadingStatus
           status="loading"
-          text={["Loading collections..."]}
+          text={[`Loading ${selectedMenu}...`]}
           className="bg-black"
         />
       </div>
     );
   }
 
-  if (error && selectedMenu === "collections") {
+  if (error && (selectedMenu === "collections" || selectedMenu === "users")) {
     return (
       <div>
         <h1 className="text-[44px]">LEADERBOARD</h1>
