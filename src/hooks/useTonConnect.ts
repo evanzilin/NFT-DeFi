@@ -258,6 +258,11 @@ export function useTonConnect(): {
   return {
     sender: {
       send: async (args: SenderArguments) => {
+        // Check if wallet is connected before attempting to send transaction
+        if (!wallet?.account.address) {
+          throw new Error("Wallet is not connected");
+        }
+
         try {
           await tonConnectUI.sendTransaction({
             messages: [

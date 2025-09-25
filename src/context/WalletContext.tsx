@@ -96,11 +96,16 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
 
   const disconnect = async () => {
     try {
-      await tonConnectUI.disconnect();
-      enqueueSnackbar("Wallet is disconnected!", {
-        variant: "info",
-        autoHideDuration: 1000,
-      });
+      // Check if wallet is actually connected before attempting to disconnect
+      if (tonConnectUI.wallet) {
+        await tonConnectUI.disconnect();
+        enqueueSnackbar("Wallet is disconnected!", {
+          variant: "info",
+          autoHideDuration: 1000,
+        });
+      } else {
+        console.warn("No wallet connected to disconnect");
+      }
     } catch (error) {
       console.error("Failed to disconnect:", error);
     }

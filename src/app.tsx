@@ -82,7 +82,7 @@ const App = () => {
   useEffect(() => {
     const timer = setTimeout(() => {
       const authVersion = LSService.getAuthVersion();
-      if (!authVersion && tonConnectUI) {
+      if (!authVersion && tonConnectUI && tonConnectUI.wallet) {
         tonConnectUI.disconnect();
       }
     }, 1000);
