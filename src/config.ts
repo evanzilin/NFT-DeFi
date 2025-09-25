@@ -1,4 +1,4 @@
-export const app_version = "0.15.205";
+export const app_version = "0.15.20";
 export const OFFCHAIN_CONTENT_PREFIX = 0x01;
 export const BACKEND_URL = process.env.BACKEND_URL;
 export const defaultEndpoint = `https://${

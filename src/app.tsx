@@ -110,7 +110,7 @@ const App = () => {
               />
               <Route path="/nft/:id" element={<NftPage />} />
               <Route path="/walletconfirm" element={<ConfirmWalletPage />} />
-              <Route path="/leaderboard" element={<LeaderBoardPage />} />
+              {/* <Route path="/leaderboard" element={<LeaderBoardPage />} /> */}
               <Route path="/leaderboard/:type" element={<LeaderBoardPage />} />
               <Route path="/item/:item" element={<SingleItemPage />} />
               <Route path="/" element={<CreateCollectionPage />} />
