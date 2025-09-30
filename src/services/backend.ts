@@ -915,6 +915,20 @@ class BackendService extends BackendConnect {
     });
   }
 
+  public async getAddressItemBalance (address: string, item: "experience" | "stars"): Promise<number> {
+    return new Promise(resolve => {
+      const itemId = item === "experience" ? 1 : item === "stars" ? 2 : undefined
+      this.get(`store/balance/${address}/${itemId}`)
+        .then(result => {
+          resolve(result.balance);
+        })
+        .catch(e => {
+          console.log(e);
+          resolve(0);
+        });
+    });
+  }
+
   public async getTopWalletsRating(filters: {
     param: "volume" | "stars" | "experience",
     limit: number;
