@@ -946,6 +946,24 @@ class BackendService extends BackendConnect {
         });
     });
   }
+
+  public async initStarPayment (data: {
+    chatId: number;
+    address: string;
+    count: number;
+  }): Promise<{success: boolean; }> {
+    const { chatId, address, count } = data;
+    return new Promise(resolve => {
+      this.get(`store/initpayment/${address}/${chatId}/${count}`)
+        .then(result => {
+          resolve(result);
+        })
+        .catch(e => {
+          console.log(e);
+          resolve({ success: false});
+        });
+    });
+  }
 }
 
 export const backend = BackendService.getInstance();
